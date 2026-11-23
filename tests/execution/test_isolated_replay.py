@@ -17,6 +17,7 @@ from tradingagents.execution.overlay import evaluate_execution_state
 from tradingagents.execution.strategy_settlement import SCHEMA as SETTLEMENT_SCHEMA
 from tradingagents.schemas import IntradayMarketSnapshot
 from tests.execution.test_conditional_entry import decision
+from tests.execution.test_kis_strategy_limits import configure, configure_v2
 
 SYMBOL = "005930.KS"
 BUY = "2026-10-19T09:03:00+09:00"
@@ -314,3 +315,32 @@ def test_separate_scheduler_cannot_enter_while_another_process_owns_the_replay(t
         result = _command(workspace, "tick", fixture, scheduler=True)
         assert result["status"] == "REPLAY_ALREADY_RUNNING"
     assert not (workspace / "clock.json").exists() and not _wire(workspace)
+
+
+@pytest.mark.parametrize("floor,one_share,allowed", [(9000000, .008, False), (1000, 0, False), (1000, .008, True)])
+def test_isolated_vts_respects_the_same_native_limits(tmp_path, monkeypatch, floor, one_share, allowed):
+    monkeypatch.setenv("TRADINGAGENTS_KIS_MARKET_CALENDAR_ENABLED", "true")
+    monkeypatch.setattr(demo_runtime, "_runtime_session", lambda **_: pytest.fail("Operational calendar used"))
+    workspace = tmp_path / "workspace"
+    isolated_replay.command(workspace, "init")
+    configure(workspace / "state", "KR", max_order_native=100000, cash_floor_native=floor,
+              max_order_nav=.006, one_share_nav_ceiling=one_share)
+    scope = DemoCredentials("unused", "unused", "00000001", "01").scope()
+    configure_v2(workspace / "state", scope=scope, ticker=SYMBOL, now=datetime.fromisoformat(BUY))
+    _source(workspace, "fixture-buy", stamp(BUY, -5))
+    tick = _fixture(tmp_path, "native-limits", _tape(BUY))
+    result = isolated_replay.command(workspace, "tick", tick)
+    assert bool(result["approval_previews"]) is allowed
+    if not allowed:
+        assert result["strategy"]["blockers"] == ["NO_STRATEGY_QUANTITY_WITHIN_LIMITS"]
+        assert not _wire(workspace)
+        return
+    [tokens] = result["approval_previews"].values()
+    isolated_replay.command(workspace, "callback", _callback(workspace, tmp_path, BUY, tokens["approve"], "approve"))
+    allowed_tick = _fixture(tmp_path, "native-buy", _tape(stamp(BUY, 2)))
+    final = isolated_replay.command(workspace, "tick", allowed_tick)
+    assert final["strategy"]["orders"][0]["quantity"] == 1
+    assert _wire(workspace) == ["VTTC0012U"]
+    with sqlite3.connect(workspace / "state/kr-strategy.sqlite") as db:
+        evidence, = db.execute("SELECT evidence FROM strategy_source_evidence").fetchone()
+    assert json.loads(evidence)["sizing_v2"]["policy_version"] == "fixture-v2"

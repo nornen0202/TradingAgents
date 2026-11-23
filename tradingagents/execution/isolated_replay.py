@@ -16,11 +16,13 @@ from urllib.parse import urlsplit
 
 from tradingagents.atomic_io import atomic_write_json, interprocess_file_lock
 from tradingagents.calendar_access import get_exchange_calendar
-from tradingagents.scheduled.market_calendar import default_calendar_name, is_supplemental_market_holiday
+from tradingagents.scheduled.market_calendar import (
+    default_calendar_name, is_supplemental_market_holiday, market_session_state,
+)
 
 from . import demo_runtime
 from .kis_demo import DemoCredentials, DemoError, KisDemoClient, RequestPacer
-from .kis_paper import KisPaperBroker, PaperOrderPolicy
+from .kis_strategy_limits import configured_limits, make_strategy_broker
 from .paper_approval import PaperApproval, apply_telegram_paper_callback
 from .promotion import PromotionLedger
 from .strategy_settlement import import_strategy_settlement, strategy_settlement_evidence
@@ -138,6 +140,7 @@ class _Replay:
         self.root, self.document, self.secret = root, document, marker["secret"]
         self.now = demo_runtime.at(document.get("as_of"))
         self.state, self.validation, self.archive = root / "state", root / "validation", root / "archive"
+        self.limits = configured_limits(demo_runtime.read(self.state / "enabled.json", {}))
         self.tickers = tuple(document.get("tickers", ()))
         if any(not isinstance(ticker, str) or not re.fullmatch(r"[0-9]{6}\.(KS|KQ)", ticker) for ticker in self.tickers):
             raise ValueError("Domestic fixture ticker identities are required")
@@ -162,8 +165,7 @@ class _Replay:
         if (market, scope) != ("KR", self.scope):
             raise ValueError("The isolated broker scope cannot change")
         client = KisDemoClient(self.credentials, session=self.requests, pacer=RequestPacer(interval=0), utcnow=clock)
-        broker = KisPaperBroker(path, client, PaperOrderPolicy(tuple(ticker[:6] for ticker in tickers)),
-                                paper_enabled=True, clock=clock)
+        broker = make_strategy_broker(market, path, client, clock, tickers, self.limits.get(market))
         try:
             yield broker
         finally:
@@ -239,6 +241,7 @@ class _Replay:
 
         receipt = demo_runtime.tick(self.archive, self.state, self.validation, clock=self.clock,
                                     broker_factory=self.broker, quote_loader=self.quote, gate=self.gate,
+                                    session_resolver=market_session_state,
                                     tickers={"KR": self.tickers, "US": ()}, authorize=authorize,
                                     evidence_scope=_SCOPE)
         return {"approval_previews": previews, "strategy": receipt["markets"]["KR"]}
