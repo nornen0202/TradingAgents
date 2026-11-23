@@ -16,7 +16,7 @@ from urllib.parse import urlsplit
 
 from tradingagents.atomic_io import atomic_write_json, interprocess_file_lock
 from tradingagents.calendar_access import get_exchange_calendar
-from tradingagents.scheduled.market_calendar import default_calendar_name, is_supplemental_market_holiday
+from tradingagents.scheduled.market_calendar import default_calendar_name, is_supplemental_market_holiday, market_session_state
 
 from . import demo_runtime
 from .kis_demo import DemoCredentials, DemoError, KisDemoClient, RequestPacer
@@ -239,6 +239,7 @@ class _Replay:
 
         receipt = demo_runtime.tick(self.archive, self.state, self.validation, clock=self.clock,
                                     broker_factory=self.broker, quote_loader=self.quote, gate=self.gate,
+                                    session_resolver=market_session_state,
                                     tickers={"KR": self.tickers, "US": ()}, authorize=authorize,
                                     evidence_scope=_SCOPE)
         return {"approval_previews": previews, "strategy": receipt["markets"]["KR"]}

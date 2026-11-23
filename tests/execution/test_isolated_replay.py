@@ -289,6 +289,19 @@ def test_fixture_workspace_cannot_fall_through_to_operational_transport(tmp_path
     assert result.returncode == 2 and b"no operational arguments" in result.stderr
 
 
+def test_fixture_calendar_never_calls_operational_kis_with_provider_enabled(tmp_path, monkeypatch):
+    from tradingagents.scheduled import automation_calendar
+
+    monkeypatch.setenv("TRADINGAGENTS_KIS_MARKET_CALENDAR_ENABLED", "true")
+    monkeypatch.setattr(automation_calendar, "automated_market_session_status",
+                        lambda *_args, **_kwargs: pytest.fail("Operational market calendar"))
+    workspace = tmp_path / "workspace"
+    isolated_replay.command(workspace, "init")
+    _source(workspace, "fixture-buy", stamp(BUY, -5))
+    result = isolated_replay.command(workspace, "tick", _fixture(tmp_path, "buy", _tape(BUY)))
+    assert result["approval_previews"] and not _wire(workspace)
+
+
 def test_approval_remains_bound_to_the_producer_document_bytes(tmp_path):
     workspace = tmp_path / "workspace"
     isolated_replay.command(workspace, "init")
