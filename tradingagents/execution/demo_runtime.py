@@ -598,7 +598,7 @@ def advance(archive, root, validation_root, market, *, clock, tickers, broker_fa
                 source_evidence = candidate.get("evidence")
                 if authorize is not None:
                     try:
-                        admitted_quantity, admission_evidence = authorize(candidate, terms.copy(), signal, quote, scope)
+                        admitted_quantity, admission_evidence = authorize(candidate, terms.copy(), signal, quote, scope, current)
                         if type(admitted_quantity) is not int or not 0 < admitted_quantity <= terms["quantity"]:
                             raise ValueError("Invalid approval quantity")
                     except ValueError:
