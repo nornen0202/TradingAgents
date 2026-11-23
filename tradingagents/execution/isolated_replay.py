@@ -201,7 +201,10 @@ class _Replay:
             raise ValueError("No domestic tickers in replay")
         previews = {}
 
-        def authorize(candidate, terms, signal, quote, scope):
+        def authorize(candidate, terms, signal, quote, scope, state):
+            if (terms["side"] == "BUY" and not state["evaluation"]["settlement_known"]
+                    and state["evaluation"]["sample"]["sell_filled_orders"]):
+                raise ValueError("Previous strategy sale requires settlement evidence before a new purchase")
             index = self.document.get("index")
             try:
                 event, observed = _index(index, self.now)

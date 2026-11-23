@@ -35,6 +35,7 @@ def _observation(kind, clock, price):
 
 
 def _source(workspace, run_id, moment, *, side="BUY", close=True):
+    run_id = datetime.fromisoformat(moment).strftime("%Y%m%dT%H%M%S") + "_" + run_id
     run = workspace / "archive/runs/2026" / run_id
     price = 70000 if side == "BUY" else 70100
     levels = {"levels": [{"level_type": "BREAKOUT", "price": 69000, "confirmation": "intraday"}],
@@ -75,6 +76,7 @@ def _source(workspace, run_id, moment, *, side="BUY", close=True):
             "live_quote": _observation("quote", moment, price),
         }
         atomic_write_json(run / f"tickers/{SYMBOL}/execution_contract.json", {**contract.to_dict(), "entry_confirmation_v2": proof})
+    return run
 
 
 def _index(clock, price, kind="intraday_index"):
@@ -225,6 +227,12 @@ def test_cli_and_separate_schedulers_reconcile_once_before_measuring_settled_fix
     assert buy_evidence["confirmation"]["conditions"]["close"]["observation_as_of"] == "2026-10-16T06:30:00+00:00"
     assert buy_evidence["index"]["source"] == "KIS_KOSPI_FIXTURE"
     assert sell_evidence["index"] == {"status": "UNVERIFIED"}
+    next_entry = stamp(SELL, 15)
+    _source(workspace, "fixture-next-entry", stamp(next_entry, -5))
+    before_settlement = isolated_replay.command(workspace, "tick", _fixture(tmp_path, "next-entry",
+        _tape(next_entry, rows=[buy, _row("SELL", "2", sell_sent, 70100)])))
+    assert before_settlement["strategy"]["blockers"] == ["ADDITIONAL_ADMISSION_REQUIRED"]
+    assert not before_settlement["approval_previews"] and _wire(workspace) == ["VTTC0012U", "VTTC0011U"]
     settled = _fixture(tmp_path, "settlement", {"as_of": SETTLED, "tickers": [SYMBOL],
         "settlements": [_settlement(order, str(i)) for i, order in enumerate(final["strategy"]["orders"], 1)]})
     result = _command(workspace, "settlement", settled, scheduler=True)
@@ -284,12 +292,12 @@ def test_fixture_workspace_cannot_fall_through_to_operational_transport(tmp_path
 def test_approval_remains_bound_to_the_producer_document_bytes(tmp_path):
     workspace = tmp_path / "workspace"
     isolated_replay.command(workspace, "init")
-    _source(workspace, "fixture-buy", stamp(BUY, -5))
+    run = _source(workspace, "fixture-buy", stamp(BUY, -5))
     tick = _fixture(tmp_path, "tick", _tape(BUY))
     [tokens] = isolated_replay.command(workspace, "tick", tick)["approval_previews"].values()
     approved = _callback(workspace, tmp_path, BUY, tokens["approve"], "approval")
     isolated_replay.command(workspace, "callback", approved)
-    source = workspace / "archive/runs/2026/fixture-buy/decision_bundle_v2.json"
+    source = run / "decision_bundle_v2.json"
     old = json.loads(source.read_text(encoding="utf-8"))
     atomic_write_json(source, {**old, "fixture_producer_revision": 2})
     later = _fixture(tmp_path, "later", _tape(stamp(BUY, 2)))
