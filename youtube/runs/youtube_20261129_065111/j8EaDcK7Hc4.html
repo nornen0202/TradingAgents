@@ -1,0 +1,572 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>YouTube 투자자용 검증 리포트 - 다음 상승장은 이 주식들이 이끈다? 돈 버는 AI 주식들 한 번에 투자하는 법</title>
+  <style>
+:root {
+  color-scheme: light;
+  --bg: #f7f8fb;
+  --panel: #ffffff;
+  --text: #172033;
+  --muted: #667085;
+  --line: #d9dee8;
+  --accent: #0f766e;
+  --accent-2: #2563eb;
+  --warn: #b45309;
+  --bad: #b42318;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+main { width: min(1120px, calc(100% - 32px)); margin: 0 auto; padding: 32px 0 56px; }
+a { color: var(--accent-2); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.hero { padding: 28px 0 22px; border-bottom: 1px solid var(--line); margin-bottom: 28px; }
+.hero.compact { padding-top: 12px; }
+.hero h1 { margin: 0; font-size: clamp(28px, 4vw, 44px); line-height: 1.15; letter-spacing: 0; }
+.hero p { max-width: 760px; color: var(--muted); margin: 12px 0 0; }
+.eyebrow { color: var(--accent); font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0; margin: 0 0 8px; }
+section { margin: 28px 0; }
+h2, h3, h4, h5 { letter-spacing: 0; line-height: 1.25; }
+.synthesis-callout { padding: clamp(20px, 4vw, 34px); border: 1px solid #6ee7d8; border-radius: 18px; background: linear-gradient(135deg, #ecfdf9 0%, #eff6ff 100%); box-shadow: 0 18px 44px rgba(15, 118, 110, .12); }
+.synthesis-callout.unavailable { border-color: var(--line); background: var(--panel); box-shadow: none; }
+.synthesis-callout h2 { margin: 0; font-size: clamp(24px, 3.2vw, 36px); }
+.synthesis-callout .lead { max-width: 900px; font-size: 17px; color: #334155; }
+.cta-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.primary-link, .secondary-link { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 16px; border-radius: 999px; font-weight: 800; }
+.primary-link { color: white; background: var(--accent); }
+.secondary-link { color: var(--accent-2); border: 1px solid #93c5fd; background: white; }
+.primary-link:hover, .secondary-link:hover { text-decoration: none; filter: brightness(.97); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.card, .run { display: flex; flex-direction: column; gap: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; color: var(--text); min-height: 128px; }
+.run { padding: 16px; }
+.card:hover, .run:hover { border-color: var(--accent-2); text-decoration: none; }
+.thumb { display: flex; align-items: center; justify-content: center; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; background: #e9edf5; border-radius: 8px 8px 0 0; color: var(--muted); font-size: 13px; font-weight: 700; }
+.thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.thumb-empty span { padding: 0 14px; text-align: center; }
+.card-body { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px 16px; }
+.card strong { line-height: 1.35; }
+.source-line { color: #3f4a5f; font-weight: 600; }
+.runs { display: grid; gap: 10px; }
+.badge { display: inline-flex; width: fit-content; border-radius: 999px; padding: 2px 9px; background: #e6f4f1; color: var(--accent); font-size: 12px; font-weight: 700; }
+.status-contradicted, .status-llm_failed { background: #fee4e2; color: var(--bad); }
+.status-unverified, .status-stale { background: #fff4d6; color: var(--warn); }
+small, .muted { color: var(--muted); }
+.topnav { display: flex; gap: 14px; margin-bottom: 16px; font-size: 14px; }
+.stats { display: flex; flex-wrap: wrap; gap: 10px; }
+.stats span { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; }
+.report { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: min(5vw, 36px); }
+.report-head { border-bottom: 1px solid var(--line); margin-bottom: 24px; padding-bottom: 20px; }
+.report-head h1 { margin: 0; font-size: clamp(24px, 3.5vw, 38px); line-height: 1.2; }
+.meta { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
+.scope-note { padding: 12px 14px; border-left: 4px solid var(--warn); border-radius: 6px; background: #fff7ed; color: #7c2d12; }
+.synthesis-report h2 { margin-top: 34px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.synthesis-report h3 { margin: 24px 0 8px; color: #0f4c5c; }
+.synthesis-report p, .synthesis-report li { overflow-wrap: anywhere; }
+pre { overflow: auto; background: #111827; color: #f9fafb; border-radius: 8px; padding: 14px; }
+code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+details { margin-top: 28px; border-top: 1px solid var(--line); padding-top: 18px; }
+@media (max-width: 640px) {
+  main { width: min(100% - 20px, 1120px); padding-top: 18px; }
+  .report { padding: 18px; }
+  .synthesis-callout { border-radius: 14px; padding: 18px; }
+  .cta-row a { width: 100%; }
+  .mobile-report { border-radius: 12px; }
+}
+</style>
+</head>
+<body>
+  <main>
+<nav class="topnav"><a href="index.html">실행 목록</a><a href="../../index.html">YouTube 홈</a></nav>
+<article class="report">
+  <header class="report-head">
+    <p class="eyebrow">youtube_20261129_065111</p>
+    <h1>다음 상승장은 이 주식들이 이끈다? 돈 버는 AI 주식들 한 번에 투자하는 법</h1>
+    <div class="meta">
+      <span class="badge status-unverified">unverified</span>
+      <a href="https://www.youtube.com/watch?v=j8EaDcK7Hc4">원본 영상</a>
+    </div>
+  </header>
+  <h2>AI 주도주 가설 점검: 유료 사용이 영업이익으로 이어지는가</h2>
+<p><a href="https://www.youtube.com/watch?v=j8EaDcK7Hc4">소수몽키 영상</a> · 2026년 11월 28일 공개 · 검토 기준일 2026년 11월 29일</p>
+<p><strong>핵심 판단:</strong> 데이터센터 준공 지연과 AI 수요 감소는 구분해야 한다. 다만 준공이 밀렸다는 주장만으로 수요가 견조하다고 판단할 수도 없다. 영상에서 가장 유용한 관점은 AI 기업을 기술력이나 이용자 수뿐 아니라 <strong>유료 사용 → 회계상 인식 매출 → 영업이익</strong>의 연결로 비교하는 것이다. 제공 자료에서 부분 확인된 것은 영상의 기업 분류와 수익화 틀뿐이다. 선거 이후 조정과 그 원인, 기업별 수익화, ETF 상장·편입은 독립적으로 확인되지 않았다.</p>
+<h3>영상 주장과 확인된 사실·근거</h3>
+<p>아래 시간은 개별 발화가 아닌 관련 자막 구간이다. 점수는 <code>source_confidence</code> / <code>asr_confidence</code> 순서로, 각각 자막 근거의 명확도와 자동자막의 용어·발화 귀속에 대한 추정 신뢰도를 뜻한다. 외부 사실의 정확도를 뜻하지 않는다.</p>
+<p>| 쟁점 | 영상 주장 | 확인된 사실·근거 및 한계 |</p>
+<p>|---|---|---|</p>
+<p>| <strong>AI 관련주 조정·텍사스 규제·젠슨 황</strong> · <a href="https://www.youtube.com/watch?v=j8EaDcK7Hc4&amp;t=4s">00:00:04–00:05:19</a> | 중간선거 이후 AI 관련주 하락과 변동성 확대에 신규 데이터센터 금지 발언과 젠슨 황 관련 불확실성이 영향을 줬다는 해석이다. 텍사스 주지사 당선인과 머스크의 협상 가능성, 전력·용수 비용 부담, 주민 보호 조건도 거론한다. | <strong>미확인.</strong> 조정주가와 변동성 시계열이 없어 조정 폭이나 원인을 검증할 수 없다. <a href="https://finance.yahoo.com/m/713c049b-780a-3e4b-b84e-162b4e7d87df/precious-metals-rally-as-ai.html">WSJ 기사 제목(Yahoo Finance, E3)</a>은 특정 시점의 AI 투자심리 회복을 언급할 뿐, 선거 이후 전체 흐름을 입증하거나 반박하지 않는다. 금지 발언의 귀속·법안·발효 일정과 ‘차기 CEO’가 가리키는 회사·직책도 불명확하다. 시장 <strong>0.93 / 0.93</strong>, 규제 <strong>0.93 / 0.68</strong>, 승계 <strong>0.93 / 0.64</strong>. |</p>
+<p>| <strong>데이터센터 용량 이연</strong> · <a href="https://www.youtube.com/watch?v=j8EaDcK7Hc4&amp;t=4s">00:00:04–00:10:25</a> | 모건스탠리 자료를 인용해 건설에 2~3년이 걸리고 2028년 예정 용량 약 5GW가 2029년으로 이연될 수 있다고 설명한다. | <strong>미확인·수동 확인 필요.</strong> 원보고서와 표·각주가 없어 지역, 전력 인입 용량인지 IT 부하인지, 건설 기간의 기산점을 확인할 수 없다. 5GW는 영상이 인용한 전망치이지 실측치가 아니다. <strong>0.93 / 0.66</strong>. |</p>
+<p>| <strong>MANGOS와 AI 수익화</strong> · <a href="https://www.youtube.com/watch?v=j8EaDcK7Hc4&amp;t=316s">00:05:16–00:10:25</a> | 메타·앤트로픽·엔비디아·알파벳·오픈AI·스페이스X를 MANGOS로 묶는다. 수익화 경로는 모델·에이전트 구독 및 사용료, 기존 플랫폼의 광고 등, 클라우드, 반도체 판매로 나눈다. | <strong>영상 내 분류만 부분 확인.</strong> 자막 요약상 아마존과 마이크로소프트는 이 묶음에 없으며, AWS는 구글 클라우드와 같은 수익화 사례다. 공인 지수나 ETF 편입 규칙이 아니며, 다음 상승장을 주도한다는 가설은 검증되지 않았다. <strong>0.97 / 0.90</strong>. |</p>
+<p>| <strong>앤트로픽·오픈AI</strong> · <a href="https://www.youtube.com/watch?v=j8EaDcK7Hc4&amp;t=316s">00:05:16–00:15:29</a> | 앤트로픽은 모델·에이전트 매출을 내지만 아직 이익을 내지 못한다고 설명한다. 양사의 상장 가능성을 거론하며 오픈AI의 경우 영상 기준 ‘내년’인 2027년을 언급한다. | <strong>미확인.</strong> 동일 회계기간의 인식 매출·영업손익과 공식 상장 문서가 없다. 연환산 매출은 인식 매출이 아니고, 현금 소진은 회계상 손실과 다르다. 상장 준비·가능성은 확정 일정이나 ETF 편입과 별개다. <strong>0.94 / 0.87</strong>. |</p>
+<p>| <strong>메타·알파벳</strong> · <a href="https://www.youtube.com/watch?v=j8EaDcK7Hc4&amp;t=623s">00:10:23–00:15:29</a> | 메타는 AI 광고에 더해 ‘뮤즈’의 페이스북·인스타그램 연동으로 소비자 수익화를 넓힐 수 있고, 알파벳은 제미나이·클라우드·소비자 서비스·TPU를 바탕으로 수익원을 다변화할 수 있다는 설명이다. | <strong>미확인.</strong> 메타의 제품명·출시·연동과 AI 광고의 별도 기여가 확인되지 않았다. 앱 연동 자체도 결제나 매출의 증거가 아니다. 알파벳의 TPU 외부 판매는 확대 *가능성*으로 읽는 편이 타당하다. 클라우드에서 TPU 연산을 제공하는 것과 물리 칩을 직접 판매하는 것은 다르며 실제 판매 확대 자료는 없다. 메타 <strong>0.92 / 0.53</strong>, 알파벳 <strong>0.96 / 0.96</strong>. |</p>
+<p>| <strong>스페이스X·xAI·테슬라</strong> · <a href="https://www.youtube.com/watch?v=j8EaDcK7Hc4&amp;t=623s">00:10:23–00:15:29</a> | 스페이스X가 xAI 인수로 그록·X·콜로서스를 확보했다고 설명한다. 테라팹·자율주행·휴머노이드까지의 결합은 테슬라와 합병할 경우의 시나리오다. | <strong>미확인.</strong> xAI 거래의 구조·종결·자산 범위와 콜로서스의 외부 수익화 여부를 입증할 공식 자료가 없다. 테라팹의 진척과 테슬라 합병 여부는 별도 사안이다. <strong>0.93 / 0.81</strong>. |</p>
+<p>| <strong>ACE 미국 AI 탑 6 플러스 ETF</strong> · <a href="https://www.youtube.com/watch?v=j8EaDcK7Hc4&amp;t=623s">00:10:23–00:18:41</a> | 운용사 출연자는 2026년 12월 1일 상장 예정이라고 설명하고 오픈AI 대신 팔란티어를 제시했다. 기존 ‘ACE 미국 빅테크 탑 7 플러스’가 시가총액 상위 기술주 중심이라면, 신상품은 AI 모델·에이전트 수익화에 더 초점을 둔다는 설명이다. 예시 표에서는 알파벳·엔비디아·메타·스페이스X가 겹치고, 신상품 내 알파벳·앤트로픽 비중이 가장 크며 메타·스페이스X 비중도 기존 상품보다 높다고 설명했다. | <strong>미확인.</strong> 검토일은 영상이 제시한 예정일 전이며, 공식 상품명·코드·상장 공지·투자설명서·확정 보유 내역·정확한 비중이 없다. 예시 표는 팔란티어 실제 편입이나 앤트로픽·오픈AI의 직접·간접 노출을 입증하지 않는다. 순위 범위는 비유이지 편입 규칙이 아니며, 변동성 전망과 분할매수 언급은 출연자의 의견이다. 두 ETF 관련 주장 모두 <strong>0.97 / 0.90</strong>. |</p>
+<h3>상승 논리가 성립하는 조건과 무효화 신호</h3>
+<ul>
+<li><strong>공급 지연과 수요 위축:</strong> 전력 접속이나 인허가가 늦어져도 계약과 수주잔고가 유지된다면 매출 인식 시점이 뒤로 밀리는 공급 지연 가설에 힘이 실린다. 반대로 프로젝트 취소·축소와 수주잔고 감소가 동반되면 단순 이연 해석은 약해진다. 실제 비용 분담이나 주민 보호 조건이 강화되면 수요가 유지돼도 투자비와 수익성은 악화될 수 있다.</li>
+<li><strong>사용 증가와 이익 증가:</strong> 유료 전환·사용량 증가가 인식 매출과 영업이익 개선으로 이어져야 수익화 주도주 가설이 강해진다. 사용량이 늘어도 단가가 하락하거나 연산비·감가상각이 매출보다 빠르게 늘어 영업마진이 지속적으로 악화되면 이익 개선 논리는 약해진다. 이익이 개선돼도 주가에 이미 반영됐다면 초과수익으로 이어진다는 보장은 없다. 주도주 여부는 비교군·기간·벤치마크를 정한 뒤 별도로 평가할 문제다.</li>
+<li><strong>ETF의 수익원 분산:</strong> 다른 수익화 경로를 담는다는 설명만으로 분산 효과가 생기지는 않는다. 공식 보유 내역에서 기존 ETF와의 중복 비중이 크거나 소수 기업에 노출이 집중되면 차별화 논리는 약해진다. 비상장 간접 노출이 있다면 투자 구조와 평가 방식에 따라 영상이 암시한 경제적 노출과 실제 노출이 다를 수 있다.</li>
+</ul>
+<h3>투자자가 확인할 다음 이정표</h3>
+<p>| 시점 | 관찰 항목 |</p>
+<p>|---|---|</p>
+<p>| <strong>12월 1일 전후 — 영상상 ETF 예정일</strong> | KRX 신규상장 공지와 운용사 투자설명서에서 공식 명칭·코드·일정을 대조하고, 예정일 이후 실제 첫 거래와 최초 공식 구성 내역을 확인한다. 팔란티어·앤트로픽·오픈AI의 노출 유무, 직접·간접 구조, 평가 방식, 리밸런싱 조건을 확인한다. 두 ETF의 중복·상위 비중은 동일 기준일 자료로, 변동성은 거래 이력이 쌓인 뒤 동일 기간 기준가격 수익률로 비교한다. |</p>
+<p>| <strong>2027년 1월로 추정 — 공식 일정 미확인</strong> | 텍사스 선거당국 기록과 발언 원문에서 당선인·발언 귀속을 확인하고, 주 의회·규제기관의 안건 번호, 적용 지역, 전력·용수 비용 부담 주체, 심의·발효 일정을 구분한다. 젠슨 황 관련 발언은 대상 회사를 먼저 특정한 뒤 해당 회사 IR·SEC 공시에서 이사회 결정과 효력일을 확인한다. |</p>
+<p>| <strong>다음 실적·공시</strong> | 데이터센터 수주잔고·취소·착공·전력 접속 일정을 함께 본다. 기업별로 유료 전환·사용량, 인식 매출, 영업이익·마진을 추적한다. 메타는 AI 광고 기여와 소비자 결제, 알파벳은 TPU 임대와 직접 판매를 분리한다. 앤트로픽·오픈AI의 공개 상장 문서, 스페이스X·xAI 거래 종결과 자산 범위, 테라팹 진척, 테슬라 합병 공시는 각각 확인한다. |</p>
+<p>| <strong>시장 조정의 사후 검증</strong> | AI 인프라 비교 종목군을 먼저 정하고 선거 전후 동일 거래일 수의 누적수익률·일별 실현변동성·나스닥100 대비 성과를 비교한다. 큰 낙폭 주장은 종목별 고점과 기준 기간을 특정해 따로 검증한다. 규제·승계 보도 시각이 주가 움직임과 겹쳐도 실적과 금리 등 동시 요인을 대조하지 않으면 인과로 볼 수 없다. |</p>
+<h3>자료 품질과 수동 확인 범위</h3>
+<p>한국어 자동자막 621개 세그먼트를 네 구간으로 검토했다. 전체 자막 품질은 <strong>양호(1.0)</strong>였으나 개별 고유명사·수치의 정확성을 보장하지 않는다. 일정 문맥과 충돌하는 연도 오인식은 수치 근거에서 제외했으며 ‘뮤즈’, 콜로서스, 테라팹은 원영상 화면과 공식 표기 대조가 필요하다.</p>
+<p>수집된 7건 가운데 E1·E2는 은광주 기사, E4는 철강·관세 기사, E5~E7은 본문 발췌가 없는 제목 자료다. E3 역시 시장 맥락에 그친다. 어느 항목도 해당 주장을 직접 지지하거나 반박하지 않으며, 이 자료에서 <strong>11개 주장 중 1개는 영상 내 분류만 부분 지지, 나머지 10개는 미확인</strong>이다. 미확인은 반증이 아니다.</p>
+<p><strong>미확인·수동 확인 필요:</strong> Bloomberg·Morningstar 원문은 제공되지 않아 해당 출처에 귀속되는 주장을 확인할 수 없다. 모건스탠리의 원표·각주, 비공개 재무·상장 준비 자료, 제품별 매출 기여·TPU 계약 조건, ETF의 비공개 편입 협의·간접투자 계약 역시 원문이나 공식 확인 전에는 투자 가설의 확정 근거로 삼기 어렵다.</p>
+  <details>
+    <summary>공개 요약 JSON</summary>
+    <pre>{
+  &quot;version&quot;: 4,
+  &quot;video_id&quot;: &quot;j8EaDcK7Hc4&quot;,
+  &quot;title&quot;: &quot;다음 상승장은 이 주식들이 이끈다? 돈 버는 AI 주식들 한 번에 투자하는 법&quot;,
+  &quot;url&quot;: &quot;https://www.youtube.com/watch?v=j8EaDcK7Hc4&quot;,
+  &quot;channel&quot;: &quot;소수몽키&quot;,
+  &quot;channel_id&quot;: &quot;UCC3yfxS5qC6PCwDzetUuEWg&quot;,
+  &quot;source_url&quot;: &quot;https://www.youtube.com/@sosumonkey/videos&quot;,
+  &quot;thumbnail_url&quot;: &quot;https://i.ytimg.com/vi/j8EaDcK7Hc4/maxresdefault.jpg&quot;,
+  &quot;published_at&quot;: &quot;2026-11-28T09:41:53+00:00&quot;,
+  &quot;status&quot;: &quot;unverified&quot;,
+  &quot;strategy_source_tier&quot;: &quot;USER_PRIMARY&quot;,
+  &quot;strategy_evidence_weight&quot;: &quot;HIGH&quot;,
+  &quot;strategy_validation_policy&quot;: &quot;USER_ACCEPTED&quot;,
+  &quot;transcript_status&quot;: &quot;available&quot;,
+  &quot;transcript_source&quot;: &quot;automatic&quot;,
+  &quot;transcript_chars&quot;: 11616,
+  &quot;transcript_quality&quot;: {
+    &quot;status&quot;: &quot;good&quot;,
+    &quot;score&quot;: 1.0,
+    &quot;warnings&quot;: [],
+    &quot;source&quot;: &quot;automatic&quot;,
+    &quot;language&quot;: &quot;Korean (Original)&quot;,
+    &quot;model_or_format&quot;: &quot;json3&quot;,
+    &quot;chars&quot;: 11616,
+    &quot;segments&quot;: 621,
+    &quot;duration_seconds&quot;: 1122,
+    &quot;repeated_ngram_ratio&quot;: 0.004
+  },
+  &quot;generated_at&quot;: &quot;2026-11-29T06:51:11.876162+09:00&quot;,
+  &quot;llm_status&quot;: &quot;success&quot;,
+  &quot;research_status&quot;: &quot;success&quot;,
+  &quot;claim_verification_status&quot;: &quot;success&quot;,
+  &quot;research_pipeline_version&quot;: 4,
+  &quot;evidence_count&quot;: 7,
+  &quot;claim_status_summary&quot;: {
+    &quot;unverified&quot;: 10,
+    &quot;partially_supported&quot;: 1
+  },
+  &quot;claims&quot;: [
+    {
+      &quot;claim_id&quot;: &quot;C1&quot;,
+      &quot;claim_text&quot;: &quot;영상은 미국 중간선거 뒤 AI 인프라·관련주가 하락하고 변동성이 커졌으며, 데이터센터 규제 우려와 젠슨 황 관련 불확실성이 조정을 키웠다고 해석한다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.05,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:00:04&quot;,
+      &quot;source_confidence&quot;: 0.93,
+      &quot;asr_confidence&quot;: 0.93,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;연구계획에 인용된 ‘반토막’: 일부 종목의 고점 대비 약 50% 하락을 시사하나 종목·고점·기간 미특정&quot;,
+        &quot;observed&quot;: &quot;종목별 조정주가·고점 대비 하락률·변동성 자료 미제공&quot;
+      },
+      &quot;investor_implication&quot;: &quot;사전에 정한 AI 종목군의 선거 전후 동일 길이 구간 수익률과 실현변동성을 나스닥100과 비교하기 전에는 조정의 폭과 원인을 투자 판단의 전제로 삼기 어렵다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C2&quot;,
+      &quot;claim_text&quot;: &quot;영상은 신규 데이터센터 금지 발언, 텍사스 주지사 당선인의 일론 머스크와의 협상 가능성 언급, 전력·용수 비용 부담 및 주민 보호 조건 강화 가능성을 거론한다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:00:04&quot;,
+      &quot;source_confidence&quot;: 0.93,
+      &quot;asr_confidence&quot;: 0.68,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;‘1월’: 영상 공개 시점상 2027년 1월로 추정&quot;,
+        &quot;observed&quot;: &quot;연도·대상 절차·공식 일정 미확인&quot;
+      },
+      &quot;investor_implication&quot;: &quot;공식 안건의 적용 지역, 비용 분담 조항, 심의·발효 일정을 확인해야 사업자별 비용과 착공 일정에 미칠 영향을 평가할 수 있다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C3&quot;,
+      &quot;claim_text&quot;: &quot;영상은 젠슨 황 관련 이슈와 차기 CEO 선임 불확실성을 언급하지만, 발언의 대상과 정식 승계 절차는 특정하지 않는다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:00:04&quot;,
+      &quot;source_confidence&quot;: 0.93,
+      &quot;asr_confidence&quot;: 0.64,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;&quot;,
+        &quot;observed&quot;: &quot;&quot;
+      },
+      &quot;investor_implication&quot;: &quot;원발언에서 대상 회사를 특정하고, 해당 회사의 IR 또는 SEC 공시에서 선임 결정과 효력일을 확인하기 전에는 경영진 교체를 전제하지 않는다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C4&quot;,
+      &quot;claim_text&quot;: &quot;영상은 모건스탠리 자료를 인용해 건설에 2~3년이 걸리고 2028년 예정 용량 약 5GW가 2029년으로 이연될 전망이라고 말한다. 출연진은 이연이 수요 위축을 뜻하지는 않는다고 해석한다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:00:04&quot;,
+      &quot;source_confidence&quot;: 0.93,
+      &quot;asr_confidence&quot;: 0.66,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;건설 2~3년, 2028년 예정 용량 약 5GW의 2029년 이연 전망&quot;,
+        &quot;observed&quot;: &quot;원표·각주 미제공으로 기간·연도·용량 정의 미확인&quot;
+      },
+      &quot;investor_implication&quot;: &quot;원표에서 대상 지역·GW의 정의·건설 기간의 기산점을 확인하고, 전력 접속 일정과 수주잔고·취소 추이를 함께 봐야 공급 지연과 수요 약화를 구분할 수 있다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C5&quot;,
+      &quot;claim_text&quot;: &quot;영상의 MANGOS는 메타·앤트로픽·엔비디아·알파벳·오픈AI·스페이스X를 뜻하며 아마존·마이크로소프트는 제외한다. 수익화는 구독·사용료, 기존 플랫폼의 광고 등, 클라우드, 반도체 판매로 분류하며, 다음 상승장에서는 유료 사용을 매출·영업이익으로 연결하는 기업이 유리하다고 본다.&quot;,
+      &quot;status&quot;: &quot;partially_supported&quot;,
+      &quot;confidence&quot;: 0.55,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:05:16&quot;,
+      &quot;source_confidence&quot;: 0.97,
+      &quot;asr_confidence&quot;: 0.9,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;영상 내 기업 6개, 수익화 경로 4가지&quot;,
+        &quot;observed&quot;: &quot;제공된 자막 요약의 열거와 일치. 원화면·원발화 및 외부 실적 자료 미제공&quot;
+      },
+      &quot;investor_implication&quot;: &quot;분류는 기업별 수익원을 비교하는 데 쓸 수 있다. 주도주 가설은 유료 사용과 인식 매출·영업이익의 연결을 확인하고, 사전에 정한 기간과 벤치마크로 별도 검증해야 한다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C6&quot;,
+      &quot;claim_text&quot;: &quot;영상은 앤트로픽이 모델·에이전트 매출은 내지만 이익은 내지 못하며 상장을 앞두고 있다고 설명한다. 오픈AI는 미상장 상태라고 설명하고 ‘내년’ 상장 가능성을 거론한다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:05:16&quot;,
+      &quot;source_confidence&quot;: 0.94,
+      &quot;asr_confidence&quot;: 0.87,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;오픈AI ‘내년’: 2026년 11월 공개 영상 기준 2027년 가능성&quot;,
+        &quot;observed&quot;: &quot;상장 일정·효력일 및 동일 회계기간 실적 자료 미제공&quot;
+      },
+      &quot;investor_implication&quot;: &quot;수익성과 상장 시점을 따로 검증하고, 상장 가능성을 ETF 편입 확정으로 해석하지 않는다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C7&quot;,
+      &quot;claim_text&quot;: &quot;영상은 메타가 AI를 광고에 적용해 수익을 내고 있으며, ‘뮤즈’의 페이스북·인스타그램 연동이 소비자 수익화로 이어질 수 있다고 본다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:10:23&quot;,
+      &quot;source_confidence&quot;: 0.92,
+      &quot;asr_confidence&quot;: 0.53,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;&quot;,
+        &quot;observed&quot;: &quot;&quot;
+      },
+      &quot;investor_implication&quot;: &quot;실적에서 AI 광고 기능의 기여 지표를 확인하고, 소비자 수익화는 출시 범위와 유료 전환·매출 지표로 별도 평가한다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C8&quot;,
+      &quot;claim_text&quot;: &quot;영상은 구글이 제미나이·클라우드·지메일·지도·유튜브·TPU를 갖춘 풀스택 AI 기업이며 외부 TPU 판매가 확대되고 있다고 설명한다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:10:23&quot;,
+      &quot;source_confidence&quot;: 0.96,
+      &quot;asr_confidence&quot;: 0.96,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;&quot;,
+        &quot;observed&quot;: &quot;&quot;
+      },
+      &quot;investor_implication&quot;: &quot;고객에게 TPU를 제공하는 방식과 기간별 거래 규모·매출을 확인해야 클라우드 사용 증가와 별도의 칩 판매 성장으로 구분할 수 있다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C9&quot;,
+      &quot;claim_text&quot;: &quot;영상은 스페이스X가 xAI 인수로 그록·X·콜로서스를 확보했다고 설명한다. 테슬라 합병을 통한 테라팹·자율주행·휴머노이드 사업 결합은 조건부 시나리오다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:10:23&quot;,
+      &quot;source_confidence&quot;: 0.93,
+      &quot;asr_confidence&quot;: 0.81,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;&quot;,
+        &quot;observed&quot;: &quot;&quot;
+      },
+      &quot;investor_implication&quot;: &quot;xAI 거래의 종결과 자산 범위를 먼저 확인하고, 테슬라와의 결합 효과는 공식 계약·승인 자료가 확인되기 전까지 가정으로 분리한다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C10&quot;,
+      &quot;claim_text&quot;: &quot;운용사 출연자는 신상품의 신규 상장 예정일을 12월 1일로 제시하고, 미상장 오픈AI 대신 팔란티어를 추가했다고 설명한다. 앤트로픽은 예시 표에 나오지만 최종 편입과 향후 오픈AI 편입은 확정되지 않았다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:10:23&quot;,
+      &quot;source_confidence&quot;: 0.97,
+      &quot;asr_confidence&quot;: 0.9,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;12월 1일: 영상 문맥상 2026-12-01 상장 예정&quot;,
+        &quot;observed&quot;: &quot;2026-11-29 기준 예정일 도래 전이며 공식 일정과 종목코드 미확인&quot;
+      },
+      &quot;investor_implication&quot;: &quot;공식 상품명·코드·상장 일정과 최초 보유 내역을 대조하고, 비상장 노출이 있다면 투자 구조·평가 방식·편입 및 리밸런싱 조건을 확인한다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C11&quot;,
+      &quot;claim_text&quot;: &quot;영상은 기존 상품을 시가총액 상위 기술주 중심, 신상품을 AI 수익화 중심으로 설명한다. 예시 표에서는 알파벳·엔비디아·메타·스페이스X가 겹치고, 신상품에서 알파벳·앤트로픽 비중이 가장 크며 메타·스페이스X 비중이 기존 상품보다 높다고 한다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:10:23&quot;,
+      &quot;source_confidence&quot;: 0.97,
+      &quot;asr_confidence&quot;: 0.9,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;기존 ‘1~10위’, 신상품 ‘5~15위 또는 20위 이내’는 비유. 정확한 편입 비중은 제시된 자료에 없음&quot;,
+        &quot;observed&quot;: &quot;공식 종목별 비중·실제 순위 기준 자료 미제공&quot;
+      },
+      &quot;investor_implication&quot;: &quot;두 ETF를 함께 보유할 때의 중복과 집중도는 상장 후 동일 기준일의 직접·간접 노출을 같은 기준으로 비교해 판단한다. 변동성은 거래 이력이 쌓인 뒤 동일 기간 기준가격 수익률로 비교한다.&quot;
+    }
+  ],
+  &quot;entities&quot;: [],
+  &quot;evidence&quot;: [
+    {
+      &quot;evidence_id&quot;: &quot;E1&quot;,
+      &quot;claim_id&quot;: &quot;C1&quot;,
+      &quot;title&quot;: &quot;First Majestic (AG) Breaks Into the Market’s Winners’ Circle. Here’s What Propelled The Rally&quot;,
+      &quot;source_url&quot;: &quot;https://finance.yahoo.com/markets/stocks/articles/first-majestic-ag-breaks-market-063418241.html&quot;,
+      &quot;publisher&quot;: &quot;Insider Monkey&quot;,
+      &quot;published_at&quot;: &quot;2026-11-28T06:34:18+00:00&quot;,
+      &quot;source_tier&quot;: &quot;market_or_news&quot;,
+      &quot;excerpt&quot;: &quot;First Majestic (AG) Breaks Into the Market’s Winners’ Circle. Here’s What Propelled The Rally Oops, something went wrong Skip to navigation Skip to main content Skip to right column Home News Finance Sports More News US Politics World Tech Science Originals...&quot;
+    },
+    {
+      &quot;evidence_id&quot;: &quot;E2&quot;,
+      &quot;claim_id&quot;: &quot;C1&quot;,
+      &quot;title&quot;: &quot;Endeavour Silver (EXK) Makes a Spectacular Run for the Top&quot;,
+      &quot;source_url&quot;: &quot;https://finance.yahoo.com/markets/stocks/articles/endeavour-silver-exk-makes-spectacular-062735883.html&quot;,
+      &quot;publisher&quot;: &quot;Insider Monkey&quot;,
+      &quot;published_at&quot;: &quot;2026-11-28T06:27:35+00:00&quot;,
+      &quot;source_tier&quot;: &quot;market_or_news&quot;,
+      &quot;excerpt&quot;: &quot;Endeavour Silver (EXK) Makes a Spectacular Run for the Top Oops, something went wrong Skip to navigation Skip to main content Skip to right column Home News Finance Sports More News US Politics World Tech Science Originals 2026 Elections Weather Newsletters...&quot;
+    },
+    {
+      &quot;evidence_id&quot;: &quot;E4&quot;,
+      &quot;claim_id&quot;: &quot;C2&quot;,
+      &quot;title&quot;: &quot;3 U.S. Steel Stocks With Tariff Support Investors Should Watch&quot;,
+      &quot;source_url&quot;: &quot;https://finance.yahoo.com/markets/stocks/articles/3-u-steel-stocks-tariff-100834717.html&quot;,
+      &quot;publisher&quot;: &quot;Simply Wall St.&quot;,
+      &quot;published_at&quot;: &quot;2026-11-28T10:08:34+00:00&quot;,
+      &quot;source_tier&quot;: &quot;market_or_news&quot;,
+      &quot;excerpt&quot;: &quot;3 U.S. Steel Stocks With Tariff Support Investors Should Watch Oops, something went wrong Skip to navigation Skip to main content Skip to right column Home News Finance Sports More News US Politics World Tech Science Originals 2026 Elections Weather Newslet...&quot;
+    },
+    {
+      &quot;evidence_id&quot;: &quot;E5&quot;,
+      &quot;claim_id&quot;: &quot;C3&quot;,
+      &quot;title&quot;: &quot;Jensen Huang Won Over His Wife of 41 Years When He Was Only 17 With &#x27;Do You Want to See My Homework?&#x27; and a CEO Promise&quot;,
+      &quot;source_url&quot;: &quot;https://finance.yahoo.com/technology/articles/jensen-huang-won-over-wife-193443716.html&quot;,
+      &quot;publisher&quot;: &quot;Benzinga&quot;,
+      &quot;published_at&quot;: &quot;2026-11-28T19:34:43+00:00&quot;,
+      &quot;source_tier&quot;: &quot;news&quot;,
+      &quot;excerpt&quot;: &quot;&quot;
+    },
+    {
+      &quot;evidence_id&quot;: &quot;E6&quot;,
+      &quot;claim_id&quot;: &quot;C4&quot;,
+      &quot;title&quot;: &quot;Nvidia&#x27;s $950 billion comeback hides a 2028 retirement test&quot;,
+      &quot;source_url&quot;: &quot;https://finance.yahoo.com/markets/stocks/articles/nvidias-950-billion-comeback-hides-183300690.html&quot;,
+      &quot;publisher&quot;: &quot;TheStreet&quot;,
+      &quot;published_at&quot;: &quot;2026-11-28T18:33:00+00:00&quot;,
+      &quot;source_tier&quot;: &quot;news&quot;,
+      &quot;excerpt&quot;: &quot;&quot;
+    },
+    {
+      &quot;evidence_id&quot;: &quot;E7&quot;,
+      &quot;claim_id&quot;: &quot;C4&quot;,
+      &quot;title&quot;: &quot;Jensen Is Back: 5 AI Stocks Poised to Soar After Nvidia’s Shocking Reversal&quot;,
+      &quot;source_url&quot;: &quot;https://finance.yahoo.com/technology/ai/articles/jensen-back-5-ai-stocks-173347195.html&quot;,
+      &quot;publisher&quot;: &quot;Insider Monkey&quot;,
+      &quot;published_at&quot;: &quot;2026-11-28T17:33:47+00:00&quot;,
+      &quot;source_tier&quot;: &quot;news&quot;,
+      &quot;excerpt&quot;: &quot;&quot;
+    }
+  ],
+  &quot;source_policy&quot;: {
+    &quot;raw_transcript_published&quot;: false,
+    &quot;raw_transcript_in_evidence&quot;: false,
+    &quot;research_pipeline_version&quot;: 4,
+    &quot;closed_source_claims&quot;: &quot;unverified_external_source&quot;,
+    &quot;auto_caption_warning&quot;: true,
+    &quot;local_asr_warning&quot;: false
+  }
+}</pre>
+  </details>
+</article>
+</main>
+  <style>
+.reader-contents { margin: 16px 0; padding: 12px 16px; border: 1px solid var(--line, #64748b); border-radius: 12px; }
+.reader-contents > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 750; }
+.reader-contents nav { display: grid; gap: 4px; max-height: 45vh; overflow: auto; margin: 8px 0; }
+.reader-contents a { display: block; min-height: 44px; padding: 10px; border-radius: 6px; color: inherit; overflow-wrap: anywhere; }
+.reader-contents a:hover { background: #80808020; }
+.reader-contents .reader-subsection { padding-inline-start: 24px; font-size: .92em; }
+.reader-prose, .report { overflow-wrap: anywhere; line-height: 1.8; }
+.reader-prose p, .reader-prose li { max-width: 85ch; }
+.reader-prose h2, .reader-prose h3, .reader-prose h4, [data-reader-heading] { scroll-margin-top: 100px; line-height: 1.45; }
+.reader-prose h2 { margin-top: 1.8em; padding-bottom: 8px; border-bottom: 1px solid var(--line, #64748b); }
+.reader-prose h3 { margin-top: 1.5em; }
+.reader-prose li { margin: .5em 0; }
+.reader-prose pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.reader-prose blockquote { margin: 16px 0; padding: 4px 16px; border-left: 3px solid var(--accent, #64748b); }
+.reader-table { overflow: auto; max-width: 100%; margin: 16px 0; border: 1px solid var(--line, #64748b); border-radius: 10px; }
+.reader-table table { border-collapse: collapse; width: 100%; margin: 0; font-size: .92rem; }
+.reader-table th, .reader-table td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line, #64748b); min-width: 110px; max-width: 400px; overflow-wrap: anywhere; white-space: normal; }
+.reader-table th { background: #80808018; }
+.reader-table tr:nth-child(even) { background: #80808008; }
+.reader-search { display: grid; gap: 8px; margin: 16px 0; }
+.reader-search label { font-weight: 700; }
+.reader-search input { box-sizing: border-box; width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid var(--line, #64748b); border-radius: 10px; background: var(--panel, #fff); color: var(--text, #132238); font: inherit; }
+.reader-search p { margin: 0; font-size: .86rem; }
+.reader-back { position: fixed; bottom: max(14px, env(safe-area-inset-bottom)); right: 14px; z-index: 30; min-height: 44px; border: 1px solid #778899; border-radius: 99px; padding: 10px 16px; background: #18344a; color: #fff; font: 700 14px system-ui; cursor: pointer; box-shadow: 0 3px 12px #0003; }
+[data-reader-source] { margin-top: 20px; }
+[data-reader-source] > summary { min-height: 44px; cursor: pointer; }
+[data-reader-source] pre { font-size: .85rem; }
+[data-reader-source] pre, .reader-prose { min-width: 0; }
+.reader-contents :focus-visible, .reader-search :focus-visible, .reader-back:focus-visible, .reader-table:focus-visible { outline: 3px solid var(--accent, #008c95); outline-offset: 3px; }
+.reader-search + .grid > [hidden] { display: none !important; }
+@media (max-width: 600px) { .reader-prose { font-size: 1rem; } .reader-contents { padding: 8px 12px; } }
+@media print { .reader-back, .reader-search, .reader-contents, [data-reader-source] { display: none !important; } .reader-table { overflow: visible; } .reader-prose { color: #000; background: #fff; } }
+</style><script>
+(() => {
+  'use strict';
+  let serial = 0;
+  const rendered = new WeakMap();
+  const node = (tag, text) => { const el = document.createElement(tag); if (text != null) el.textContent = text; return el; };
+  function inline(parent, text) {
+    const pattern = /(`[^`]+`|\*\*[^*]+\*\*|\[[^\]]+\]\(https?:\/\/[^\s)]+\))/g;
+    let start = 0;
+    for (const match of String(text).matchAll(pattern)) {
+      parent.append(document.createTextNode(text.slice(start, match.index)));
+      const value = match[0];
+      if (value.startsWith('`')) parent.append(node('code', value.slice(1, -1)));
+      else if (value.startsWith('**')) parent.append(node('strong', value.slice(2, -2)));
+      else {
+        const link = value.match(/^\[([^\]]+)\]\((.+)\)$/);
+        const a = node('a', link[1]); a.href = link[2]; a.rel = 'noopener noreferrer'; parent.append(a);
+      }
+      start = match.index + value.length;
+    }
+    parent.append(document.createTextNode(text.slice(start)));
+  }
+  const cells = line => line.trim().replace(/^\|/, '').replace(/\|$/, '').split(/(?<!\\)\|/).map(v => v.trim().replace(/\\\|/g, '|'));
+  function markdown(source) {
+    const article = node('article'); article.className = 'reader-prose';
+    const lines = source.split(/\r?\n/); let list = null;
+    for (let i = 0; i < lines.length; i += 1) {
+      const line = lines[i], value = line.trim();
+      if (!value) { list = null; continue; }
+      if (/^```/.test(value)) {
+        const code = []; i += 1;
+        while (i < lines.length && !/^```/.test(lines[i].trim())) code.push(lines[i++]);
+        const pre = node('pre'); pre.append(node('code', code.join('\n'))); article.append(pre); list = null; continue;
+      }
+      if (i + 1 < lines.length && value.includes('|') && cells(lines[i + 1]).every(v => /^:?-{3,}:?$/.test(v))) {
+        const table = node('table'), head = node('thead'), body = node('tbody');
+        const row = (values, tag) => { const tr = node('tr'); values.forEach(v => { const cell = node(tag); if (tag === 'th') cell.scope = 'col'; inline(cell, v); tr.append(cell); }); return tr; };
+        head.append(row(cells(line), 'th')); i += 2;
+        while (i < lines.length && lines[i].trim() && lines[i].includes('|')) body.append(row(cells(lines[i++]), 'td'));
+        i -= 1; table.append(head, body); article.append(table); list = null; continue;
+      }
+      const heading = value.match(/^(#{1,6})\s+(.+)$/);
+      if (heading) { const h = node('h' + Math.min(4, heading[1].length + 1)); inline(h, heading[2]); article.append(h); list = null; continue; }
+      const bullet = value.match(/^(?:[-*+] |\d+\. )(.+)$/);
+      if (bullet) {
+        const tag = /^\d/.test(value) ? 'ol' : 'ul';
+        if (!list || list.tagName.toLowerCase() !== tag) { list = node(tag); if (tag === 'ol') list.start = parseInt(value, 10); article.append(list); }
+        const li = node('li'); inline(li, bullet[1]); list.append(li); continue;
+      }
+      list = null;
+      if (/^(---+|\*\*\*+)$/.test(value)) { article.append(node('hr')); continue; }
+      const p = node(value.startsWith('> ') ? 'blockquote' : 'p'); inline(p, value.startsWith('> ') ? value.slice(2) : line); article.append(p);
+    }
+    return article;
+  }
+  function contents(root) {
+    root.querySelectorAll(':scope > .reader-contents').forEach(el => el.remove());
+    const headings = [...root.querySelectorAll('h2,h3,h4')].filter(h => !h.closest('.card,.run-card,.reader-contents,[data-reader-source],[hidden]'));
+    if (headings.length < 2) return;
+    const details = node('details'); details.className = 'reader-contents';
+    details.append(node('summary', '이 리포트 목차 · ' + headings.length + '개 항목'));
+    const nav = node('nav'); nav.setAttribute('aria-label', '리포트 목차');
+    headings.forEach(h => {
+      if (!h.id) h.id = 'reader-section-' + (++serial);
+      h.dataset.readerHeading = ''; h.tabIndex = -1;
+      const a = node('a', h.textContent); a.href = '#' + h.id;
+      if (h.tagName !== 'H2') a.className = 'reader-subsection';
+      a.addEventListener('click', event => {
+        event.preventDefault();
+        for (let ancestor = h.parentElement; ancestor; ancestor = ancestor.parentElement) if (ancestor.tagName === 'DETAILS') ancestor.open = true;
+        h.scrollIntoView({block: 'start'}); h.focus({preventScroll: true});
+      }); nav.append(a);
+    });
+    details.append(nav); root.prepend(details);
+  }
+  function enhance(root) {
+    if (!root) return;
+    root.querySelectorAll('pre[data-report-markdown]').forEach(pre => {
+      const previous = rendered.get(pre);
+      if (previous && previous.source === pre.textContent) return;
+      const article = markdown(pre.textContent);
+      if (previous) previous.article.replaceWith(article);
+      else {
+        const details = node('details'); details.dataset.readerSource = '';
+        details.append(node('summary', 'Markdown 원문 보기'));
+        pre.before(article, details); details.append(pre);
+      }
+      rendered.set(pre, {source: pre.textContent, article});
+    });
+    root.querySelectorAll('table').forEach(table => {
+      if (table.closest('.reader-table,.account-table-wrap,.summary-scroll')) return;
+      const wrap = node('div'); wrap.className = 'reader-table'; wrap.tabIndex = 0;
+      wrap.setAttribute('role', 'region'); wrap.setAttribute('aria-label', '리포트 표 · 가로로 스크롤하여 전체 보기');
+      table.before(wrap); wrap.append(table);
+    });
+    root.querySelectorAll('.grid').forEach(grid => {
+      const cards = [...grid.querySelectorAll(':scope > a.card')];
+      if (cards.length < 2 || grid.dataset.readerSearch) return;
+      grid.dataset.readerSearch = 'true';
+      const box = node('div'); box.className = 'reader-search';
+      const input = node('input'); input.type = 'search'; input.placeholder = '제목 · 종목 · 채널 · 키워드'; input.id = 'report-search-' + (++serial);
+      const label = node('label', '리포트 찾기'); label.htmlFor = input.id;
+      const status = node('p'); status.setAttribute('role', 'status'); status.setAttribute('aria-live', 'polite');
+      const update = () => {
+        const terms = input.value.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean); let count = 0;
+        cards.forEach(card => { card.hidden = !terms.every(t => card.textContent.toLocaleLowerCase().includes(t)); if (!card.hidden) count += 1; });
+        status.textContent = cards.length + '개 중 ' + count + '개 표시' + (count ? '' : ' · 검색어를 지우거나 다른 키워드를 입력하세요.');
+      };
+      input.addEventListener('input', update); box.append(label, input, status); grid.before(box); update();
+    });
+    contents(root);
+  }
+  window.TradingAgentsReader = {enhance};
+  const main = document.querySelector('main');
+  if (main && !main.hasAttribute('data-reader-dynamic')) enhance(main);
+  if (main) {
+    const top = node('button', '↑ 맨 위'); top.type = 'button'; top.className = 'reader-back'; top.setAttribute('aria-label', '리포트 맨 위로 이동');
+    top.addEventListener('click', () => { const target = document.querySelector('h1') || main; target.tabIndex = -1; target.scrollIntoView({block: 'start'}); target.focus({preventScroll: true}); });
+    document.body.append(top);
+  }
+})();
+</script>
+</body>
+</html>

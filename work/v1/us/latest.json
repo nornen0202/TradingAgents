@@ -1,13 +1,13 @@
 {
   "schema": "tradingagents.work-context/v1",
   "surface": "us",
-  "event_id": "us:9e7779ec8c116b37dc410d8078ad554b",
+  "event_id": "us:f179ff7c777ddf6161c92761ff44f938",
   "prompt_contract_version": "market-work-v13-us",
   "prompt_sha256": "a577e06278002eebd491db51786019336a00da570d5c47886bad031cf01cf7fe",
   "skill_sha256": "2fef99f1af403675549a13813e0fe5597a241a964affeada56e9f64e9f398fe9",
   "task_manifest_sha256": "6fbafadc2971d1a908c1bbc1fa29e2adaf0ca6be956768f2f9eb0abf0061428e",
   "workflow_contract_sha256": "c43e03e786420c6d542d346e0a06ae138ac11850adb820262e9f349ae6ce8b9a",
-  "source_sha256": "2f0a1fb2acee51d8c499ac883480b15e89dd9cb29d7f9369b33d37dcd02df34b",
+  "source_sha256": "f7d6012b269b896448ea39167d4cc1208a7d9f6c1f7aea7d5ea7eacc22b97a3f",
   "body": {
     "kind": "market",
     "market": "US",
@@ -1280,19 +1280,419 @@
       "youtube": {
         "source_health": "OK",
         "coverage": {
-          "total_unique_events": 1123,
-          "window_events": 98,
+          "total_unique_events": 1140,
+          "window_events": 84,
           "transmitted_events": 12,
           "truncated": true,
-          "oldest_occurred_at": "2026-11-26T08:00:39+00:00",
-          "newest_occurred_at": "2026-11-27T12:00:19+00:00",
+          "oldest_occurred_at": "2026-11-26T22:07:41+00:00",
+          "newest_occurred_at": "2026-11-28T11:00:29+00:00",
           "available_events_before_context_cap": 60,
           "context_event_cap": 12,
-          "omitted_events": 86,
+          "omitted_events": 72,
           "omitted_due_to_context_cap": 48,
-          "omitted_before_context_selection": 38
+          "omitted_before_context_selection": 24
         },
         "events": [
+          {
+            "event_key": "Ra-qF3LVTyo",
+            "content_sha256": "957a03c3f3a68e8ff3dc45209a6539daf5b3b240fe6ac6e67a95793c2b78ecfd",
+            "occurred_at": "2026-11-28T10:00:31+00:00",
+            "relevance": {
+              "tickers": [
+                "NKE",
+                "CRWV",
+                "NBIS",
+                "IREN",
+                "PLTR",
+                "NVDA",
+                "HD"
+              ],
+              "markets": [
+                "US"
+              ],
+              "themes": [],
+              "match_basis": "verified_entities",
+              "matched_tickers": [
+                "HD",
+                "IREN",
+                "NVDA"
+              ],
+              "market_match": true,
+              "score": 320
+            },
+            "summary": {
+              "video_id": "Ra-qF3LVTyo",
+              "title": "피터 틸 85만주 폭풍 매수, 미국증시 저점 신호일까?",
+              "channel": "수페TV",
+              "source_url": "https://www.youtube.com/watch?v=Ra-qF3LVTyo",
+              "claim_status_summary": {
+                "unverified": 9,
+                "asr_uncertain": 2,
+                "partially_supported": 1
+              },
+              "claims": [
+                {
+                  "claim_id": "C1",
+                  "claim_text": "피터 틸이 2026년 8월 19일 팔란티어 400만 주 매수 계획을 세우고, 11월 20일 140달러 초반에 85만 주를 매수해 11월 24일 공개했다는 주장. 잔여 315만 주는 2027년 12월 16일까지 매수할 수 있고, 전량 매수 시 틸의 지분이 5.8% 증가한다고 했다. AI 성장에 대한 확신과 증시 저점 신호는 영상의 해석이다.",
+                  "status": "unverified",
+                  "confidence": 0.06,
+                  "supporting_evidence_ids": [],
+                  "manual_check_required": true,
+                  "investor_implication": "거래 및 계획을 공시로 확인하기 전에는 85만 주를 매수 근거로 삼지 말고, 확인 후에도 매입가를 주가 하한이나 시장 저점으로 해석하지 않는다."
+                },
+                {
+                  "claim_id": "C2",
+                  "claim_text": "피터 틸 관련 운용 주체가 3분기 13F에서 자막상 ‘SOX’로 들리는 반도체 ETF를 대량 매수한 것으로 나타났다는 주장.",
+                  "status": "asr_uncertain",
+                  "confidence": 0.04,
+                  "supporting_evidence_ids": [],
+                  "manual_check_required": true,
+                  "investor_implication": "운용 주체와 CUSIP이 확인되기 전에는 틸의 반도체 매수로 인용하거나 한국 투자자의 SOXL 순매수 주장과 연결하지 않는다."
+                },
+                {
+                  "claim_id": "C3",
+                  "claim_text": "팔란티어의 2026년 3분기 전체 매출이 96%, 미국 민간 매출이 148% 증가했고 신규 계약 금액 관련 수치가 6%라는 주장. 영상은 엔비디아 공급망, ERP 클라우드 이전, 건설 위험·계약 분석 사례를 AI 행사에서 소개했다고 했다.",
+                  "status": "unverified",
+                  "confidence": 0.06,
+                  "supporting_evidence_ids": [],
+                  "manual_check_required": true,
+                  "investor_implication": "공식 실적에서 부문별 매출 비중과 계약 지표를 확인하고, 고객 사례는 시범 운영과 실제 도입을 구분한다."
+                },
+                {
+                  "claim_id": "C4",
+                  "claim_text": "영상은 다우·S&P 500·나스닥100과 장기채의 주간 상승, 소재·로봇·사이버보안 강세와 반도체 약세, 유가·환율·11월 잠정 성과를 제시했다. PLTR은 주간 12% 상승하며 150달러를 회복해 170달러와 20일선 위에 있고, HD는 주간 5.5% 상승해 금요일 362달러로 360달러 저항을 시험했다고 했다. 메타 영국 출시와 테슬라 자율주행 기대는 주가 움직임의 설명으로 제시됐다.",
+                  "status": "partially_supported",
+                  "confidence": 0.4,
+                  "supporting_evidence_ids": [],
+                  "manual_check_required": true,
+                  "investor_implication": "조회 가격만 참고하고, 주간 수익률과 지지·저항은 동일 거래일의 일별 가격으로 재계산한 뒤 반등 판단에 사용한다."
+                }
+              ],
+              "entities": [
+                {
+                  "ticker": "NKE",
+                  "name": "나이키",
+                  "status": "unverified",
+                  "verification_notes": [
+                    "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
+                  ]
+                },
+                {
+                  "ticker": "CRWV",
+                  "name": "코어위브",
+                  "status": "unverified",
+                  "verification_notes": [
+                    "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
+                  ]
+                },
+                {
+                  "ticker": "NBIS",
+                  "name": "네비우스",
+                  "status": "unverified",
+                  "verification_notes": [
+                    "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
+                  ]
+                },
+                {
+                  "ticker": "IREN",
+                  "name": "아이렌",
+                  "status": "unverified",
+                  "verification_notes": [
+                    "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
+                  ]
+                },
+                {
+                  "ticker": "PLTR",
+                  "name": "팔란티어",
+                  "status": "unverified",
+                  "verification_notes": [
+                    "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
+                  ]
+                },
+                {
+                  "ticker": "NVDA",
+                  "name": "엔비디아·반도체 공급망",
+                  "status": "unverified",
+                  "verification_notes": [
+                    "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
+                  ]
+                },
+                {
+                  "ticker": "HD",
+                  "name": "홈디포",
+                  "status": "unverified",
+                  "verification_notes": [
+                    "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "event_key": "jkJpH9adFHw",
+            "content_sha256": "78354623c72e4295163336e8050521ce51b75036bea10b761b790a230b749765",
+            "occurred_at": "2026-11-28T03:00:19+00:00",
+            "relevance": {
+              "tickers": [
+                "NVDA",
+                "TSM",
+                "^KS11",
+                "MU",
+                "000660",
+                "005930"
+              ],
+              "markets": [
+                "US",
+                "KR"
+              ],
+              "themes": [],
+              "match_basis": "verified_entities",
+              "matched_tickers": [
+                "NVDA",
+                "TSM"
+              ],
+              "market_match": true,
+              "score": 220
+            },
+            "summary": {
+              "video_id": "jkJpH9adFHw",
+              "title": "2026년 마지막, 12월 주가 어떻게 흘러갈까?!",
+              "channel": "경제사냥꾼",
+              "source_url": "https://www.youtube.com/watch?v=jkJpH9adFHw",
+              "claim_status_summary": {
+                "contradicted": 1,
+                "unverified": 11
+              },
+              "claims": [
+                {
+                  "claim_id": "C1",
+                  "claim_text": "나스닥은 11월 5일 5% 넘게 하락하고 21일 비슷하게 밀린 뒤 23일 6% 넘게 반등했다. VIX 종가는 10월 30일 19, 11월 21일 약 36으로 최근 1년 최고, 25일 약 28이었다. 필라델피아 반도체지수는 25일까지 월간 약 18%, 6월 고점 대비 40% 넘게 하락했고, 연초 대비 S&P 500·나스닥·반도체지수는 각각 약 5%·1% 초과·약 24% 상승했다는 주장이다.",
+                  "status": "contradicted",
+                  "confidence": 0.99,
+                  "supporting_evidence_ids": [],
+                  "manual_check_required": true,
+                  "investor_implication": "11월 변동성과 연초 대비 성과를 판단하기 전에 지수별 동일 거래일 종가로 다시 계산해야 한다."
+                },
+                {
+                  "claim_id": "C2",
+                  "claim_text": "10월 PCE와 근원 PCE가 전년 대비 3.8%와 3.3%였고 근원 수치는 2023년 11월 이후 최고였다. 3분기 GDP와 장비투자는 연율 4.3%와 21.8%였고 GDP 예상치는 3.6%였다. 10월 비농업 고용은 16만 5천 명 증가했고 실업률은 4.1%였다. PCE·GDP는 11월 25일, 11월 고용·CPI는 미국 시간 12월 4일·10일 발표로 제시됐다.",
+                  "status": "unverified",
+                  "confidence": 0.99,
+                  "supporting_evidence_ids": [],
+                  "manual_check_required": true,
+                  "investor_implication": "성장과 물가가 금리 인상 논리를 뒷받침한다는 판단은 공식 발표치와 당시 예상치를 분리해 대조한 뒤 내려야 한다."
+                },
+                {
+                  "claim_id": "C3",
+                  "claim_text": "연준 목표금리는 3.75~4.00%이고 12월 25bp 인상 시 4.00~4.25%다. 11월 25일 한때 2027년 1월까지 누적 50bp 인상 확률은 59.6%였고, 9월 점도표의 2027년 말 중앙값은 4.1%였다. 영상은 새 중앙값이 4.25%를 넘으면 추가 긴축 신호로 본다. 12월 8~9일 회의의 결과와 기자회견은 한국 시간 10일 04:00과 04:30이며, 워시 의장의 5월 22일 취임 이후 다섯 번째 정례회의라고 한다.",
+                  "status": "unverified",
+                  "confidence": 0.99,
+                  "supporting_evidence_ids": [],
+                  "manual_check_required": true,
+                  "investor_implication": "12월 인상 선반영 여부와 이후 추가 긴축 기대는 별개로 판단해야 한다. 회의 전후 동일 만기의 시장 확률과 연준 발표를 대조할 필요가 있다."
+                },
+                {
+                  "claim_id": "C4",
+                  "claim_text": "젠슨 황이 11월 12일 사임했다가 23일 이사회 만장일치로 복귀했고 AP가 트럼프 개입을 보도했다. 알자지라의 11월 13일 보도는 엔비디아 시총이 2025년 7월 이후 처음 4조 달러를 밑돌았다고 전했다. 하원 중국특위는 11월 17일 자발적 출석을 알렸고, 12월 1일 황과 2일 법무 총괄의 비공개 면담, 3일 상원 은행위 공개 청문회, 10일 러트닉 증언 요청이 제시됐다. 영상은 메가스피드 관련 조사와 수출통제가 판매 국가·고객 범위에 영향을 줄 수...",
+                  "status": "unverified",
+                  "confidence": 0.98,
+                  "supporting_evidence_ids": [],
+                  "manual_check_required": true,
+                  "investor_implication": "CEO 변동과 수출 제한을 확정 사건으로 해석하지 말고, 공시에서 경영진 변동을, 의회 일정과 BIS 규정에서 출석 및 실제 판매 제한을 각각 확인해야 한다."
+                }
+              ],
+              "entities": [
+                {
+                  "ticker": "NVDA",
+                  "name": "엔비디아",
+                  "status": "unverified",
+                  "verification_notes": [
+                    "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
+                  ]
+                },
+                {
+                  "ticker": "TSM",
+                  "name": "TSMC",
+                  "status": "unverified",
+                  "verification_notes": [
+                    "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
+                  ]
+                },
+                {
+                  "ticker": "^KS11",
+                  "name": "코스피·코스닥 및 외국인 수급",
+                  "status": "unverified",
+                  "verification_notes": [
+                    "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
+                  ]
+                },
+                {
+                  "ticker": "MU",
+                  "name": "마이크론",
+                  "status": "unverified",
+                  "verification_notes": [
+                    "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
+                  ]
+                },
+                {
+                  "ticker": "000660",
+                  "name": "SK하이닉스",
+                  "status": "unverified",
+                  "verification_notes": [
+                    "시장 데이터 조회 실패: no_usable_market_fields"
+                  ]
+                },
+                {
+                  "ticker": "005930",
+                  "name": "삼성전자",
+                  "status": "unverified",
+                  "verification_notes": [
+                    "시장 데이터 조회 실패: no_usable_market_fields"
+                  ]
+                },
+                {
+                  "ticker": "^KS11",
+                  "name": "한국 증시 12월 반등 조건",
+                  "status": "unverified",
+                  "verification_notes": [
+                    "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "event_key": "2MTI_Kf0tTI",
+            "content_sha256": "07987d8e6c6ac32c93d27d9bab6566c97120cc6c0bbe3940ba103065734d0a1e",
+            "occurred_at": "2026-11-28T03:00:32+00:00",
+            "relevance": {
+              "tickers": [
+                "AMZN",
+                "NVDA",
+                "MRVL",
+                "CRDO",
+                "CRM",
+                "SNOW",
+                "TSLA"
+              ],
+              "markets": [
+                "US"
+              ],
+              "themes": [],
+              "match_basis": "verified_entities",
+              "matched_tickers": [
+                "AMZN",
+                "NVDA"
+              ],
+              "market_match": true,
+              "score": 220
+            },
+            "summary": {
+              "video_id": "2MTI_Kf0tTI",
+              "title": "미국 투자자들이 꼭 알아야 하는 다음주 '미국 투자 포인트' (11.30~12.04)",
+              "channel": "경제사냥꾼",
+              "source_url": "https://www.youtube.com/watch?v=2MTI_Kf0tTI",
+              "claim_status_summary": {
+                "unverified": 10
+              },
+              "claims": [
+                {
+                  "claim_id": "C1",
+                  "claim_text": "영상은 11월 30일을 사이버 먼데이로 제시하고, 아마존 판매 흐름을 미국 소비 강도의 단서로 본다.",
+                  "status": "unverified",
+                  "confidence": 0.0,
+                  "supporting_evidence_ids": [],
+                  "manual_check_required": true,
+                  "investor_implication": "아마존 판매와 미국 전체 온라인 지출을 별도로 비교하고, 한 플랫폼의 명목 판매만으로 미국 전체 실질 소비를 판단하지 않는다."
+                },
+                {
+                  "claim_id": "C2",
+                  "claim_text": "영상은 직전 주말 산유국 회의를 언급하며, 유가가 오르면 미국 물가와 금리 인상 부담이 커질 수 있다고 본다.",
+                  "status": "unverified",
+                  "confidence": 0.0,
+                  "supporting_evidence_ids": [],
+                  "manual_check_required": true,
+                  "investor_implication": "주최 측의 생산 결정과 동일 계약월의 WTI·브렌트 결제값을 확인하되, 유가 변동만으로 회의의 영향이나 연준의 대응을 단정하지 않는다."
+                },
+                {
+                  "claim_id": "C3",
+                  "claim_text": "영상은 AWS 신기술 공개와 아마존 AI 칩 발표 일정을 제시하며, 자체 칩과 데이터센터 투자 계획을 관전 포인트로 삼는다.",
+                  "status": "unverified",
+                  "confidence": 0.0,
+                  "supporting_evidence_ids": [],
+                  "manual_check_required": true,
+                  "investor_implication": "공식 세션을 확인하고, 칩의 출시 일정과 데이터센터 투자액이 새로 공개됐는지 기존 계획을 재언급한 것인지 구분한다."
+                },
+                {
+                  "claim_id": "C4",
+                  "claim_text": "영상은 NVIDIA 투자자 설명회, 젠슨 황과 법무 책임자의 별도 하원 비공개 면담, AI 칩 대중국 유입 의혹을 다룰 상원 공개 청문회를 제시한다. 새 제한 논의는 반도체주에 부담이 될 수 있다고 본다.",
+                  "status": "unverified",
+                  "confidence": 0.0,
+                  "supporting_evidence_ids": [],
+                  "manual_check_required": true,
+                  "investor_implication": "공개 청문회의 의혹과 정책 논의를 규정 개정·발효와 구분한다. 비공개 면담 내용이나 주문 변화는 공개 확인 없이는 투자 근거로 쓰지 않는다."
+                }
+              ],
+              "entities": [
+                {
+                  "ticker": "AMZN",
+                  "name": "아마존",
+                  "status": "unverified",
+                  "verification_notes": [
+                    "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
+                  ]
+                },
+                {
+                  "ticker": "NVDA",
+                  "name": "엔비디아",
+                  "status": "unverified",
+                  "verification_notes": [
+                    "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
+                  ]
+                },
+                {
+                  "ticker": "MRVL",
+                  "name": "마벨",
+                  "status": "unverified",
+                  "verification_notes": [
+                    "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
+                  ]
+                },
+                {
+                  "ticker": "CRDO",
+                  "name": "크레도",
+                  "status": "unverified",
+                  "verification_notes": [
+                    "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
+                  ]
+                },
+                {
+                  "ticker": "CRM",
+                  "name": "세일즈포스",
+                  "status": "unverified",
+                  "verification_notes": [
+                    "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
+                  ]
+                },
+                {
+                  "ticker": "SNOW",
+                  "name": "스노우플레이크",
+                  "status": "unverified",
+                  "verification_notes": [
+                    "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
+                  ]
+                },
+                {
+                  "ticker": "TSLA",
+                  "name": "테슬라",
+                  "status": "unverified",
+                  "verification_notes": [
+                    "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
+                  ]
+                }
+              ]
+            }
+          },
           {
             "event_key": "9KEKhFUKnAM",
             "content_sha256": "780b2cbb8a6c3e38949881b7772a26459e126d73d9842ed2e688ccecc0a9fbfa",
@@ -1401,133 +1801,9 @@
             }
           },
           {
-            "event_key": "QmtcQdKeDe4",
-            "content_sha256": "02474319f68c9a908cc091d4554da87855f1bef6e90f2cd12450c13ac7a9b184",
-            "occurred_at": "2026-11-26T08:00:39+00:00",
-            "relevance": {
-              "tickers": [
-                "NVDA",
-                "ADBE",
-                "PYPL",
-                "005930",
-                "000660",
-                "AVGO"
-              ],
-              "markets": [
-                "US",
-                "KR"
-              ],
-              "themes": [],
-              "match_basis": "verified_entities",
-              "matched_tickers": [
-                "AVGO",
-                "NVDA"
-              ],
-              "market_match": true,
-              "score": 220
-            },
-            "summary": {
-              "video_id": "QmtcQdKeDe4",
-              "title": "고점 정확히 맞췄던 '마이클 버리'가 '상승 베팅'한 진짜 이유",
-              "channel": "경제사냥꾼",
-              "source_url": "https://www.youtube.com/watch?v=QmtcQdKeDe4",
-              "claim_status_summary": {
-                "unverified": 12
-              },
-              "claims": [
-                {
-                  "claim_id": "C1",
-                  "claim_text": "버리가 미국 시간 11월 10일 나스닥100 하락 연계 상품의 보유 규모를 두 배로 늘렸다.",
-                  "status": "unverified",
-                  "confidence": 0.0,
-                  "supporting_evidence_ids": [],
-                  "manual_check_required": true,
-                  "investor_implication": "상품과 규모 단위가 확인되기 전에는 ‘두 배’를 위험 노출이 두 배가 됐다는 뜻으로 해석할 수 없다."
-                },
-                {
-                  "claim_id": "C2",
-                  "claim_text": "나스닥100은 10월 고점에서 ‘지난 20일’까지 20% 가까이 하락했다.",
-                  "status": "unverified",
-                  "confidence": 0.0,
-                  "supporting_evidence_ids": [],
-                  "manual_check_required": true,
-                  "investor_implication": "공식 나스닥100 시세로 재계산하기 전에는 약 20% 하락을 시장 판단의 전제로 삼기 어렵다."
-                },
-                {
-                  "claim_id": "C3",
-                  "claim_text": "버리가 25일 공개한 자료에서 나스닥100 하락 연계 상품을 전량 매도했다고 밝혔다.",
-                  "status": "unverified",
-                  "confidence": 0.0,
-                  "supporting_evidence_ids": [],
-                  "manual_check_required": true,
-                  "investor_implication": "전량 매도가 확인되지 않았으므로 버리가 나스닥100 하락 노출을 모두 없앴다고 단정할 수 없다."
-                },
-                {
-                  "claim_id": "C4",
-                  "claim_text": "미국 증시 공포지수가 열흘도 안 돼 두 배 넘게 올랐고, 버리도 하락 베팅 상품이 비싸졌다고 말했다.",
-                  "status": "unverified",
-                  "confidence": 0.0,
-                  "supporting_evidence_ids": [],
-                  "manual_check_required": true,
-                  "investor_implication": "지수 상승률과 실제 헤지 비용은 별도로 확인해야 한다. 둘을 동일시하면 비용 변화를 과장할 수 있다."
-                }
-              ],
-              "entities": [
-                {
-                  "ticker": "NVDA",
-                  "name": "엔비디아",
-                  "status": "unverified",
-                  "verification_notes": [
-                    "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
-                  ]
-                },
-                {
-                  "ticker": "ADBE",
-                  "name": "어도비",
-                  "status": "unverified",
-                  "verification_notes": [
-                    "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
-                  ]
-                },
-                {
-                  "ticker": "PYPL",
-                  "name": "페이팔",
-                  "status": "unverified",
-                  "verification_notes": [
-                    "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
-                  ]
-                },
-                {
-                  "ticker": "005930",
-                  "name": "삼성전자",
-                  "status": "unverified",
-                  "verification_notes": [
-                    "시장 데이터 조회 실패: no_usable_market_fields"
-                  ]
-                },
-                {
-                  "ticker": "000660",
-                  "name": "SK하이닉스",
-                  "status": "unverified",
-                  "verification_notes": [
-                    "시장 데이터 조회 실패: no_usable_market_fields"
-                  ]
-                },
-                {
-                  "ticker": "AVGO",
-                  "name": "브로드컴",
-                  "status": "unverified",
-                  "verification_notes": [
-                    "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
-                  ]
-                }
-              ]
-            }
-          },
-          {
-            "event_key": "IKlg03x1dMw",
-            "content_sha256": "67cea4d070afc80aa5f257ab0ef9628988bf50f5cd95131ba7b2ca0f61759fc1",
-            "occurred_at": "2026-11-27T12:00:19+00:00",
+            "event_key": "C6Sb4H7Yw_8",
+            "content_sha256": "60cada7d56f22bb1c57f3d5b02ca617af45075fce6ad711cd03ecfb53fa01e90",
+            "occurred_at": "2026-11-28T11:00:29+00:00",
             "relevance": {
               "tickers": [
                 "^KS11"
@@ -1542,87 +1818,10 @@
               "score": 20
             },
             "summary": {
-              "video_id": "IKlg03x1dMw",
-              "title": "\"오늘 급등, 절대 따라가지 마세요\" 숏커버링 대응법부터 삼성전자·AI 거품론까지 완벽 정리ㅣ명민준, 박가영, 차영주 [주린이 구조대]",
-              "channel": "삼프로TV 3PROTV",
-              "source_url": "https://www.youtube.com/watch?v=IKlg03x1dMw",
-              "claim_status_summary": {
-                "unverified": 7,
-                "asr_uncertain": 4,
-                "partially_supported": 1
-              },
-              "claims": [
-                {
-                  "claim_id": "C1",
-                  "claim_text": "코스닥이 코스피보다 더 오르고 방산·2차전지 소재·제약바이오 일부가 뚜렷한 새 호재 없이 급등했다. 방송은 코스닥의 높은 공매도 비중과 화요일 매수·수요일 매도 사이드카를 근거로 숏커버링 가능성을 제기했다.",
-                  "status": "unverified",
-                  "confidence": 0.1,
-                  "supporting_evidence_ids": [],
-                  "manual_check_required": true,
-                  "investor_implication": "숏커버링을 확정 원인으로 보지 말고, 반등 이후에도 거래량과 순매수세가 이어지는지 확인한다."
-                },
-                {
-                  "claim_id": "C2",
-                  "claim_text": "방송은 미국 시장이 휴장했다고 언급했다. 자동자막은 국내 화요일 반등 배경으로 엔비디아가 31% 급등했다고 적었으나 수치와 거래일은 불명확하다.",
-                  "status": "asr_uncertain",
-                  "confidence": 0.1,
-                  "supporting_evidence_ids": [],
-                  "manual_check_required": true,
-                  "investor_implication": "31%를 실제 수익률이나 국내 반등 원인으로 인용하지 않는다."
-                },
-                {
-                  "claim_id": "C3",
-                  "claim_text": "방송은 증안펀드로 추정되는 정책의 규모로 10조·100조 원을 거론하고, 실제 매수보다 공매도 측을 압박하는 구두 개입에 가깝다고 해석했다.",
-                  "status": "unverified",
-                  "confidence": 0.1,
-                  "supporting_evidence_ids": [],
-                  "manual_check_required": true,
-                  "investor_implication": "거론된 규모를 실제 시장에 유입된 매수자금으로 계산하지 않는다."
-                },
-                {
-                  "claim_id": "C4",
-                  "claim_text": "출연자는 저점 상승을 바닥 형성의 단서로 보고 5,000선 바닥과 6,000선 반등을 전망했다. 4,000·3,000선은 다른 견해, 숏커버링 2~3일은 출연자 견해, 10%·20%·30%는 설명용 예시다.",
-                  "status": "unverified",
-                  "confidence": 0.2,
-                  "supporting_evidence_ids": [],
-                  "manual_check_required": true,
-                  "investor_implication": "5,000선을 보장된 지지선으로, 2~3일을 매매 규칙으로 사용하지 않는다."
-                }
-              ],
-              "entities": [
-                {
-                  "ticker": "^KS11",
-                  "name": "국내 증시·코스피·코스닥",
-                  "status": "unverified",
-                  "verification_notes": [
-                    "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
-                  ]
-                }
-              ]
-            }
-          },
-          {
-            "event_key": "tx-pbWaIoTc",
-            "content_sha256": "872f1dcc867103b3307eb1746b1eafa3adb9bb0c70989b6a5d6b2c2be4d40430",
-            "occurred_at": "2026-11-27T11:00:22+00:00",
-            "relevance": {
-              "tickers": [
-                "^KS11"
-              ],
-              "markets": [
-                "US"
-              ],
-              "themes": [],
-              "match_basis": "verified_entities",
-              "matched_tickers": [],
-              "market_match": true,
-              "score": 20
-            },
-            "summary": {
-              "video_id": "tx-pbWaIoTc",
-              "title": "순환매 장세에도 삼성전자·SK하이닉스를 급하게 팔고 갈아탈 필요 없는 이유ㅣ명민준, 박가영, 황유현 [주린이 구조대]",
-              "channel": "삼프로TV 3PROTV",
-              "source_url": "https://www.youtube.com/watch?v=tx-pbWaIoTc",
+              "video_id": "C6Sb4H7Yw_8",
+              "title": "[#찐시황] “외국인 선물 8조 5천억, 코스피 대반전 준비?” 삼성전자·SK하이닉스 극단적 저평가! / 코스닥 8% 폭등… 이번에는 진짜 바닥일까? | 이주연 대표",
+              "channel": "815Money talk",
+              "source_url": "https://www.youtube.com/watch?v=C6Sb4H7Yw_8",
               "claim_status_summary": {
                 "unverified": 9,
                 "asr_uncertain": 1
@@ -1630,45 +1829,45 @@
               "claims": [
                 {
                   "claim_id": "C1",
-                  "claim_text": "방송은 한국 증시 4.3, 코스닥 8.1%, 닛케이 +2%, 상하이 3.7, 대만 0.4를 비교했다. 코스닥은 거래량을 동반해 20일선을 넘고 코스피는 넘지 못했으며, 개인 약 2조원 순매도·외국인과 기관 1조원 초과 매수·프로그램 약 1조3천억원 매수를 언급했다.",
+                  "claim_text": "금요일을 제외한 외국인 선물 누적 순매수가 8조 5,000억 원으로 평소 범위를 벗어났으며, 금요일 현물 순매수와 야간선물 반등이 바닥 탐색의 신호일 수 있다는 주장이다.",
                   "status": "unverified",
-                  "confidence": 0.0,
+                  "confidence": 0.05,
                   "supporting_evidence_ids": [],
                   "manual_check_required": true,
-                  "investor_implication": "같은 거래일과 비교 시점에서 코스닥의 상대 강세와 거래량이 확인되기 전에는 시장 주도권이 바뀌었다고 볼 근거가 부족하다."
+                  "investor_implication": "동일 상품·월물의 수급과 미결제약정, 이후 거래일의 현물 순매수 지속성을 확인하기 전에는 바닥 신호로 쓰기 어렵다."
                 },
                 {
                   "claim_id": "C2",
-                  "claim_text": "외국인 지수선물 누계가 직전 거래일 4만 계약 초과에서 방송 당일 약 3만6천 계약으로 줄었고, 직전 거래일 금액은 8조원 초과였으며 지수 5,000 위부터 매수가 이어졌다고 했다. 만기까지 당일 포함 약 10거래일이라는 발언과 ±2만·3만 계약 경험칙도 나왔다.",
+                  "claim_text": "코스닥이 하루 8% 이상 상승하고 클로봇이 상한가를 기록했으며, 로봇·우주항공·에너지·바이오·광통신의 순환매가 이어질 수 있다는 주장이다. 코스닥150 ETF는 대안으로, 증시안정펀드의 대형주 수혜는 조건부 전망으로 제시됐다.",
                   "status": "unverified",
                   "confidence": 0.0,
                   "supporting_evidence_ids": [],
                   "manual_check_required": true,
-                  "investor_implication": "외국인 선물 누계만으로 현물 강세를 판단하기보다 월물별 수급과 미결제약정이 현물 수급과 함께 어떻게 변하는지 구분해 볼 필요가 있다."
+                  "investor_implication": "코스닥150과 개별 업종의 상승 종목 비율, 거래대금과 기관 수급이 후속 거래일에도 이어지는지 확인해야 하루 반등과 추세 전환을 구분할 수 있다."
                 },
                 {
                   "claim_id": "C3",
-                  "claim_text": "낙폭이 컸던 코스닥의 약 8% 급등은 주로 숏커버링 때문이라는 패널의 해석이다.",
+                  "claim_text": "미국 단축장에서 장 초반 약세 뒤 기술주가 상승을 이끌었고 금·은·구리도 반등했다는 주장이다. 숏커버는 출연자가 제시한 설명이다.",
                   "status": "unverified",
                   "confidence": 0.0,
                   "supporting_evidence_ids": [],
                   "manual_check_required": true,
-                  "investor_implication": "숏커버링 가설을 추세 전환 신호로 받아들이기보다 이후 거래량과 상승 종목의 폭이 유지되는지 구분해 봐야 한다."
+                  "investor_implication": "거래소 일정과 동일 세션의 종가·장중 저점, 금속 정산가를 먼저 대조해야 한다. 동반 상승만으로 숏커버나 상승 지속을 판단할 수 없다."
                 },
                 {
                   "claim_id": "C4",
-                  "claim_text": "네이버 협업 AI 브리핑과 ‘한국 경제’로 언급된 매체가 펀드 증액·투입 기대를 상승 배경으로 설명했다는 인용이 나왔고, 패널은 이에 이견을 보이거나 숏커버링 등 다른 설명을 제시했다.",
+                  "claim_text": "리창 총리 주재 회의가 국유 투자기관의 증시 안정 기능과 보험·연기금 자금 유입 확대를 언급했고 레버리지 완화도 거론됐다는 주장이다. 중국 반도체와 과창판 반도체의 급등이 미국 기술주 심리에도 영향을 줬다는 해석이 뒤따랐다.",
                   "status": "unverified",
                   "confidence": 0.0,
                   "supporting_evidence_ids": [],
                   "manual_check_required": true,
-                  "investor_implication": "공식 발표와 실제 집행이 확인되기 전에는 정책 자금 유입을 상승의 확인된 동력으로 볼 수 없다."
+                  "investor_implication": "국무원 원문과 신용거래 규정에서 발표·시행 여부를 구분하고, 거래소나 지수 산출기관 자료로 같은 바스켓의 수익률을 확인해야 한다."
                 }
               ],
               "entities": [
                 {
                   "ticker": "^KS11",
-                  "name": "코스피",
+                  "name": "코스피·외국인 현선물 수급",
                   "status": "unverified",
                   "verification_notes": [
                     "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
@@ -1678,325 +1877,9 @@
             }
           },
           {
-            "event_key": "K6T7JRN3o58",
-            "content_sha256": "985788b186f6e31a228859cdf378d2aab56eec826785feb2795234fdfe5c6c14",
-            "occurred_at": "2026-11-27T11:00:02+00:00",
-            "relevance": {
-              "tickers": [
-                "^KS11",
-                "CRM"
-              ],
-              "markets": [
-                "US"
-              ],
-              "themes": [],
-              "match_basis": "verified_entities",
-              "matched_tickers": [],
-              "market_match": true,
-              "score": 20
-            },
-            "summary": {
-              "video_id": "K6T7JRN3o58",
-              "title": "투자자들이 꼭 알아야 하는 다음 주 투자 포인트 (11.30~12.04)",
-              "channel": "경제사냥꾼",
-              "source_url": "https://www.youtube.com/watch?v=K6T7JRN3o58",
-              "claim_status_summary": {
-                "unverified": 12
-              },
-              "claims": [
-                {
-                  "claim_id": "C1",
-                  "claim_text": "영상은 젠슨 황이 11월 12일 CEO·이사직에서 사임하고 CFO 콜레트 크레스가 임시 CEO를 맡은 뒤 11월 23일 이사회가 황을 만장일치로 CEO에 재임명했다고 전한다. 독립 특별위원회 조사는 계속되고 별도의 국가안보·수출통제 감독위원회가 신설됐으며, 같은 날 미 상무부가 메가스피드와 계열사를 무역 제한 목록에 추가했다고 한다. 앨리스 황에 관한 FBI 판단, 2025년 8월 이메일 이후 조사 중단·법무부 이관, 동남아 4개국 출하 중단 지시는 각각...",
-                  "status": "unverified",
-                  "confidence": 0.0,
-                  "supporting_evidence_ids": [],
-                  "manual_check_required": true,
-                  "investor_implication": "경영진 교체나 수출 제한을 확정된 투자 전제로 삼지 말고, 인사는 SEC·엔비디아 공시에서, 규제는 BIS 고시에서 각각 확인해야 한다."
-                },
-                {
-                  "claim_id": "C2",
-                  "claim_text": "영상은 12월 1일 23:35 UBS 기술 콘퍼런스, 미국시간 12월 1~2일 비공개 하원 면담, 12월 3일 오전 10시 젠슨 황 단독 증인의 상원 수출통제 공개 청문회, 12월 10일 루트닉 출석 요청을 제시한다. 새 제한 또는 조사 확대 언급이 AI 반도체에 부담이 될 수 있다는 해석을 덧붙인다.",
-                  "status": "unverified",
-                  "confidence": 0.0,
-                  "supporting_evidence_ids": [],
-                  "manual_check_required": true,
-                  "investor_implication": "공식 의회 일정과 증인 명단을 먼저 확인하고, 청문회 발언과 실제 BIS 규정 변경을 구분해야 한다. 반도체 주가 부담은 가능한 시나리오이지 확인된 결과가 아니다."
-                },
-                {
-                  "claim_id": "C3",
-                  "claim_text": "영상은 연방기금금리 목표 범위를 3.75~4.00%, 9월 16일 인상을 25bp, 10월 28일 결정을 동결(인상 선호 2명)로 제시한다. 11월 26일 선물 기준 12월 25bp 인상 확률 98.1%, 1월까지 추가 인상 확률 59.7%를 인용하며 12월 8~9일 FOMC, 12월 10일 04:00 KST 결과, 미국시간 11월 28일~12월 10일 발언 제한을 제시한다.",
-                  "status": "unverified",
-                  "confidence": 0.0,
-                  "supporting_evidence_ids": [],
-                  "manual_check_required": true,
-                  "investor_implication": "‘12월 인상은 이미 반영됐다’는 판단은 시점과 정의가 확인된 선물 가격을 보기 전에는 보류해야 한다. 고용 발표 전후에는 같은 산식으로 계산한 1월 확률을 비교하는 편이 유용하다."
-                },
-                {
-                  "claim_id": "C4",
-                  "claim_text": "영상은 11월 25일 발표 10월 PCE 전년비 3.8%·근원 3.3%(근원은 2023년 이후 최고), 3분기 잠정 GDP 연율 4.3%(예상 3.4%)를 제시한다. 11월 6일 발표 10월 고용은 +16.5만(팩트셋 예상 +6.5만), 실업률 4.2→4.1%, 8~9월 수정 합계 +8.4만, 시급 전년비 +3.1%였으며 11월 15~21일 신규 청구는 18.9만(예상 20만)이라고 한다. 11월 고용은 12월 4일 22:30 KST, 예상 +9만·4.1%...",
-                  "status": "unverified",
-                  "confidence": 0.0,
-                  "supporting_evidence_ids": [],
-                  "manual_check_required": true,
-                  "investor_implication": "공식 발표가 나오면 고용과 실업률을 발표 직전 컨센서스와 대조하고, 임금·이전 달 수정치와 금리선물 반응을 함께 봐야 한다. 영상의 시각이 맞다면 12월 4일 한국 정규장 움직임을 그날 밤 고용 결과에 귀속할 수 없다."
-                }
-              ],
-              "entities": [
-                {
-                  "ticker": "^KS11",
-                  "name": "코스피·증시안정기금",
-                  "status": "unverified",
-                  "verification_notes": [
-                    "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
-                  ]
-                },
-                {
-                  "ticker": "CRM",
-                  "name": "세일즈포스·스노우플레이크",
-                  "status": "unverified",
-                  "verification_notes": [
-                    "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
-                  ]
-                }
-              ]
-            }
-          },
-          {
-            "event_key": "gbV6JrXviQ4",
-            "content_sha256": "491be973ff74b8de7f1fe15bbac25e318985e84dba495d8b227cd1c53b944c68",
-            "occurred_at": "2026-11-27T11:00:02+00:00",
-            "relevance": {
-              "tickers": [
-                "^KS11"
-              ],
-              "markets": [
-                "US"
-              ],
-              "themes": [],
-              "match_basis": "verified_entities",
-              "matched_tickers": [],
-              "market_match": true,
-              "score": 20
-            },
-            "summary": {
-              "video_id": "gbV6JrXviQ4",
-              "title": "[#찐시황] 꼬리 아홉 달린 여우 같은 외국인... 현물 1.9조 매수·선물 1.1조 매도, 도대체 무슨 속셈인가? 다음 주 상승장 믿어도 될까? (낙폭과대주) 김동엽 대표",
-              "channel": "815Money talk",
-              "source_url": "https://www.youtube.com/watch?v=gbV6JrXviQ4",
-              "claim_status_summary": {
-                "unverified": 8,
-                "asr_uncertain": 2
-              },
-              "claims": [
-                {
-                  "claim_id": "C1",
-                  "claim_text": "영상은 11월 27일 코스피 약 4%, 코스닥 약 8% 반등을 외국인 현물 매수와 낙폭과대주 순환매에 연결했다. 본문은 외국인 현물 매수 약 1.5조원과 오후 1시 이후 선물 매도 1조원 이상을, 제목은 각각 1.9조원과 1.1조원을 제시했다. 주간 강한 외국인 순매수 약 두 차례, 약 2조원 순매도 하루에도 5거래일 누적 소폭 순매수, 약 1.1조원 매수일의 지수 약 300포인트 상승과 다음 날 약 310포인트 하락, 개인 3거래일 연속 순매도와 일부 반...",
-                  "status": "unverified",
-                  "confidence": 0.0,
-                  "supporting_evidence_ids": [],
-                  "manual_check_required": true,
-                  "investor_implication": "4,500~5,000은 다음 주 전망 범위다. 스냅샷이 그 안에 있다는 사실은 전망 적중이나 추세 전환의 증거가 아니다. 후속 현물 순매수와 상승 종목의 확산을 별도로 확인할 필요가 있다."
-                },
-                {
-                  "claim_id": "C2",
-                  "claim_text": "영상은 국내 증시안정기금 10조원에서 20조원으로의 확대 가능성, 다음 주 관련 회의 약 두 건, 코스피200·코스닥150 중심 운용, 신임 위원장과 거버넌스포럼 논평, 대만의 기금 약 두 배 확대를 언급했다. 준비 기간 약 한 달과 코스피 종가 4,500선 하회 시 집행은 출연자 예상이다.",
-                  "status": "unverified",
-                  "confidence": 0.0,
-                  "supporting_evidence_ids": [],
-                  "manual_check_required": true,
-                  "investor_implication": "코스피 4,500선을 공식 방어선으로 보거나 발표 전 증액분을 실제 매수 여력으로 계산할 근거가 없다."
-                },
-                {
-                  "claim_id": "C3",
-                  "claim_text": "영상은 한국은행의 최근 인상과 추가 1~2회 가능성, 노무라의 인상 사이클 종료 또는 한 차례 추가 인상 뒤 인하 전망을 언급했다. 12월 1일 또는 2일로 들리는 11월 수출 발표와 반도체 수출 증가율을 확인 변수로 꼽았다.",
-                  "status": "unverified",
-                  "confidence": 0.0,
-                  "supporting_evidence_ids": [],
-                  "manual_check_required": true,
-                  "investor_implication": "추가 인상 횟수나 수출 개선을 전제로 삼기보다 금통위 결정과 공식 수출 발표를 각각 확인할 필요가 있다."
-                },
-                {
-                  "claim_id": "C4",
-                  "claim_text": "영상은 추수감사절 휴장·단축장과 유럽 증시 반등이 국내 반등에 우호적이었다고 해석했다. 유럽 약 +2%, 나스닥 선물 약 +2.5%, 엔비디아·마이크론 약 +4~5%, 다우·나스닥 1,000포인트대 변동과 나스닥 낙폭 축소를 언급했다. 한미 증시 두 달 연속 하락과 2010년 이후 12월 16회 중 10회 상승을 근거로 계절성과 윈도드레싱 가능성을 제시했다. 캐시 우드 측의 엔비디아 125달러 매도와 후속 매수, 마이클 버리 측의 숏 정리 및 두 종목을 제...",
-                  "status": "unverified",
-                  "confidence": 0.0,
-                  "supporting_evidence_ids": [],
-                  "manual_check_required": true,
-                  "investor_implication": "해외시장 동조, 계절성, 유명 투자자의 거래를 국내 증시 추세 전환의 독립 근거로 쓰기 어렵다."
-                }
-              ],
-              "entities": [
-                {
-                  "ticker": "^KS11",
-                  "name": "코스피·코스닥 및 투자자 수급",
-                  "status": "unverified",
-                  "verification_notes": [
-                    "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
-                  ]
-                }
-              ]
-            }
-          },
-          {
-            "event_key": "JAgzr_2cfcs",
-            "content_sha256": "2d92485b7dd8849b68b0ed8e0892e4d3d020ef129c21ca86d00300ea32c4f4eb",
-            "occurred_at": "2026-11-27T10:40:03+00:00",
-            "relevance": {
-              "tickers": [
-                "^KS11"
-              ],
-              "markets": [
-                "US"
-              ],
-              "themes": [],
-              "match_basis": "verified_entities",
-              "matched_tickers": [],
-              "market_match": true,
-              "score": 20
-            },
-            "summary": {
-              "video_id": "JAgzr_2cfcs",
-              "title": "오늘 코스피보다 '코스닥'이 더 많이 올랐던 진짜 이유",
-              "channel": "경제사냥꾼",
-              "source_url": "https://www.youtube.com/watch?v=JAgzr_2cfcs",
-              "claim_status_summary": {
-                "partially_supported": 3,
-                "unverified": 6
-              },
-              "claims": [
-                {
-                  "claim_id": "C1",
-                  "claim_text": "영상이 가리키는 거래일 오후에 코스피는 4%대, 코스닥은 8% 넘게 상승했다.",
-                  "status": "partially_supported",
-                  "confidence": 0.72,
-                  "supporting_evidence_ids": [
-                    "E3",
-                    "E4",
-                    "E5"
-                  ],
-                  "manual_check_required": true,
-                  "investor_implication": "보도는 코스닥의 상대 강세를 뒷받침하지만, 장중 격차의 크기와 시점은 거래소 시세로 확인해야 한다."
-                },
-                {
-                  "claim_id": "C2",
-                  "claim_text": "‘지난 23일’ 코스닥이 장중 618선까지 내려가 당해 연중 고점 대비 거의 반토막이 났다.",
-                  "status": "unverified",
-                  "confidence": 0.08,
-                  "supporting_evidence_ids": [],
-                  "manual_check_required": true,
-                  "investor_implication": "낙폭이 얼마나 컸는지 확인되기 전에는 ‘반토막’을 전제로 반등 여력을 판단하기 어렵다."
-                },
-                {
-                  "claim_id": "C3",
-                  "claim_text": "‘이번 달’ 코스닥 신용투자 금액이 ‘지난 1월’보다 40% 넘게 줄어 강제매도 부담이 완화됐다는 해석이다.",
-                  "status": "unverified",
-                  "confidence": 0.06,
-                  "supporting_evidence_ids": [],
-                  "manual_check_required": true,
-                  "investor_implication": "신용 규모 변화와 실제 강제매도 압력을 구분해야 반등이 이어질 가능성을 평가할 수 있다."
-                },
-                {
-                  "claim_id": "C4",
-                  "claim_text": "시장 불안이 누그러지자 이전 낙폭이 컸던 바이오·이차전지주 등에 매수 자금이 돌아왔다.",
-                  "status": "unverified",
-                  "confidence": 0.16,
-                  "supporting_evidence_ids": [],
-                  "manual_check_required": true,
-                  "investor_implication": "지수 반등만으로 특정 업종에 자금이 돌아왔다고 판단하기보다 종목별 순매수와 상승 종목의 범위를 확인할 필요가 있다."
-                }
-              ],
-              "entities": [
-                {
-                  "ticker": "^KS11",
-                  "name": "코스피",
-                  "status": "unverified",
-                  "verification_notes": [
-                    "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
-                  ]
-                }
-              ]
-            }
-          },
-          {
-            "event_key": "8WXUg04sqKg",
-            "content_sha256": "4eed4f366a89d6744e9e82a03b236b2419ae48080a9893c64e982c4887a144e8",
-            "occurred_at": "2026-11-27T10:06:52+00:00",
-            "relevance": {
-              "tickers": [
-                "미확인"
-              ],
-              "markets": [
-                "US"
-              ],
-              "themes": [],
-              "match_basis": "verified_entities",
-              "matched_tickers": [],
-              "market_match": true,
-              "score": 20
-            },
-            "summary": {
-              "video_id": "8WXUg04sqKg",
-              "title": "미국주식 적립식 투자 이걸로 고민 끝? 미국 주요 지수 한번에 투자하는 법",
-              "channel": "소수몽키",
-              "source_url": "https://www.youtube.com/watch?v=8WXUg04sqKg",
-              "claim_status_summary": {
-                "asr_uncertain": 1,
-                "unverified": 8
-              },
-              "claims": [
-                {
-                  "claim_id": "C1",
-                  "claim_text": "영상은 TIGER 미국 3대 지수 액티브 ETF가 12월 1일에 주당 기준가 1만 원으로 상장한다고 안내한다. 말미 자동자막 한 곳은 10월 1일로 표기한다. 5만 원으로 5주를 산다는 설명은 기준가로 계산한 예시다.",
-                  "status": "asr_uncertain",
-                  "confidence": 0.0,
-                  "supporting_evidence_ids": [],
-                  "manual_check_required": true,
-                  "investor_implication": "거래소 공지에서 종목코드와 상장일을 확인하고, 매수 가능 수량은 기준가가 아닌 실제 주문가격과 비용으로 계산해야 한다."
-                },
-                {
-                  "claim_id": "C2",
-                  "claim_text": "세 지수의 목표 비중은 S&P 500·나스닥 100·미국 배당 다우존스 순으로 40%·40%·20%다. 이탈한 비중을 복원하는 연 1회 조정이 기본이며, 이탈이 크면 분기 또는 반기에 조정할 수 있다고 했다. S&P 500 대비 초과성과는 목표이지 보장이 아니다.",
-                  "status": "unverified",
-                  "confidence": 0.0,
-                  "supporting_evidence_ids": [],
-                  "manual_check_required": true,
-                  "investor_implication": "목표 비중을 항상 유지되는 비중으로, 초과성과 목표를 수익 보장으로 해석하지 않는다. 상장 후에는 실제 편입 비중과 공식 비교지수 대비 성과를 따로 확인한다."
-                },
-                {
-                  "claim_id": "C3",
-                  "claim_text": "영상은 10월 30일 종가로 기존 TIGER ETF 3종을 1주씩 사면 21만 원을 넘으며, 기존 나스닥 ETF는 2010년에 상장했다고 설명했다.",
-                  "status": "unverified",
-                  "confidence": 0.0,
-                  "supporting_evidence_ids": [],
-                  "manual_check_required": true,
-                  "investor_implication": "21만 원을 현재 매수 비용으로 인용하지 않는다. 정수 단위 매수 비용은 동일한 기준일의 동일한 종목 가격으로 비교한다."
-                },
-                {
-                  "claim_id": "C4",
-                  "claim_text": "세 지수는 각각 미국 대형주, 기술·혁신주 비중이 큰 종목군, 배당주에 노출을 제공한다. S&P 500과 나스닥 100은 상위 종목이 겹쳐 세 지수를 함께 담아도 기술주 집중이 남을 수 있다고 설명했다.",
-                  "status": "unverified",
-                  "confidence": 0.0,
-                  "supporting_evidence_ids": [],
-                  "manual_check_required": true,
-                  "investor_implication": "지수 개수만으로 분산 정도를 판단하지 않는다. 동일 기준일 자료로 중복 종목의 합산 비중과 기술 섹터 비중을 계산하고 실제 편입내역과 비교한다."
-                }
-              ],
-              "entities": [
-                {
-                  "ticker": "미확인",
-                  "name": "TIGER 미국 3대 지수 액티브 ETF",
-                  "status": "unverified",
-                  "verification_notes": [
-                    "시장 데이터 조회 실패: no_usable_market_fields"
-                  ]
-                }
-              ]
-            }
-          },
-          {
-            "event_key": "vzzM6xLK8B8",
-            "content_sha256": "a7b8f5e949390c77ce5f044ea130982cb945ac7d301f085bc694bdaf10fd433c",
-            "occurred_at": "2026-11-27T09:22:58+00:00",
+            "event_key": "Zx1NE38ZbOE",
+            "content_sha256": "3e7794536b2dcf04b1e92717be3f1a995e3d46c6265e7a6ea5ce9ddda6e2ae26",
+            "occurred_at": "2026-11-28T09:00:29+00:00",
             "relevance": {
               "tickers": [
                 "^KS11",
@@ -2012,55 +1895,56 @@
               "score": 20
             },
             "summary": {
-              "video_id": "vzzM6xLK8B8",
-              "title": "추가 반등 기대에도 방심할 수 없는 증시…AI 신용 리스크와 12월 투자전략ㅣ홍선애, 장우진 금시공 대표 [여의도 인사이트]",
-              "channel": "삼프로TV 3PROTV",
-              "source_url": "https://www.youtube.com/watch?v=vzzM6xLK8B8",
+              "video_id": "Zx1NE38ZbOE",
+              "title": "개인도 기관도 박살 낸 폭락장! 코스닥 숏커버링 시작됐다! 진짜 상승장 시작? 200일선이 중요한 이유  ㅣiM증권 서울금융센터 이영훈 이사",
+              "channel": "815Money talk",
+              "source_url": "https://www.youtube.com/watch?v=Zx1NE38ZbOE",
               "claim_status_summary": {
-                "unverified": 10
+                "unverified": 10,
+                "asr_uncertain": 2
               },
               "claims": [
                 {
                   "claim_id": "C1",
-                  "claim_text": "기존 증안펀드 약정은 10조 7천억 원이고 11월 30일 확대 논의가 예정됐으며, 시티는 최대 3배 확대 가능성을 제시했다고 소개했다. 캐피털콜·ETF 매입 방식, 자사주 매입 한도의 한시 완화, 김용범 메리츠 부회장 내정도 언급했다.",
+                  "claim_text": "장중 코스닥 +8%가 언급됐다. 출연자는 공매도가 몰렸던 낙폭과대주가 장중 더 강해진 흐름을 숏커버링으로 해석했고, 스페이스X 관련 통신부품·바이오·로보틱스에 매수세가 있었다고 했다.",
                   "status": "unverified",
                   "confidence": 0.0,
                   "supporting_evidence_ids": [],
                   "manual_check_required": true,
-                  "investor_implication": "펀드 확대 기대와 실제 매수 수급을 구분해야 한다. 약정과 집행을 확인하기 전에는 정책을 근거로 외국인 매도 압력이 줄었다고 판단할 수 없다."
+                  "investor_implication": "장중 상승폭과 종가, 종목별 거래량 및 공매도·대차잔고를 확인하기 전에는 숏커버링을 반등의 원인이나 지속 신호로 단정할 수 없다."
                 },
                 {
                   "claim_id": "C2",
-                  "claim_text": "11월 27일 반등을 증안펀드 실제 매수보다 공매도 환매·프로그램 바스켓 매수·정책 기대의 영향으로 해석했다. 코스닥 장 초반 약 +4%, 에이비엘바이오 약 +24%를 언급했다. 코스피 20일선으로 제시한 5,200을 1차 저항, 돌파 시 5,500을 다음 관찰선으로 보고, 5,200 부근과 12월 9일 또는 10일 전에 비중을 줄이는 전략을 제시했다.",
+                  "claim_text": "코스피 상승기에 외국인은 순매도, 기관·개인은 순매수했고 코스닥 개인 현물 매도 일부는 레버리지 ETF 이동이었다는 설명이다. 기관·연기금 매수 여력이 제한적이고 코스닥 반등 거래량이 상대적으로 커졌다는 평가와 함께, 5월 28일 ETF 상장 이후 60회, 10월 말 연간 90회, 최근 102회라는 변동성 조치 횟수가 나왔다.",
                   "status": "unverified",
                   "confidence": 0.0,
                   "supporting_evidence_ids": [],
                   "manual_check_required": true,
-                  "investor_implication": "5,200을 확인된 기술적 기준으로 사용하기 전에 코스피 20거래일 종가로 재계산할 필요가 있다. 장중 급등이나 정책 기대는 매수 주체와 반등 지속성을 입증하지 않는다."
+                  "investor_implication": "수급 방향과 거래량은 동일한 기간·시각으로 대조하고, 연기금 여력 및 변동성 조치 빈도는 각각 자산배분 자료와 거래소 발동 이력으로 확인해야 한다."
                 },
                 {
                   "claim_id": "C3",
-                  "claim_text": "대만 지수가 11월 24일 약 9% 상승 후 25일 8.57% 하락했고 한국 시장은 약 6% 상승 후 6.16% 하락했다고 말했다. 대만 종목의 10% 가격제한폭과 11월 23일부터 전일 종가를 기준으로 한 공매도 제한도 언급했다.",
+                  "claim_text": "삼성전자가 30조 원을 배당했다는 발언과 함께, 지급 후 우려했던 원/달러 급등 대신 환율 안정과 외국인 매수가 나타나 삼성전자·SK하이닉스가 반등했다는 설명이다. 외국인 매수 1조 4천억 원 초과의 시장 범위와 집계 시각은 불명확하다.",
                   "status": "unverified",
                   "confidence": 0.0,
                   "supporting_evidence_ids": [],
                   "manual_check_required": true,
-                  "investor_implication": "두 시장의 변동성을 비교하려면 먼저 지수명과 현지 거래일을 맞춰야 한다. 공매도 조치의 적용 범위를 확인하기 전에는 이를 시장 방어의 근거로 삼기 어렵다."
+                  "investor_implication": "배당 공시의 지급액과 지급일을 먼저 확정하고, 같은 시각의 원/달러와 시장별 외국인 순매수 및 두 종목 주가를 대조해야 한다."
                 },
                 {
                   "claim_id": "C4",
-                  "claim_text": "FCC가 우주 데이터센터용 위성 100만 기를 승인했고 스타십 2단 회수가 성공했다고 소개했다. 첫 발사는 2033년과 2027년 3분기로 서로 다르게 언급됐다.",
+                  "claim_text": "증안기금 10조 원이 거론됐고, 전날 민간 주도 자본시장 개혁과 위원장 선임이 발표됐다는 발언이 있었다. 실제 집행 여부와 민간 위임의 범위, 반등에 미친 효과는 확인되지 않았다.",
                   "status": "unverified",
-                  "confidence": 0.15,
+                  "confidence": 0.0,
                   "supporting_evidence_ids": [],
                   "manual_check_required": true,
-                  "investor_implication": "허가 범위, 발사 목표, 회수 실적이 확인되기 전에는 위성 수를 실제 배치 규모나 발사 수요로 환산하기 어렵다."
+                  "investor_implication": "10조 원을 실제 유입 자금으로 보지 말고, 당국 발표에서 위원회 권한·인선과 기금 집행을 따로 확인해야 한다."
                 }
               ],
               "entities": [
                 {
                   "ticker": "^KS11",
-                  "name": "코스피·한국 증시 정책",
+                  "name": "코스피·기관 수급",
                   "status": "unverified",
                   "verification_notes": [
                     "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
@@ -2078,85 +1962,9 @@
             }
           },
           {
-            "event_key": "SJpL7ljeLoo",
-            "content_sha256": "b80bbb6ca290279472652ce06f560312f9a97123fd6cd78127e6a13d23a39b01",
-            "occurred_at": "2026-11-27T09:00:29+00:00",
-            "relevance": {
-              "tickers": [
-                "ORCL"
-              ],
-              "markets": [
-                "US"
-              ],
-              "themes": [],
-              "match_basis": "verified_entities",
-              "matched_tickers": [],
-              "market_match": true,
-              "score": 20
-            },
-            "summary": {
-              "video_id": "SJpL7ljeLoo",
-              "title": "[#긴급인터뷰] 12월 증시 대반전의 두 가지 열쇠! FOMC가 AI 반도체를 살리고, 증시안정펀드가 코스닥 상승장을 이끌까?ㅣ기업공시연구소 변영인 대표",
-              "channel": "815Money talk",
-              "source_url": "https://www.youtube.com/watch?v=SJpL7ljeLoo",
-              "claim_status_summary": {
-                "unverified": 10,
-                "asr_uncertain": 2
-              },
-              "claims": [
-                {
-                  "claim_id": "C1",
-                  "claim_text": "발언자는 12월 25bp 인상이 시장 예상 범위이고 50bp는 우려 시나리오이며, AI 인프라 조달에는 2027년 금리 경로가 더 중요하다고 봤다. 2027년 세 차례 추가 인상은 가정이다. 현물 유가는 높고 선물은 하락했으며, 에너지·운송비가 물가를 밀어 올린 반면 식품 가격은 안정됐다고 설명했다.",
-                  "status": "unverified",
-                  "confidence": 0.1,
-                  "supporting_evidence_ids": [],
-                  "manual_check_required": true,
-                  "investor_implication": "발언 당시 시장이 반영한 인상 확률과 이후의 FOMC 결정·전망을 분리해 해석해야 한다. 2027년 세 차례 인상은 확정 경로가 아니다."
-                },
-                {
-                  "claim_id": "C2",
-                  "claim_text": "팬데믹 당시 증시안정펀드가 10조 7천억 원 규모였으며, 2026년 재가동 기대와 김용범 메리츠지주 부회장 임명 관련 발표가 연말·연초 코스닥 수급에 우호적일 수 있다는 견해다.",
-                  "status": "unverified",
-                  "confidence": 0.0,
-                  "supporting_evidence_ids": [],
-                  "manual_check_required": true,
-                  "investor_implication": "공식 가동 결정과 집행액을 확인하고 시장 규모 및 실제 수급과 비교하기 전에는 연말·연초 상승을 정책 효과로 볼 수 없다."
-                },
-                {
-                  "claim_id": "C3",
-                  "claim_text": "반도체가 쉬는 동안 로봇·바이오·우주항공에 매수세가 유입됐고, 엔터는 선별적으로 움직였으며 화장품 강세가 이어졌다는 관찰이다. 미국 바이오·헬스케어 약 8%, 나스닥 바이오 약 5%, 5월 로봇주 평균 고점 대비 약 70% 하락, APR 당일 30만 원대 회복과 함께 국내 바이오의 비동조 및 반도체 반등 부재 시 양대 지수의 상승 제약을 언급했다.",
-                  "status": "unverified",
-                  "confidence": 0.0,
-                  "supporting_evidence_ids": [],
-                  "manual_check_required": true,
-                  "investor_implication": "업종 순매수·거래대금과 반도체의 지수 기여도를 함께 보고, 국내외 바이오의 동조 여부는 같은 기간 수익률로 비교해야 한다."
-                },
-                {
-                  "claim_id": "C4",
-                  "claim_text": "한중 FTA 서비스·투자 협상이 약 8년 만에 타결됐고 게임·영화 규제 완화와 최혜국 대우가 언급됐다는 주장이다. 중국 현지 여행상품 개발·관광객 직접 모집과 K팝 공연은 별도 규정과 허가에 달린 전망이다.",
-                  "status": "unverified",
-                  "confidence": 0.0,
-                  "supporting_evidence_ids": [],
-                  "manual_check_required": true,
-                  "investor_implication": "여행·콘텐츠 기업의 수혜는 적용 업종과 예외, 시행 규정, 관할 당국의 개별 허가를 확인한 뒤 평가해야 한다."
-                }
-              ],
-              "entities": [
-                {
-                  "ticker": "ORCL",
-                  "name": "오라클·반도체 실적 일정",
-                  "status": "unverified",
-                  "verification_notes": [
-                    "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
-                  ]
-                }
-              ]
-            }
-          },
-          {
-            "event_key": "Kc6Nssp8c88",
-            "content_sha256": "fbab74a5f7d45be6c2f779aa65d5df2dc18b97c94e6ee8b52051e9ce4a8faa02",
-            "occurred_at": "2026-11-27T08:18:56+00:00",
+            "event_key": "jSM8ynU4sw0",
+            "content_sha256": "03250a721ad5fb3cfa1b00836962996c1a980924d550bedf144733381fe65087",
+            "occurred_at": "2026-11-28T08:00:03+00:00",
             "relevance": {
               "tickers": [
                 "^KS11"
@@ -2171,50 +1979,453 @@
               "score": 20
             },
             "summary": {
-              "video_id": "Kc6Nssp8c88",
-              "title": "[11월 27일 마감시황] 외국인 숏커버링이 불러온 반등? 단기 바닥 신호에도 추세 반등을 확신할 수 없는 이유ㅣ홍선애, 이권희, 김장열 [클로징벨 라이브]",
-              "channel": "삼프로TV 3PROTV",
-              "source_url": "https://www.youtube.com/watch?v=Kc6Nssp8c88",
+              "video_id": "jSM8ynU4sw0",
+              "title": "연준의 도박, 금리 올려 금리 잡겠다고? (박종훈의 지식한방)",
+              "channel": "박종훈의 지식한방",
+              "source_url": "https://www.youtube.com/watch?v=jSM8ynU4sw0",
               "claim_status_summary": {
-                "partially_supported": 1,
-                "unverified": 9
+                "unverified": 10
               },
               "claims": [
                 {
                   "claim_id": "C1",
-                  "claim_text": "11월 27일 코스닥 매수 사이드카가 발동했고 코스피는 4,915선(+4.34%), 코스닥은 708선(+8.13%, 약 53포인트 상승)에 마감했으며 코스닥 상승 종목은 1,500개 이상이었다는 주장이다. 외국인과 기관이 양 시장에서 순매수했고, 외국인은 장 막판 선물을 팔았으며 종가 베이시스는 음수였다고 전했다. 로봇·바이오 반등과 SK하이닉스 외국인 매수를 위험선호 회복의 단서로 본 것은 해석이며, 숏커버링·선물 차익실현과 코스피 5,100~5,200선...",
-                  "status": "partially_supported",
-                  "confidence": 0.35,
+                  "claim_text": "영상은 2026년 9월 16일 FOMC가 약 3년 만에 처음 인상했고, 10월 28일 동결 때 2명이 인상을 선호했으며, 11월 18일 회의록 공개 후 12월 9일 인상 확률이 약 90%였다고 전한다.",
+                  "status": "unverified",
+                  "confidence": 0.0,
                   "supporting_evidence_ids": [],
                   "manual_check_required": true,
-                  "investor_implication": "코스피 지수 수준의 일치만으로 반등 폭, 매수 주체 또는 추세 전환을 판단할 수 없다. 최종 현물 수급과 공매도 잔고, 만기 전후 베이시스의 지속성을 함께 확인할 필요가 있다."
+                  "investor_implication": "9·10월 정책 전환이나 12월 인상 확률을 투자 판단의 전제로 삼기 전에 FOMC 원문과 당시 선물 가격을 대조할 필요가 있다."
                 },
                 {
                   "claim_id": "C2",
-                  "claim_text": "11월 30일 금융권 시장안정 긴급점검 회의와 자본시장 개혁 TF 출범이 언급됐다. 주당 가치 동등 원칙, 증안펀드와 공매도 제한 가능성이 거론됐으나 펀드가 코스닥 반등을 직접 일으켰다는 근거는 제시되지 않았다. 20조 원과 100조 원은 출연자의 시장 반응 가정이며, 양 시장 합산 시총 약 4,000조 원은 별도 확인 대상이다.",
+                  "claim_text": "발표자는 연준이 기대인플레이션 하락, 기업 차입·투자 위축, 위기 때 달러·국채로의 자금 유입을 통해 장기금리를 내리려 한다고 해석한다. 완만한 침체를 감수한다거나 장기금리 상승 시 QE를 쓸 것이라는 설명도 발표자의 해석·시나리오다.",
                   "status": "unverified",
                   "confidence": 0.0,
                   "supporting_evidence_ids": [],
                   "manual_check_required": true,
-                  "investor_implication": "정책 기대와 실제 매수 가능 규모를 구분해야 한다. 집행액·시점·대상 자산이 확인되기 전에는 코스닥에 대한 직접적인 수급 효과를 전제로 삼기 어렵다."
+                  "investor_implication": "10년물 4% 미만만으로 전략의 성공을 판단하지 말고 30년물, 기대인플레이션, 경기·금융 스트레스, 저신용 기업의 실제 조달금리를 함께 봐야 한다."
                 },
                 {
                   "claim_id": "C3",
-                  "claim_text": "삼성전자가 장 초반 16만 9,000원, 종가 17만 9,000원대(+4%대)였고, 방송은 ROE 53.75%와 2026년·2027년 이익 컨센서스 약 380조·616조 원을 언급했다. 반도체 가격과 이익이 크게 하락할 때 16만 원대가 설명된다는 것은 조건부 역산이지 목표가나 저평가 판단이 아니다.",
+                  "claim_text": "영상은 드러켄밀러가 11월 17일 오스틴에서 50년 투자 경력 중 12개월 전망이 이렇게 불투명했던 적이 없다고 했으며, 주식을 전량 매도한 것이 아니라 신규 매수·공매도를 하지 않고 현금 보전을 중시했다고 전한다. 영상은 13F 정보가 최대 약 4개월 전 것일 수 있다고 설명한다.",
                   "status": "unverified",
                   "confidence": 0.0,
                   "supporting_evidence_ids": [],
                   "manual_check_required": true,
-                  "investor_implication": "16만 원대를 목표가나 하방 지지선으로 인용하기보다, 확인된 이익과 주당순자산을 기준으로 가정 변화에 따른 민감도를 살펴봐야 한다."
+                  "investor_implication": "정확한 발언과 13F 보유 기준일·제출일을 확인하기 전에는 전량 매도나 현재 현금 비중을 추정할 근거로 쓰지 않는다."
                 },
                 {
                   "claim_id": "C4",
-                  "claim_text": "D램 현물가가 2~4주 하락했고 과거에는 약 3개월 뒤 고정거래가가 뒤따랐다는 설명이다. 이번에는 HBM·장기구매계약 때문에 미국 데이터센터 가격으로 전이되지 않을 수 있다는 가설을 제시했다. 중국 고객의 주문 축소율과 공급사 재고 추정, 2027년 2~3분기 가격 둔화는 별도 검증이 필요하다.",
+                  "claim_text": "영상은 연방부채 40조 달러 초과, 연간 이자비용 1조 달러 초과, 연간 수입 약 5조·지출 약 7조 달러, 단기채 약 5분의 1을 제시한다. 10·30년물 대신 3개월물 중심 조달이 늘어 인상 시 이자 부담이 더 빨리 커진다고 주장한다.",
                   "status": "unverified",
                   "confidence": 0.0,
                   "supporting_evidence_ids": [],
                   "manual_check_required": true,
-                  "investor_implication": "범용 D램 현물 약세를 서버 D램·HBM 계약가 하락으로 곧바로 해석하지 말고, 제품별 고정거래가와 주문 축소의 반복 여부를 따로 봐야 한다."
+                  "investor_implication": "정부 이자비용의 금리 민감도는 단기채 비중 하나가 아니라 만기별 차환 일정과 신규 발행 구조를 확인해 판단하는 편이 낫다."
+                }
+              ],
+              "entities": [
+                {
+                  "ticker": "^KS11",
+                  "name": "KOSPI·미국 주가지수(나스닥·S&P 500)",
+                  "status": "unverified",
+                  "verification_notes": [
+                    "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "event_key": "LefPvUHCSKs",
+            "content_sha256": "9593a2bdf631f397cf6bba7f180c06cd79b0b487926ef7fa19725f53b7957630",
+            "occurred_at": "2026-11-28T04:30:09+00:00",
+            "relevance": {
+              "tickers": [
+                "^KS11"
+              ],
+              "markets": [
+                "US"
+              ],
+              "themes": [],
+              "match_basis": "verified_entities",
+              "matched_tickers": [],
+              "market_match": true,
+              "score": 20
+            },
+            "summary": {
+              "video_id": "LefPvUHCSKs",
+              "title": "[#특집방송]  한국증시도 나스닥도 급등! 이제 진짜 바닥 친 걸까? / 외국인의 놀이터가 된 한국증시, 확 바꿔야 살아난다!  | 주식황금돼지 이건희 대표",
+              "channel": "815Money talk",
+              "source_url": "https://www.youtube.com/watch?v=LefPvUHCSKs",
+              "claim_status_summary": {
+                "partially_supported": 2,
+                "unverified": 6,
+                "asr_uncertain": 3,
+                "supported": 1
+              },
+              "claims": [
+                {
+                  "claim_id": "C1",
+                  "claim_text": "코스피·코스닥은 고점 대비 약 50%, 대만 가권은 약 20% 또는 23% 초과, 닛케이는 21%, 나스닥은 14% 하락했다. 코스피는 주간 0.94%, 나스닥은 약 6% 올랐고, 다우는 4년 만에 가장 큰 주간 상승률을 기록했다. 국내 11월 거래일은 하루 남았고, 미국 반등은 아마존·브로드컴·메타 등 기술주가 주도했다는 주장이다.",
+                  "status": "partially_supported",
+                  "confidence": 0.4,
+                  "supporting_evidence_ids": [],
+                  "manual_check_required": true,
+                  "investor_implication": "코스피 낙폭의 규모는 참고할 수 있지만, 이 비교만으로 글로벌 동반 반등의 강도나 바닥을 판단할 수 없다."
+                },
+                {
+                  "claim_id": "C2",
+                  "claim_text": "코스피 시총이 고점 대비 3,000조 원 감소했고 외국인이 연간 200조 원 넘게 가져갔으며, 최근 반등에는 외국인 숏커버링이 일부 기여했다. 코스닥은 코로나 구간을 제외한 약 10년 차트의 바닥권이고 로봇·바이오·반도체 소부장이 반등 초기에 강했다는 주장이다.",
+                  "status": "unverified",
+                  "confidence": 0.1,
+                  "supporting_evidence_ids": [],
+                  "manual_check_required": true,
+                  "investor_implication": "시총 감소와 외국인 손익을 혼동하지 말고, 숏커버링과 업종 순환매는 실제 수급과 상대수익률로 확인해야 한다."
+                },
+                {
+                  "claim_id": "C3",
+                  "claim_text": "월요일 금융회의에서 실질적인 시장구조 개선책이 나오면 반등이 이어질 수 있다는 견해다. 증안펀드 10조·100조 원은 가정이지 실제 집행액 주장이 아니다.",
+                  "status": "unverified",
+                  "confidence": 0.12,
+                  "supporting_evidence_ids": [],
+                  "manual_check_required": true,
+                  "investor_implication": "공식 발표에서 검토안과 시행 조치를 구분하고, 증안펀드는 조성 한도·집행 결정·실제 투입액을 각각 확인해야 한다."
+                },
+                {
+                  "claim_id": "C4",
+                  "claim_text": "기관·외국인과 개인의 증거금·예탁금·교육·대차·주문 속도에 격차가 있고, 공매도 상환은 90일·연장 시 최대 12개월이며, 코스피200 파생상품 비중은 세계 최상위권이라는 주장이다. 5~6월 고점권 레버리지·인버스 상품 출시와 개인 자금 유입도 언급했다.",
+                  "status": "unverified",
+                  "confidence": 0.09,
+                  "supporting_evidence_ids": [],
+                  "manual_check_required": true,
+                  "investor_implication": "계좌에 적용되는 실제 요건과 상품의 상장 시장·배수부터 확인하고, 제도 차이나 파생 거래 비중만으로 현물 변동의 원인을 단정하지 않는다."
+                }
+              ],
+              "entities": [
+                {
+                  "ticker": "^KS11",
+                  "name": "한국 증시(코스피·코스닥)",
+                  "status": "unverified",
+                  "verification_notes": [
+                    "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
+                  ]
+                },
+                {
+                  "ticker": "^KS11",
+                  "name": "한국 증시 거래제도·레버리지 상품",
+                  "status": "unverified",
+                  "verification_notes": [
+                    "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "event_key": "P4_wLfgHsT0",
+            "content_sha256": "2c6c2a42748ae7a56f89abf9e62a48aa06d0778a69888627d31baf14d90594cd",
+            "occurred_at": "2026-11-28T03:00:04+00:00",
+            "relevance": {
+              "tickers": [
+                "^KS11"
+              ],
+              "markets": [
+                "US"
+              ],
+              "themes": [],
+              "match_basis": "verified_entities",
+              "matched_tickers": [],
+              "market_match": true,
+              "score": 20
+            },
+            "summary": {
+              "video_id": "P4_wLfgHsT0",
+              "title": "10조 7천억 증안펀드, 급락장을 막을 최후의 방어막 될까? / 무더기 급등한 로봇주, 이제 대장주만 살아남나?ㅣ기업공시연구소 변영인 대표",
+              "channel": "815Money talk",
+              "source_url": "https://www.youtube.com/watch?v=P4_wLfgHsT0",
+              "claim_status_summary": {
+                "unverified": 12
+              },
+              "claims": [
+                {
+                  "claim_id": "C1",
+                  "claim_text": "출연자는 증안펀드가 캐피털콜 방식이고 은행 출자 비중이 약 47%라고 설명했다. 약정액은 두 가지로 전사됐다. 11월 내 가동 가능성과 30일 금융권 점검회의를 언급했으며, 코스피200·코스닥150은 가능한 매수 대상의 예시로 들었다.",
+                  "status": "unverified",
+                  "confidence": 0.0,
+                  "supporting_evidence_ids": [],
+                  "manual_check_required": true,
+                  "investor_implication": "가동설이나 약정액을 이미 유입된 매수 자금으로 해석할 근거가 없다. 실제 매입 개시와 집행액이 확인돼야 하방 완충 규모를 판단할 수 있다."
+                },
+                {
+                  "claim_id": "C2",
+                  "claim_text": "출연자는 자사주 일일 매수 한도 3개월 완화, 불법 공매도 특별 집중 감시, 신용거래 반대매매 점검 및 불공정거래 감시 강화를 소개하고 시장 기대에 못 미쳤다고 평가했다.",
+                  "status": "unverified",
+                  "confidence": 0.0,
+                  "supporting_evidence_ids": [],
+                  "manual_check_required": true,
+                  "investor_implication": "자사주 한도 변경과 실제 매입 집행을 구분하고, 감시 강화를 공매도 금지나 반대매매 중단으로 해석하지 않는다."
+                },
+                {
+                  "claim_id": "C3",
+                  "claim_text": "출연자는 역대 약 다섯 차례를 들어 증안펀드 가동을 추세 반등 동력보다 바닥 신호에 가깝다고 봤다. 1990·2003·2008년 조성·매입 사례, 2020·2022년 미집행, 2020년 발표 전후 코스피 반등과 시총 대비 비중 하락을 언급했다. 34조 원은 과거 비중을 맞추는 추산, 20조 원 이상 증액은 소개한 의견, 50조 원은 출연자의 판단이다.",
+                  "status": "unverified",
+                  "confidence": 0.0,
+                  "supporting_evidence_ids": [],
+                  "manual_check_required": true,
+                  "investor_implication": "과거 조성 규모나 34조·50조 원을 정책 목표 또는 반등을 보장하는 임계값으로 보지 않는다. 실제 집행액과 같은 범위의 코스피 시총을 기준으로 규모를 비교해야 한다."
+                },
+                {
+                  "claim_id": "C4",
+                  "claim_text": "출연자는 11월 외국인 순매도를 두 금액으로 언급하고, 발언 당일 코스피 외국인 순매수와 삼성전자·SK하이닉스·심텍·ISC 상승을 제시했다. 공매도 비중은 늘었고 대형 반도체의 외국인 매매 동조가 컸지만 소부장의 코스닥 반등 기여는 제한적이었다고 봤다.",
+                  "status": "unverified",
+                  "confidence": 0.0,
+                  "supporting_evidence_ids": [],
+                  "manual_check_required": true,
+                  "investor_implication": "발언일을 식별하고 동일 기준의 현물·공매도 수급과 종목별 기여도를 확인하기 전에는 외국인 수급 정상화나 대형주 하방 지지를 단정하기 어렵다."
+                }
+              ],
+              "entities": [
+                {
+                  "ticker": "^KS11",
+                  "name": "코스피 외국인 수급·삼성전자·SK하이닉스",
+                  "status": "unverified",
+                  "verification_notes": [
+                    "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "event_key": "LmBMTMJFXQ4",
+            "content_sha256": "58d25f19cd66d871d54f904a2deb3f2e3ca168e99604d3f85e42b85f4135739f",
+            "occurred_at": "2026-11-28T01:00:23+00:00",
+            "relevance": {
+              "tickers": [
+                "^KS11"
+              ],
+              "markets": [
+                "US"
+              ],
+              "themes": [],
+              "match_basis": "verified_entities",
+              "matched_tickers": [],
+              "market_match": true,
+              "score": 20
+            },
+            "summary": {
+              "video_id": "LmBMTMJFXQ4",
+              "title": "한국 투자자들이 꼭 알아야 하는 다음주 '한국 투자 포인트' (11.30~12.04)",
+              "channel": "경제사냥꾼",
+              "source_url": "https://www.youtube.com/watch?v=LmBMTMJFXQ4",
+              "claim_status_summary": {
+                "unverified": 11
+              },
+              "claims": [
+                {
+                  "claim_id": "C1",
+                  "claim_text": "11월 30일 금융당국 수장이 5대 금융그룹 수장과 만나 주가 급락 시 주식 매입에 쓰는 10조 원 규모 기금을 논의한다는 주장.",
+                  "status": "unverified",
+                  "confidence": 0.0,
+                  "supporting_evidence_ids": [],
+                  "manual_check_required": true,
+                  "investor_implication": "회의가 열리더라도 실제 집행 요건·규모·시점이 확인되기 전까지 10조 원을 증시 유입액으로 해석할 수 없다."
+                },
+                {
+                  "claim_id": "C2",
+                  "claim_text": "11월 30일 종가에 반영되는 MSCI 리밸런싱으로 추종 펀드의 SK하이닉스 보유량이 늘고, 삼성증권이 약 5,800억 원 순매수를 추산했다는 주장.",
+                  "status": "unverified",
+                  "confidence": 0.0,
+                  "supporting_evidence_ids": [],
+                  "manual_check_required": true,
+                  "investor_implication": "5,800억 원은 출처가 확인되더라도 추정치다. 공식 비중 변경과 종가 전후 실제 수급을 구분해 봐야 한다."
+                },
+                {
+                  "claim_id": "C3",
+                  "claim_text": "11월 1~20일 수출액이 전년 동기 대비 두 배이고 그중 거의 절반이 반도체이며, 12월 1일 발표될 11월 전체 수출도 시장이 두 배를 예상했다는 주장.",
+                  "status": "unverified",
+                  "confidence": 0.0,
+                  "supporting_evidence_ids": [],
+                  "manual_check_required": true,
+                  "investor_implication": "동일 단위의 공식 실적과 발표 전 전망을 비교해 반도체 수출의 예상치 상회 여부를 판단한다. 삼성전자 주가가 같은 방향으로 움직여도 수출 발표의 효과로 단정할 수 없다."
+                },
+                {
+                  "claim_id": "C4",
+                  "claim_text": "최근 한국은행이 기준금리를 3.5%로 인상했고 10월 소비자물가 상승률은 2.8%였으며, 11월 수치는 12월 2일 오전 8시에 발표된다는 주장. 11월 물가가 더 높으면 2027년 추가 인상 전망이 커질 수 있다는 해석을 덧붙였다.",
+                  "status": "unverified",
+                  "confidence": 0.0,
+                  "supporting_evidence_ids": [],
+                  "manual_check_required": true,
+                  "investor_implication": "공식 물가를 직전 수치와 발표 전 전망에 각각 비교하고, 금리 기대 변화까지 확인한 뒤 성장주·고부채 기업에 대한 부담 여부를 평가한다."
+                }
+              ],
+              "entities": [
+                {
+                  "ticker": "^KS11",
+                  "name": "한국 증시·시장안정기금",
+                  "status": "unverified",
+                  "verification_notes": [
+                    "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
+                  ]
+                },
+                {
+                  "ticker": "^KS11",
+                  "name": "미국 고용·달러·한국 증시",
+                  "status": "unverified",
+                  "verification_notes": [
+                    "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "event_key": "7EknSm4X1tE",
+            "content_sha256": "ca7b522f1cfae0727be9ffac5b2009593f6f828ad2504a78d4f325b698dca279",
+            "occurred_at": "2026-11-27T23:30:32+00:00",
+            "relevance": {
+              "tickers": [
+                "^KS11",
+                "CL=F"
+              ],
+              "markets": [
+                "US"
+              ],
+              "themes": [],
+              "match_basis": "verified_entities",
+              "matched_tickers": [],
+              "market_match": true,
+              "score": 20
+            },
+            "summary": {
+              "video_id": "7EknSm4X1tE",
+              "title": "외국인 1.5조 매수에 급등한 증시! 그런데 거래량이 아쉽다… 공매도 환매일 수도! 아직 안심할 때 아니다다 | 오로라투자자문 이지환 대표",
+              "channel": "815Money talk",
+              "source_url": "https://www.youtube.com/watch?v=7EknSm4X1tE",
+              "claim_status_summary": {
+                "unverified": 9,
+                "asr_uncertain": 3
+              },
+              "claims": [
+                {
+                  "claim_id": "C1",
+                  "claim_text": "진행자는 코스피 약 +4%, 코스닥 약 +8%, 외국인 코스피 매수 약 1.5조 원을 언급했다. 코스닥 거래량은 평소보다 많았고, 코스피는 평소 수준, 삼성전자·SK하이닉스는 적었다고 평가했다. 7월·10월 비교 사례에서 SK하이닉스는 한 차례 상한가, 다른 한 차례 10% 이상 상승했고 코스닥은 6% 이상 올랐으나 반등은 1~2일에 그쳤다고 했다.",
+                  "status": "unverified",
+                  "confidence": 0.0,
+                  "supporting_evidence_ids": [],
+                  "manual_check_required": true,
+                  "investor_implication": "등락률과 외국인 매수 규모를 확인된 수치로 인용하지 않는다. 반등의 지속성은 거래량과 후속 수급을 함께 보고 판단한다."
+                },
+                {
+                  "claim_id": "C2",
+                  "claim_text": "출연자는 외국인 매수 중 약 70~80% 또는 그 이상이 공매도 환매였다고 추정했다. 추세 전환을 보려면 환매를 넘어 연속 순매수, 실제 매집, 거래량 증가가 필요하다고 봤다.",
+                  "status": "asr_uncertain",
+                  "confidence": 0.0,
+                  "supporting_evidence_ids": [],
+                  "manual_check_required": true,
+                  "investor_implication": "환매 비중을 실측치로 인용하지 않는다. 외국인 순매수가 여러 거래일 이어지고 주요 종목 거래량이 늘어나는지는 별도로 확인한다."
+                },
+                {
+                  "claim_id": "C3",
+                  "claim_text": "진행자는 나스닥이 장중 4% 넘게 하락한 뒤 약 -0.6%까지 회복했고 일부 AI 반도체주는 -8~-10%에서 보합권으로 돌아왔으며, 방송 중 나스닥 선물은 약 +2.8%였다고 했다. 출연자는 수요일 낙폭을 4.6% 이상, 저점 후 반등을 4% 이상으로 설명했다. 월요일 상승분의 화요일 되돌림은 엔비디아 약 3분의 1, 다른 기술주는 절반 이상이었고, 엔비디아·마이크론 거래량은 최근 1년 최대 수준이었다고 했다.",
+                  "status": "unverified",
+                  "confidence": 0.0,
+                  "supporting_evidence_ids": [],
+                  "manual_check_required": true,
+                  "investor_implication": "낙폭 축소와 상승 전환을 구분한다. 장중 반전 폭이나 거래량 순위가 확인되기 전에는 이를 매수세 유입의 근거로 쓰지 않는다."
+                },
+                {
+                  "claim_id": "C4",
+                  "claim_text": "출연자는 옵션 만기 후 급등과 휴장 전 포지션 정리가 화·수요일 변동성을 키웠고 하방 물량이 상당 부분 청산됐다고 해석했다. 지수 콜·풋 비율은 약 98%로 균형에 가까웠고 개별주 콜 미결제약정은 약 30% 더 많았거나 늘었다고 했다. 진행자는 북클로징까지 9~10거래일이 남았다고 말했다.",
+                  "status": "unverified",
+                  "confidence": 0.0,
+                  "supporting_evidence_ids": [],
+                  "manual_check_required": true,
+                  "investor_implication": "개별 종목 콜 수급이 강하다는 관측이 맞더라도 지수 전체가 상방으로 돌아섰다는 뜻은 아니다."
+                }
+              ],
+              "entities": [
+                {
+                  "ticker": "^KS11",
+                  "name": "한국 증시·외국인 수급 (코스피·코스닥·삼성전자·SK하이닉스)",
+                  "status": "unverified",
+                  "verification_notes": [
+                    "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
+                  ]
+                },
+                {
+                  "ticker": "CL=F",
+                  "name": "미국 경기·유가·AI 펀더멘털",
+                  "status": "unverified",
+                  "verification_notes": [
+                    "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "event_key": "uH71E_9TT0o",
+            "content_sha256": "353f48f2d4670835fdff34c38677fb31739283010355265f5b2d6fcbfaec12e5",
+            "occurred_at": "2026-11-27T23:00:13+00:00",
+            "relevance": {
+              "tickers": [
+                "^KS11"
+              ],
+              "markets": [
+                "US"
+              ],
+              "themes": [],
+              "match_basis": "verified_entities",
+              "matched_tickers": [],
+              "market_match": true,
+              "score": 20
+            },
+            "summary": {
+              "video_id": "uH71E_9TT0o",
+              "title": "증시 반등의 신호탄? 12월 주식시장 전망과 투자 전략 | 김태홍 그로쓰힐자산운용 대표 [주말인터뷰]",
+              "channel": "삼프로TV 3PROTV",
+              "source_url": "https://www.youtube.com/watch?v=uH71E_9TT0o",
+              "claim_status_summary": {
+                "unverified": 12
+              },
+              "claims": [
+                {
+                  "claim_id": "C1",
+                  "claim_text": "11월 27일 점심 무렵 코스닥 매수 사이드카가 발동했고, 코스피 선행 PBR은 약 0.9배이며 지수 5,000이 1배에 해당한다는 발언이다. 과거 조정 기간은 약 1~1.5년으로 제시했고, 외국인이 올해 250조를 팔았다고 언급했다.",
+                  "status": "unverified",
+                  "confidence": 0.0,
+                  "supporting_evidence_ids": [],
+                  "manual_check_required": true,
+                  "investor_implication": "5,000을 검증된 지지선으로, 250조를 확인된 순매도로 사용하지 않는다. 가격 조정이 상당 부분 진행됐다는 평가는 출연자의 시장 판단이다."
+                },
+                {
+                  "claim_id": "C2",
+                  "claim_text": "나스닥이 하루 5.2% 하락했고 CTA·퀀트 및 레버리지 상품의 매매가 낙폭을 키웠다는 해석이다. 반대로 수급이 붙으면 약 10%로 본 반등 폭이 20%까지 확대될 수 있다고 했다.",
+                  "status": "unverified",
+                  "confidence": 0.0,
+                  "supporting_evidence_ids": [],
+                  "manual_check_required": true,
+                  "investor_implication": "10%·20%는 기준점이 없는 시나리오다. 반등 폭만으로 수급의 원인이나 추세 전환 여부를 판단할 수 없다."
+                },
+                {
+                  "claim_id": "C3",
+                  "claim_text": "미국 중간선거 종료, 유가 하락, 대형 상장에 따른 자금 흡수 완화가 11월 저점과 12월~1월 반등에 우호적이며 한국은 1월이 더 강할 수 있다는 전망이다.",
+                  "status": "unverified",
+                  "confidence": 0.0,
+                  "supporting_evidence_ids": [],
+                  "manual_check_required": true,
+                  "investor_implication": "11월 바닥이나 한국의 1월 강세를 확인된 사실로 보지 않는다. 유가와 수급 전제가 맞는지, 이후 지수가 실제로 반등했는지를 따로 본다."
+                },
+                {
+                  "claim_id": "C4",
+                  "claim_text": "SpaceX 상장과 Anthropic 청약이 자금을 흡수했고, AI주 매도 자금이 청약으로 이동했으며 그 압력이 완화된다는 발언이다.",
+                  "status": "unverified",
+                  "confidence": 0.0,
+                  "supporting_evidence_ids": [],
+                  "manual_check_required": true,
+                  "investor_implication": "공모에 따른 매도 압력 완화를 반등 근거로 삼기 전에 거래의 실제 단계와 납입 일정을 확인한다. 자금 이동 경로는 별도 증거가 필요하다."
                 }
               ],
               "entities": [
@@ -2228,941 +2439,26 @@
                 }
               ]
             }
-          },
-          {
-            "event_key": "SUGWGoo0Adk",
-            "content_sha256": "f7855f2d201ba0c1ec7163e9223eef8a1d9d50622364517de0eddd3bfb316e94",
-            "occurred_at": "2026-11-27T07:30:15+00:00",
-            "relevance": {
-              "tickers": [
-                "^KS11"
-              ],
-              "markets": [
-                "US"
-              ],
-              "themes": [],
-              "match_basis": "verified_entities",
-              "matched_tickers": [],
-              "market_match": true,
-              "score": 20
-            },
-            "summary": {
-              "video_id": "SUGWGoo0Adk",
-              "title": "폭락했던 코스피, '이것'만 해결되어도 반전 시작된다. 연말·연초 돈이 몰릴 주식 '2가지' (폭락장) NH투자증권 소진웅 과장",
-              "channel": "815Money talk",
-              "source_url": "https://www.youtube.com/watch?v=SUGWGoo0Adk",
-              "claim_status_summary": {
-                "unverified": 10,
-                "asr_uncertain": 2
-              },
-              "claims": [
-                {
-                  "claim_id": "C1",
-                  "claim_text": "출연자는 남은 악재가 예상 범위를 벗어나지 않으면 큰 정책 전환 없이도 코스피가 정상화되고, 기관·외국인 수급이 돌아오면서 지수·대형주·반도체가 먼저 반등한 뒤 자동차·방산 등으로 수급이 확산될 수 있다고 전망했다. ‘악재 10개 중 2~3개’는 실제 집계가 아닌 가정이다.",
-                  "status": "unverified",
-                  "confidence": 0.1,
-                  "supporting_evidence_ids": [],
-                  "manual_check_required": true,
-                  "investor_implication": "반등과 업종 확산을 기본 전제로 삼기보다, 예상 밖 악재가 없었는지와 기관·외국인 수급 및 상승 업종의 폭이 실제로 개선되는지를 따로 확인할 필요가 있다."
-                },
-                {
-                  "claim_id": "C2",
-                  "claim_text": "진행자는 전날 23:17에 받은 유료 AI 알림을 근거로 환경 인허가 중단이 해제됐으며 중단 기간에도 상당수 데이터센터에서 사업이 진행됐다고 전했다.",
-                  "status": "unverified",
-                  "confidence": 0.03,
-                  "supporting_evidence_ids": [],
-                  "manual_check_required": true,
-                  "investor_implication": "해당 알림을 텍사스 전역의 데이터센터 가동 지연이 해소됐다는 근거로 사용하지 않는다."
-                },
-                {
-                  "claim_id": "C3",
-                  "claim_text": "진행자는 오전 7시 유료 AI 알림에서 ‘엔트로픽 1.44 기가와트시 데이터센터’가 호주 연방 환경심사를 통과했다고 전했다. 사업자·수치·단위·결정 단계는 미확인이다.",
-                  "status": "asr_uncertain",
-                  "confidence": 0.03,
-                  "supporting_evidence_ids": [],
-                  "manual_check_required": true,
-                  "investor_implication": "사업 주체·용량·심사 단계가 확인되기 전에는 이를 특정 기업의 인프라 확보나 공급업체 매출 근거로 사용하지 않는다."
-                },
-                {
-                  "claim_id": "C4",
-                  "claim_text": "진행자는 델 실적 발표에서 2027년 서버 수요 증가 전망이 나왔고 주가는 일시 상승 뒤 하락했다고 말했다. 출연자는 최근 델 실적·마진 개선을 출하량 증가보다 서버 판매가격 상승과 비용 전가로 해석했고, 비교 대상으로 전날 발표한 HP를 언급했다.",
-                  "status": "unverified",
-                  "confidence": 0.04,
-                  "supporting_evidence_ids": [],
-                  "manual_check_required": true,
-                  "investor_implication": "가격 인상과 물량 성장은 매출·마진의 지속성에 다른 의미가 있으므로, 둘을 구분하기 전에는 실적 개선을 서버 수요 확대의 신호로 읽지 않는다."
-                }
-              ],
-              "entities": [
-                {
-                  "ticker": "^KS11",
-                  "name": "코스피·대형주",
-                  "status": "unverified",
-                  "verification_notes": [
-                    "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
-                  ]
-                }
-              ]
-            }
           }
         ],
         "execution_eligible": false
       },
       "prism": {
-        "source_health": "OK",
+        "source_health": "EMPTY",
         "coverage": {
           "total_unique_events": 536,
-          "window_events": 15,
-          "transmitted_events": 15,
+          "window_events": 0,
+          "transmitted_events": 0,
           "truncated": false,
-          "oldest_occurred_at": "2026-11-27T17:46:32+00:00",
-          "newest_occurred_at": "2026-11-27T19:56:04+00:00",
-          "available_events_before_context_cap": 15,
+          "oldest_occurred_at": null,
+          "newest_occurred_at": null,
+          "available_events_before_context_cap": 0,
           "context_event_cap": 20,
           "omitted_events": 0,
           "omitted_due_to_context_cap": 0,
           "omitted_before_context_selection": 0
         },
-        "events": [
-          {
-            "event_key": "stock_ai_agent:18129",
-            "content_sha256": "56d104d1bf76bbd423fc3c63e8d6147db24ce5e6130e51bf35e67ce1f2e77e00",
-            "occurred_at": "2026-11-27T19:47:17+00:00",
-            "relevance": {
-              "tickers": [
-                "AMD",
-                "NVDA",
-                "AVGO"
-              ],
-              "markets": [
-                "US"
-              ],
-              "themes": [],
-              "match_basis": "normalized_prism_signals",
-              "matched_tickers": [
-                "AVGO",
-                "NVDA"
-              ],
-              "market_match": true,
-              "score": 220
-            },
-            "summary": {
-              "message_id": "18129",
-              "posted_at": "2026-11-27T19:47:17+00:00",
-              "source_url": "https://t.me/stock_ai_agent/18129",
-              "preview": "",
-              "signals": [
-                {
-                  "canonical_ticker": "AMD",
-                  "display_name": "Advanced Micro Devices,  Inc",
-                  "market": "US",
-                  "source_asof": "2026-11-27T19:47:17+00:00",
-                  "signal_action": "WATCH",
-                  "trigger_type": "telegram_pdf_report",
-                  "trigger_score": 0.45,
-                  "composite_score": 0.45,
-                  "confidence": 0.45,
-                  "warnings": []
-                },
-                {
-                  "canonical_ticker": "NVDA",
-                  "display_name": "경쟁사와 비교하면 — 비교 대상인 엔비디아",
-                  "market": "US",
-                  "source_asof": "2026-11-27T19:47:17+00:00",
-                  "signal_action": "WATCH",
-                  "trigger_type": "telegram_pdf_report",
-                  "trigger_score": 0.45,
-                  "composite_score": 0.45,
-                  "confidence": 0.45,
-                  "warnings": []
-                },
-                {
-                  "canonical_ticker": "AVGO",
-                  "display_name": "브로드컴",
-                  "market": "US",
-                  "source_asof": "2026-11-27T19:47:17+00:00",
-                  "signal_action": "WATCH",
-                  "trigger_type": "telegram_pdf_report",
-                  "trigger_score": 0.45,
-                  "composite_score": 0.45,
-                  "confidence": 0.45,
-                  "warnings": []
-                }
-              ],
-              "simulation_only": false,
-              "actionability": "research_only"
-            }
-          },
-          {
-            "event_key": "stock_ai_agent:18135",
-            "content_sha256": "09b79a6a0f8a786972e4de5b425ba72bef9ad8336232cbd32df80179ba20400e",
-            "occurred_at": "2026-11-27T19:56:04+00:00",
-            "relevance": {
-              "tickers": [
-                "INFY",
-                "COST",
-                "AAPL",
-                "VRSN",
-                "PANW",
-                "AS"
-              ],
-              "markets": [
-                "US"
-              ],
-              "themes": [],
-              "match_basis": "normalized_prism_signals",
-              "matched_tickers": [
-                "AAPL",
-                "COST"
-              ],
-              "market_match": true,
-              "score": 220
-            },
-            "summary": {
-              "message_id": "18135",
-              "posted_at": "2026-11-27T19:56:04+00:00",
-              "source_url": "https://t.me/stock_ai_agent/18135",
-              "preview": "📊 프리즘 US 시뮬레이터 | 실시간 포트폴리오 (2026-11-28 04:55) 🔸 현재 보유: 6/10개 🔸 사용 비중: 4.30/10 슬롯 (분할 매수·시험매수 반영) ✅ 최고 수익: Infosys Limited(INFY) +4.24% ⚠️ 최저 수익: Costco Wholesale Corporation(COST) -1.12% 🔸 보유 종목: - Apple Inc.(AAPL) [T...",
-              "signals": [
-                {
-                  "canonical_ticker": "INFY",
-                  "display_name": "Infosys Limited",
-                  "market": "US",
-                  "source_asof": "2026-11-27T19:56:04+00:00",
-                  "signal_action": "HOLD",
-                  "trigger_type": "telegram_portfolio_snapshot",
-                  "trigger_score": 0.45,
-                  "composite_score": 0.45,
-                  "confidence": 0.45,
-                  "warnings": []
-                },
-                {
-                  "canonical_ticker": "COST",
-                  "display_name": "Costco Wholesale Corporation",
-                  "market": "US",
-                  "source_asof": "2026-11-27T19:56:04+00:00",
-                  "signal_action": "HOLD",
-                  "trigger_type": "telegram_portfolio_snapshot",
-                  "trigger_score": 0.45,
-                  "composite_score": 0.45,
-                  "confidence": 0.45,
-                  "warnings": []
-                },
-                {
-                  "canonical_ticker": "AAPL",
-                  "display_name": "Apple Inc.",
-                  "market": "US",
-                  "source_asof": "2026-11-27T19:56:04+00:00",
-                  "signal_action": "HOLD",
-                  "trigger_type": "telegram_portfolio_snapshot",
-                  "trigger_score": 0.45,
-                  "composite_score": 0.45,
-                  "stop_loss_price": 334.0,
-                  "target_price": 422.86,
-                  "confidence": 0.45,
-                  "warnings": [
-                    "multi_ticker_prices_scoped_to_mention_block"
-                  ]
-                },
-                {
-                  "canonical_ticker": "VRSN",
-                  "display_name": "VeriSign, Inc.",
-                  "market": "US",
-                  "source_asof": "2026-11-27T19:56:04+00:00",
-                  "signal_action": "HOLD",
-                  "trigger_type": "telegram_portfolio_snapshot",
-                  "trigger_score": 0.45,
-                  "composite_score": 0.45,
-                  "stop_loss_price": 296.01,
-                  "target_price": 370.93,
-                  "confidence": 0.45,
-                  "warnings": [
-                    "multi_ticker_prices_scoped_to_mention_block"
-                  ]
-                },
-                {
-                  "canonical_ticker": "PANW",
-                  "display_name": "Palo Alto Networks, Inc.",
-                  "market": "US",
-                  "source_asof": "2026-11-27T19:56:04+00:00",
-                  "signal_action": "HOLD",
-                  "trigger_type": "telegram_portfolio_snapshot",
-                  "trigger_score": 0.45,
-                  "composite_score": 0.45,
-                  "stop_loss_price": 338.09,
-                  "target_price": 426.67,
-                  "confidence": 0.45,
-                  "warnings": [
-                    "multi_ticker_prices_scoped_to_mention_block"
-                  ]
-                },
-                {
-                  "canonical_ticker": "AS",
-                  "display_name": "Amer Sports, Inc.",
-                  "market": "US",
-                  "source_asof": "2026-11-27T19:56:04+00:00",
-                  "signal_action": "HOLD",
-                  "trigger_type": "telegram_portfolio_snapshot",
-                  "trigger_score": 0.45,
-                  "composite_score": 0.45,
-                  "stop_loss_price": 28.98,
-                  "target_price": 36.61,
-                  "confidence": 0.45,
-                  "warnings": [
-                    "multi_ticker_prices_scoped_to_mention_block"
-                  ]
-                }
-              ],
-              "simulation_only": true,
-              "actionability": "research_only"
-            }
-          },
-          {
-            "event_key": "stock_ai_agent:18122",
-            "content_sha256": "df75fae984fd673000ae3ac0e348832477a47a99a23a74370f868d4d19c0f254",
-            "occurred_at": "2026-11-27T17:46:38+00:00",
-            "relevance": {
-              "tickers": [
-                "INFY",
-                "COST",
-                "AAPL",
-                "VRSN",
-                "PANW",
-                "AS"
-              ],
-              "markets": [
-                "US"
-              ],
-              "themes": [],
-              "match_basis": "normalized_prism_signals",
-              "matched_tickers": [
-                "AAPL",
-                "COST"
-              ],
-              "market_match": true,
-              "score": 220
-            },
-            "summary": {
-              "message_id": "18122",
-              "posted_at": "2026-11-27T17:46:38+00:00",
-              "source_url": "https://t.me/stock_ai_agent/18122",
-              "preview": "📊 프리즘 US 시뮬레이터 | 실시간 포트폴리오 (2026-11-28 02:46) 🔸 현재 보유: 6/10개 🔸 사용 비중: 4.30/10 슬롯 (분할 매수·시험매수 반영) ✅ 최고 수익: Infosys Limited(INFY) +4.60% ⚠️ 최저 수익: Costco Wholesale Corporation(COST) -2.02% 🔸 보유 종목: - Apple Inc.(AAPL) [T...",
-              "signals": [
-                {
-                  "canonical_ticker": "INFY",
-                  "display_name": "Infosys Limited",
-                  "market": "US",
-                  "source_asof": "2026-11-27T17:46:38+00:00",
-                  "signal_action": "HOLD",
-                  "trigger_type": "telegram_portfolio_snapshot",
-                  "trigger_score": 0.45,
-                  "composite_score": 0.45,
-                  "confidence": 0.45,
-                  "warnings": []
-                },
-                {
-                  "canonical_ticker": "COST",
-                  "display_name": "Costco Wholesale Corporation",
-                  "market": "US",
-                  "source_asof": "2026-11-27T17:46:38+00:00",
-                  "signal_action": "HOLD",
-                  "trigger_type": "telegram_portfolio_snapshot",
-                  "trigger_score": 0.45,
-                  "composite_score": 0.45,
-                  "confidence": 0.45,
-                  "warnings": []
-                },
-                {
-                  "canonical_ticker": "AAPL",
-                  "display_name": "Apple Inc.",
-                  "market": "US",
-                  "source_asof": "2026-11-27T17:46:38+00:00",
-                  "signal_action": "HOLD",
-                  "trigger_type": "telegram_portfolio_snapshot",
-                  "trigger_score": 0.45,
-                  "composite_score": 0.45,
-                  "stop_loss_price": 334.0,
-                  "target_price": 422.86,
-                  "confidence": 0.45,
-                  "warnings": [
-                    "multi_ticker_prices_scoped_to_mention_block"
-                  ]
-                },
-                {
-                  "canonical_ticker": "VRSN",
-                  "display_name": "VeriSign, Inc.",
-                  "market": "US",
-                  "source_asof": "2026-11-27T17:46:38+00:00",
-                  "signal_action": "HOLD",
-                  "trigger_type": "telegram_portfolio_snapshot",
-                  "trigger_score": 0.45,
-                  "composite_score": 0.45,
-                  "stop_loss_price": 296.01,
-                  "target_price": 370.93,
-                  "confidence": 0.45,
-                  "warnings": [
-                    "multi_ticker_prices_scoped_to_mention_block"
-                  ]
-                },
-                {
-                  "canonical_ticker": "PANW",
-                  "display_name": "Palo Alto Networks, Inc.",
-                  "market": "US",
-                  "source_asof": "2026-11-27T17:46:38+00:00",
-                  "signal_action": "HOLD",
-                  "trigger_type": "telegram_portfolio_snapshot",
-                  "trigger_score": 0.45,
-                  "composite_score": 0.45,
-                  "stop_loss_price": 338.09,
-                  "target_price": 426.67,
-                  "confidence": 0.45,
-                  "warnings": [
-                    "multi_ticker_prices_scoped_to_mention_block"
-                  ]
-                },
-                {
-                  "canonical_ticker": "AS",
-                  "display_name": "Amer Sports, Inc.",
-                  "market": "US",
-                  "source_asof": "2026-11-27T17:46:38+00:00",
-                  "signal_action": "HOLD",
-                  "trigger_type": "telegram_portfolio_snapshot",
-                  "trigger_score": 0.45,
-                  "composite_score": 0.45,
-                  "stop_loss_price": 28.98,
-                  "target_price": 36.61,
-                  "confidence": 0.45,
-                  "warnings": [
-                    "multi_ticker_prices_scoped_to_mention_block"
-                  ]
-                }
-              ],
-              "simulation_only": true,
-              "actionability": "research_only"
-            }
-          },
-          {
-            "event_key": "stock_ai_agent:18134",
-            "content_sha256": "ecd13b9ea1a1b9caf4bb1d259e2aadfb7ae960507c8ceabb20c8b1275230ba79",
-            "occurred_at": "2026-11-27T19:56:02+00:00",
-            "relevance": {
-              "tickers": [
-                "AMD"
-              ],
-              "markets": [
-                "US"
-              ],
-              "themes": [],
-              "match_basis": "normalized_prism_signals",
-              "matched_tickers": [],
-              "market_match": true,
-              "score": 20
-            },
-            "summary": {
-              "message_id": "18134",
-              "posted_at": "2026-11-27T19:56:02+00:00",
-              "source_url": "https://t.me/stock_ai_agent/18134",
-              "preview": "⚠️ 매수 보류: Advanced Micro Devices, Inc.(AMD) 현재가: $421.65 매수 점수: 3/10 결정: 미진입 시장 상황: 보통 약세장 산업군: Technology 보류 사유: AI 판단: 미진입 / 점수 부족 (2/5) / 섹터 집중 (Technology 2/4종목(50%) 보유, 한 업종 30% 한도) — AI 사유: 현재가 424.54달러가 하락 중인 5...",
-              "signals": [
-                {
-                  "canonical_ticker": "AMD",
-                  "display_name": "Advanced Micro Devices, Inc.",
-                  "market": "US",
-                  "source_asof": "2026-11-27T19:56:02+00:00",
-                  "signal_action": "NO_ENTRY",
-                  "trigger_type": "telegram_buy_skip",
-                  "trigger_score": 0.3,
-                  "composite_score": 0.3,
-                  "confidence": 0.3,
-                  "warnings": []
-                }
-              ],
-              "simulation_only": false,
-              "actionability": "research_only"
-            }
-          },
-          {
-            "event_key": "stock_ai_agent:18133",
-            "content_sha256": "36f1ea27a83d946b31df9591b827fad87f79188a0a2da39990d5c2dc67181179",
-            "occurred_at": "2026-11-27T19:55:59+00:00",
-            "relevance": {
-              "tickers": [
-                "DV"
-              ],
-              "markets": [
-                "US"
-              ],
-              "themes": [],
-              "match_basis": "normalized_prism_signals",
-              "matched_tickers": [],
-              "market_match": true,
-              "score": 20
-            },
-            "summary": {
-              "message_id": "18133",
-              "posted_at": "2026-11-27T19:55:59+00:00",
-              "source_url": "https://t.me/stock_ai_agent/18133",
-              "preview": "⚠️ 매수 보류: DoubleVerify Holdings, Inc.(DV) 현재가: $13.62 매수 점수: 7/10 결정: 미진입 시장 상황: 보통 약세장 산업군: Communication Services 보류 사유: AI 판단: 미진입 — AI 사유: 보통 약세장의 필수 추가 확인 요건이 0개로 최소 1개에 미달합니다. 주도 섹터 지정과 PER 30% 이상 할인에 해당하지 않고, 뉴...",
-              "signals": [
-                {
-                  "canonical_ticker": "DV",
-                  "display_name": "DoubleVerify Holdings, Inc.",
-                  "market": "US",
-                  "source_asof": "2026-11-27T19:55:59+00:00",
-                  "signal_action": "NO_ENTRY",
-                  "trigger_type": "telegram_buy_skip",
-                  "trigger_score": 0.7,
-                  "composite_score": 0.7,
-                  "confidence": 0.7,
-                  "warnings": []
-                }
-              ],
-              "simulation_only": false,
-              "actionability": "research_only"
-            }
-          },
-          {
-            "event_key": "stock_ai_agent:18132",
-            "content_sha256": "35831f76bd2dcfbf18313cf5ec75cc8d2fe9707a0c87c95841c2bdd4d4c6443a",
-            "occurred_at": "2026-11-27T19:55:55+00:00",
-            "relevance": {
-              "tickers": [
-                "ANT"
-              ],
-              "markets": [
-                "US"
-              ],
-              "themes": [],
-              "match_basis": "normalized_prism_signals",
-              "matched_tickers": [],
-              "market_match": true,
-              "score": 20
-            },
-            "summary": {
-              "message_id": "18132",
-              "posted_at": "2026-11-27T19:55:55+00:00",
-              "source_url": "https://t.me/stock_ai_agent/18132",
-              "preview": "⚠️ 매수 보류: Anthropic, PBC(ANT) 현재가: $91.29 매수 점수: 2/10 결정: 미진입 시장 상황: 보통 약세장 산업군: Technology 보류 사유: AI 판단: 미진입 / 점수 부족 (1/5) / 섹터 집중 (Technology 2/4종목(50%) 보유, 한 업종 30% 한도) — AI 사유: 보통 약세장에서 필수 수익성·재무 건전성 기준이 미달합니다. 유효...",
-              "signals": [
-                {
-                  "canonical_ticker": "ANT",
-                  "display_name": "Anthropic, PBC",
-                  "market": "US",
-                  "source_asof": "2026-11-27T19:55:55+00:00",
-                  "signal_action": "NO_ENTRY",
-                  "trigger_type": "telegram_buy_skip",
-                  "trigger_score": 0.2,
-                  "composite_score": 0.2,
-                  "confidence": 0.2,
-                  "warnings": []
-                }
-              ],
-              "simulation_only": false,
-              "actionability": "research_only"
-            }
-          },
-          {
-            "event_key": "stock_ai_agent:18131",
-            "content_sha256": "960d34ceb3794d567fc574c78afb8a72927effc5ff2558e1b7d3ebecebcb6b58",
-            "occurred_at": "2026-11-27T19:47:58+00:00",
-            "relevance": {
-              "tickers": [
-                "AMD"
-              ],
-              "markets": [
-                "US"
-              ],
-              "themes": [],
-              "match_basis": "normalized_prism_signals",
-              "matched_tickers": [],
-              "market_match": true,
-              "score": 20
-            },
-            "summary": {
-              "message_id": "18131",
-              "posted_at": "2026-11-27T19:47:58+00:00",
-              "source_url": "https://t.me/stock_ai_agent/18131",
-              "preview": "📊 Advanced Micro Devices, Inc. (AMD) O'Neil 인사이트 차트의 베이스/피벗/RS 주석을 함께 참고하세요. ※ 보조 참고용 · 투자 권유 아님",
-              "signals": [
-                {
-                  "canonical_ticker": "AMD",
-                  "display_name": "Advanced Micro Devices, Inc.",
-                  "market": "US",
-                  "source_asof": "2026-11-27T19:47:58+00:00",
-                  "signal_action": "WATCH",
-                  "trigger_type": "telegram_oneil_insight",
-                  "trigger_score": 0.45,
-                  "composite_score": 0.45,
-                  "confidence": 0.45,
-                  "warnings": []
-                }
-              ],
-              "simulation_only": false,
-              "actionability": "research_only"
-            }
-          },
-          {
-            "event_key": "stock_ai_agent:18130",
-            "content_sha256": "1384b34f7f008eae193be2bf71b9be21a3f9d1317d25d9b94d79eebedda10582",
-            "occurred_at": "2026-11-27T19:47:41+00:00",
-            "relevance": {
-              "tickers": [
-                "DV"
-              ],
-              "markets": [
-                "US"
-              ],
-              "themes": [],
-              "match_basis": "normalized_prism_signals",
-              "matched_tickers": [],
-              "market_match": true,
-              "score": 20
-            },
-            "summary": {
-              "message_id": "18130",
-              "posted_at": "2026-11-27T19:47:41+00:00",
-              "source_url": "https://t.me/stock_ai_agent/18130",
-              "preview": "📊 DoubleVerify Holdings, Inc. (DV) O'Neil 인사이트 차트의 베이스/피벗/RS 주석을 함께 참고하세요. ※ 보조 참고용 · 투자 권유 아님",
-              "signals": [
-                {
-                  "canonical_ticker": "DV",
-                  "display_name": "DoubleVerify Holdings, Inc.",
-                  "market": "US",
-                  "source_asof": "2026-11-27T19:47:41+00:00",
-                  "signal_action": "WATCH",
-                  "trigger_type": "telegram_oneil_insight",
-                  "trigger_score": 0.45,
-                  "composite_score": 0.45,
-                  "confidence": 0.45,
-                  "warnings": []
-                }
-              ],
-              "simulation_only": false,
-              "actionability": "research_only"
-            }
-          },
-          {
-            "event_key": "stock_ai_agent:18128",
-            "content_sha256": "6835567fff2dcf8dcf9a283d3dbb83b113c7a828b4f10b100bbf52942d19fc54",
-            "occurred_at": "2026-11-27T19:47:13+00:00",
-            "relevance": {
-              "tickers": [
-                "DV"
-              ],
-              "markets": [
-                "US"
-              ],
-              "themes": [],
-              "match_basis": "normalized_prism_signals",
-              "matched_tickers": [],
-              "market_match": true,
-              "score": 20
-            },
-            "summary": {
-              "message_id": "18128",
-              "posted_at": "2026-11-27T19:47:13+00:00",
-              "source_url": "https://t.me/stock_ai_agent/18128",
-              "preview": "",
-              "signals": [
-                {
-                  "canonical_ticker": "DV",
-                  "display_name": "DoubleVerify Holdings,  Inc.",
-                  "market": "US",
-                  "source_asof": "2026-11-27T19:47:13+00:00",
-                  "signal_action": "WATCH",
-                  "trigger_type": "telegram_pdf_report",
-                  "trigger_score": 0.45,
-                  "composite_score": 0.45,
-                  "confidence": 0.45,
-                  "warnings": []
-                }
-              ],
-              "simulation_only": false,
-              "actionability": "research_only"
-            }
-          },
-          {
-            "event_key": "stock_ai_agent:18127",
-            "content_sha256": "40a488459b55fc6db2520c8fb1f07f0d7c3bd5ae71f4394844fb6e63d6dca3d2",
-            "occurred_at": "2026-11-27T19:47:09+00:00",
-            "relevance": {
-              "tickers": [
-                "ANT",
-                "USD"
-              ],
-              "markets": [
-                "US"
-              ],
-              "themes": [],
-              "match_basis": "normalized_prism_signals",
-              "matched_tickers": [],
-              "market_match": true,
-              "score": 20
-            },
-            "summary": {
-              "message_id": "18127",
-              "posted_at": "2026-11-27T19:47:09+00:00",
-              "source_url": "https://t.me/stock_ai_agent/18127",
-              "preview": "",
-              "signals": [
-                {
-                  "canonical_ticker": "ANT",
-                  "display_name": "Anthropic,  PBC",
-                  "market": "US",
-                  "source_asof": "2026-11-27T19:47:09+00:00",
-                  "signal_action": "WATCH",
-                  "trigger_type": "telegram_pdf_report",
-                  "trigger_score": 0.45,
-                  "composite_score": 0.45,
-                  "confidence": 0.45,
-                  "warnings": []
-                },
-                {
-                  "canonical_ticker": "USD",
-                  "display_name": "날짜 관측 종가",
-                  "market": "US",
-                  "source_asof": "2026-11-27T19:47:09+00:00",
-                  "signal_action": "WATCH",
-                  "trigger_type": "telegram_pdf_report",
-                  "trigger_score": 0.45,
-                  "composite_score": 0.45,
-                  "confidence": 0.45,
-                  "warnings": []
-                }
-              ],
-              "simulation_only": false,
-              "actionability": "research_only"
-            }
-          },
-          {
-            "event_key": "stock_ai_agent:18126",
-            "content_sha256": "e6be747616998b6e414179987b61e4ffcd66c95107a7461b04d8d5b424995bf6",
-            "occurred_at": "2026-11-27T19:47:00+00:00",
-            "relevance": {
-              "tickers": [
-                "AMD"
-              ],
-              "markets": [
-                "US"
-              ],
-              "themes": [],
-              "match_basis": "normalized_prism_signals",
-              "matched_tickers": [],
-              "market_match": true,
-              "score": 20
-            },
-            "summary": {
-              "message_id": "18126",
-              "posted_at": "2026-11-27T19:47:00+00:00",
-              "source_url": "https://t.me/stock_ai_agent/18126",
-              "preview": "📊 Advanced Micro Devices (AMD) 미국 반도체 설계 기업으로, 데이터센터·AI 가속기와 서버용 프로세서, PC·게임 및 임베디드 제품을 판매합니다. 💵 거래 현황 (11월 27일 관측치, 최종 종가 미확인) - 주가: $424.54 - 전일 대비: +4.6% (전일 $406.03 기준) - 거래량: 약 2,215만 주. 최근 급락일인 11월 5일·19~20일에는 약...",
-              "signals": [
-                {
-                  "canonical_ticker": "AMD",
-                  "display_name": "Advanced Micro Devices",
-                  "market": "US",
-                  "source_asof": "2026-11-27T19:47:00+00:00",
-                  "signal_action": "UNKNOWN",
-                  "trigger_type": "telegram_message",
-                  "trigger_score": 0.45,
-                  "composite_score": 0.45,
-                  "confidence": 0.45,
-                  "warnings": []
-                }
-              ],
-              "simulation_only": false,
-              "actionability": "research_only"
-            }
-          },
-          {
-            "event_key": "stock_ai_agent:18125",
-            "content_sha256": "0a34f2cb6f717948e1a72798d04c61f549ec51cbde7234364639743f35bd6a9b",
-            "occurred_at": "2026-11-27T19:46:55+00:00",
-            "relevance": {
-              "tickers": [
-                "DV"
-              ],
-              "markets": [
-                "US"
-              ],
-              "themes": [],
-              "match_basis": "normalized_prism_signals",
-              "matched_tickers": [],
-              "market_match": true,
-              "score": 20
-            },
-            "summary": {
-              "message_id": "18125",
-              "posted_at": "2026-11-27T19:46:55+00:00",
-              "source_url": "https://t.me/stock_ai_agent/18125",
-              "preview": "📊 DoubleVerify Holdings (DV) 디지털 광고의 노출 품질을 검증하고 캠페인 성과를 측정·최적화하는 기업입니다. 광고주와 매체사에 광고 측정·검증 서비스를 제공합니다. 💰 거래 정보 (2026.11.27 오후 1시 ET 관측값; 확정 종가 아님) - 주가: $13.62 - 전일 종가 $13.60 대비 +$0.02 (+0.15%) - 거래량: 21,140,373주. 다만...",
-              "signals": [
-                {
-                  "canonical_ticker": "DV",
-                  "display_name": "DoubleVerify Holdings",
-                  "market": "US",
-                  "source_asof": "2026-11-27T19:46:55+00:00",
-                  "signal_action": "UNKNOWN",
-                  "trigger_type": "telegram_message",
-                  "trigger_score": 0.45,
-                  "composite_score": 0.45,
-                  "target_price": 13.64,
-                  "confidence": 0.45,
-                  "warnings": []
-                }
-              ],
-              "simulation_only": false,
-              "actionability": "research_only"
-            }
-          },
-          {
-            "event_key": "stock_ai_agent:18124",
-            "content_sha256": "ea6d05958633f8517667adf73451d1098497bd3fc48e81fe33d4824234b33dfb",
-            "occurred_at": "2026-11-27T19:46:51+00:00",
-            "relevance": {
-              "tickers": [
-                "ANT"
-              ],
-              "markets": [
-                "US"
-              ],
-              "themes": [],
-              "match_basis": "normalized_prism_signals",
-              "matched_tickers": [],
-              "market_match": true,
-              "score": 20
-            },
-            "summary": {
-              "message_id": "18124",
-              "posted_at": "2026-11-27T19:46:51+00:00",
-              "source_url": "https://t.me/stock_ai_agent/18124",
-              "preview": "📊 Anthropic, PBC (ANT) Claude AI 모델과 Claude Code 등 업무용 AI 제품을 개발·제공하는 기업입니다. 빠른 매출 성장 기대가 크지만, 아직 적자이며 투자 부담도 상당합니다. 💰 가격: $91.88 — 11월 27일 관측값이며 확정 종가는 아님 📈 등락: 전일 대비 약 +11%(장중 보도 기준) 📉 거래량: 약 1억 4,306만 주 관측. 당일 거래량은...",
-              "signals": [
-                {
-                  "canonical_ticker": "ANT",
-                  "display_name": "Anthropic, PBC",
-                  "market": "US",
-                  "source_asof": "2026-11-27T19:46:51+00:00",
-                  "signal_action": "UNKNOWN",
-                  "trigger_type": "telegram_message",
-                  "trigger_score": 0.45,
-                  "composite_score": 0.45,
-                  "confidence": 0.45,
-                  "warnings": []
-                }
-              ],
-              "simulation_only": false,
-              "actionability": "research_only"
-            }
-          },
-          {
-            "event_key": "stock_ai_agent:18123",
-            "content_sha256": "2ca1d1f249a803790af28f848ac5f91bb27712459ce3b63c1da82043e53cb979",
-            "occurred_at": "2026-11-27T19:38:18+00:00",
-            "relevance": {
-              "tickers": [
-                "ANT",
-                "DV",
-                "AMD"
-              ],
-              "markets": [
-                "US"
-              ],
-              "themes": [],
-              "match_basis": "normalized_prism_signals",
-              "matched_tickers": [],
-              "market_match": true,
-              "score": 20
-            },
-            "summary": {
-              "message_id": "18123",
-              "posted_at": "2026-11-27T19:38:18+00:00",
-              "source_url": "https://t.me/stock_ai_agent/18123",
-              "preview": "🔔 미국주식 오후 프리즘 시그널 얼럿 📅 2026.11.27 오후 분석 포착된 관심종목 🤖 프리즘봇의 가상 포트폴리오 운용 과정을 투명하게 공개합니다. 실제 매수 권유가 아닙니다. 🧭 장기추세: 온건 약세 | 스윙: 단기 조정 | 실행기준: 온건 약세 | 선정: 탑다운 0종목 + 바텀업 3종목 🧭 오늘 테마 흐름 미국 1,019종목 · 전일 종가 대비 · 테마별 중앙값 📈 강한 테마 1...",
-              "signals": [
-                {
-                  "canonical_ticker": "ANT",
-                  "display_name": "Anthropic, PBC",
-                  "market": "US",
-                  "source_asof": "2026-11-27T19:38:18+00:00",
-                  "signal_action": "WATCH",
-                  "trigger_type": "telegram_signal_alert",
-                  "trigger_score": 0.82,
-                  "composite_score": 0.82,
-                  "confidence": 0.82,
-                  "warnings": []
-                },
-                {
-                  "canonical_ticker": "DV",
-                  "display_name": "DoubleVerify Holdings, Inc.",
-                  "market": "US",
-                  "source_asof": "2026-11-27T19:38:18+00:00",
-                  "signal_action": "WATCH",
-                  "trigger_type": "telegram_signal_alert",
-                  "trigger_score": 0.67,
-                  "composite_score": 0.67,
-                  "confidence": 0.67,
-                  "warnings": []
-                },
-                {
-                  "canonical_ticker": "AMD",
-                  "display_name": "Advanced Micro Devices, Inc.",
-                  "market": "US",
-                  "source_asof": "2026-11-27T19:38:18+00:00",
-                  "signal_action": "WATCH",
-                  "trigger_type": "telegram_signal_alert",
-                  "trigger_score": 0.95,
-                  "composite_score": 0.95,
-                  "confidence": 0.95,
-                  "warnings": []
-                }
-              ],
-              "simulation_only": true,
-              "actionability": "research_only"
-            }
-          },
-          {
-            "event_key": "stock_ai_agent:18121",
-            "content_sha256": "4012c21e6ca689b3354222301873dd5e46751cd0979138a610cb096584279861",
-            "occurred_at": "2026-11-27T17:46:32+00:00",
-            "relevance": {
-              "tickers": [
-                "INFY"
-              ],
-              "markets": [
-                "US"
-              ],
-              "themes": [],
-              "match_basis": "normalized_prism_signals",
-              "matched_tickers": [],
-              "market_match": true,
-              "score": 20
-            },
-            "summary": {
-              "message_id": "18121",
-              "posted_at": "2026-11-27T17:46:32+00:00",
-              "source_url": "https://t.me/stock_ai_agent/18121",
-              "preview": "📈 추가 매수(비중 확대): Infosys Limited(INFY) 비중: 80% → 85% (1슬롯 기준) 추가 매수가: $13.02 평균 매수가: $12.54 손절가: $11.89 (손절 시 전량 매도) 근거: 눌림 회복 조건 확인 — 11월 24일 고가 $12.64와 11월 5일 종가 $12.80을 지지 구간으로 봅니다. 해당 구간 돌파 후 눌림이 실제로 발생하고, 구간 하단 주문...",
-              "signals": [
-                {
-                  "canonical_ticker": "INFY",
-                  "display_name": "Infosys Limited",
-                  "market": "US",
-                  "source_asof": "2026-11-27T17:46:32+00:00",
-                  "signal_action": "UNKNOWN",
-                  "trigger_type": "telegram_message",
-                  "trigger_score": 0.45,
-                  "composite_score": 0.45,
-                  "stop_loss_price": 11.89,
-                  "confidence": 0.45,
-                  "warnings": []
-                }
-              ],
-              "simulation_only": false,
-              "actionability": "research_only"
-            }
-          }
-        ],
+        "events": [],
         "execution_eligible": false
       },
       "receipt_contract": {
@@ -3171,60 +2467,44 @@
           "youtube": {
             "source_health": "OK",
             "event_keys": [
+              "Ra-qF3LVTyo",
+              "jkJpH9adFHw",
+              "2MTI_Kf0tTI",
               "9KEKhFUKnAM",
-              "QmtcQdKeDe4",
-              "IKlg03x1dMw",
-              "tx-pbWaIoTc",
-              "K6T7JRN3o58",
-              "gbV6JrXviQ4",
-              "JAgzr_2cfcs",
-              "8WXUg04sqKg",
-              "vzzM6xLK8B8",
-              "SJpL7ljeLoo",
-              "Kc6Nssp8c88",
-              "SUGWGoo0Adk"
+              "C6Sb4H7Yw_8",
+              "Zx1NE38ZbOE",
+              "jSM8ynU4sw0",
+              "LefPvUHCSKs",
+              "P4_wLfgHsT0",
+              "LmBMTMJFXQ4",
+              "7EknSm4X1tE",
+              "uH71E_9TT0o"
             ],
             "coverage": {
-              "total_unique_events": 1123,
-              "window_events": 98,
+              "total_unique_events": 1140,
+              "window_events": 84,
               "transmitted_events": 12,
               "truncated": true,
-              "oldest_occurred_at": "2026-11-26T08:00:39+00:00",
-              "newest_occurred_at": "2026-11-27T12:00:19+00:00",
+              "oldest_occurred_at": "2026-11-26T22:07:41+00:00",
+              "newest_occurred_at": "2026-11-28T11:00:29+00:00",
               "available_events_before_context_cap": 60,
               "context_event_cap": 12,
-              "omitted_events": 86,
+              "omitted_events": 72,
               "omitted_due_to_context_cap": 48,
-              "omitted_before_context_selection": 38
+              "omitted_before_context_selection": 24
             }
           },
           "prism": {
-            "source_health": "OK",
-            "event_keys": [
-              "stock_ai_agent:18129",
-              "stock_ai_agent:18135",
-              "stock_ai_agent:18122",
-              "stock_ai_agent:18134",
-              "stock_ai_agent:18133",
-              "stock_ai_agent:18132",
-              "stock_ai_agent:18131",
-              "stock_ai_agent:18130",
-              "stock_ai_agent:18128",
-              "stock_ai_agent:18127",
-              "stock_ai_agent:18126",
-              "stock_ai_agent:18125",
-              "stock_ai_agent:18124",
-              "stock_ai_agent:18123",
-              "stock_ai_agent:18121"
-            ],
+            "source_health": "EMPTY",
+            "event_keys": [],
             "coverage": {
               "total_unique_events": 536,
-              "window_events": 15,
-              "transmitted_events": 15,
+              "window_events": 0,
+              "transmitted_events": 0,
               "truncated": false,
-              "oldest_occurred_at": "2026-11-27T17:46:32+00:00",
-              "newest_occurred_at": "2026-11-27T19:56:04+00:00",
-              "available_events_before_context_cap": 15,
+              "oldest_occurred_at": null,
+              "newest_occurred_at": null,
+              "available_events_before_context_cap": 0,
               "context_event_cap": 20,
               "omitted_events": 0,
               "omitted_due_to_context_cap": 0,
