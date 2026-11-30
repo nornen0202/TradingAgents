@@ -56,6 +56,9 @@ class AutotraderPolicy:
     session_entry_ttl_hours: int = 18
     buy_max_premium_pct: float = 3.0
     default_stop_loss_pct: float = 6.0
+    # A chart support a few ticks under the entry is not a stop: it gets hit by
+    # ordinary noise within minutes. Levels closer than this are ignored.
+    min_stop_distance_pct: float = 2.0
     default_target_profit_pct: float = 14.0
     runner_activate_pct: float = 20.0
     runner_trail_drawdown_pct: float = 10.0
@@ -78,6 +81,8 @@ class AutotraderPolicy:
             raise ValueError("Initial capital must be positive")
         if not 0.5 <= self.max_daily_loss_pct <= 15.0:
             raise ValueError("max_daily_loss_pct must be between 0.5 and 15.0")
+        if not 0.0 <= self.min_stop_distance_pct <= 7.0:
+            raise ValueError("min_stop_distance_pct must be between 0 and 7")
 
 
 @dataclass(frozen=True)
@@ -151,6 +156,7 @@ def _derive_stop_and_target(
     current_price: float,
     default_stop_pct: float,
     default_target_pct: float,
+    min_stop_pct: float = 0.0,
 ) -> tuple[float, float]:
     structured = candidate.get("structured_decision") if isinstance(candidate.get("structured_decision"), Mapping) else {}
     exec_levels = structured.get("execution_levels") if isinstance(structured.get("execution_levels"), Mapping) else {}
@@ -183,7 +189,9 @@ def _derive_stop_and_target(
         elif ltype in {"TAKE_PROFIT", "RESISTANCE"} and val > current_price:
             target_candidates.append(val)
 
-    default_stop = current_price * (1.0 - default_stop_pct / 100.0)
+    farthest_noise_stop = current_price * (1.0 - max(0.0, min_stop_pct) / 100.0)
+    stop_candidates = [value for value in stop_candidates if value <= farthest_noise_stop]
+    default_stop = current_price * (1.0 - max(default_stop_pct, min_stop_pct) / 100.0)
     min_allowed_stop = current_price * 0.931  # keep within 7% hard ceiling when derived
     stop_loss = max(stop_candidates) if stop_candidates else default_stop
     if (current_price - stop_loss) / current_price > 0.07:
@@ -244,6 +252,7 @@ def evaluate_prism_buy_gate(
         current_price=current_price,
         default_stop_pct=policy.default_stop_loss_pct,
         default_target_pct=policy.default_target_profit_pct,
+        min_stop_pct=policy.min_stop_distance_pct,
     )
     if stop_loss <= 0 or stop_loss >= current_price:
         reasons.append("invalid_stop_loss")
@@ -1114,7 +1123,8 @@ class PrismAutoTrader:
                         (
                             market, ticker, item.get("display_name") or ticker, sec, self.policy.mode,
                             qty, round(eff_buy, 4), round(eff_buy, 4), round(eff_buy, 4),
-                            float(item["stop_loss"]), float(item["target_price"]), float(item["slot_fraction"]),
+                            round(min(float(item["stop_loss"]), eff_buy * (1.0 - self.policy.min_stop_distance_pct / 100.0)), 4),
+                            float(item["target_price"]), float(item["slot_fraction"]),
                             float(item["buy_score"]), item["regime"], item["source_run_id"],
                             now.isoformat(), now.isoformat(),
                         ),

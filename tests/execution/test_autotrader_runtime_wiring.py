@@ -167,3 +167,49 @@ def test_latest_run_lookup_stops_at_runs_older_than_the_entry_window(tmp_path, m
     reads.clear()
     assert trader._latest_market_run("KR", now + timedelta(days=5)) == (None, None)
     assert reads == []  # every archived run started before the window could open
+
+
+def test_support_just_under_the_entry_is_not_used_as_the_stop():
+    from tradingagents.execution.prism_autotrader import _derive_stop_and_target
+
+    candidate = {"structured_decision": {"execution_levels": {"levels": [
+        {"level_type": "SUPPORT", "price": 99.7},       # 0.3% under: noise, ignored
+        {"level_type": "SUPPORT", "price": 96.5},       # 3.5% under: a real level
+        {"level_type": "TAKE_PROFIT", "price": 110.0},
+    ]}}}
+    stop, target = _derive_stop_and_target(candidate, current_price=100.0, default_stop_pct=5.0,
+                                           default_target_pct=12.0, min_stop_pct=2.0)
+    assert stop == 96.5 and target == 110.0
+    only_noise = {"structured_decision": {"execution_levels": {"levels": [
+        {"level_type": "SUPPORT", "price": 99.6}]}}}
+    stop, _ = _derive_stop_and_target(only_noise, current_price=100.0, default_stop_pct=5.0,
+                                      default_target_pct=12.0, min_stop_pct=2.0)
+    assert stop == 95.0
+
+
+def test_fill_keeps_the_stop_at_least_the_minimum_distance_below_the_fill(tmp_path):
+    from tradingagents.atomic_io import atomic_write_json
+
+    now = datetime(2026, 12, 1, 10, 0, tzinfo=ZoneInfo("America/New_York"))
+    run = tmp_path / "archive" / "runs" / "2026" / "20261201T120000_us_full"
+    atomic_write_json(run / "run.json", {"run_id": run.name, "status": "success", "settings": {"market": "US"},
+                                         "finished_at": "2026-12-01T12:00:00+00:00"})
+    atomic_write_json(run / "portfolio-private" / "portfolio_candidates.json", {
+        "batch_metrics": {"market_regime": "constructive"},
+        "candidates": [{"canonical_ticker": "KO", "stance": "BULLISH", "suggested_action_now": "STARTER_NOW",
+                        "confidence": 0.9, "thesis_strength": 0.9, "setup_quality": "COMPELLING",
+                        "structured_decision": {"execution_levels": {"levels": [
+                            {"level_type": "SUPPORT", "price": 69.8}, {"level_type": "TAKE_PROFIT", "price": 80.0}]}}}],
+    })
+    trader = PrismAutoTrader(
+        tmp_path / "archive", tmp_path / "state",
+        policy=AutotraderPolicy(mode="shadow", enabled=True), clock=lambda: now,
+        session_resolver=lambda market, now_local: {"is_open": True, "phase": "regular"},
+        quote_loader=lambda market, ticker, now: 70.0,
+    )
+    result = trader.tick_market("US")
+    assert [e["ticker"] for e in result["entries_executed"]] == ["KO"]
+    assert result["exits_executed"] == []
+    with sqlite3.connect(tmp_path / "archive" / "paper" / "autotrader.sqlite") as conn:
+        stop, buy = conn.execute("SELECT stop_loss, buy_price FROM autotrader_positions WHERE ticker='KO'").fetchone()
+    assert (buy - stop) / buy >= 0.0199
