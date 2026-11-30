@@ -5,7 +5,7 @@
 """
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import datetime, timedelta
 import sqlite3
 from zoneinfo import ZoneInfo
 
@@ -127,3 +127,43 @@ def test_failed_notifications_are_retried_once_delivery_works(tmp_path):
         trader._flush_notifications(conn, "KR", now)
         assert conn.execute("SELECT sent FROM autotrader_notifications WHERE delivery_key='k1'").fetchone()[0] == 1
     assert delivered == ["첫 메시지"]
+
+
+def test_latest_run_lookup_stops_at_runs_older_than_the_entry_window(tmp_path, monkeypatch):
+    from pathlib import Path
+
+    from tradingagents.atomic_io import atomic_write_json
+
+    now = datetime(2026, 12, 1, 1, 0, tzinfo=ZoneInfo("UTC"))
+    runs = tmp_path / "archive" / "runs"
+
+    def make(year, name, finished, market="KR"):
+        run = runs / year / name
+        atomic_write_json(run / "run.json", {"run_id": name, "status": "success", "settings": {"market": market},
+                                             "finished_at": finished})
+        atomic_write_json(run / "portfolio-private" / "portfolio_candidates.json", {"candidates": []})
+
+    for day in range(1, 29):
+        make("2026", f"202611{day:02d}T050000_kr_full", f"2026-11-{day:02d}T06:00:00+00:00")
+    make("2025", "20251230T050000_kr_full", "2025-12-30T06:00:00+00:00")
+    make("2026", "20261130T050000_kr_full", "2026-11-30T06:00:00+00:00")
+    make("2026", "20261130T210000_us_full", "2026-11-30T22:00:00+00:00", market="US")
+
+    reads = []
+    original = Path.read_text
+
+    def counting(self, *args, **kwargs):
+        if self.name == "run.json":
+            reads.append(self.parent.name)
+        return original(self, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "read_text", counting)
+    trader = PrismAutoTrader(tmp_path / "archive", tmp_path / "state",
+                             policy=AutotraderPolicy(mode="shadow", enabled=False, session_entry_ttl_hours=20))
+    run_dir, manifest = trader._latest_market_run("KR", now)
+    assert run_dir.name == "20261130T050000_kr_full"
+    assert reads == ["20261130T210000_us_full", "20261130T050000_kr_full"]
+
+    reads.clear()
+    assert trader._latest_market_run("KR", now + timedelta(days=5)) == (None, None)
+    assert reads == []  # every archived run started before the window could open

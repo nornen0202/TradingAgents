@@ -14,6 +14,7 @@ from datetime import datetime, timedelta, timezone
 from decimal import Decimal, ROUND_FLOOR
 import hashlib
 import json
+import re
 import math
 import os
 from pathlib import Path
@@ -653,6 +654,20 @@ def risk_exit_reason(*, price, entry, stop, target, peak, runner, days, risk, po
     return None
 
 
+_RUN_SCAN_MARGIN = timedelta(hours=48)
+_RUN_FOLDER_STAMP = re.compile(r"^(\d{8}T\d{6})")
+
+
+def _run_folder_started(name: str) -> datetime | None:
+    match = _RUN_FOLDER_STAMP.match(name)
+    if not match:
+        return None
+    try:
+        return datetime.strptime(match.group(1), "%Y%m%dT%H%M%S").replace(tzinfo=timezone.utc)
+    except ValueError:
+        return None
+
+
 class PrismAutoTrader:
     """Local simulation or independent candidate generation."""
 
@@ -691,8 +706,19 @@ class PrismAutoTrader:
         if not runs_root.is_dir():
             return None, None
         ttl = timedelta(hours=self.policy.session_entry_ttl_hours)
+        # Run folders are named by start time and visited newest first. A run that
+        # started long before the entry window cannot have finished inside it, so
+        # stop there instead of opening every archived manifest (thousands of
+        # reads per tick on the archive drive). The margin absorbs long runs and
+        # local-time folder names.
+        oldest_start = now - ttl - _RUN_SCAN_MARGIN
         for year_dir in sorted((p for p in runs_root.iterdir() if p.is_dir()), reverse=True):
+            if year_dir.name.isdigit() and int(year_dir.name) < oldest_start.year:
+                break
             for run_dir in sorted((p for p in year_dir.iterdir() if p.is_dir()), reverse=True):
+                started = _run_folder_started(run_dir.name)
+                if started is not None and started < oldest_start:
+                    break
                 manifest_path = run_dir / "run.json"
                 candidates_path = run_dir / "portfolio-private" / "portfolio_candidates.json"
                 if not manifest_path.is_file() or not candidates_path.is_file():
