@@ -76,6 +76,39 @@ def _overlay_vts_state(payload: dict[str, Any], state_dir: Path | None, market: 
     return payload
 
 
+BLOCKER_LABELS_KO = {
+    "KILL_SWITCH_ACTIVE": "정지 스위치(HALT 파일 또는 kill_switch)가 켜져 있어 새 주문을 내지 않습니다",
+    "AUTOTRADER_DISABLED": "자동매매가 비활성화되어 있습니다",
+    "LIVE_PROMOTION_GATE_BLOCKED": "실전 승격 조건을 아직 충족하지 않았습니다",
+    "VTS_CANDIDATE_SOURCE_UNVERIFIED": "후보를 만들 최신 분석 결과를 확인하지 못했습니다",
+    "DAILY_LOSS_CIRCUIT_BREAKER": "일일 손실 한도에 도달해 신규 매수를 멈췄습니다",
+    "UNRESOLVED_UNKNOWN_ORDER": "결과를 모르는 주문이 있어 신규 매수를 멈췄습니다",
+}
+
+
+def _runtime_status(db_path: Path, market: str) -> dict[str, Any]:
+    """Latest tick receipt for one market so the page shows why nothing is trading."""
+    import json
+
+    path = Path(db_path).parent / "autotrader-status.json"
+    try:
+        receipt = json.loads(path.read_text(encoding="utf-8-sig"))
+        row = (receipt.get("markets") or {}).get(market.upper()) or {}
+    except (OSError, ValueError, TypeError, AttributeError):
+        return {"checked_at": None, "session_open": None, "blockers": [], "halted": False,
+                "entries_queued": [], "known": False}
+    blockers = [str(b) for b in (row.get("blockers") or [])]
+    return {
+        "checked_at": row.get("checked_at"),
+        "session_open": row.get("session_open"),
+        "blockers": blockers,
+        "blocker_labels": [BLOCKER_LABELS_KO.get(b.split(":", 1)[0], b) for b in blockers],
+        "halted": any(b in {"KILL_SWITCH_ACTIVE", "AUTOTRADER_DISABLED"} for b in blockers),
+        "entries_queued": list(row.get("entries_queued") or []),
+        "known": True,
+    }
+
+
 def build_market_dashboard_payload(
     db_path: Path,
     market: str,
@@ -118,6 +151,7 @@ def build_market_dashboard_payload(
         "pending_entries": metrics["pending_entries"],
         "trading_history": metrics["recent_trades"],
         "equity_curve": metrics["equity_curve"],
+        "runtime_status": _runtime_status(db_path, market),
     }
     return _overlay_vts_state(payload, state_dir, market)
 
@@ -125,6 +159,48 @@ def build_market_dashboard_payload(
 def render_autotrader_dashboard_html(kr: dict[str, Any], us: dict[str, Any]) -> str:
     def _fmt_money(val: float, market: str) -> str:
         return f"{val:,.0f}원" if market == "KR" else f"${val:,.2f}"
+
+    def _fmt_price(val: Any, market: str) -> str:
+        # A queued entry without a verified price yet must not read as "0원".
+        try:
+            number = float(val)
+        except (TypeError, ValueError):
+            number = 0.0
+        return _fmt_money(number, market) if number > 0 else "<span class='muted'>개장 후 확인</span>"
+
+    def _status_banner(data: dict[str, Any]) -> str:
+        status = data.get("runtime_status") or {}
+        checked = html.escape(str(status.get("checked_at") or "기록 없음")[:19].replace("T", " "))
+        if status.get("halted"):
+            reasons = "".join(f"<li>{html.escape(str(x))}</li>" for x in status.get("blocker_labels") or [])
+            return (f"<div class='banner halt'><strong>⛔ 매매 정지 상태</strong> · 마지막 점검 {checked} UTC"
+                    f"<ul>{reasons}</ul></div>")
+        if status.get("blockers"):
+            reasons = "".join(f"<li>{html.escape(str(x))}</li>" for x in status.get("blocker_labels") or [])
+            return (f"<div class='banner warn'><strong>⚠️ 일부 제한</strong> · 마지막 점검 {checked} UTC"
+                    f"<ul>{reasons}</ul></div>")
+        if not status.get("known"):
+            return "<div class='banner warn'><strong>⚠️ 실행 기록을 찾지 못했습니다</strong></div>"
+        session = "정규장 진행 중" if status.get("session_open") else "장 마감 · 다음 정규장 대기"
+        return f"<div class='banner ok'><strong>✅ 정상 가동</strong> · {session} · 마지막 점검 {checked} UTC</div>"
+
+    def _equity_svg(data: dict[str, Any]) -> str:
+        points = [(str(p.get("session_date")), float(p.get("return_pct") or 0.0)) for p in data.get("equity_curve") or []]
+        if len(points) < 2:
+            return "<p class='muted'>수익률 곡선은 거래일이 2일 이상 쌓이면 표시됩니다.</p>"
+        values = [v for _, v in points]
+        low, high = min(values + [0.0]), max(values + [0.0])
+        span = (high - low) or 1.0
+        width, height = 600, 120
+        step = width / (len(points) - 1)
+        coords = " ".join(f"{i * step:.1f},{height - (v - low) / span * height:.1f}" for i, v in enumerate(values))
+        zero_y = height - (0.0 - low) / span * height
+        last = values[-1]
+        cls = "pos" if last >= 0 else "neg"
+        return (f"<svg viewBox='0 0 {width} {height}' class='curve' role='img' aria-label='시즌 수익률 곡선'>"
+                f"<line x1='0' y1='{zero_y:.1f}' x2='{width}' y2='{zero_y:.1f}' class='zero'/>"
+                f"<polyline points='{coords}' class='line {cls}'/></svg>"
+                f"<div class='muted'>{html.escape(points[0][0])} ~ {html.escape(points[-1][0])} · 현재 {last:+.2f}%</div>")
 
     def _market_card(data: dict[str, Any], title: str) -> str:
         m = data["market"]
@@ -154,10 +230,10 @@ def render_autotrader_dashboard_html(kr: dict[str, Any], us: dict[str, Any]) -> 
             queued_rows.append(
                 f"<tr><td>{html.escape(str(q.get('display_name') or q['ticker']))} ({html.escape(str(q['ticker']))})</td>"
                 f"<td>{float(q['buy_score']):.1f}</td>"
-                f"<td>{_fmt_money(float(q['reference_price']), m)}</td>"
-                f"<td>{_fmt_money(float(q['max_entry_price']), m)}</td>"
-                f"<td>{_fmt_money(float(q['stop_loss']), m)}</td>"
-                f"<td>{_fmt_money(float(q['target_price']), m)}</td></tr>"
+                f"<td>{_fmt_price(q.get('reference_price'), m)}</td>"
+                f"<td>{_fmt_price(q.get('max_entry_price'), m)}</td>"
+                f"<td>{_fmt_price(q.get('stop_loss'), m)}</td>"
+                f"<td>{_fmt_price(q.get('target_price'), m)}</td></tr>"
             )
         queued_html = "".join(queued_rows) or "<tr><td colspan='6' class='muted'>예약 대기 주문 없음</td></tr>"
 
@@ -178,6 +254,7 @@ def render_autotrader_dashboard_html(kr: dict[str, Any], us: dict[str, Any]) -> 
         return f"""
         <section class="market-panel">
           <h2>{html.escape(title)} <span class="badge">{html.escape(data['mode'].upper())}</span> <span class="badge">{html.escape(promo_text)}</span></h2>
+          {_status_banner(data)}
           <div class="kpi-grid">
             <div class="kpi"><div class="label">총 평가자산</div><div class="val">{_fmt_money(acct['total_assets'], m)}</div></div>
             <div class="kpi"><div class="label">시즌 수익률</div><div class="val {ret_cls}">{acct['season_return_pct']:+.2f}%</div></div>
@@ -187,15 +264,17 @@ def render_autotrader_dashboard_html(kr: dict[str, Any], us: dict[str, Any]) -> 
             <div class="kpi"><div class="label">평균수익 / 평균손실 / 손익비</div><div class="val">{perf['avg_win_pct']:+.1f}% / {perf['avg_loss_pct']:+.1f}% / {perf['payoff_ratio']:.2f}</div></div>
             <div class="kpi"><div class="label">슬롯 가동 / 현금비중</div><div class="val">{acct['open_slots']}/{acct['max_slots']} · {acct['cash_ratio_pct']:.1f}%</div></div>
           </div>
+          <h3>시즌 수익률 곡선</h3>
+          {_equity_svg(data)}
           <h3>보유 포지션 (10슬롯 관리)</h3>
-          <table><thead><tr><th>종목</th><th>수량</th><th>매수가</th><th>현재가</th><th>수익률</th><th>목표가</th><th>손절가</th><th>상태</th></tr></thead>
-          <tbody>{holdings_html}</tbody></table>
+          <div class='table-wrap'><table><thead><tr><th>종목</th><th>수량</th><th>매수가</th><th>현재가</th><th>수익률</th><th>목표가</th><th>손절가</th><th>상태</th></tr></thead>
+          <tbody>{holdings_html}</tbody></table></div>
           <h3>차기 정규장 대기 큐 (장외 분석 시그널 자동 이관)</h3>
-          <table><thead><tr><th>종목</th><th>점수</th><th>기준가</th><th>상한 지정가(+3%)</th><th>손절가</th><th>목표가</th></tr></thead>
-          <tbody>{queued_html}</tbody></table>
+          <div class='table-wrap'><table><thead><tr><th>종목</th><th>점수</th><th>기준가</th><th>상한 지정가(+3%)</th><th>손절가</th><th>목표가</th></tr></thead>
+          <tbody>{queued_html}</tbody></table></div>
           <h3>최근 청산 거래 내역</h3>
-          <table><thead><tr><th>종목</th><th>매수가</th><th>매도가</th><th>수익률</th><th>보유일</th><th>매도 사유</th></tr></thead>
-          <tbody>{hist_html}</tbody></table>
+          <div class='table-wrap'><table><thead><tr><th>종목</th><th>매수가</th><th>매도가</th><th>수익률</th><th>보유일</th><th>매도 사유</th></tr></thead>
+          <tbody>{hist_html}</tbody></table></div>
         </section>
         """
 
@@ -220,6 +299,17 @@ def render_autotrader_dashboard_html(kr: dict[str, Any], us: dict[str, Any]) -> 
   table {{ width:100%; border-collapse:collapse; margin-bottom:18px; font-size:0.88rem; }}
   th, td {{ text-align:left; padding:9px 10px; border-bottom:1px solid #1e2842; }}
   th {{ color:#9fb0cc; font-weight:600; background:#0f1526; }}
+  .banner {{ border-radius:10px; padding:10px 14px; margin:12px 0; border:1px solid; }}
+  .banner ul {{ margin:6px 0 0 18px; padding:0; }}
+  .banner.ok {{ background:#0f2a1a; border-color:#2e7d4a; }}
+  .banner.warn {{ background:#2a230f; border-color:#8a6d1f; }}
+  .banner.halt {{ background:#2a1010; border-color:#a33; }}
+  .curve {{ width:100%; max-width:600px; height:120px; display:block; }}
+  .curve .zero {{ stroke:#384c7c; stroke-dasharray:4 4; }}
+  .curve .line {{ fill:none; stroke-width:2; }}
+  .curve .line.pos {{ stroke:#3fb950; }} .curve .line.neg {{ stroke:#f85149; }}
+  .table-wrap {{ overflow-x:auto; }}
+  @media (max-width: 640px) {{ body {{ padding:12px; }} .market-panel {{ padding:12px; }} th, td {{ padding:6px; font-size:0.8rem; }} }}
 </style>
 </head>
 <body>

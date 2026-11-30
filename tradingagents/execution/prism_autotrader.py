@@ -555,8 +555,46 @@ def _default_session_resolver(*, market: str, now_local: datetime) -> dict[str, 
     return _runtime_session(market=market.lower(), now_local=now_local)
 
 
+_US_EXCHANGE_CACHE: dict[str, str] = {}
+
+
+def _us_symbol(ticker: str) -> str:
+    return str(ticker or "").strip().upper().split(":")[-1]
+
+
+def _load_us_last_price(ticker: str, client: Any | None = None) -> float | None:
+    """Current KIS overseas last price for a US listing, trying the cached venue first."""
+    from tradingagents.dataflows.intraday.microstructure import _price_row_from_payload
+
+    symbol = _us_symbol(ticker)
+    if not symbol or not symbol[0].isalpha():
+        return None
+    if client is None:
+        from tradingagents.portfolio.kis import KisClient
+        client = KisClient.from_api_keys(environment="real")
+    cached = _US_EXCHANGE_CACHE.get(symbol)
+    for exchange in tuple(dict.fromkeys(([cached] if cached else []) + ["NAS", "NYS", "AMS"])):
+        try:
+            row = _price_row_from_payload(client.overseas_price(symbol, exchange=exchange))
+        except Exception:
+            continue
+        price = _num(row.get("last"))
+        if price is not None and price > 0:
+            _US_EXCHANGE_CACHE[symbol] = exchange
+            return float(price)
+    return None
+
+
 def _default_quote_loader(market: str, ticker: str, now: datetime) -> float | None:
+    """Live last price for the shadow lane.
+
+    KR uses the domestic quote provider. US previously went through the same
+    domestic-only provider, which always raised for US symbols, so the US
+    shadow lane could never mark positions or fill entries.
+    """
     try:
+        if str(market).upper() == "US":
+            return _load_us_last_price(ticker)
         from tradingagents.dataflows.intraday.kis_quotes import KISQuoteProvider
         snap = KISQuoteProvider().fetch(ticker)
         if snap and snap.last_price and snap.last_price > 0:
@@ -564,6 +602,28 @@ def _default_quote_loader(market: str, ticker: str, now: datetime) -> float | No
     except Exception:
         return None
     return None
+
+
+def _default_telegram_sender() -> Callable[[str], bool] | None:
+    """Private-chat sender from the same environment the local notifier uses, or None."""
+    token = os.getenv("TELEGRAM_BOT_TOKEN", "")
+    chat_id = os.getenv("TELEGRAM_NOTIFICATION_CHAT_ID", "")
+    if not token or not chat_id:
+        return None
+    try:
+        from tradingagents.notifications.telegram import TelegramBotClient
+        client = TelegramBotClient(bot_token=token, chat_id=chat_id)
+    except Exception:
+        return None
+
+    def send(message: str) -> bool:
+        try:
+            client.send_message(message)
+            return True
+        except Exception:
+            return False
+
+    return send
 
 
 def _default_broker_executor(mode: str, market: str, side: str, ticker: str, quantity: int, price: float, now: datetime) -> dict[str, Any]:
@@ -658,6 +718,20 @@ class PrismAutoTrader:
             (key, market, kind, message, now.isoformat()),
         )
         if cur.rowcount and self.policy.telegram_enabled and self.telegram_sender is not None:
+            if self.telegram_sender(message):
+                conn.execute("UPDATE autotrader_notifications SET sent=1 WHERE delivery_key=?", (key,))
+
+    def _flush_notifications(self, conn: sqlite3.Connection, market: str, now: datetime) -> None:
+        """Retry recent messages whose first delivery failed; never resend a delivered one."""
+        if not (self.policy.telegram_enabled and self.telegram_sender is not None):
+            return
+        cutoff = (now - timedelta(hours=24)).isoformat()
+        rows = conn.execute(
+            "SELECT delivery_key, message FROM autotrader_notifications WHERE market=? AND sent=0 AND created_at>=? "
+            "ORDER BY created_at ASC LIMIT 10",
+            (market, cutoff),
+        ).fetchall()
+        for key, message in rows:
             if self.telegram_sender(message):
                 conn.execute("UPDATE autotrader_notifications SET sent=1 WHERE delivery_key=?", (key,))
 
@@ -1039,6 +1113,8 @@ class PrismAutoTrader:
                         sector_counts[sec] = sector_counts.get(sec, 0) + 1
                     entries_executed.append({"ticker": ticker, "quantity": qty, "buy_price": round(eff_buy, 4)})
 
+            self._flush_notifications(conn, market, now)
+
             # Record daily equity curve point
             final_acct = conn.execute("SELECT * FROM autotrader_accounts WHERE market=?", (market,)).fetchone()
             final_pos = [dict(r) for r in conn.execute("SELECT * FROM autotrader_positions WHERE market=? AND mode=?", (market, self.policy.mode))]
@@ -1117,5 +1193,7 @@ def run_autotrader_tick(archive_dir: Path, state_dir: Path, **kwargs: Any) -> di
     lane_dir = base if base.name == "autotrader" else (base / "autotrader")
     lane_dir.mkdir(parents=True, exist_ok=True)
     policy = kwargs.pop("policy", None) or load_autotrader_policy(lane_dir)
+    if policy.telegram_enabled and "telegram_sender" not in kwargs:
+        kwargs["telegram_sender"] = _default_telegram_sender()
     trader = PrismAutoTrader(Path(archive_dir), lane_dir, policy=policy, **kwargs)
     return trader.tick_all()

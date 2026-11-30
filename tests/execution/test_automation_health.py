@@ -1,0 +1,161 @@
+from __future__ import annotations
+
+from datetime import datetime, timedelta, timezone
+import json
+import os
+from pathlib import Path
+import sqlite3
+
+from tradingagents.execution.automation_health import evaluate_health, run_health_check
+
+NOW = datetime(2026, 12, 1, 1, 30, tzinfo=timezone.utc)  # 10:30 KST, KR regular session
+
+
+def _open_kr(market, now):
+    return {"is_open": market == "KR", "phase": "regular" if market == "KR" else "closed"}
+
+
+def _closed(market, now):
+    return {"is_open": False, "phase": "closed"}
+
+
+def _policy(state: Path, **extra):
+    lane = state / "autotrader"
+    lane.mkdir(parents=True, exist_ok=True)
+    (lane / "enabled.json").write_text(json.dumps({"enabled": True, "mode": "shadow", **extra}), encoding="utf-8")
+
+
+def _touch(path: Path, when: datetime):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("x", encoding="utf-8")
+    os.utime(path, (when.timestamp(), when.timestamp()))
+
+
+def _ledger(archive: Path, opened: list[str]):
+    db = archive / "paper" / "autotrader.sqlite"
+    db.parent.mkdir(parents=True, exist_ok=True)
+    with sqlite3.connect(db) as conn:
+        conn.execute("CREATE TABLE autotrader_positions (mode TEXT, opened_at TEXT)")
+        conn.execute("CREATE TABLE autotrader_trades (mode TEXT, opened_at TEXT)")
+        conn.executemany("INSERT INTO autotrader_positions VALUES ('shadow', ?)", [(o,) for o in opened])
+
+
+def _keys(report):
+    return {item["key"] for item in report["issues"]}
+
+
+def test_halt_file_is_critical_even_when_markets_are_closed(tmp_path):
+    archive, state = tmp_path / "archive", tmp_path / "state"
+    _policy(state)
+    (state / "autotrader" / "HALT").write_text("Pause this engine order submissions.\n", encoding="utf-8")
+    report = evaluate_health(archive, state, now=NOW, session_resolver=_closed)
+    halt = next(i for i in report["issues"] if i["key"] == "AUTOTRADER_HALT")
+    assert report["status"] == "CRITICAL"
+    assert halt["note"] == "Pause this engine order submissions."
+    # The no-entry check is about the strategy; a halted lane already explains it.
+    assert "NO_ENTRIES_7D" not in _keys(report)
+
+
+def test_stale_worker_only_reported_during_regular_session(tmp_path):
+    archive, state = tmp_path / "archive", tmp_path / "state"
+    _policy(state, season_started_at=NOW.isoformat())
+    _touch(state / "autotrader.log", NOW - timedelta(minutes=2))
+    _touch(state / "paper.log", NOW - timedelta(days=3))
+    open_report = evaluate_health(archive, state, now=NOW, session_resolver=_open_kr)
+    assert "WORKER_STALE:paper" in _keys(open_report)
+    assert "WORKER_STALE:autotrader" not in _keys(open_report)
+    # strategy-kis has no enabled.json, so it is not expected to run.
+    assert not any(k.endswith("strategy-kis") for k in _keys(open_report))
+    closed_report = evaluate_health(archive, state, now=NOW, session_resolver=_closed)
+    assert "WORKER_STALE:paper" not in _keys(closed_report)
+
+
+def test_enabled_lane_without_log_is_missing(tmp_path):
+    archive, state = tmp_path / "archive", tmp_path / "state"
+    _policy(state, season_started_at=NOW.isoformat())
+    report = evaluate_health(archive, state, now=NOW, session_resolver=_open_kr)
+    assert "WORKER_MISSING:autotrader" in _keys(report)
+    assert "AUTOTRADER_RECEIPT_STALE:KR" in _keys(report)
+
+
+def test_receipt_blockers_exclude_kill_switch_duplicate(tmp_path):
+    archive, state = tmp_path / "archive", tmp_path / "state"
+    _policy(state, season_started_at=NOW.isoformat())
+    _touch(state / "autotrader.log", NOW)
+    receipt = archive / "paper" / "autotrader-status.json"
+    receipt.parent.mkdir(parents=True)
+    receipt.write_text(json.dumps({"markets": {"KR": {
+        "checked_at": NOW.isoformat(), "blockers": ["KILL_SWITCH_ACTIVE", "STALE_QUOTES"]}}}), encoding="utf-8")
+    report = evaluate_health(archive, state, now=NOW, session_resolver=_open_kr)
+    blocked = next(i for i in report["issues"] if i["key"] == "AUTOTRADER_BLOCKED:KR")
+    assert blocked["blockers"] == ["STALE_QUOTES"]
+    assert "AUTOTRADER_RECEIPT_STALE:KR" not in _keys(report)
+
+
+def test_no_entries_in_seven_days_warns_unless_season_is_new(tmp_path):
+    archive, state = tmp_path / "archive", tmp_path / "state"
+    _policy(state)
+    _ledger(archive, [(NOW - timedelta(days=9)).isoformat()])
+    assert "NO_ENTRIES_7D" in _keys(evaluate_health(archive, state, now=NOW, session_resolver=_closed))
+    _policy(state, season_started_at=(NOW - timedelta(days=2)).isoformat())
+    assert "NO_ENTRIES_7D" not in _keys(evaluate_health(archive, state, now=NOW, session_resolver=_closed))
+    _policy(state)
+    _ledger_path = archive / "paper" / "autotrader.sqlite"
+    with sqlite3.connect(_ledger_path) as conn:
+        conn.execute("INSERT INTO autotrader_positions VALUES ('shadow', ?)", ((NOW - timedelta(days=1)).isoformat(),))
+    assert "NO_ENTRIES_7D" not in _keys(evaluate_health(archive, state, now=NOW, session_resolver=_closed))
+
+
+def test_alerts_are_sent_once_then_realerted_and_cleared(tmp_path):
+    archive, state = tmp_path / "archive", tmp_path / "state"
+    _policy(state, season_started_at=NOW.isoformat())
+    halt = state / "autotrader" / "HALT"
+    halt.write_text("paused", encoding="utf-8")
+    sent: list[str] = []
+
+    def sender(text):
+        sent.append(text)
+        return True
+
+    first = run_health_check(archive, state, now=NOW, sender=sender, session_resolver=_closed)
+    assert first["notified"] is True and len(sent) == 1 and "HALT" in sent[0]
+    run_health_check(archive, state, now=NOW + timedelta(minutes=10), sender=sender, session_resolver=_closed)
+    assert len(sent) == 1  # deduplicated
+    run_health_check(archive, state, now=NOW + timedelta(hours=7), sender=sender, session_resolver=_closed)
+    assert len(sent) == 2  # long-standing problem is repeated
+    halt.unlink()
+    cleared = run_health_check(archive, state, now=NOW + timedelta(hours=8), sender=sender, session_resolver=_closed)
+    assert len(sent) == 3 and "해소됨: AUTOTRADER_HALT" in sent[2]
+    assert cleared["status"] == "OK"
+    assert json.loads((state / "health" / "alerts.json").read_text(encoding="utf-8"))["active"] == {}
+
+
+def test_failed_send_is_retried_next_run(tmp_path):
+    archive, state = tmp_path / "archive", tmp_path / "state"
+    _policy(state, kill_switch=True, season_started_at=NOW.isoformat())
+    report = run_health_check(archive, state, now=NOW, sender=lambda text: False, session_resolver=_closed)
+    assert report["notified"] is False
+    assert report["pending_notifications"] == ["AUTOTRADER_KILL_SWITCH"]
+    sent = []
+    run_health_check(archive, state, now=NOW + timedelta(minutes=10),
+                     sender=lambda text: sent.append(text) or True, session_resolver=_closed)
+    assert len(sent) == 1
+
+
+def test_dry_run_writes_nothing(tmp_path):
+    archive, state = tmp_path / "archive", tmp_path / "state"
+    _policy(state, kill_switch=True)
+    run_health_check(archive, state, now=NOW, sender=lambda text: True, session_resolver=_closed, dry_run=True)
+    assert not (state / "health").exists()
+
+
+def test_calendar_failure_does_not_hide_halt(tmp_path):
+    archive, state = tmp_path / "archive", tmp_path / "state"
+    _policy(state)
+    (state / "autotrader" / "HALT").write_text("x", encoding="utf-8")
+
+    def broken(market, now):
+        raise RuntimeError("calendar down")
+
+    report = evaluate_health(archive, state, now=NOW, session_resolver=broken)
+    assert "AUTOTRADER_HALT" in _keys(report)

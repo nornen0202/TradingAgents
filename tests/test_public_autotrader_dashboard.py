@@ -237,11 +237,13 @@ def test_shadow_sample_and_private_dashboard_remain_distinct(tmp_path):
 
 @pytest.mark.parametrize("mode,enabled,kill_switch,halt,private_write", [
     ("shadow", True, False, False, True),
-    ("shadow", True, True, False, False),
+    # A halted or non-shadow lane still refreshes its private page so the
+    # owner sees why it is not trading; the public site is never written here.
+    ("shadow", True, True, False, True),
     ("shadow", False, False, False, False),
-    ("shadow", True, False, True, False),
-    ("kis_vts", True, False, False, False),
-    ("kis_live", True, False, False, False),
+    ("shadow", True, False, True, True),
+    ("kis_vts", True, False, False, True),
+    ("kis_live", True, False, False, True),
 ])
 def test_autotrader_cli_keeps_execution_gates_and_never_writes_site(
     tmp_path, monkeypatch, mode, enabled, kill_switch, halt, private_write,
@@ -302,3 +304,19 @@ def test_concurrent_private_writer_cannot_replace_public_dashboard(tmp_path, mon
     assert {path: path.read_bytes() for path in public.parent.iterdir()} == original
     assert b"private-intent-id" in private["kr_json"].read_bytes()
     assert all(b"private-intent-id" not in data for data in original.values())
+
+
+def test_private_dashboard_explains_halt_and_hides_zero_prices(tmp_path):
+    archive, state = tmp_path / "archive", tmp_path / "state"
+    local.atomic_write_json(archive / "paper" / "autotrader-status.json", {"markets": {"KR": {
+        "checked_at": "2026-12-01T01:30:00+00:00", "session_open": True, "blockers": ["KILL_SWITCH_ACTIVE"]}}})
+    local.atomic_write_json(state / "autotrader" / "kr-vts-candidates.json",
+                            {"entries": {"005930": {"reference_price": 0, "score": 8.0}}})
+    paths = publish_autotrader_dashboard(archive, policy=AutotraderPolicy(mode="kis_vts"), state_dir=state)
+    kr = json.loads(paths["kr_json"].read_text(encoding="utf-8"))
+    assert kr["runtime_status"]["halted"] is True
+    assert kr["runtime_status"]["blockers"] == ["KILL_SWITCH_ACTIVE"]
+    page = paths["html"].read_text(encoding="utf-8")
+    assert "매매 정지 상태" in page
+    assert "개장 후 확인" in page
+    assert ">₩0<" not in page and ">0원<" not in page

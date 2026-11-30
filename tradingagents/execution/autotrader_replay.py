@@ -1,0 +1,354 @@
+"""Replay archived research runs through the real shadow autotrader.
+
+The existing ``tradingagents.backtest`` scores decisions; it never buys, sizes,
+stops or pays costs, so it cannot say what following the reports would have
+earned. This module answers that question with the *same* code that trades the
+shadow lane: it copies the archived ``run.json`` and
+``portfolio_candidates.json`` files into a scratch archive, steps a fake clock
+through each exchange session and lets :class:`PrismAutoTrader` queue, fill and
+exit exactly as it would live. Only the price source is historical daily bars.
+
+Intraday path per session (conservative for a long-only book):
+
+1. open + 1 minute: every quote is the session open (gap fills, gap stops).
+2. midday: held names are quoted at the session low, so a stop that the
+   five-minute lane would have hit is hit here too. Names not held get no
+   quote, so no entry is filled at a favourable intraday low.
+3. close - 1 minute: every quote is the session close.
+
+Targets are only taken at the open or close, so upside is understated, and a
+stop fills at the low, not at the stop price, so losses are overstated. The
+summary says so. Fees, slippage and the KR sell tax come from the policy.
+"""
+from __future__ import annotations
+
+from dataclasses import asdict, dataclass, replace
+from datetime import date, datetime, timedelta, timezone
+import json
+import math
+from pathlib import Path
+import shutil
+import sqlite3
+import tempfile
+from typing import Any, Callable, Iterable, Mapping
+from zoneinfo import ZoneInfo
+
+from tradingagents.atomic_io import atomic_write_json
+
+from .prism_autotrader import MARKET_ZONES, AutotraderPolicy, PrismAutoTrader
+
+REPLAY_SCHEMA = "tradingagents.autotrader-replay/v1"
+BENCHMARKS = {"KR": "069500", "US": "SPY"}  # KODEX 200, SPDR S&P 500
+
+
+@dataclass(frozen=True)
+class Bar:
+    open: float
+    high: float
+    low: float
+    close: float
+
+
+BarsLoader = Callable[[str, str, date, date], Mapping[date, Bar]]
+
+
+def _sessions(market: str, start: date, end: date) -> list[tuple[date, datetime, datetime]]:
+    from tradingagents.calendar_access import get_exchange_calendar
+    from tradingagents.scheduled.market_calendar import default_calendar_name, is_supplemental_market_holiday
+
+    calendar = get_exchange_calendar(default_calendar_name(market))
+    rows = []
+    for day in calendar.sessions_in_range(start, end):
+        session_day = day.date()
+        if is_supplemental_market_holiday(market=market, session_date=session_day):
+            continue
+        rows.append((session_day, calendar.session_open(day).to_pydatetime(), calendar.session_close(day).to_pydatetime()))
+    return rows
+
+
+def _copy_runs(archive_dir: Path, scratch: Path, market: str, start: date, end: date) -> list[dict[str, Any]]:
+    """Copy only the two small files the trader reads, for runs that finished in range."""
+    copied = []
+    runs_root = Path(archive_dir) / "runs"
+    if not runs_root.is_dir():
+        return copied
+    for manifest_path in sorted(runs_root.glob("*/*/run.json")):
+        run_dir = manifest_path.parent
+        candidates = run_dir / "portfolio-private" / "portfolio_candidates.json"
+        if not candidates.is_file():
+            continue
+        try:
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if str((manifest.get("settings") or {}).get("market") or "").upper() != market:
+            continue
+        try:
+            finished = datetime.fromisoformat(str(manifest.get("finished_at")).replace("Z", "+00:00"))
+        except ValueError:
+            continue
+        if finished.tzinfo is None:
+            continue
+        local_day = finished.astimezone(ZoneInfo(MARKET_ZONES[market])).date()
+        if not start - timedelta(days=3) <= local_day <= end:
+            continue
+        target = scratch / "runs" / run_dir.parent.name / run_dir.name
+        (target / "portfolio-private").mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(manifest_path, target / "run.json")
+        shutil.copyfile(candidates, target / "portfolio-private" / "portfolio_candidates.json")
+        copied.append({"run_id": manifest.get("run_id") or run_dir.name, "finished_at": finished.isoformat()})
+    return copied
+
+
+def _max_drawdown(values: Iterable[float]) -> float:
+    peak, worst = -math.inf, 0.0
+    for value in values:
+        peak = max(peak, value)
+        if peak > 0:
+            worst = min(worst, value / peak - 1.0)
+    return worst * 100.0
+
+
+def _bench_return(bars: Mapping[date, Bar], days: list[date]) -> tuple[float | None, list[float]]:
+    priced = [bars[d] for d in days if d in bars]
+    if len(priced) < 2:
+        return None, []
+    base = priced[0].open
+    curve = [bar.close / base for bar in priced]
+    return (priced[-1].close / base - 1.0) * 100.0, curve
+
+
+def replay_autotrader(
+    archive_dir: Path,
+    market: str,
+    start: date,
+    end: date,
+    *,
+    bars_loader: BarsLoader,
+    policy: AutotraderPolicy | None = None,
+    sessions: list[tuple[date, datetime, datetime]] | None = None,
+    work_dir: Path | None = None,
+) -> dict[str, Any]:
+    """Run the shadow autotrader over archived runs and return a scored summary."""
+    market = market.upper()
+    base_policy = policy or AutotraderPolicy()
+    policy = replace(base_policy, mode="shadow", enabled=True, kill_switch=False, telegram_enabled=False)
+    sessions = sessions if sessions is not None else _sessions(market, start, end)
+    if not sessions:
+        raise ValueError("No exchange sessions in the requested range")
+    owned = work_dir is None
+    scratch = Path(work_dir or tempfile.mkdtemp(prefix="autotrader-replay-"))
+    try:
+        runs = _copy_runs(Path(archive_dir), scratch, market, start, end)
+        db_path = scratch / "paper" / "autotrader.sqlite"
+        clock: dict[str, Any] = {"now": sessions[0][1], "phase": "open", "day": sessions[0][0]}
+        bars_cache: dict[str, Mapping[date, Bar]] = {}
+        first_day, last_day = sessions[0][0], sessions[-1][0]
+
+        def bars_for(ticker: str) -> Mapping[date, Bar]:
+            if ticker not in bars_cache:
+                try:
+                    bars_cache[ticker] = bars_loader(market, ticker, first_day - timedelta(days=7), last_day) or {}
+                except Exception:
+                    bars_cache[ticker] = {}
+            return bars_cache[ticker]
+
+        def held() -> set[str]:
+            if not db_path.is_file():
+                return set()
+            with sqlite3.connect(db_path) as conn:
+                return {str(r[0]).upper() for r in conn.execute(
+                    "SELECT ticker FROM autotrader_positions WHERE market=? AND mode='shadow'", (market,))}
+
+        def quote(_market: str, ticker: str, _now: datetime) -> float | None:
+            bar = bars_for(ticker).get(clock["day"])
+            if bar is None:
+                return None
+            if clock["phase"] == "open":
+                return bar.open
+            if clock["phase"] == "close":
+                return bar.close
+            return bar.low if ticker.upper() in held() else None
+
+        trader = PrismAutoTrader(
+            scratch, scratch / "state", policy=policy, clock=lambda: clock["now"],
+            session_resolver=lambda market, now_local: {"is_open": True, "phase": "regular"},
+            quote_loader=quote,
+        )
+        equity: list[tuple[str, float]] = []
+        for day, opened, closed in sessions:
+            clock["day"] = day
+            midday = opened + (closed - opened) / 2
+            for phase, at in (("open", opened + timedelta(minutes=1)), ("mid", midday),
+                              ("close", closed - timedelta(minutes=1))):
+                clock.update(now=at, phase=phase)
+                trader.tick_market(market)
+            with sqlite3.connect(db_path) as conn:
+                cash = float(conn.execute("SELECT cash FROM autotrader_accounts WHERE market=?", (market,)).fetchone()[0])
+                positions = conn.execute(
+                    "SELECT ticker, quantity, current_price FROM autotrader_positions WHERE market=? AND mode='shadow'",
+                    (market,)).fetchall()
+            value = cash
+            for ticker, quantity, current in positions:
+                bar = bars_for(str(ticker)).get(day)
+                value += int(quantity) * (bar.close if bar else float(current))
+            equity.append((day.isoformat(), value))
+
+        with sqlite3.connect(db_path) as conn:
+            conn.row_factory = sqlite3.Row
+            trades = [dict(r) for r in conn.execute(
+                "SELECT ticker, quantity, buy_price, sell_price, fee_and_tax, net_pnl, return_pct, holding_days, "
+                "exit_reason, opened_at, closed_at, source_run_id FROM autotrader_trades WHERE market=? ORDER BY closed_at",
+                (market,))]
+            open_positions = [dict(r) for r in conn.execute(
+                "SELECT ticker, quantity, buy_price, current_price, opened_at, source_run_id FROM autotrader_positions "
+                "WHERE market=? AND mode='shadow' ORDER BY opened_at", (market,))]
+            pending = {str(r[0]): int(r[1]) for r in conn.execute(
+                "SELECT status, COUNT(*) FROM autotrader_pending_entries WHERE market=? GROUP BY status", (market,))}
+    finally:
+        if owned:
+            shutil.rmtree(scratch, ignore_errors=True)
+
+    capital = policy.kr_initial_capital if market == "KR" else policy.us_initial_capital
+    days = [s[0] for s in sessions]
+    bench_ticker = BENCHMARKS[market]
+    bench_return, bench_curve = _bench_return(bars_loader(market, bench_ticker, days[0], days[-1]) or {}, days)
+    wins = [t for t in trades if float(t["net_pnl"]) > 0]
+    final = equity[-1][1] if equity else capital
+    invested_days = sum(1 for _, v in equity if not math.isclose(v, capital))
+    return {
+        "schema": REPLAY_SCHEMA,
+        "market": market,
+        "period": {"start": days[0].isoformat(), "end": days[-1].isoformat(), "sessions": len(days)},
+        "source_runs": len(runs),
+        "policy": {k: v for k, v in asdict(policy).items() if k not in {"live_orders_confirmed"}},
+        "initial_capital": capital,
+        "final_equity": round(final, 4),
+        "total_return_pct": round((final / capital - 1.0) * 100.0, 3),
+        "max_drawdown_pct": round(_max_drawdown(v for _, v in equity), 3),
+        "benchmark": {"ticker": bench_ticker,
+                      "total_return_pct": None if bench_return is None else round(bench_return, 3),
+                      "max_drawdown_pct": round(_max_drawdown(bench_curve), 3) if bench_curve else None},
+        "closed_trades": len(trades),
+        "win_rate_pct": round(len(wins) / len(trades) * 100.0, 1) if trades else None,
+        "average_return_pct": round(sum(float(t["return_pct"]) for t in trades) / len(trades), 3) if trades else None,
+        "realized_pnl": round(sum(float(t["net_pnl"]) for t in trades), 4),
+        "costs_paid": round(sum(float(t["fee_and_tax"]) for t in trades), 4),
+        "sessions_with_exposure": invested_days,
+        "open_positions": open_positions,
+        "pending_entry_outcomes": pending,
+        "trades": trades,
+        "equity_curve": [{"date": d, "equity": round(v, 4)} for d, v in equity],
+        "assumptions": [
+            "가격은 일봉(시가·저가·종가)만 사용합니다. 장중 5분 점검은 시가, 장중 저가(보유 종목만), 종가 세 번으로 근사합니다.",
+            "손절은 장중 저가에 체결된 것으로 계산해 손실을 크게, 목표가는 시가·종가에서만 인정해 이익을 작게 잡습니다.",
+            "수수료·슬리피지·한국 매도세는 실제 shadow 정책 값을 그대로 씁니다.",
+            "보고서는 당시 아카이브에 저장된 것만 쓰며, 이후 수정된 결과를 미리 보지 않습니다.",
+        ],
+    }
+
+
+def kis_bars_loader(client: Any | None = None) -> BarsLoader:
+    """Unadjusted daily bars from the read-only KIS quotation endpoints already used for research closes."""
+    from tradingagents.scheduled.strategy_research_prices import _rows
+    from tradingagents.dataflows.intraday.us_symbols import kis_symbol
+
+    if client is None:
+        from tradingagents.portfolio.kis import KisClient
+        client = KisClient.from_api_keys(environment="real")
+
+    def load(market: str, ticker: str, start: date, end: date) -> dict[date, Bar]:
+        rows: dict[date, dict[str, float]] = {}
+        if market == "KR":
+            cursor = end
+            while cursor >= start:  # KIS returns at most 100 sessions per call
+                window_start = max(start, cursor - timedelta(days=140))
+                payload, _ = client.domestic_daily_itemchartprice_with_headers(
+                    ticker[:6], start_date=window_start, end_date=cursor, market_division="J",
+                    period_division="D", adjusted_price="1")
+                rows.update(_rows(payload, "KR", window_start, cursor))
+                cursor = window_start - timedelta(days=1)
+        else:
+            symbol = kis_symbol(ticker)
+            for venue in ("NAS", "NYS", "AMS"):
+                cursor = end
+                found: dict[date, dict[str, float]] = {}
+                while cursor >= start:
+                    payload, _ = client.request_json(
+                        method="GET", path="/uapi/overseas-price/v1/quotations/dailyprice", tr_id="HHDFS76240000",
+                        params={"AUTH": "", "EXCD": venue, "SYMB": symbol, "GUBN": "0",
+                                "BYMD": cursor.strftime("%Y%m%d"), "MODP": "0"})
+                    chunk = _rows(payload, "US", start, cursor)
+                    if not chunk:
+                        break
+                    found.update(chunk)
+                    cursor = min(chunk) - timedelta(days=1)
+                if found:
+                    rows = found
+                    break
+        return {day: Bar(r["open"], r["high"], r["low"], r["price"]) for day, r in rows.items()}
+
+    return load
+
+
+def write_replay_report(summary: Mapping[str, Any], out_dir: Path) -> dict[str, Path]:
+    """Persist the JSON summary and a short Korean markdown read-out."""
+    out_dir = Path(out_dir)
+    stem = f"autotrader-replay-{summary['market'].lower()}-{summary['period']['start']}-{summary['period']['end']}"
+    json_path = out_dir / f"{stem}.json"
+    atomic_write_json(json_path, dict(summary))
+    bench = summary["benchmark"]
+    unit = "원" if summary["market"] == "KR" else "USD"
+    lines = [
+        f"# 자동매매 규칙 재현 백테스트 ({summary['market']}, {summary['period']['start']} ~ {summary['period']['end']})",
+        "",
+        f"- 사용한 보고서: {summary['source_runs']}건, 거래일 {summary['period']['sessions']}일",
+        f"- 전략 수익률: {summary['total_return_pct']:+.2f}% (최대 낙폭 {summary['max_drawdown_pct']:.2f}%)",
+        f"- 비교 지수 {bench['ticker']}: "
+        + ("가격 없음" if bench["total_return_pct"] is None else
+           f"{bench['total_return_pct']:+.2f}% (최대 낙폭 {bench['max_drawdown_pct']:.2f}%)"),
+        f"- 청산 거래 {summary['closed_trades']}건, 승률 "
+        + ("-" if summary["win_rate_pct"] is None else f"{summary['win_rate_pct']:.1f}%")
+        + f", 실현 손익 {summary['realized_pnl']:,.0f}{unit}, 비용 {summary['costs_paid']:,.0f}{unit}",
+        f"- 보유 종목이 있던 거래일: {summary['sessions_with_exposure']}일",
+        "",
+        "## 가정",
+        *[f"- {item}" for item in summary["assumptions"]],
+        "",
+        "## 청산 거래",
+        "| 종목 | 수량 | 매수가 | 매도가 | 수익률 | 보유일 | 사유 |",
+        "|---|---:|---:|---:|---:|---:|---|",
+        *[f"| {t['ticker']} | {t['quantity']} | {t['buy_price']:,.2f} | {t['sell_price']:,.2f} | "
+          f"{t['return_pct']:+.2f}% | {t['holding_days']} | {t['exit_reason']} |" for t in summary["trades"]],
+    ]
+    md_path = out_dir / f"{stem}.md"
+    md_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return {"json": json_path, "markdown": md_path}
+
+
+def main(argv: list[str] | None = None) -> int:
+    import argparse
+
+    parser = argparse.ArgumentParser(description="Replay archived reports through the shadow autotrader rules.")
+    parser.add_argument("--archive-dir", type=Path, required=True)
+    parser.add_argument("--market", choices=("KR", "US", "kr", "us"), required=True)
+    parser.add_argument("--start", type=date.fromisoformat, required=True)
+    parser.add_argument("--end", type=date.fromisoformat, default=datetime.now(timezone.utc).date())
+    parser.add_argument("--state-dir", type=Path, help="Use this lane's enabled.json policy values")
+    parser.add_argument("--out-dir", type=Path, required=True)
+    args = parser.parse_args(argv)
+    policy = None
+    if args.state_dir:
+        from .prism_autotrader import load_autotrader_policy
+        policy = load_autotrader_policy(args.state_dir / "autotrader")
+    summary = replay_autotrader(args.archive_dir, args.market, args.start, args.end,
+                                bars_loader=kis_bars_loader(), policy=policy)
+    paths = write_replay_report(summary, args.out_dir)
+    print(json.dumps({k: summary[k] for k in ("market", "period", "source_runs", "total_return_pct",
+                                              "max_drawdown_pct", "benchmark", "closed_trades", "win_rate_pct")}
+                     | {"report": str(paths["markdown"])}, ensure_ascii=False))
+    return 0
+
+
+if __name__ == "__main__":  # pragma: no cover
+    raise SystemExit(main())
