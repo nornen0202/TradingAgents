@@ -35,7 +35,13 @@ from zoneinfo import ZoneInfo
 
 from tradingagents.atomic_io import atomic_write_json
 
-from .prism_autotrader import MARKET_ZONES, AutotraderPolicy, PrismAutoTrader
+from .prism_autotrader import (
+    MARKET_ZONES,
+    RULES_HISTORY_CALENDAR_DAYS,
+    AutotraderPolicy,
+    PrismAutoTrader,
+    summarize_profit_capture,
+)
 
 REPLAY_SCHEMA = "tradingagents.autotrader-replay/v1"
 BENCHMARKS = {"KR": "069500", "US": "SPY"}  # KODEX 200, SPDR S&P 500
@@ -153,6 +159,18 @@ def replay_autotrader(
                     bars_cache[ticker] = {}
             return bars_cache[ticker]
 
+        history_cache: dict[str, Mapping[date, Bar]] = {}
+
+        def history(_market: str, ticker: str, start_day: date, end_day: date) -> Mapping[date, Bar]:
+            """Long look-back bars for the rules lanes; the trader itself drops the decision day and later."""
+            if ticker not in history_cache:
+                try:
+                    history_cache[ticker] = bars_loader(
+                        market, ticker, first_day - timedelta(days=RULES_HISTORY_CALENDAR_DAYS + 10), last_day) or {}
+                except Exception:
+                    history_cache[ticker] = {}
+            return {d: b for d, b in history_cache[ticker].items() if start_day <= d <= end_day}
+
         def held() -> set[str]:
             if not db_path.is_file():
                 return set()
@@ -173,7 +191,7 @@ def replay_autotrader(
         trader = PrismAutoTrader(
             scratch, scratch / "state", policy=policy, clock=lambda: clock["now"],
             session_resolver=lambda market, now_local: {"is_open": True, "phase": "regular"},
-            quote_loader=quote,
+            quote_loader=quote, bars_loader=history,
         )
         equity: list[tuple[str, float]] = []
         for day, opened, closed in sessions:
@@ -198,7 +216,8 @@ def replay_autotrader(
             conn.row_factory = sqlite3.Row
             trades = [dict(r) for r in conn.execute(
                 "SELECT ticker, quantity, buy_price, sell_price, fee_and_tax, net_pnl, return_pct, holding_days, "
-                "exit_reason, opened_at, closed_at, source_run_id FROM autotrader_trades WHERE market=? ORDER BY closed_at",
+                "exit_reason, opened_at, closed_at, source_run_id, max_favorable_pct FROM autotrader_trades "
+                "WHERE market=? ORDER BY closed_at",
                 (market,))]
             open_positions = [dict(r) for r in conn.execute(
                 "SELECT ticker, quantity, buy_price, current_price, opened_at, source_run_id FROM autotrader_positions "
@@ -233,6 +252,7 @@ def replay_autotrader(
         "win_rate_pct": round(len(wins) / len(trades) * 100.0, 1) if trades else None,
         "average_return_pct": round(sum(float(t["return_pct"]) for t in trades) / len(trades), 3) if trades else None,
         "realized_pnl": round(sum(float(t["net_pnl"]) for t in trades), 4),
+        "profit_capture": summarize_profit_capture(trades),
         "costs_paid": round(sum(float(t["fee_and_tax"]) for t in trades), 4),
         "sessions_with_exposure": invested_days,
         "open_positions": open_positions,
