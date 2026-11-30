@@ -1,13 +1,13 @@
 {
   "schema": "tradingagents.work-context/v1",
   "surface": "youtube",
-  "event_id": "youtube:0525d29d96f6cfc90a8c2149068f11f9",
+  "event_id": "youtube:c71a3de39c23935b2f92e33dfb184f1a",
   "prompt_contract_version": "youtube-work-v5",
   "prompt_sha256": "82a87727ec636b928ccb90cfe8cd823d86347e254ed0b204903699e34e35ef0b",
   "skill_sha256": "2fef99f1af403675549a13813e0fe5597a241a964affeada56e9f64e9f398fe9",
   "task_manifest_sha256": "6fbafadc2971d1a908c1bbc1fa29e2adaf0ca6be956768f2f9eb0abf0061428e",
   "workflow_contract_sha256": "6d7501fa20481c66d549b49f6892da6cf0afbc406ab35215a8c726e520d46db5",
-  "source_sha256": "647d14b5c53c7f0e25310cda1c99c6cbdf2ec4206b207b977c822c2040bd0aa8",
+  "source_sha256": "e1f80fb33fbfed6924971423a8ba5374ac29eb78e18edda57623368560f9de74",
   "body": {
     "kind": "youtube",
     "source_health": "OK",
@@ -44,12 +44,12 @@
     },
     "coverage": {
       "total_unique_events": 1152,
-      "window_events": 35,
+      "window_events": 29,
       "transmitted_events": 24,
       "truncated": true,
-      "oldest_occurred_at": "2026-11-27T10:06:52+00:00",
+      "oldest_occurred_at": "2026-11-27T23:00:13+00:00",
       "newest_occurred_at": "2026-11-29T21:43:35+00:00",
-      "omitted_due_to_packet_budget": 11
+      "omitted_due_to_packet_budget": 5
     },
     "events": [
       {
@@ -339,172 +339,6 @@
               "publisher": "Simply Wall St.",
               "published_at": "2026-11-28T12:10:10+00:00",
               "source_tier": "market_or_news"
-            }
-          ]
-        }
-      },
-      {
-        "event_key": "8WXUg04sqKg",
-        "content_sha256": "4eed4f366a89d6744e9e82a03b236b2419ae48080a9893c64e982c4887a144e8",
-        "occurred_at": "2026-11-27T10:06:52+00:00",
-        "relevance": {
-          "tickers": [
-            "미확인"
-          ],
-          "markets": [
-            "US"
-          ],
-          "themes": [],
-          "match_basis": "verified_entities"
-        },
-        "strategy_source_tier": "USER_PRIMARY",
-        "strategy_evidence_weight": "HIGH",
-        "summary": {
-          "video_id": "8WXUg04sqKg",
-          "title": "미국주식 적립식 투자 이걸로 고민 끝? 미국 주요 지수 한번에 투자하는 법",
-          "channel": "소수몽키",
-          "source_url": "https://www.youtube.com/watch?v=8WXUg04sqKg",
-          "published_at": "2026-11-27T10:06:52+00:00",
-          "status": "asr_uncertain",
-          "strategy_source_tier": "USER_PRIMARY",
-          "strategy_evidence_weight": "HIGH",
-          "strategy_validation_policy": "USER_ACCEPTED",
-          "transcript_quality": {
-            "status": "good",
-            "score": 1.0,
-            "warnings": [],
-            "source": "automatic",
-            "language": "Korean",
-            "model_or_format": "json3",
-            "chars": 13934,
-            "segments": 752,
-            "duration_seconds": 1446,
-            "repeated_ngram_ratio": 0.0
-          },
-          "claim_status_summary": {
-            "asr_uncertain": 1,
-            "unverified": 8
-          },
-          "claims": [
-            {
-              "claim_id": "C1",
-              "claim_text": "영상은 TIGER 미국 3대 지수 액티브 ETF가 12월 1일에 주당 기준가 1만 원으로 상장한다고 안내한다. 말미 자동자막 한 곳은 10월 1일로 표기한다. 5만 원으로 5주를 산다는 설명은 기준가로 계산한 예시다.",
-              "status": "asr_uncertain",
-              "confidence": 0.0,
-              "supporting_evidence_ids": [],
-              "manual_check_required": true,
-              "investor_implication": "거래소 공지에서 종목코드와 상장일을 확인하고, 매수 가능 수량은 기준가가 아닌 실제 주문가격과 비용으로 계산해야 한다."
-            },
-            {
-              "claim_id": "C2",
-              "claim_text": "세 지수의 목표 비중은 S&P 500·나스닥 100·미국 배당 다우존스 순으로 40%·40%·20%다. 이탈한 비중을 복원하는 연 1회 조정이 기본이며, 이탈이 크면 분기 또는 반기에 조정할 수 있다고 했다. S&P 500 대비 초과성과는 목표이지 보장이 아니다.",
-              "status": "unverified",
-              "confidence": 0.0,
-              "supporting_evidence_ids": [],
-              "manual_check_required": true,
-              "investor_implication": "목표 비중을 항상 유지되는 비중으로, 초과성과 목표를 수익 보장으로 해석하지 않는다. 상장 후에는 실제 편입 비중과 공식 비교지수 대비 성과를 따로 확인한다."
-            },
-            {
-              "claim_id": "C3",
-              "claim_text": "영상은 10월 30일 종가로 기존 TIGER ETF 3종을 1주씩 사면 21만 원을 넘으며, 기존 나스닥 ETF는 2010년에 상장했다고 설명했다.",
-              "status": "unverified",
-              "confidence": 0.0,
-              "supporting_evidence_ids": [],
-              "manual_check_required": true,
-              "investor_implication": "21만 원을 현재 매수 비용으로 인용하지 않는다. 정수 단위 매수 비용은 동일한 기준일의 동일한 종목 가격으로 비교한다."
-            },
-            {
-              "claim_id": "C4",
-              "claim_text": "세 지수는 각각 미국 대형주, 기술·혁신주 비중이 큰 종목군, 배당주에 노출을 제공한다. S&P 500과 나스닥 100은 상위 종목이 겹쳐 세 지수를 함께 담아도 기술주 집중이 남을 수 있다고 설명했다.",
-              "status": "unverified",
-              "confidence": 0.0,
-              "supporting_evidence_ids": [],
-              "manual_check_required": true,
-              "investor_implication": "지수 개수만으로 분산 정도를 판단하지 않는다. 동일 기준일 자료로 중복 종목의 합산 비중과 기술 섹터 비중을 계산하고 실제 편입내역과 비교한다."
-            },
-            {
-              "claim_id": "C5",
-              "claim_text": "진행자는 당시 미국 증시가 약세 또는 혼조였고, 그해 배당주가 상대적으로 강했던 구간이 있었다고 말했다. 구체적인 비교 기간과 수익률은 제시하지 않았다.",
-              "status": "unverified",
-              "confidence": 0.0,
-              "supporting_evidence_ids": [],
-              "manual_check_required": true,
-              "investor_implication": "시장 분위기나 특정 구간의 배당주 강세를 상품의 장기 성과 근거로 사용하지 않는다."
-            },
-            {
-              "claim_id": "C6",
-              "claim_text": "운용사는 수백 건의 시뮬레이션에서 40:40:20을 연 1회 리밸런싱한 조합이 시험한 경우 중 샤프지수 1위였으며, 매일 또는 2~3년마다 조정한 경우는 상대적으로 낮았다고 밝혔다.",
-              "status": "unverified",
-              "confidence": 0.0,
-              "supporting_evidence_ids": [],
-              "manual_check_required": true,
-              "investor_implication": "샤프지수 1위를 역사적 사실이나 실운용 성과로 제시하지 않는다. 재현되더라도 순위는 시험한 후보와 가정에 한정된다."
-            }
-          ],
-          "entities": [
-            {
-              "ticker": "미확인",
-              "name": "TIGER 미국 3대 지수 액티브 ETF",
-              "status": "unverified",
-              "verification_notes": [
-                "시장 데이터 조회 실패: no_usable_market_fields"
-              ]
-            }
-          ],
-          "evidence": [
-            {
-              "evidence_id": "E1",
-              "claim_id": "C1",
-              "title": "BC-Sugar Futures",
-              "source_url": "https://finance.yahoo.com/markets/commodities/articles/bc-sugar-futures-150028453.html",
-              "publisher": "Associated Press",
-              "published_at": "2026-11-27T15:00:28+00:00",
-              "source_tier": "market_or_news"
-            },
-            {
-              "evidence_id": "E2",
-              "claim_id": "C1",
-              "title": "Exclusive-French sugar groups offer drought-hit farmers aid to secure plantings",
-              "source_url": "https://finance.yahoo.com/markets/commodities/articles/exclusive-french-sugar-groups-offer-135036386.html",
-              "publisher": "Reuters",
-              "published_at": "2026-11-27T13:50:36+00:00",
-              "source_tier": "market_or_news"
-            },
-            {
-              "evidence_id": "E4",
-              "claim_id": "C2",
-              "title": "Precious Metals Rally as AI Trade Revives Risk Appetite",
-              "source_url": "https://finance.yahoo.com/m/713c049b-780a-3e4b-b84e-162b4e7d87df/precious-metals-rally-as-ai.html",
-              "publisher": "The Wall Street Journal",
-              "published_at": "2026-11-27T20:20:00+00:00",
-              "source_tier": "market_or_news"
-            },
-            {
-              "evidence_id": "E5",
-              "claim_id": "C2",
-              "title": "Basic Materials Roundup: Market Talk",
-              "source_url": "https://finance.yahoo.com/m/431eeac2-4b84-305a-bb4a-ee793380c1c4/basic-materials-roundup%3A.html",
-              "publisher": "The Wall Street Journal",
-              "published_at": "2026-11-27T17:58:00+00:00",
-              "source_tier": "news"
-            },
-            {
-              "evidence_id": "E6",
-              "claim_id": "C3",
-              "title": "삼성증권, 중개형 ISA 잔고 6조 원 돌파…KB증권 '프라임 투자 콘서트' ...",
-              "source_url": "http://www.sisaon.co.kr/news/articleView.html?idxno=176550",
-              "publisher": "Naver News",
-              "published_at": "2025-10-21T16:12:00+09:00",
-              "source_tier": "news"
-            },
-            {
-              "evidence_id": "E7",
-              "claim_id": "C6",
-              "title": "Treasury Yields Gain As U.S. Equities Rally",
-              "source_url": "https://finance.yahoo.com/m/16548d8f-c0e1-3f33-ba6c-11c2e0ddb8e8/treasury-yields-gain-as-u.s..html",
-              "publisher": "The Wall Street Journal",
-              "published_at": "2026-11-27T21:10:00+00:00",
-              "source_tier": "news"
             }
           ]
         }
@@ -4025,6 +3859,153 @@
               "source_url": "https://finance.yahoo.com/energy/articles/4-high-yield-pipeline-stocks-150049934.html",
               "publisher": "24/7 Wall St.",
               "published_at": "2026-11-28T15:00:49+00:00",
+              "source_tier": "news"
+            }
+          ]
+        }
+      },
+      {
+        "event_key": "P4_wLfgHsT0",
+        "content_sha256": "2c6c2a42748ae7a56f89abf9e62a48aa06d0778a69888627d31baf14d90594cd",
+        "occurred_at": "2026-11-28T03:00:04+00:00",
+        "relevance": {
+          "tickers": [
+            "^KS11"
+          ],
+          "markets": [
+            "US"
+          ],
+          "themes": [],
+          "match_basis": "verified_entities"
+        },
+        "strategy_source_tier": "STANDARD",
+        "strategy_evidence_weight": "STANDARD",
+        "summary": {
+          "video_id": "P4_wLfgHsT0",
+          "title": "10조 7천억 증안펀드, 급락장을 막을 최후의 방어막 될까? / 무더기 급등한 로봇주, 이제 대장주만 살아남나?ㅣ기업공시연구소 변영인 대표",
+          "channel": "815Money talk",
+          "source_url": "https://www.youtube.com/watch?v=P4_wLfgHsT0",
+          "published_at": "2026-11-28T03:00:04+00:00",
+          "status": "unverified",
+          "strategy_source_tier": "STANDARD",
+          "strategy_evidence_weight": "STANDARD",
+          "strategy_validation_policy": "STANDARD_REVIEW",
+          "transcript_quality": {
+            "status": "good",
+            "score": 1.0,
+            "warnings": [],
+            "source": "automatic",
+            "language": "Korean (Original)",
+            "model_or_format": "json3",
+            "chars": 11036,
+            "segments": 643,
+            "duration_seconds": 1288,
+            "repeated_ngram_ratio": 0.003
+          },
+          "claim_status_summary": {
+            "unverified": 12
+          },
+          "claims": [
+            {
+              "claim_id": "C1",
+              "claim_text": "출연자는 증안펀드가 캐피털콜 방식이고 은행 출자 비중이 약 47%라고 설명했다. 약정액은 두 가지로 전사됐다. 11월 내 가동 가능성과 30일 금융권 점검회의를 언급했으며, 코스피200·코스닥150은 가능한 매수 대상의 예시로 들었다.",
+              "status": "unverified",
+              "confidence": 0.0,
+              "supporting_evidence_ids": [],
+              "manual_check_required": true,
+              "investor_implication": "가동설이나 약정액을 이미 유입된 매수 자금으로 해석할 근거가 없다. 실제 매입 개시와 집행액이 확인돼야 하방 완충 규모를 판단할 수 있다."
+            },
+            {
+              "claim_id": "C2",
+              "claim_text": "출연자는 자사주 일일 매수 한도 3개월 완화, 불법 공매도 특별 집중 감시, 신용거래 반대매매 점검 및 불공정거래 감시 강화를 소개하고 시장 기대에 못 미쳤다고 평가했다.",
+              "status": "unverified",
+              "confidence": 0.0,
+              "supporting_evidence_ids": [],
+              "manual_check_required": true,
+              "investor_implication": "자사주 한도 변경과 실제 매입 집행을 구분하고, 감시 강화를 공매도 금지나 반대매매 중단으로 해석하지 않는다."
+            },
+            {
+              "claim_id": "C3",
+              "claim_text": "출연자는 역대 약 다섯 차례를 들어 증안펀드 가동을 추세 반등 동력보다 바닥 신호에 가깝다고 봤다. 1990·2003·2008년 조성·매입 사례, 2020·2022년 미집행, 2020년 발표 전후 코스피 반등과 시총 대비 비중 하락을 언급했다. 34조 원은 과거 비중을 맞추는 추산, 20조 원 이상 증액은 소개한 의견, 50조 원은 출연자의 판단이다.",
+              "status": "unverified",
+              "confidence": 0.0,
+              "supporting_evidence_ids": [],
+              "manual_check_required": true,
+              "investor_implication": "과거 조성 규모나 34조·50조 원을 정책 목표 또는 반등을 보장하는 임계값으로 보지 않는다. 실제 집행액과 같은 범위의 코스피 시총을 기준으로 규모를 비교해야 한다."
+            },
+            {
+              "claim_id": "C4",
+              "claim_text": "출연자는 11월 외국인 순매도를 두 금액으로 언급하고, 발언 당일 코스피 외국인 순매수와 삼성전자·SK하이닉스·심텍·ISC 상승을 제시했다. 공매도 비중은 늘었고 대형 반도체의 외국인 매매 동조가 컸지만 소부장의 코스닥 반등 기여는 제한적이었다고 봤다.",
+              "status": "unverified",
+              "confidence": 0.0,
+              "supporting_evidence_ids": [],
+              "manual_check_required": true,
+              "investor_implication": "발언일을 식별하고 동일 기준의 현물·공매도 수급과 종목별 기여도를 확인하기 전에는 외국인 수급 정상화나 대형주 하방 지지를 단정하기 어렵다."
+            },
+            {
+              "claim_id": "C5",
+              "claim_text": "출연자는 삼성전자·SK하이닉스의 2027년 이익 추정치가 아직 바뀌지 않았고 두 종목의 PBR과 선행 PER이 마이크론보다 낮다고 평가했다.",
+              "status": "unverified",
+              "confidence": 0.0,
+              "supporting_evidence_ids": [],
+              "manual_check_required": true,
+              "investor_implication": "추정치가 유지됐거나 마이크론 대비 저평가라는 전제를 투자 판단에 쓰려면 같은 기준일과 같은 선행 기간으로 다시 비교해야 한다."
+            },
+            {
+              "claim_id": "C6",
+              "claim_text": "출연자는 발언 시점 나스닥 선물 2.9%대, S&P 1%대 강세를 언급하고, 미국 정규장에서 빅테크가 강하면 다음 월요일까지 국내 반도체·소부장 수급이 이어질 수 있다고 봤다.",
+              "status": "unverified",
+              "confidence": 0.0,
+              "supporting_evidence_ids": [],
+              "manual_check_required": true,
+              "investor_implication": "선물 강세를 미국 정규장 강세나 국내 반도체 매수 지속으로 대체해 해석하지 않는다."
+            }
+          ],
+          "entities": [
+            {
+              "ticker": "^KS11",
+              "name": "코스피 외국인 수급·삼성전자·SK하이닉스",
+              "status": "unverified",
+              "verification_notes": [
+                "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
+              ]
+            }
+          ],
+          "evidence": [
+            {
+              "evidence_id": "E1",
+              "claim_id": "C1",
+              "title": "3 U.S. Steel Stocks With Tariff Support Investors Should Watch",
+              "source_url": "https://finance.yahoo.com/markets/stocks/articles/3-u-steel-stocks-tariff-100834717.html",
+              "publisher": "Simply Wall St.",
+              "published_at": "2026-11-28T10:08:34+00:00",
+              "source_tier": "market_or_news"
+            },
+            {
+              "evidence_id": "E2",
+              "claim_id": "C1",
+              "title": "Sugar Prices Settle Higher on Supply Conccerns and Brazilian Real Strength",
+              "source_url": "https://finance.yahoo.com/markets/commodities/articles/sugar-prices-settle-higher-supply-190852903.html",
+              "publisher": "Barchart",
+              "published_at": "2026-11-27T19:08:52+00:00",
+              "source_tier": "market_or_news"
+            },
+            {
+              "evidence_id": "E4",
+              "claim_id": "C3",
+              "title": "The Dow Jones Just Had Its Best Week Since October 2022",
+              "source_url": "https://finance.yahoo.com/markets/stocks/articles/dow-jones-just-had-best-120232231.html",
+              "publisher": "24/7 Wall St.",
+              "published_at": "2026-11-28T12:02:32+00:00",
+              "source_tier": "market_or_news"
+            },
+            {
+              "evidence_id": "E5",
+              "claim_id": "C3",
+              "title": "Stock Market Today: Indexes Log Best Thanksgiving Week In 18 Years",
+              "source_url": "https://finance.yahoo.com/m/86a4597f-ee47-3048-ae92-1a56fa4711e5/stock-market-today%3A-indexes.html",
+              "publisher": "Investor's Business Daily",
+              "published_at": "2026-11-27T19:10:43+00:00",
               "source_tier": "news"
             }
           ]

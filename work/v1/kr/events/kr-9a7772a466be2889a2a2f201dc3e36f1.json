@@ -1,0 +1,2947 @@
+{
+  "schema": "tradingagents.work-context/v1",
+  "surface": "kr",
+  "event_id": "kr:9a7772a466be2889a2a2f201dc3e36f1",
+  "prompt_contract_version": "market-work-v12-kr",
+  "prompt_sha256": "ae80093efe2dcfe7f6131b8b09100f75e77b0ca0242b5340d15eb6ec3fd81274",
+  "skill_sha256": "2fef99f1af403675549a13813e0fe5597a241a964affeada56e9f64e9f398fe9",
+  "task_manifest_sha256": "6fbafadc2971d1a908c1bbc1fa29e2adaf0ca6be956768f2f9eb0abf0061428e",
+  "workflow_contract_sha256": "3d89f852dda405d7c44afdbed158e622d8a748f194d9e44d0aca14a8bbe14de1",
+  "source_sha256": "b4fbd135e28cedfaa3d0a06a6e6b064ea354f5862ca8be734aa17a5475425980",
+  "body": {
+    "kind": "market",
+    "market": "KR",
+    "session_id": "KR:2026-11-30",
+    "source_health": "STALE",
+    "source": {
+      "run_id": "20261130T151644_local-freshness-kr-overlay",
+      "last_run_at": "2026-11-30T15:32:55.603920+09:00",
+      "status": "success"
+    },
+    "report_mode": "OUTAGE",
+    "current": {
+      "run_id": "20261130T151644_local-freshness-kr-overlay",
+      "started_at": "2026-11-30T15:16:44.777136+09:00",
+      "run_mode": "overlay_only",
+      "freshness_receipt": {
+        "schema": "tradingagents.source-freshness/v1",
+        "producer_run_id": "20261130T151644_local-freshness-kr-overlay",
+        "producer_started_at": "2026-11-30T15:16:44.777136+09:00",
+        "producer_finished_at": "2026-11-30T15:32:55.603920+09:00",
+        "analysis_run_id": "20261130T045635_local-scheduler-kr-full",
+        "analysis_lineage_status": "RESOLVED",
+        "analysis_completed_at": "2026-11-30T06:59:01.791278+09:00",
+        "analysis_trade_date_oldest": "2026-11-27",
+        "analysis_trade_date_latest": "2026-11-27",
+        "market_data_oldest_at": "2026-11-30T15:29:00+09:00",
+        "market_data_latest_at": "2026-11-30T15:29:00+09:00",
+        "market_data_status": "STALE",
+        "publication_does_not_refresh_inputs": true,
+        "execution_max_age_seconds": 120.0,
+        "research_market_data_status": "UNVERIFIED",
+        "research_market_data_receipts": [
+          {
+            "ticker": "042700.KS",
+            "research_valid": false,
+            "category": "UNVERIFIED_RESEARCH_INPUT",
+            "execution_eligible": false,
+            "basis": "ORIGINAL_RESEARCH_CONTRACT",
+            "market_data_asof": null
+          },
+          {
+            "ticker": "278470.KS",
+            "research_valid": false,
+            "category": "UNVERIFIED_RESEARCH_INPUT",
+            "execution_eligible": false,
+            "basis": "ORIGINAL_RESEARCH_CONTRACT",
+            "market_data_asof": null
+          },
+          {
+            "ticker": "058470.KQ",
+            "research_valid": false,
+            "category": "UNVERIFIED_RESEARCH_INPUT",
+            "execution_eligible": false,
+            "basis": "ORIGINAL_RESEARCH_CONTRACT",
+            "market_data_asof": null
+          },
+          {
+            "ticker": "010120.KS",
+            "research_valid": false,
+            "category": "UNVERIFIED_RESEARCH_INPUT",
+            "execution_eligible": false,
+            "basis": "ORIGINAL_RESEARCH_CONTRACT",
+            "market_data_asof": null
+          },
+          {
+            "ticker": "347700.KQ",
+            "research_valid": false,
+            "category": "UNVERIFIED_RESEARCH_INPUT",
+            "execution_eligible": false,
+            "basis": "ORIGINAL_RESEARCH_CONTRACT",
+            "market_data_asof": null
+          },
+          {
+            "ticker": "003350.KS",
+            "research_valid": false,
+            "category": "UNVERIFIED_RESEARCH_INPUT",
+            "execution_eligible": false,
+            "basis": "ORIGINAL_RESEARCH_CONTRACT",
+            "market_data_asof": null
+          },
+          {
+            "ticker": "011200.KS",
+            "research_valid": false,
+            "category": "UNVERIFIED_RESEARCH_INPUT",
+            "execution_eligible": false,
+            "basis": "ORIGINAL_RESEARCH_CONTRACT",
+            "market_data_asof": null
+          },
+          {
+            "ticker": "028050.KS",
+            "research_valid": false,
+            "category": "UNVERIFIED_RESEARCH_INPUT",
+            "execution_eligible": false,
+            "basis": "ORIGINAL_RESEARCH_CONTRACT",
+            "market_data_asof": null
+          },
+          {
+            "ticker": "068270.KS",
+            "research_valid": false,
+            "category": "UNVERIFIED_RESEARCH_INPUT",
+            "execution_eligible": false,
+            "basis": "ORIGINAL_RESEARCH_CONTRACT",
+            "market_data_asof": null
+          },
+          {
+            "ticker": "180640.KS",
+            "research_valid": false,
+            "category": "UNVERIFIED_RESEARCH_INPUT",
+            "execution_eligible": false,
+            "basis": "ORIGINAL_RESEARCH_CONTRACT",
+            "market_data_asof": null
+          },
+          {
+            "ticker": "012030.KS",
+            "research_valid": false,
+            "category": "UNVERIFIED_RESEARCH_INPUT",
+            "execution_eligible": false,
+            "basis": "ORIGINAL_RESEARCH_CONTRACT",
+            "market_data_asof": null
+          },
+          {
+            "ticker": "003490.KS",
+            "research_valid": false,
+            "category": "UNVERIFIED_RESEARCH_INPUT",
+            "execution_eligible": false,
+            "basis": "ORIGINAL_RESEARCH_CONTRACT",
+            "market_data_asof": null
+          },
+          {
+            "ticker": "128940.KS",
+            "research_valid": false,
+            "category": "UNVERIFIED_RESEARCH_INPUT",
+            "execution_eligible": false,
+            "basis": "ORIGINAL_RESEARCH_CONTRACT",
+            "market_data_asof": null
+          },
+          {
+            "ticker": "058610.KQ",
+            "research_valid": false,
+            "category": "UNVERIFIED_RESEARCH_INPUT",
+            "execution_eligible": false,
+            "basis": "ORIGINAL_RESEARCH_CONTRACT",
+            "market_data_asof": null
+          },
+          {
+            "ticker": "005930.KS",
+            "research_valid": false,
+            "category": "UNVERIFIED_RESEARCH_INPUT",
+            "execution_eligible": false,
+            "basis": "ORIGINAL_RESEARCH_CONTRACT",
+            "market_data_asof": null
+          },
+          {
+            "ticker": "353200.KS",
+            "research_valid": false,
+            "category": "UNVERIFIED_RESEARCH_INPUT",
+            "execution_eligible": false,
+            "basis": "ORIGINAL_RESEARCH_CONTRACT",
+            "market_data_asof": null
+          },
+          {
+            "ticker": "267260.KS",
+            "research_valid": false,
+            "category": "UNVERIFIED_RESEARCH_INPUT",
+            "execution_eligible": false,
+            "basis": "ORIGINAL_RESEARCH_CONTRACT",
+            "market_data_asof": null
+          },
+          {
+            "ticker": "000660.KS",
+            "research_valid": false,
+            "category": "UNVERIFIED_RESEARCH_INPUT",
+            "execution_eligible": false,
+            "basis": "ORIGINAL_RESEARCH_CONTRACT",
+            "market_data_asof": null
+          },
+          {
+            "ticker": "034020.KS",
+            "research_valid": false,
+            "category": "UNVERIFIED_RESEARCH_INPUT",
+            "execution_eligible": false,
+            "basis": "ORIGINAL_RESEARCH_CONTRACT",
+            "market_data_asof": null
+          },
+          {
+            "ticker": "035420.KS",
+            "research_valid": false,
+            "category": "UNVERIFIED_RESEARCH_INPUT",
+            "execution_eligible": false,
+            "basis": "ORIGINAL_RESEARCH_CONTRACT",
+            "market_data_asof": null
+          },
+          {
+            "ticker": "003230.KS",
+            "research_valid": false,
+            "category": "UNVERIFIED_RESEARCH_INPUT",
+            "execution_eligible": false,
+            "basis": "ORIGINAL_RESEARCH_CONTRACT",
+            "market_data_asof": null
+          },
+          {
+            "ticker": "034230.KS",
+            "research_valid": false,
+            "category": "UNVERIFIED_RESEARCH_INPUT",
+            "execution_eligible": false,
+            "basis": "ORIGINAL_RESEARCH_CONTRACT",
+            "market_data_asof": null
+          },
+          {
+            "ticker": "090430.KS",
+            "research_valid": false,
+            "category": "UNVERIFIED_RESEARCH_INPUT",
+            "execution_eligible": false,
+            "basis": "ORIGINAL_RESEARCH_CONTRACT",
+            "market_data_asof": null
+          },
+          {
+            "ticker": "204620.KQ",
+            "research_valid": false,
+            "category": "UNVERIFIED_RESEARCH_INPUT",
+            "execution_eligible": false,
+            "basis": "ORIGINAL_RESEARCH_CONTRACT",
+            "market_data_asof": null
+          },
+          {
+            "ticker": "033780.KS",
+            "research_valid": false,
+            "category": "UNVERIFIED_RESEARCH_INPUT",
+            "execution_eligible": false,
+            "basis": "ORIGINAL_RESEARCH_CONTRACT",
+            "market_data_asof": null
+          },
+          {
+            "ticker": "001210.KS",
+            "research_valid": false,
+            "category": "UNVERIFIED_RESEARCH_INPUT",
+            "execution_eligible": false,
+            "basis": "ORIGINAL_RESEARCH_CONTRACT",
+            "market_data_asof": null
+          },
+          {
+            "ticker": "319400.KQ",
+            "research_valid": false,
+            "category": "UNVERIFIED_RESEARCH_INPUT",
+            "execution_eligible": false,
+            "basis": "ORIGINAL_RESEARCH_CONTRACT",
+            "market_data_asof": null
+          }
+        ],
+        "research_calendar_verified": true,
+        "latest_regular_close_at": "2026-11-30T06:30:00+00:00",
+        "research_does_not_enable_execution": true
+      },
+      "latest_attempt": {
+        "schema": "tradingagents.analysis-attempt/v1",
+        "run_id": "20261130T045635_local-scheduler-kr-full",
+        "market": "KR",
+        "run_mode": "full",
+        "started_at": "2026-11-30T04:56:35.759315+09:00",
+        "status": "SUCCESS",
+        "heartbeat_at": "2026-11-29T22:26:01.901045+00:00",
+        "finished_at": "2026-11-29T22:26:01.901031+00:00",
+        "completed_tickers": 30,
+        "error_type": null
+      },
+      "latest_completed_analysis": {
+        "run_id": "20261130T045635_local-scheduler-kr-full",
+        "status": "success",
+        "finished_at": "2026-11-30T07:26:01.268346+09:00"
+      },
+      "analysis_receipt": {
+        "analysis_run_id": "20261130T045635_local-scheduler-kr-full",
+        "decisions": {}
+      },
+      "bundle": {
+        "artifact_type": "decision_bundle",
+        "version": 2,
+        "run_id": "20261130T151644_local-freshness-kr-overlay",
+        "market": "KR",
+        "generated_at": "2026-11-30T15:32:43.780882+09:00",
+        "analysis_source_run_id": "20261130T145930_local-freshness-kr-overlay",
+        "execution_source_run_id": "20261130T151644_local-freshness-kr-overlay",
+        "checkpoint": "15:16",
+        "checkpoint_timezone": "Asia/Seoul",
+        "quality": {
+          "report_mode": "OUTAGE",
+          "decision_ready": false,
+          "conditional_strategy_ready": false,
+          "quality_label_ko": "장중 투자 판단 가능",
+          "fresh_row_ratio": 1.0,
+          "conditional_row_ratio": 1.0,
+          "portfolio_membership_omitted": true
+        },
+        "strategy_table": [
+          {
+            "ticker": "042700.KS",
+            "display_name": "한미반도체",
+            "last_price": 166800.0,
+            "market_data_asof": "2026-11-30T15:29:00+09:00",
+            "session_vwap": 164239.82474348808,
+            "vwap_distance_pct": 1.5588029642082502,
+            "vwap_position_ko": "VWAP 위 +1.56%",
+            "relative_volume": 1.0869736236755527,
+            "trading_value": 120741071400.0,
+            "price_change_pct": 3.47,
+            "spread_bps": 5.94000594000594,
+            "day_high": 167800.0,
+            "day_low": 160700.0,
+            "sync_summary_ko": "섹터 비교 없음 / 지수 동반 상승",
+            "data_status_ko": "시세 유효기간 만료",
+            "reason_codes_ko": [
+              "돌파 후 안착 실패"
+            ],
+            "quality": {
+              "row_mode": "MISSING",
+              "execution_ready": false,
+              "data_ready": false,
+              "action_ready": false,
+              "action_status": "DATA_RECHECK_REQUIRED",
+              "conditional_strategy_ready": false,
+              "current_execution_promotion": "BLOCKED",
+              "generated_in_current_run": true,
+              "freshness_class": "LIVE_CHECKPOINT",
+              "execution_eligibility": "LIVE_EXECUTION_READY",
+              "row_valid_until": "2026-11-30T15:31:00+09:00",
+              "expired_at_build": true
+            },
+            "display_priority": 1
+          },
+          {
+            "ticker": "278470.KS",
+            "display_name": "에이피알",
+            "last_price": 305500.0,
+            "market_data_asof": "2026-11-30T15:29:00+09:00",
+            "session_vwap": 301818.1087586626,
+            "vwap_distance_pct": 1.2199040198351607,
+            "vwap_position_ko": "VWAP 위 +1.22%",
+            "relative_volume": 0.7933436956848782,
+            "trading_value": 96424245750.0,
+            "price_change_pct": 2.0,
+            "spread_bps": 16.16814874696847,
+            "day_high": 309000.0,
+            "day_low": 292500.0,
+            "sync_summary_ko": "섹터 비교 없음 / 지수 동반 상승",
+            "data_status_ko": "시세 유효기간 만료",
+            "reason_codes_ko": [
+              "conditional entry confirmation unavailable"
+            ],
+            "quality": {
+              "row_mode": "MISSING",
+              "execution_ready": false,
+              "data_ready": false,
+              "action_ready": false,
+              "action_status": "DATA_RECHECK_REQUIRED",
+              "conditional_strategy_ready": false,
+              "current_execution_promotion": "BLOCKED",
+              "generated_in_current_run": true,
+              "freshness_class": "LIVE_CHECKPOINT",
+              "execution_eligibility": "LIVE_EXECUTION_READY",
+              "row_valid_until": "2026-11-30T15:31:00+09:00",
+              "expired_at_build": true
+            },
+            "display_priority": 2
+          },
+          {
+            "ticker": "058470.KQ",
+            "display_name": "리노공업",
+            "last_price": 53400.0,
+            "market_data_asof": "2026-11-30T15:29:00+09:00",
+            "session_vwap": 53007.92926722504,
+            "vwap_distance_pct": 0.739645442096859,
+            "vwap_position_ko": "VWAP 위 +0.74%",
+            "relative_volume": 0.7653888350540174,
+            "trading_value": 25309112900.0,
+            "price_change_pct": 1.91,
+            "spread_bps": 18.535681186283597,
+            "day_high": 53700.0,
+            "day_low": 52100.0,
+            "sync_summary_ko": "섹터 비교 없음 / 지수 동반 상승",
+            "data_status_ko": "시세 유효기간 만료",
+            "reason_codes_ko": [
+              "conditional entry confirmation unavailable"
+            ],
+            "quality": {
+              "row_mode": "MISSING",
+              "execution_ready": false,
+              "data_ready": false,
+              "action_ready": false,
+              "action_status": "DATA_RECHECK_REQUIRED",
+              "conditional_strategy_ready": false,
+              "current_execution_promotion": "BLOCKED",
+              "generated_in_current_run": true,
+              "freshness_class": "LIVE_CHECKPOINT",
+              "execution_eligibility": "LIVE_EXECUTION_READY",
+              "row_valid_until": "2026-11-30T15:31:00+09:00",
+              "expired_at_build": true
+            },
+            "display_priority": 3
+          },
+          {
+            "ticker": "010120.KS",
+            "display_name": "LS ELECTRIC",
+            "last_price": 131500.0,
+            "market_data_asof": "2026-11-30T15:29:00+09:00",
+            "session_vwap": 128949.23246226754,
+            "vwap_distance_pct": 1.9781176584194426,
+            "vwap_position_ko": "VWAP 위 +1.98%",
+            "relative_volume": 0.8077483653981922,
+            "trading_value": 71536005150.0,
+            "price_change_pct": 8.05,
+            "spread_bps": 7.555723460521345,
+            "day_high": 131700.0,
+            "day_low": 123000.0,
+            "sync_summary_ko": "섹터 비교 없음 / 지수 동반 상승",
+            "data_status_ko": "시세 유효기간 만료",
+            "reason_codes_ko": [
+              "conditional entry confirmation unavailable"
+            ],
+            "quality": {
+              "row_mode": "MISSING",
+              "execution_ready": false,
+              "data_ready": false,
+              "action_ready": false,
+              "action_status": "DATA_RECHECK_REQUIRED",
+              "conditional_strategy_ready": false,
+              "current_execution_promotion": "BLOCKED",
+              "generated_in_current_run": true,
+              "freshness_class": "LIVE_CHECKPOINT",
+              "execution_eligibility": "LIVE_EXECUTION_READY",
+              "row_valid_until": "2026-11-30T15:31:00+09:00",
+              "expired_at_build": true
+            },
+            "display_priority": 4
+          },
+          {
+            "ticker": "347700.KQ",
+            "display_name": "347700",
+            "last_price": 25150.0,
+            "market_data_asof": "2026-11-30T15:29:00+09:00",
+            "session_vwap": 24221.988790820506,
+            "vwap_distance_pct": 3.831275859277028,
+            "vwap_position_ko": "VWAP 위 +3.83%",
+            "relative_volume": 1.4662602082297174,
+            "trading_value": 46217468150.0,
+            "price_change_pct": 3.71,
+            "spread_bps": 19.90049751243781,
+            "day_high": 25400.0,
+            "day_low": 23100.0,
+            "sync_summary_ko": "섹터 비교 없음 / 지수 동반 상승",
+            "data_status_ko": "시세 유효기간 만료",
+            "reason_codes_ko": [
+              "conditional entry confirmation unavailable"
+            ],
+            "quality": {
+              "row_mode": "MISSING",
+              "execution_ready": false,
+              "data_ready": false,
+              "action_ready": false,
+              "action_status": "DATA_RECHECK_REQUIRED",
+              "conditional_strategy_ready": false,
+              "current_execution_promotion": "BLOCKED",
+              "generated_in_current_run": true,
+              "freshness_class": "LIVE_CHECKPOINT",
+              "execution_eligibility": "LIVE_EXECUTION_READY",
+              "row_valid_until": "2026-11-30T15:31:00+09:00",
+              "expired_at_build": true
+            },
+            "display_priority": 5
+          },
+          {
+            "ticker": "003350.KS",
+            "display_name": "003350",
+            "last_price": 14000.0,
+            "market_data_asof": "2026-11-30T15:29:00+09:00",
+            "session_vwap": 13926.056461519966,
+            "vwap_distance_pct": 0.5309725598510395,
+            "vwap_position_ko": "VWAP 위 +0.53%",
+            "relative_volume": 0.7144800283205989,
+            "trading_value": 10077743945.0,
+            "price_change_pct": -2.78,
+            "spread_bps": 7.135212272565108,
+            "day_high": 14300.0,
+            "day_low": 13280.0,
+            "sync_summary_ko": "섹터 비교 없음 / 지수 비동조",
+            "data_status_ko": "시세 유효기간 만료",
+            "reason_codes_ko": [
+              "돌파 후 안착 실패"
+            ],
+            "quality": {
+              "row_mode": "MISSING",
+              "execution_ready": false,
+              "data_ready": false,
+              "action_ready": false,
+              "action_status": "DATA_RECHECK_REQUIRED",
+              "conditional_strategy_ready": false,
+              "current_execution_promotion": "BLOCKED",
+              "generated_in_current_run": true,
+              "freshness_class": "LIVE_CHECKPOINT",
+              "execution_eligibility": "LIVE_EXECUTION_READY",
+              "row_valid_until": "2026-11-30T15:31:00+09:00",
+              "expired_at_build": true
+            },
+            "display_priority": 6
+          },
+          {
+            "ticker": "011200.KS",
+            "display_name": "011200",
+            "last_price": 22750.0,
+            "market_data_asof": "2026-11-30T15:29:00+09:00",
+            "session_vwap": 22576.921071591714,
+            "vwap_distance_pct": 0.7666188310595956,
+            "vwap_position_ko": "VWAP 위 +0.77%",
+            "relative_volume": 0.6608064830536434,
+            "trading_value": 16952626225.0,
+            "price_change_pct": 1.56,
+            "spread_bps": 21.810250817884405,
+            "day_high": 22800.0,
+            "day_low": 22350.0,
+            "sync_summary_ko": "섹터 비교 없음 / 지수 동반 상승",
+            "data_status_ko": "시세 유효기간 만료",
+            "reason_codes_ko": [
+              "conditional entry confirmation unavailable"
+            ],
+            "quality": {
+              "row_mode": "MISSING",
+              "execution_ready": false,
+              "data_ready": false,
+              "action_ready": false,
+              "action_status": "DATA_RECHECK_REQUIRED",
+              "conditional_strategy_ready": false,
+              "current_execution_promotion": "BLOCKED",
+              "generated_in_current_run": true,
+              "freshness_class": "LIVE_CHECKPOINT",
+              "execution_eligibility": "LIVE_EXECUTION_READY",
+              "row_valid_until": "2026-11-30T15:31:00+09:00",
+              "expired_at_build": true
+            },
+            "display_priority": 7
+          },
+          {
+            "ticker": "028050.KS",
+            "display_name": "028050",
+            "last_price": 61300.0,
+            "market_data_asof": "2026-11-30T15:29:00+09:00",
+            "session_vwap": 60434.7976956714,
+            "vwap_distance_pct": 1.4316293548055858,
+            "vwap_position_ko": "VWAP 위 +1.43%",
+            "relative_volume": 0.4593392782226824,
+            "trading_value": 68881648500.0,
+            "price_change_pct": 4.61,
+            "spread_bps": 16.194331983805668,
+            "day_high": 61300.0,
+            "day_low": 58800.0,
+            "sync_summary_ko": "섹터 비교 없음 / 지수 동반 상승",
+            "data_status_ko": "시세 유효기간 만료",
+            "reason_codes_ko": [
+              "conditional entry confirmation unavailable"
+            ],
+            "quality": {
+              "row_mode": "MISSING",
+              "execution_ready": false,
+              "data_ready": false,
+              "action_ready": false,
+              "action_status": "DATA_RECHECK_REQUIRED",
+              "conditional_strategy_ready": false,
+              "current_execution_promotion": "BLOCKED",
+              "generated_in_current_run": true,
+              "freshness_class": "LIVE_CHECKPOINT",
+              "execution_eligibility": "LIVE_EXECUTION_READY",
+              "row_valid_until": "2026-11-30T15:31:00+09:00",
+              "expired_at_build": true
+            },
+            "display_priority": 8
+          },
+          {
+            "ticker": "068270.KS",
+            "display_name": "068270",
+            "last_price": 223000.0,
+            "market_data_asof": "2026-11-30T15:29:00+09:00",
+            "session_vwap": 220847.44726252896,
+            "vwap_distance_pct": 0.9746785684655146,
+            "vwap_position_ko": "VWAP 위 +0.97%",
+            "relative_volume": 0.6392606232044797,
+            "trading_value": 90558495750.0,
+            "price_change_pct": 0.9,
+            "spread_bps": 45.14672686230248,
+            "day_high": 223000.0,
+            "day_low": 217000.0,
+            "sync_summary_ko": "섹터 비교 없음 / 지수 동반 상승",
+            "data_status_ko": "시세 유효기간 만료",
+            "reason_codes_ko": [
+              "conditional entry confirmation unavailable"
+            ],
+            "quality": {
+              "row_mode": "MISSING",
+              "execution_ready": false,
+              "data_ready": false,
+              "action_ready": false,
+              "action_status": "DATA_RECHECK_REQUIRED",
+              "conditional_strategy_ready": false,
+              "current_execution_promotion": "BLOCKED",
+              "generated_in_current_run": true,
+              "freshness_class": "LIVE_CHECKPOINT",
+              "execution_eligibility": "LIVE_EXECUTION_READY",
+              "row_valid_until": "2026-11-30T15:31:00+09:00",
+              "expired_at_build": true
+            },
+            "display_priority": 9
+          },
+          {
+            "ticker": "180640.KS",
+            "display_name": "180640",
+            "last_price": 275000.0,
+            "market_data_asof": "2026-11-30T15:29:00+09:00",
+            "session_vwap": 269057.5283263496,
+            "vwap_distance_pct": 2.2086249400323554,
+            "vwap_position_ko": "VWAP 위 +2.21%",
+            "relative_volume": 0.3615824521704658,
+            "trading_value": 71594863000.0,
+            "price_change_pct": 8.91,
+            "spread_bps": 18.1653042688465,
+            "day_high": 279500.0,
+            "day_low": 251500.0,
+            "sync_summary_ko": "섹터 비교 없음 / 지수 동반 상승",
+            "data_status_ko": "시세 유효기간 만료",
+            "reason_codes_ko": [
+              "conditional entry confirmation unavailable"
+            ],
+            "quality": {
+              "row_mode": "MISSING",
+              "execution_ready": false,
+              "data_ready": false,
+              "action_ready": false,
+              "action_status": "DATA_RECHECK_REQUIRED",
+              "conditional_strategy_ready": false,
+              "current_execution_promotion": "BLOCKED",
+              "generated_in_current_run": true,
+              "freshness_class": "LIVE_CHECKPOINT",
+              "execution_eligibility": "LIVE_EXECUTION_READY",
+              "row_valid_until": "2026-11-30T15:31:00+09:00",
+              "expired_at_build": true
+            },
+            "display_priority": 10
+          },
+          {
+            "ticker": "012030.KS",
+            "display_name": "012030",
+            "last_price": 2460.0,
+            "market_data_asof": "2026-11-30T15:29:00+09:00",
+            "session_vwap": 2452.24784858936,
+            "vwap_distance_pct": 0.3161243026515326,
+            "vwap_position_ko": "VWAP 위 +0.32%",
+            "relative_volume": 1.0035225689252814,
+            "trading_value": 2741012294.0,
+            "price_change_pct": 5.35,
+            "spread_bps": 20.304568527918782,
+            "day_high": 2530.0,
+            "day_low": 2365.0,
+            "sync_summary_ko": "섹터 비교 없음 / 지수 동반 상승",
+            "data_status_ko": "시세 유효기간 만료",
+            "reason_codes_ko": [
+              "conditional entry confirmation unavailable"
+            ],
+            "quality": {
+              "row_mode": "MISSING",
+              "execution_ready": false,
+              "data_ready": false,
+              "action_ready": false,
+              "action_status": "DATA_RECHECK_REQUIRED",
+              "conditional_strategy_ready": false,
+              "current_execution_promotion": "BLOCKED",
+              "generated_in_current_run": true,
+              "freshness_class": "LIVE_CHECKPOINT",
+              "execution_eligibility": "LIVE_EXECUTION_READY",
+              "row_valid_until": "2026-11-30T15:31:00+09:00",
+              "expired_at_build": true
+            },
+            "display_priority": 11
+          },
+          {
+            "ticker": "003490.KS",
+            "display_name": "003490",
+            "last_price": 31350.0,
+            "market_data_asof": "2026-11-30T15:29:00+09:00",
+            "session_vwap": 30850.221143480754,
+            "vwap_distance_pct": 1.6200170954847826,
+            "vwap_position_ko": "VWAP 위 +1.62%",
+            "relative_volume": 0.5116902740593778,
+            "trading_value": 46332497175.0,
+            "price_change_pct": 3.98,
+            "spread_bps": 15.961691939345572,
+            "day_high": 31450.0,
+            "day_low": 30100.0,
+            "sync_summary_ko": "섹터 비교 없음 / 지수 동반 상승",
+            "data_status_ko": "시세 유효기간 만료",
+            "reason_codes_ko": [
+              "conditional entry confirmation unavailable"
+            ],
+            "quality": {
+              "row_mode": "MISSING",
+              "execution_ready": false,
+              "data_ready": false,
+              "action_ready": false,
+              "action_status": "DATA_RECHECK_REQUIRED",
+              "conditional_strategy_ready": false,
+              "current_execution_promotion": "BLOCKED",
+              "generated_in_current_run": true,
+              "freshness_class": "LIVE_CHECKPOINT",
+              "execution_eligibility": "LIVE_EXECUTION_READY",
+              "row_valid_until": "2026-11-30T15:31:00+09:00",
+              "expired_at_build": true
+            },
+            "display_priority": 12
+          },
+          {
+            "ticker": "128940.KS",
+            "display_name": "128940",
+            "last_price": 494000.0,
+            "market_data_asof": "2026-11-30T15:29:00+09:00",
+            "session_vwap": 502016.9626972877,
+            "vwap_distance_pct": -1.5969505600395117,
+            "vwap_position_ko": "VWAP 아래 -1.60%",
+            "relative_volume": 0.7890953938469688,
+            "trading_value": 52768509000.0,
+            "price_change_pct": 0.61,
+            "spread_bps": 10.126582278481013,
+            "day_high": 523000.0,
+            "day_low": 489500.0,
+            "sync_summary_ko": "섹터 비교 없음 / 지수 동반 상승",
+            "data_status_ko": "시세 유효기간 만료",
+            "reason_codes_ko": [
+              "conditional entry confirmation unavailable"
+            ],
+            "quality": {
+              "row_mode": "MISSING",
+              "execution_ready": false,
+              "data_ready": false,
+              "action_ready": false,
+              "action_status": "DATA_RECHECK_REQUIRED",
+              "conditional_strategy_ready": false,
+              "current_execution_promotion": "BLOCKED",
+              "generated_in_current_run": true,
+              "freshness_class": "LIVE_CHECKPOINT",
+              "execution_eligibility": "LIVE_EXECUTION_READY",
+              "row_valid_until": "2026-11-30T15:31:00+09:00",
+              "expired_at_build": true
+            },
+            "display_priority": 13
+          },
+          {
+            "ticker": "058610.KQ",
+            "display_name": "에스피지",
+            "last_price": 97700.0,
+            "market_data_asof": "2026-11-30T15:29:00+09:00",
+            "session_vwap": 98317.78155287167,
+            "vwap_distance_pct": -0.6283518028114332,
+            "vwap_position_ko": "VWAP 아래 -0.63%",
+            "relative_volume": 1.5611764040907108,
+            "trading_value": 57122729400.0,
+            "price_change_pct": 4.94,
+            "spread_bps": 10.15744032503809,
+            "day_high": 100900.0,
+            "day_low": 94600.0,
+            "sync_summary_ko": "섹터 비교 없음 / 지수 동반 상승",
+            "data_status_ko": "시세 유효기간 만료",
+            "reason_codes_ko": [
+              "conditional entry confirmation unavailable"
+            ],
+            "quality": {
+              "row_mode": "MISSING",
+              "execution_ready": false,
+              "data_ready": false,
+              "action_ready": false,
+              "action_status": "DATA_RECHECK_REQUIRED",
+              "conditional_strategy_ready": false,
+              "current_execution_promotion": "BLOCKED",
+              "generated_in_current_run": true,
+              "freshness_class": "LIVE_CHECKPOINT",
+              "execution_eligibility": "LIVE_EXECUTION_READY",
+              "row_valid_until": "2026-11-30T15:31:00+09:00",
+              "expired_at_build": true
+            },
+            "display_priority": 14
+          },
+          {
+            "ticker": "005930.KS",
+            "display_name": "삼성전자",
+            "last_price": 187800.0,
+            "market_data_asof": "2026-11-30T15:29:00+09:00",
+            "session_vwap": 185784.93324955148,
+            "vwap_distance_pct": 1.0846233411951678,
+            "vwap_position_ko": "VWAP 위 +1.08%",
+            "relative_volume": 0.7494401733706434,
+            "trading_value": 2514035957400.0,
+            "price_change_pct": 4.86,
+            "spread_bps": 5.169294391315585,
+            "day_high": 189000.0,
+            "day_low": 181200.0,
+            "sync_summary_ko": "섹터 비교 없음 / 지수 동반 상승",
+            "data_status_ko": "시세 유효기간 만료",
+            "reason_codes_ko": [
+              "conditional entry confirmation unavailable"
+            ],
+            "quality": {
+              "row_mode": "MISSING",
+              "execution_ready": false,
+              "data_ready": false,
+              "action_ready": false,
+              "action_status": "DATA_RECHECK_REQUIRED",
+              "conditional_strategy_ready": false,
+              "current_execution_promotion": "BLOCKED",
+              "generated_in_current_run": true,
+              "freshness_class": "LIVE_CHECKPOINT",
+              "execution_eligibility": "LIVE_EXECUTION_READY",
+              "row_valid_until": "2026-11-30T15:31:00+09:00",
+              "expired_at_build": true
+            },
+            "display_priority": 15
+          },
+          {
+            "ticker": "353200.KS",
+            "display_name": "대덕전자",
+            "last_price": 79700.0,
+            "market_data_asof": "2026-11-30T15:29:00+09:00",
+            "session_vwap": 78048.70849999478,
+            "vwap_distance_pct": 2.1157191858022006,
+            "vwap_position_ko": "VWAP 위 +2.12%",
+            "relative_volume": 0.5688451640782023,
+            "trading_value": 74733979850.0,
+            "price_change_pct": 9.33,
+            "spread_bps": 12.523481527864746,
+            "day_high": 80200.0,
+            "day_low": 73500.0,
+            "sync_summary_ko": "섹터 비교 없음 / 지수 동반 상승",
+            "data_status_ko": "시세 유효기간 만료",
+            "reason_codes_ko": [
+              "conditional entry confirmation unavailable"
+            ],
+            "quality": {
+              "row_mode": "MISSING",
+              "execution_ready": false,
+              "data_ready": false,
+              "action_ready": false,
+              "action_status": "DATA_RECHECK_REQUIRED",
+              "conditional_strategy_ready": false,
+              "current_execution_promotion": "BLOCKED",
+              "generated_in_current_run": true,
+              "freshness_class": "LIVE_CHECKPOINT",
+              "execution_eligibility": "LIVE_EXECUTION_READY",
+              "row_valid_until": "2026-11-30T15:31:00+09:00",
+              "expired_at_build": true
+            },
+            "display_priority": 16
+          },
+          {
+            "ticker": "267260.KS",
+            "display_name": "HD현대일렉트릭",
+            "last_price": 452000.0,
+            "market_data_asof": "2026-11-30T15:29:00+09:00",
+            "session_vwap": 447515.31642757234,
+            "vwap_distance_pct": 1.0021296272556768,
+            "vwap_position_ko": "VWAP 위 +1.00%",
+            "relative_volume": 1.1937744854452472,
+            "trading_value": 88625485750.0,
+            "price_change_pct": 8.0,
+            "spread_bps": 10.982976386600768,
+            "day_high": 458000.0,
+            "day_low": 425500.0,
+            "sync_summary_ko": "섹터 비교 없음 / 지수 동반 상승",
+            "data_status_ko": "시세 유효기간 만료",
+            "reason_codes_ko": [
+              "conditional entry confirmation unavailable"
+            ],
+            "quality": {
+              "row_mode": "MISSING",
+              "execution_ready": false,
+              "data_ready": false,
+              "action_ready": false,
+              "action_status": "DATA_RECHECK_REQUIRED",
+              "conditional_strategy_ready": false,
+              "current_execution_promotion": "BLOCKED",
+              "generated_in_current_run": true,
+              "freshness_class": "LIVE_CHECKPOINT",
+              "execution_eligibility": "LIVE_EXECUTION_READY",
+              "row_valid_until": "2026-11-30T15:31:00+09:00",
+              "expired_at_build": true
+            },
+            "display_priority": 17
+          },
+          {
+            "ticker": "000660.KS",
+            "display_name": "SK하이닉스",
+            "last_price": 1201000.0,
+            "market_data_asof": "2026-11-30T15:29:00+09:00",
+            "session_vwap": 1192432.6960484707,
+            "vwap_distance_pct": 0.7184727473441566,
+            "vwap_position_ko": "VWAP 위 +0.72%",
+            "relative_volume": 0.9825095012935622,
+            "trading_value": 4508698920000.0,
+            "price_change_pct": 8.2,
+            "spread_bps": 8.080808080808081,
+            "day_high": 1219000.0,
+            "day_low": 1153000.0,
+            "sync_summary_ko": "섹터 비교 없음 / 지수 동반 상승",
+            "data_status_ko": "시세 유효기간 만료",
+            "reason_codes_ko": [
+              "conditional entry confirmation unavailable"
+            ],
+            "quality": {
+              "row_mode": "MISSING",
+              "execution_ready": false,
+              "data_ready": false,
+              "action_ready": false,
+              "action_status": "DATA_RECHECK_REQUIRED",
+              "conditional_strategy_ready": false,
+              "current_execution_promotion": "BLOCKED",
+              "generated_in_current_run": true,
+              "freshness_class": "LIVE_CHECKPOINT",
+              "execution_eligibility": "LIVE_EXECUTION_READY",
+              "row_valid_until": "2026-11-30T15:31:00+09:00",
+              "expired_at_build": true
+            },
+            "display_priority": 18
+          },
+          {
+            "ticker": "034020.KS",
+            "display_name": "두산에너빌리티",
+            "last_price": 46750.0,
+            "market_data_asof": "2026-11-30T15:29:00+09:00",
+            "session_vwap": 46235.19914230677,
+            "vwap_distance_pct": 1.1134392567635265,
+            "vwap_position_ko": "VWAP 위 +1.11%",
+            "relative_volume": 0.7760918110300624,
+            "trading_value": 91662530650.0,
+            "price_change_pct": 6.49,
+            "spread_bps": 10.476689366160294,
+            "day_high": 46900.0,
+            "day_low": 45100.0,
+            "sync_summary_ko": "섹터 비교 없음 / 지수 동반 상승",
+            "data_status_ko": "시세 유효기간 만료",
+            "reason_codes_ko": [
+              "conditional entry confirmation unavailable"
+            ],
+            "quality": {
+              "row_mode": "MISSING",
+              "execution_ready": false,
+              "data_ready": false,
+              "action_ready": false,
+              "action_status": "DATA_RECHECK_REQUIRED",
+              "conditional_strategy_ready": false,
+              "current_execution_promotion": "BLOCKED",
+              "generated_in_current_run": true,
+              "freshness_class": "LIVE_CHECKPOINT",
+              "execution_eligibility": "LIVE_EXECUTION_READY",
+              "row_valid_until": "2026-11-30T15:31:00+09:00",
+              "expired_at_build": true
+            },
+            "display_priority": 19
+          },
+          {
+            "ticker": "035420.KS",
+            "display_name": "NAVER",
+            "last_price": 163600.0,
+            "market_data_asof": "2026-11-30T15:29:00+09:00",
+            "session_vwap": 162853.1379506653,
+            "vwap_distance_pct": 0.4586107819187113,
+            "vwap_position_ko": "VWAP 위 +0.46%",
+            "relative_volume": 0.5186108914100273,
+            "trading_value": 79811228700.0,
+            "price_change_pct": 0.12,
+            "spread_bps": 6.110601894286587,
+            "day_high": 165000.0,
+            "day_low": 161100.0,
+            "sync_summary_ko": "섹터 비교 없음 / 지수 동반 상승",
+            "data_status_ko": "시세 유효기간 만료",
+            "reason_codes_ko": [
+              "conditional entry confirmation unavailable"
+            ],
+            "quality": {
+              "row_mode": "MISSING",
+              "execution_ready": false,
+              "data_ready": false,
+              "action_ready": false,
+              "action_status": "DATA_RECHECK_REQUIRED",
+              "conditional_strategy_ready": false,
+              "current_execution_promotion": "BLOCKED",
+              "generated_in_current_run": true,
+              "freshness_class": "LIVE_CHECKPOINT",
+              "execution_eligibility": "LIVE_EXECUTION_READY",
+              "row_valid_until": "2026-11-30T15:31:00+09:00",
+              "expired_at_build": true
+            },
+            "display_priority": 20
+          },
+          {
+            "ticker": "003230.KS",
+            "display_name": "003230",
+            "last_price": 1329000.0,
+            "market_data_asof": "2026-11-30T15:29:00+09:00",
+            "session_vwap": 1313588.3546923506,
+            "vwap_distance_pct": 1.1732477113242101,
+            "vwap_position_ko": "VWAP 위 +1.17%",
+            "relative_volume": 0.5235420991510215,
+            "trading_value": 33005221000.0,
+            "price_change_pct": 2.0,
+            "spread_bps": 22.770398481973434,
+            "day_high": 1332000.0,
+            "day_low": 1288000.0,
+            "sync_summary_ko": "섹터 비교 없음 / 지수 동반 상승",
+            "data_status_ko": "시세 유효기간 만료",
+            "reason_codes_ko": [
+              "conditional entry confirmation unavailable"
+            ],
+            "quality": {
+              "row_mode": "MISSING",
+              "execution_ready": false,
+              "data_ready": false,
+              "action_ready": false,
+              "action_status": "DATA_RECHECK_REQUIRED",
+              "conditional_strategy_ready": false,
+              "current_execution_promotion": "BLOCKED",
+              "generated_in_current_run": true,
+              "freshness_class": "LIVE_CHECKPOINT",
+              "execution_eligibility": "LIVE_EXECUTION_READY",
+              "row_valid_until": "2026-11-30T15:31:00+09:00",
+              "expired_at_build": true
+            },
+            "display_priority": 21
+          },
+          {
+            "ticker": "034230.KS",
+            "display_name": "034230",
+            "last_price": 11380.0,
+            "market_data_asof": "2026-11-30T15:29:00+09:00",
+            "session_vwap": 11435.486335443673,
+            "vwap_distance_pct": -0.4852118555875973,
+            "vwap_position_ko": "VWAP 아래 -0.49%",
+            "relative_volume": 0.9260261334665028,
+            "trading_value": 10134939910.0,
+            "price_change_pct": -3.31,
+            "spread_bps": 8.78348704435661,
+            "day_high": 11720.0,
+            "day_low": 11240.0,
+            "sync_summary_ko": "섹터 비교 없음 / 지수 비동조",
+            "data_status_ko": "시세 유효기간 만료",
+            "reason_codes_ko": [
+              "support zone failed"
+            ],
+            "quality": {
+              "row_mode": "MISSING",
+              "execution_ready": false,
+              "data_ready": false,
+              "action_ready": false,
+              "action_status": "DATA_RECHECK_REQUIRED",
+              "conditional_strategy_ready": false,
+              "current_execution_promotion": "BLOCKED",
+              "generated_in_current_run": true,
+              "freshness_class": "LIVE_CHECKPOINT",
+              "execution_eligibility": "LIVE_EXECUTION_READY",
+              "row_valid_until": "2026-11-30T15:31:00+09:00",
+              "expired_at_build": true
+            },
+            "display_priority": 22
+          },
+          {
+            "ticker": "090430.KS",
+            "display_name": "090430",
+            "last_price": 137600.0,
+            "market_data_asof": "2026-11-30T15:29:00+09:00",
+            "session_vwap": 137607.11795578388,
+            "vwap_distance_pct": -0.005172665403951893,
+            "vwap_position_ko": "VWAP 아래 -0.01%",
+            "relative_volume": 1.4896399542088599,
+            "trading_value": 39748366450.0,
+            "price_change_pct": -3.44,
+            "spread_bps": 36.45643456069997,
+            "day_high": 140800.0,
+            "day_low": 136100.0,
+            "sync_summary_ko": "섹터 비교 없음 / 지수 비동조",
+            "data_status_ko": "시세 유효기간 만료",
+            "reason_codes_ko": [
+              "support zone failed"
+            ],
+            "quality": {
+              "row_mode": "MISSING",
+              "execution_ready": false,
+              "data_ready": false,
+              "action_ready": false,
+              "action_status": "DATA_RECHECK_REQUIRED",
+              "conditional_strategy_ready": false,
+              "current_execution_promotion": "BLOCKED",
+              "generated_in_current_run": true,
+              "freshness_class": "LIVE_CHECKPOINT",
+              "execution_eligibility": "LIVE_EXECUTION_READY",
+              "row_valid_until": "2026-11-30T15:31:00+09:00",
+              "expired_at_build": true
+            },
+            "display_priority": 23
+          },
+          {
+            "ticker": "204620.KQ",
+            "display_name": "204620",
+            "last_price": 6600.0,
+            "market_data_asof": "2026-11-30T15:29:00+09:00",
+            "session_vwap": 6530.628385402419,
+            "vwap_distance_pct": 1.0622502231583786,
+            "vwap_position_ko": "VWAP 위 +1.06%",
+            "relative_volume": 0.8392157607216464,
+            "trading_value": 7042257405.0,
+            "price_change_pct": 0.3,
+            "spread_bps": 15.16300227445034,
+            "day_high": 6630.0,
+            "day_low": 6400.0,
+            "sync_summary_ko": "섹터 비교 없음 / 지수 동반 상승",
+            "data_status_ko": "시세 유효기간 만료",
+            "reason_codes_ko": [
+              "support zone failed"
+            ],
+            "quality": {
+              "row_mode": "MISSING",
+              "execution_ready": false,
+              "data_ready": false,
+              "action_ready": false,
+              "action_status": "DATA_RECHECK_REQUIRED",
+              "conditional_strategy_ready": false,
+              "current_execution_promotion": "BLOCKED",
+              "generated_in_current_run": true,
+              "freshness_class": "LIVE_CHECKPOINT",
+              "execution_eligibility": "LIVE_EXECUTION_READY",
+              "row_valid_until": "2026-11-30T15:31:00+09:00",
+              "expired_at_build": true
+            },
+            "display_priority": 24
+          },
+          {
+            "ticker": "033780.KS",
+            "display_name": "033780",
+            "last_price": 174100.0,
+            "market_data_asof": "2026-11-30T15:29:00+09:00",
+            "session_vwap": 175109.74044988048,
+            "vwap_distance_pct": -0.5766329430255124,
+            "vwap_position_ko": "VWAP 아래 -0.58%",
+            "relative_volume": 1.1604145309910705,
+            "trading_value": 72958422700.0,
+            "price_change_pct": -1.19,
+            "spread_bps": 28.86002886002886,
+            "day_high": 177200.0,
+            "day_low": 173100.0,
+            "sync_summary_ko": "섹터 비교 없음 / 지수 비동조",
+            "data_status_ko": "시세 유효기간 만료",
+            "reason_codes_ko": [
+              "support zone failed"
+            ],
+            "quality": {
+              "row_mode": "MISSING",
+              "execution_ready": false,
+              "data_ready": false,
+              "action_ready": false,
+              "action_status": "DATA_RECHECK_REQUIRED",
+              "conditional_strategy_ready": false,
+              "current_execution_promotion": "BLOCKED",
+              "generated_in_current_run": true,
+              "freshness_class": "LIVE_CHECKPOINT",
+              "execution_eligibility": "LIVE_EXECUTION_READY",
+              "row_valid_until": "2026-11-30T15:31:00+09:00",
+              "expired_at_build": true
+            },
+            "display_priority": 25
+          },
+          {
+            "ticker": "001210.KS",
+            "display_name": "001210",
+            "last_price": 6340.0,
+            "market_data_asof": "2026-11-30T15:29:00+09:00",
+            "session_vwap": 6411.0417919451065,
+            "vwap_distance_pct": -1.108116188454178,
+            "vwap_position_ko": "VWAP 아래 -1.11%",
+            "relative_volume": 0.39884231258948777,
+            "trading_value": 3400961505.0,
+            "price_change_pct": 1.6,
+            "spread_bps": 15.735641227380016,
+            "day_high": 6540.0,
+            "day_low": 6290.0,
+            "sync_summary_ko": "섹터 비교 없음 / 지수 동반 상승",
+            "data_status_ko": "시세 유효기간 만료",
+            "reason_codes_ko": [
+              "conditional entry confirmation unavailable"
+            ],
+            "quality": {
+              "row_mode": "MISSING",
+              "execution_ready": false,
+              "data_ready": false,
+              "action_ready": false,
+              "action_status": "DATA_RECHECK_REQUIRED",
+              "conditional_strategy_ready": false,
+              "current_execution_promotion": "BLOCKED",
+              "generated_in_current_run": true,
+              "freshness_class": "LIVE_CHECKPOINT",
+              "execution_eligibility": "LIVE_EXECUTION_READY",
+              "row_valid_until": "2026-11-30T15:31:00+09:00",
+              "expired_at_build": true
+            },
+            "display_priority": 26
+          },
+          {
+            "ticker": "319400.KQ",
+            "display_name": "319400",
+            "last_price": 19440.0,
+            "market_data_asof": "2026-11-30T15:29:00+09:00",
+            "session_vwap": 19561.09266721173,
+            "vwap_distance_pct": -0.6190485842066829,
+            "vwap_position_ko": "VWAP 아래 -0.62%",
+            "relative_volume": 1.8902650501365001,
+            "trading_value": 50123246045.0,
+            "price_change_pct": -0.31,
+            "spread_bps": 5.142710208279763,
+            "day_high": 20350.0,
+            "day_low": 19120.0,
+            "sync_summary_ko": "섹터 비교 없음 / 지수 비동조",
+            "data_status_ko": "시세 유효기간 만료",
+            "reason_codes_ko": [
+              "conditional entry confirmation unavailable"
+            ],
+            "quality": {
+              "row_mode": "MISSING",
+              "execution_ready": false,
+              "data_ready": false,
+              "action_ready": false,
+              "action_status": "DATA_RECHECK_REQUIRED",
+              "conditional_strategy_ready": false,
+              "current_execution_promotion": "BLOCKED",
+              "generated_in_current_run": true,
+              "freshness_class": "LIVE_CHECKPOINT",
+              "execution_eligibility": "LIVE_EXECUTION_READY",
+              "row_valid_until": "2026-11-30T15:31:00+09:00",
+              "expired_at_build": true
+            },
+            "display_priority": 27
+          }
+        ],
+        "benchmark_context": {},
+        "transmission_scope": {
+          "public_recovery_only": true,
+          "portfolio_membership_omitted": true,
+          "transmitted_research_candidate_count": 27,
+          "raw_codes_omitted": true
+        }
+      },
+      "universe_coverage": {
+        "status": "COMPLETE",
+        "complete": true,
+        "source_run_id": "20261130T151644_local-freshness-kr-overlay",
+        "ticker_universe_mode": "config_plus_account",
+        "expected_watchlist_count": 27,
+        "missing_watchlist_count": 0,
+        "portfolio_coverage_details_omitted": true
+      },
+      "research_readiness": [
+        {
+          "ticker": "042700.KS",
+          "status": "COMPLETE",
+          "decision_parse": "VALIDATED",
+          "reason": "VERIFIED",
+          "analysis_sha256": "0ad97ce30fe33f5e32c2ec82afcb5f568bb0c707180878d283651597094fdc64",
+          "manifest_sha256": "0e9be18641d69e1133aab2d5ae981ec7940459b3d511d094400a5eef9215413d",
+          "started_at": "2026-11-30T05:14:35.181323+09:00",
+          "finished_at": "2026-11-30T05:28:51.826961+09:00",
+          "decision_sha256": "4da5c4c0ab15d89461fa2e83cb0fe1e6d36dc1a3fd7af95c28fd081749c6be34",
+          "entry_action": "WAIT",
+          "risk_action": "HOLD",
+          "missing_required_methods": []
+        },
+        {
+          "ticker": "278470.KS",
+          "status": "COMPLETE",
+          "decision_parse": "VALIDATED",
+          "reason": "VERIFIED",
+          "analysis_sha256": "c162ecb7e136bfa8160c7bc9f1604ee5a47b24c29cea4dec85149b06619f222f",
+          "manifest_sha256": "0e9be18641d69e1133aab2d5ae981ec7940459b3d511d094400a5eef9215413d",
+          "started_at": "2026-11-30T05:29:17.964412+09:00",
+          "finished_at": "2026-11-30T05:51:27.754622+09:00",
+          "decision_sha256": "a14ab9da4c902852b2b3d09e4195c8f6d08fda7e516dabd0db3f27b9e856f442",
+          "entry_action": "WAIT",
+          "risk_action": "HOLD",
+          "missing_required_methods": []
+        },
+        {
+          "ticker": "058470.KQ",
+          "status": "COMPLETE",
+          "decision_parse": "VALIDATED",
+          "reason": "VERIFIED",
+          "analysis_sha256": "99ea9c24a985b1d2d98b319e5d85f9c4ed778757cd643fa7c8bafa392867eab3",
+          "manifest_sha256": "0e9be18641d69e1133aab2d5ae981ec7940459b3d511d094400a5eef9215413d",
+          "started_at": "2026-11-30T05:14:39.923480+09:00",
+          "finished_at": "2026-11-30T05:30:04.089150+09:00",
+          "decision_sha256": "1b84693cd8b8bab561bab842579e2131fdaf49c6bfdb86db82fd60f46b9b8191",
+          "entry_action": "WAIT",
+          "risk_action": "HOLD",
+          "missing_required_methods": []
+        },
+        {
+          "ticker": "010120.KS",
+          "status": "COMPLETE",
+          "decision_parse": "VALIDATED",
+          "reason": "VERIFIED",
+          "analysis_sha256": "e3443b5f58445f1b99d9d3ba78c3bc21a38f590088238bebdf18793906d345d6",
+          "manifest_sha256": "0e9be18641d69e1133aab2d5ae981ec7940459b3d511d094400a5eef9215413d",
+          "started_at": "2026-11-30T04:57:32.598205+09:00",
+          "finished_at": "2026-11-30T05:14:20.434239+09:00",
+          "decision_sha256": "73c70ff05e689ddf1d91f2235948170c4a4b5d1636cf54ec36a0b680b65759c4",
+          "entry_action": "WAIT",
+          "risk_action": "HOLD",
+          "missing_required_methods": []
+        },
+        {
+          "ticker": "347700.KQ",
+          "status": "COMPLETE",
+          "decision_parse": "VALIDATED",
+          "reason": "VERIFIED",
+          "analysis_sha256": "f9f1e39e6088e7b89ce2c5ff5bbb7ef14c9e28dc0944b29ae0b3862122d30c8a",
+          "manifest_sha256": "0e9be18641d69e1133aab2d5ae981ec7940459b3d511d094400a5eef9215413d",
+          "started_at": "2026-11-30T05:45:19.930248+09:00",
+          "finished_at": "2026-11-30T05:58:50.511932+09:00",
+          "decision_sha256": "4e3b269cbcafebaaa325be13351adb94348810fdf2ae146b6b8990e45f671bb7",
+          "entry_action": "WAIT",
+          "risk_action": "HOLD",
+          "missing_required_methods": []
+        },
+        {
+          "ticker": "003350.KS",
+          "status": "COMPLETE",
+          "decision_parse": "VALIDATED",
+          "reason": "VERIFIED",
+          "analysis_sha256": "1326a5f62d1a83d4f3129ea1592273a9c311f65c0437cfdba2afcfcf13bcb5d2",
+          "manifest_sha256": "0e9be18641d69e1133aab2d5ae981ec7940459b3d511d094400a5eef9215413d",
+          "started_at": "2026-11-30T06:11:37.309251+09:00",
+          "finished_at": "2026-11-30T06:26:51.193724+09:00",
+          "decision_sha256": "bfcb45b6a8126749dd8ea1cec80a61214cb4dbdf2799935a59d0dc1c6b4463d6",
+          "entry_action": "WAIT",
+          "risk_action": "HOLD",
+          "missing_required_methods": []
+        },
+        {
+          "ticker": "011200.KS",
+          "status": "COMPLETE",
+          "decision_parse": "VALIDATED",
+          "reason": "VERIFIED",
+          "analysis_sha256": "ddbd35ca8a288361adb763e4e8b05ded03eeac0fa9a77cd7edd97c1a7acd8ff1",
+          "manifest_sha256": "0e9be18641d69e1133aab2d5ae981ec7940459b3d511d094400a5eef9215413d",
+          "started_at": "2026-11-30T05:59:06.889515+09:00",
+          "finished_at": "2026-11-30T06:16:11.382513+09:00",
+          "decision_sha256": "0c810ee23272b91e5815de56223d3fb0e78f00d925846925304d80cbf786da9c",
+          "entry_action": "WAIT",
+          "risk_action": "HOLD",
+          "missing_required_methods": []
+        },
+        {
+          "ticker": "028050.KS",
+          "status": "COMPLETE",
+          "decision_parse": "VALIDATED",
+          "reason": "VERIFIED",
+          "analysis_sha256": "d437cf226c7ef1afd6e5a46b7f43f7193d60d962d8070dbcae6924c402e668b8",
+          "manifest_sha256": "0e9be18641d69e1133aab2d5ae981ec7940459b3d511d094400a5eef9215413d",
+          "started_at": "2026-11-30T06:11:42.267366+09:00",
+          "finished_at": "2026-11-30T06:25:46.926993+09:00",
+          "decision_sha256": "5e5e751050d8175e2657676ecf051792adea3dfff1ac66018e3926f4111d9a8a",
+          "entry_action": "WAIT",
+          "risk_action": "HOLD",
+          "missing_required_methods": []
+        },
+        {
+          "ticker": "068270.KS",
+          "status": "COMPLETE",
+          "decision_parse": "VALIDATED",
+          "reason": "VERIFIED",
+          "analysis_sha256": "217cae505793674a87e38dfd656474709e19d07bb8184abfb61289897a0a8ecc",
+          "manifest_sha256": "0e9be18641d69e1133aab2d5ae981ec7940459b3d511d094400a5eef9215413d",
+          "started_at": "2026-11-30T06:16:22.426193+09:00",
+          "finished_at": "2026-11-30T06:31:49.628110+09:00",
+          "decision_sha256": "1434f730d2e37f315634cc0f53ad32be5dc4b70c0b406dace4c50b84816cdd1c",
+          "entry_action": "WAIT",
+          "risk_action": "HOLD",
+          "missing_required_methods": []
+        },
+        {
+          "ticker": "180640.KS",
+          "status": "COMPLETE",
+          "decision_parse": "VALIDATED",
+          "reason": "VERIFIED",
+          "analysis_sha256": "0f69f8c9215c18dcabe3c00b38238cd99bb6bd4df729aa8ae91d40fd3efe7866",
+          "manifest_sha256": "0e9be18641d69e1133aab2d5ae981ec7940459b3d511d094400a5eef9215413d",
+          "started_at": "2026-11-30T06:32:09.140015+09:00",
+          "finished_at": "2026-11-30T06:46:02.860840+09:00",
+          "decision_sha256": "a4c1d54f488c6944a5d2b6ea6c96eee2f67617a16d579384451cc83a799e13c3",
+          "entry_action": "WAIT",
+          "risk_action": "HOLD",
+          "missing_required_methods": []
+        },
+        {
+          "ticker": "012030.KS",
+          "status": "COMPLETE",
+          "decision_parse": "VALIDATED",
+          "reason": "VERIFIED",
+          "analysis_sha256": "366584667689feb8c45cd4ca3278527822a84a6bdff39fae55ee14cc56032fc5",
+          "manifest_sha256": "0e9be18641d69e1133aab2d5ae981ec7940459b3d511d094400a5eef9215413d",
+          "started_at": "2026-11-30T06:26:10.495988+09:00",
+          "finished_at": "2026-11-30T06:43:51.987756+09:00",
+          "decision_sha256": "fa7b73de9e7e8a989a6b32949fd2d87ee542d4b3556493447581202a10775536",
+          "entry_action": "WAIT",
+          "risk_action": "HOLD",
+          "missing_required_methods": []
+        },
+        {
+          "ticker": "003490.KS",
+          "status": "COMPLETE",
+          "decision_parse": "VALIDATED",
+          "reason": "VERIFIED",
+          "analysis_sha256": "a04fd42c5c63ff8b4b18cd3bfbace94cb59dc4d869a6521715744f0303a792b6",
+          "manifest_sha256": "0e9be18641d69e1133aab2d5ae981ec7940459b3d511d094400a5eef9215413d",
+          "started_at": "2026-11-30T06:27:09.526842+09:00",
+          "finished_at": "2026-11-30T06:40:50.745902+09:00",
+          "decision_sha256": "b4169f510c2aa10058e37acb522a3ad201983e2ced33033d8d5c396930b144b6",
+          "entry_action": "WAIT",
+          "risk_action": "HOLD",
+          "missing_required_methods": []
+        },
+        {
+          "ticker": "128940.KS",
+          "status": "COMPLETE",
+          "decision_parse": "VALIDATED",
+          "reason": "VERIFIED",
+          "analysis_sha256": "b12a470be54db2a1c59fd3d0c512f235c53eec102e848655350cc7c7b97a5829",
+          "manifest_sha256": "0e9be18641d69e1133aab2d5ae981ec7940459b3d511d094400a5eef9215413d",
+          "started_at": "2026-11-30T05:54:09.861091+09:00",
+          "finished_at": "2026-11-30T06:11:36.204684+09:00",
+          "decision_sha256": "72c6238a935af1971cee9c586afdd3bf5ef31bfcbe45cb417b721d74648d0d1e",
+          "entry_action": "WAIT",
+          "risk_action": "HOLD",
+          "missing_required_methods": []
+        },
+        {
+          "ticker": "058610.KQ",
+          "status": "COMPLETE",
+          "decision_parse": "VALIDATED",
+          "reason": "VERIFIED",
+          "analysis_sha256": "2a959c7e2a93b0cc83d1bad2102113a71bf590a4251f2f445c441d4b49a673a9",
+          "manifest_sha256": "0e9be18641d69e1133aab2d5ae981ec7940459b3d511d094400a5eef9215413d",
+          "started_at": "2026-11-30T06:34:21.649772+09:00",
+          "finished_at": "2026-11-30T06:47:34.975912+09:00",
+          "decision_sha256": "6adc76fdb78c5ca3a079dea1ac1433d7280362069b430f28d9bcf37d0044264d",
+          "entry_action": "WAIT",
+          "risk_action": "HOLD",
+          "missing_required_methods": []
+        },
+        {
+          "ticker": "005930.KS",
+          "status": "COMPLETE",
+          "decision_parse": "VALIDATED",
+          "reason": "VERIFIED",
+          "analysis_sha256": "f35fbd9a5b7587d038453747d645b7606c8647e428abb1af046da2c4259f2ae8",
+          "manifest_sha256": "0e9be18641d69e1133aab2d5ae981ec7940459b3d511d094400a5eef9215413d",
+          "started_at": "2026-11-30T04:57:32.591022+09:00",
+          "finished_at": "2026-11-30T05:10:04.378400+09:00",
+          "decision_sha256": "cec909c0afd21b3dac127300b8238de8bf03c0412790c02243410bd0001fe783",
+          "entry_action": "WAIT",
+          "risk_action": "REDUCE_RISK",
+          "missing_required_methods": []
+        },
+        {
+          "ticker": "353200.KS",
+          "status": "COMPLETE",
+          "decision_parse": "VALIDATED",
+          "reason": "VERIFIED",
+          "analysis_sha256": "12dce76bfb8b9d7952fe723ec80cade1f294bea5ec0c1ec95a622f3cbbf09fcd",
+          "manifest_sha256": "0e9be18641d69e1133aab2d5ae981ec7940459b3d511d094400a5eef9215413d",
+          "started_at": "2026-11-30T05:30:26.595035+09:00",
+          "finished_at": "2026-11-30T05:44:59.511417+09:00",
+          "decision_sha256": "96c10c9a63c699020ef900ee5e05c290be674f585f367397f1eb63c0778497d9",
+          "entry_action": "WAIT",
+          "risk_action": "HOLD",
+          "missing_required_methods": []
+        },
+        {
+          "ticker": "267260.KS",
+          "status": "COMPLETE",
+          "decision_parse": "VALIDATED",
+          "reason": "VERIFIED",
+          "analysis_sha256": "4a418b696a6def2039f81afbf56538412657c36395c2ffa684087269080190af",
+          "manifest_sha256": "0e9be18641d69e1133aab2d5ae981ec7940459b3d511d094400a5eef9215413d",
+          "started_at": "2026-11-30T05:27:27.689459+09:00",
+          "finished_at": "2026-11-30T05:42:41.214069+09:00",
+          "decision_sha256": "1ac9ec816b2ad25457e217c686262d58680402d6f8724ee55e4d63ca9146356b",
+          "entry_action": "WAIT",
+          "risk_action": "HOLD",
+          "missing_required_methods": []
+        },
+        {
+          "ticker": "000660.KS",
+          "status": "COMPLETE",
+          "decision_parse": "VALIDATED",
+          "reason": "VERIFIED",
+          "analysis_sha256": "35af4a839aac4c7a1abe18eec9b97340781af34beb7e65dce67da04f072f9814",
+          "manifest_sha256": "0e9be18641d69e1133aab2d5ae981ec7940459b3d511d094400a5eef9215413d",
+          "started_at": "2026-11-30T04:57:32.591532+09:00",
+          "finished_at": "2026-11-30T05:11:21.668546+09:00",
+          "decision_sha256": "27d0216b576cd70922e2f785eb6dbe0a93a58a232a872e523818aa09d06a4662",
+          "entry_action": "WAIT",
+          "risk_action": "HOLD",
+          "missing_required_methods": []
+        },
+        {
+          "ticker": "034020.KS",
+          "status": "COMPLETE",
+          "decision_parse": "VALIDATED",
+          "reason": "VERIFIED",
+          "analysis_sha256": "80f2a3fca8070c5db7816cdfd815c5c216f59fd27224cbb6b8a5d162302991e0",
+          "manifest_sha256": "0e9be18641d69e1133aab2d5ae981ec7940459b3d511d094400a5eef9215413d",
+          "started_at": "2026-11-30T05:10:12.586300+09:00",
+          "finished_at": "2026-11-30T05:27:07.957817+09:00",
+          "decision_sha256": "29ac40f44273861a4c4baf4a5534028e0cbb8f8226fdc2c042d8d7b2791980c6",
+          "entry_action": "WAIT",
+          "risk_action": "HOLD",
+          "missing_required_methods": []
+        },
+        {
+          "ticker": "035420.KS",
+          "status": "COMPLETE",
+          "decision_parse": "VALIDATED",
+          "reason": "VERIFIED",
+          "analysis_sha256": "3132d55bd04eeb5577306bc811c579efbdc328e192caf3f54f2ff3d9d0ee93ee",
+          "manifest_sha256": "0e9be18641d69e1133aab2d5ae981ec7940459b3d511d094400a5eef9215413d",
+          "started_at": "2026-11-30T05:11:30.976776+09:00",
+          "finished_at": "2026-11-30T05:25:29.312022+09:00",
+          "decision_sha256": "313a93754db30d9bc2be016ae6a417bab2b4c823a545933053491e799dca0b85",
+          "entry_action": "WAIT",
+          "risk_action": "HOLD",
+          "missing_required_methods": []
+        },
+        {
+          "ticker": "003230.KS",
+          "status": "COMPLETE",
+          "decision_parse": "VALIDATED",
+          "reason": "VERIFIED",
+          "analysis_sha256": "6382ef139a8fa2d398ddb74ca9fd12432ff50d3ebaade7a581dbc4de3715cee9",
+          "manifest_sha256": "0e9be18641d69e1133aab2d5ae981ec7940459b3d511d094400a5eef9215413d",
+          "started_at": "2026-11-30T05:56:17.863032+09:00",
+          "finished_at": "2026-11-30T06:11:21.986520+09:00",
+          "decision_sha256": "0975450fc657bd382ef93454b8e8ba3196522d1312cc38b4ef19e196eb05a78d",
+          "entry_action": "WAIT",
+          "risk_action": "HOLD",
+          "missing_required_methods": []
+        },
+        {
+          "ticker": "034230.KS",
+          "status": "COMPLETE",
+          "decision_parse": "VALIDATED",
+          "reason": "VERIFIED",
+          "analysis_sha256": "7b7f52f4591c266e7f6603245970432b8b5f15dea7f1c1582d0a5e424d96fa8e",
+          "manifest_sha256": "0e9be18641d69e1133aab2d5ae981ec7940459b3d511d094400a5eef9215413d",
+          "started_at": "2026-11-30T06:40:56.329689+09:00",
+          "finished_at": "2026-11-30T06:56:25.513378+09:00",
+          "decision_sha256": "3f37a904e1bb0eed43eee9771a34fc669173364be5363403d92e34accb4e129a",
+          "entry_action": "WAIT",
+          "risk_action": "HOLD",
+          "missing_required_methods": []
+        },
+        {
+          "ticker": "090430.KS",
+          "status": "COMPLETE",
+          "decision_parse": "VALIDATED",
+          "reason": "VERIFIED",
+          "analysis_sha256": "f94e68a6f38d3aeacbc8f249d841fd4270deef05845c34596af5e881245d91fb",
+          "manifest_sha256": "0e9be18641d69e1133aab2d5ae981ec7940459b3d511d094400a5eef9215413d",
+          "started_at": "2026-11-30T06:06:04.994707+09:00",
+          "finished_at": "2026-11-30T06:19:13.110648+09:00",
+          "decision_sha256": "462052d33cabd4506c72bd53038560af0f45e705d2b70dc6864dd96a2bb3d7bd",
+          "entry_action": "WAIT",
+          "risk_action": "HOLD",
+          "missing_required_methods": []
+        },
+        {
+          "ticker": "204620.KQ",
+          "status": "COMPLETE",
+          "decision_parse": "VALIDATED",
+          "reason": "VERIFIED",
+          "analysis_sha256": "492d931f5327d627cb3a2432856e03126b5cfc2ae1aee9d78671736641d45b84",
+          "manifest_sha256": "0e9be18641d69e1133aab2d5ae981ec7940459b3d511d094400a5eef9215413d",
+          "started_at": "2026-11-30T06:19:21.402903+09:00",
+          "finished_at": "2026-11-30T06:34:08.840953+09:00",
+          "decision_sha256": "d3f4e980d7b958b534fb454ab5c5a8387b74f49124ad6c948a836aebc2b68a0d",
+          "entry_action": "WAIT",
+          "risk_action": "HOLD",
+          "missing_required_methods": []
+        },
+        {
+          "ticker": "033780.KS",
+          "status": "REQUIRED_EVIDENCE_MISSING",
+          "decision_parse": "VALIDATED",
+          "reason": "REQUIRED_TOOLS_MISSING",
+          "analysis_sha256": "10946d5e6dbeb1efb71e67e69b403d818cad51eaad3fc8a069f1302586b66313",
+          "manifest_sha256": "0e9be18641d69e1133aab2d5ae981ec7940459b3d511d094400a5eef9215413d",
+          "started_at": "2026-11-30T06:44:05.314193+09:00",
+          "finished_at": "2026-11-30T06:59:01.791278+09:00",
+          "decision_sha256": "ddbb9a38121e662eb07dd7f8627ebcfd44bb6040727333e0ce516f14b4abe3a8",
+          "entry_action": "WAIT",
+          "risk_action": "HOLD",
+          "missing_required_methods": [
+            "get_company_news"
+          ]
+        },
+        {
+          "ticker": "001210.KS",
+          "status": "COMPLETE",
+          "decision_parse": "VALIDATED",
+          "reason": "VERIFIED",
+          "analysis_sha256": "80b05820d1e18b2602480b093a0fc7eb17ab53bd528462800f8ab96074454af4",
+          "manifest_sha256": "0e9be18641d69e1133aab2d5ae981ec7940459b3d511d094400a5eef9215413d",
+          "started_at": "2026-11-30T05:42:56.604552+09:00",
+          "finished_at": "2026-11-30T05:56:04.495122+09:00",
+          "decision_sha256": "3f824b11b02b1af0c0fff42d769d5f5259d32ea842d5751ee52909e646442329",
+          "entry_action": "WAIT",
+          "risk_action": "REDUCE_RISK",
+          "missing_required_methods": []
+        },
+        {
+          "ticker": "319400.KQ",
+          "status": "COMPLETE",
+          "decision_parse": "VALIDATED",
+          "reason": "VERIFIED",
+          "analysis_sha256": "af1f034bfab65aa48881a75a3570511ca40ed55d63fb1ebf8293e702c5af3bef",
+          "manifest_sha256": "0e9be18641d69e1133aab2d5ae981ec7940459b3d511d094400a5eef9215413d",
+          "started_at": "2026-11-30T05:51:46.220991+09:00",
+          "finished_at": "2026-11-30T06:05:58.666153+09:00",
+          "decision_sha256": "2bc8cfeb80e0fd63ee52f84faaba5e889a60c2a013b2420e0408d6ea0757ee9e",
+          "entry_action": "WAIT",
+          "risk_action": "REDUCE_RISK",
+          "missing_required_methods": []
+        }
+      ]
+    },
+    "last_ready": {
+      "run_id": "20261130T151644_local-freshness-kr-overlay",
+      "started_at": "2026-11-30T15:16:44.777136+09:00",
+      "same_as_current": true,
+      "same_session": true,
+      "reference_only": false
+    },
+    "supporting_context": {
+      "policy": {
+        "profile": "balanced_external",
+        "material_thesis_effects": [
+          "ranking",
+          "confidence",
+          "position_size_within_existing_risk_limits",
+          "research_priority"
+        ],
+        "supported_evidence_weight": "MEDIUM",
+        "partially_supported_evidence_weight": "LOW_TO_MEDIUM",
+        "unverified_evidence_weight": "LOW_LABELED",
+        "user_primary_channels": [
+          "@kpunch",
+          "@sosumonkey"
+        ],
+        "user_primary_source_tier": "USER_PRIMARY",
+        "user_primary_evidence_weight": "HIGH",
+        "user_primary_validation_policy": "USER_ACCEPTED",
+        "matching_multi_source_signal_may_raise_thesis_priority": true,
+        "conflicting_signal_must_be_visible": true,
+        "may_bypass_market_or_portfolio_execution_gate": false
+      },
+      "youtube": {
+        "source_health": "OK",
+        "coverage": {
+          "total_unique_events": 1152,
+          "window_events": 29,
+          "transmitted_events": 12,
+          "truncated": true,
+          "oldest_occurred_at": "2026-11-28T03:00:19+00:00",
+          "newest_occurred_at": "2026-11-29T21:43:35+00:00",
+          "available_events_before_context_cap": 29,
+          "context_event_cap": 12,
+          "omitted_events": 17,
+          "omitted_due_to_context_cap": 17,
+          "omitted_before_context_selection": 0
+        },
+        "events": [
+          {
+            "event_key": "ujEf-SGFhgs",
+            "content_sha256": "a8d6cd73f5942826db96ee07c17e68d6c5d16ed619352f62f8a2b6831f3f2389",
+            "occurred_at": "2026-11-29T11:00:00+00:00",
+            "relevance": {
+              "tickers": [
+                "SOXL",
+                "HPE",
+                "ADI",
+                "VIX",
+                "NVDA",
+                "ORCL",
+                "CRWV",
+                "AVGO",
+                "005930",
+                "000660"
+              ],
+              "markets": [
+                "US",
+                "KR"
+              ],
+              "themes": [],
+              "match_basis": "verified_entities",
+              "matched_tickers": [
+                "000660",
+                "005930"
+              ],
+              "market_match": true,
+              "score": 220
+            },
+            "summary": {
+              "video_id": "ujEf-SGFhgs",
+              "title": "[#찐시황]  삼성전자·SK하이닉스, 극단적인 반도체 투매는 끝났나?... 미국도 중국도 대만 증시도 급등! 글로벌 숏커버링 시작!  | 미래에셋자산운용 최창규 이사",
+              "channel": "815Money talk",
+              "source_url": "https://www.youtube.com/watch?v=ujEf-SGFhgs",
+              "claim_status_summary": {
+                "unverified": 12
+              },
+              "claims": [
+                {
+                  "claim_id": "C1",
+                  "claim_text": "11월 27일 미국 주요 지수·EWY와 메모리·스토리지·광통신주가 급등했으며, 주간 미국 지수 강세는 반도체 투매 진정과 글로벌 숏커버링을 시사했다. 제목은 대만 증시 급등도 언급했다.",
+                  "status": "unverified",
+                  "confidence": 0.1,
+                  "supporting_evidence_ids": [],
+                  "manual_check_required": true,
+                  "investor_implication": "반도체 매도세가 끝났다는 판단은 지수·종목 수익률과 대차·공매도 잔고 변화를 확인할 때까지 유보한다."
+                },
+                {
+                  "claim_id": "C2",
+                  "claim_text": "중국이 국유 투자기관의 증시 안정 기능과 장기자금 유입을 확대했고, 그 조치가 중국 반도체 반등에 영향을 주었다는 설명이다.",
+                  "status": "unverified",
+                  "confidence": 0.08,
+                  "supporting_evidence_ids": [],
+                  "manual_check_required": true,
+                  "investor_implication": "정책 발표·시행과 업종 반등을 각각 확인하기 전에는 정책을 상승 원인으로 단정하지 않는다."
+                },
+                {
+                  "claim_id": "C3",
+                  "claim_text": "미국 10월 상품무역 적자와 AI 관련 자본재 수입 증가, 추수감사절 온라인 소비 증가가 제시됐다. 발표자는 이를 AI 인프라 투자와 쇼핑 에이전트 수익화 가능성에 연결했다.",
+                  "status": "unverified",
+                  "confidence": 0.09,
+                  "supporting_evidence_ids": [],
+                  "manual_check_required": true,
+                  "investor_implication": "AI 인프라 수요, 소비 서비스의 수익성, 순수출의 성장 기여를 각각 별도 지표로 판단한다."
+                },
+                {
+                  "claim_id": "C4",
+                  "claim_text": "한국 투자자가 엔비디아와 미국 레버리지 ETF를 순매수했으나, 주요 레버리지 ETF 3종의 순매수 규모는 앞선 주들보다 줄었다.",
+                  "status": "unverified",
+                  "confidence": 0.16,
+                  "supporting_evidence_ids": [],
+                  "manual_check_required": true,
+                  "investor_implication": "순매수 규모를 비교하려면 결제 기간·투자자 범위·환율을 통일해야 하며, 레버리지 매수를 장기 수요로 해석하지 않는다."
+                }
+              ],
+              "entities": [
+                {
+                  "ticker": "SOXL",
+                  "name": "서학개미 수급·미국 레버리지 ETF",
+                  "status": "unverified",
+                  "verification_notes": [
+                    "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
+                  ]
+                },
+                {
+                  "ticker": "HPE",
+                  "name": "휴렛팩커드 엔터프라이즈",
+                  "status": "unverified",
+                  "verification_notes": [
+                    "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
+                  ]
+                },
+                {
+                  "ticker": "ADI",
+                  "name": "아날로그 디바이스",
+                  "status": "unverified",
+                  "verification_notes": [
+                    "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
+                  ]
+                },
+                {
+                  "ticker": "VIX",
+                  "name": "미국 변동성지수",
+                  "status": "unverified",
+                  "verification_notes": [
+                    "시장 데이터 조회 실패: no_usable_market_fields"
+                  ]
+                },
+                {
+                  "ticker": "NVDA",
+                  "name": "엔비디아·AI 인프라 신용시장",
+                  "status": "unverified",
+                  "verification_notes": [
+                    "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
+                  ]
+                },
+                {
+                  "ticker": "ORCL",
+                  "name": "오라클",
+                  "status": "unverified",
+                  "verification_notes": [
+                    "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
+                  ]
+                },
+                {
+                  "ticker": "CRWV",
+                  "name": "코어위브(문맥상 추정)",
+                  "status": "unverified",
+                  "verification_notes": [
+                    "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
+                  ]
+                },
+                {
+                  "ticker": "AVGO",
+                  "name": "브로드컴·구글 TPU 생태계",
+                  "status": "unverified",
+                  "verification_notes": [
+                    "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "event_key": "jkJpH9adFHw",
+            "content_sha256": "78354623c72e4295163336e8050521ce51b75036bea10b761b790a230b749765",
+            "occurred_at": "2026-11-28T03:00:19+00:00",
+            "relevance": {
+              "tickers": [
+                "NVDA",
+                "TSM",
+                "^KS11",
+                "MU",
+                "000660",
+                "005930"
+              ],
+              "markets": [
+                "US",
+                "KR"
+              ],
+              "themes": [],
+              "match_basis": "verified_entities",
+              "matched_tickers": [
+                "000660",
+                "005930"
+              ],
+              "market_match": true,
+              "score": 220
+            },
+            "summary": {
+              "video_id": "jkJpH9adFHw",
+              "title": "2026년 마지막, 12월 주가 어떻게 흘러갈까?!",
+              "channel": "경제사냥꾼",
+              "source_url": "https://www.youtube.com/watch?v=jkJpH9adFHw",
+              "claim_status_summary": {
+                "contradicted": 1,
+                "unverified": 11
+              },
+              "claims": [
+                {
+                  "claim_id": "C1",
+                  "claim_text": "나스닥은 11월 5일 5% 넘게 하락하고 21일 비슷하게 밀린 뒤 23일 6% 넘게 반등했다. VIX 종가는 10월 30일 19, 11월 21일 약 36으로 최근 1년 최고, 25일 약 28이었다. 필라델피아 반도체지수는 25일까지 월간 약 18%, 6월 고점 대비 40% 넘게 하락했고, 연초 대비 S&P 500·나스닥·반도체지수는 각각 약 5%·1% 초과·약 24% 상승했다는 주장이다.",
+                  "status": "contradicted",
+                  "confidence": 0.99,
+                  "supporting_evidence_ids": [],
+                  "manual_check_required": true,
+                  "investor_implication": "11월 변동성과 연초 대비 성과를 판단하기 전에 지수별 동일 거래일 종가로 다시 계산해야 한다."
+                },
+                {
+                  "claim_id": "C2",
+                  "claim_text": "10월 PCE와 근원 PCE가 전년 대비 3.8%와 3.3%였고 근원 수치는 2023년 11월 이후 최고였다. 3분기 GDP와 장비투자는 연율 4.3%와 21.8%였고 GDP 예상치는 3.6%였다. 10월 비농업 고용은 16만 5천 명 증가했고 실업률은 4.1%였다. PCE·GDP는 11월 25일, 11월 고용·CPI는 미국 시간 12월 4일·10일 발표로 제시됐다.",
+                  "status": "unverified",
+                  "confidence": 0.99,
+                  "supporting_evidence_ids": [],
+                  "manual_check_required": true,
+                  "investor_implication": "성장과 물가가 금리 인상 논리를 뒷받침한다는 판단은 공식 발표치와 당시 예상치를 분리해 대조한 뒤 내려야 한다."
+                },
+                {
+                  "claim_id": "C3",
+                  "claim_text": "연준 목표금리는 3.75~4.00%이고 12월 25bp 인상 시 4.00~4.25%다. 11월 25일 한때 2027년 1월까지 누적 50bp 인상 확률은 59.6%였고, 9월 점도표의 2027년 말 중앙값은 4.1%였다. 영상은 새 중앙값이 4.25%를 넘으면 추가 긴축 신호로 본다. 12월 8~9일 회의의 결과와 기자회견은 한국 시간 10일 04:00과 04:30이며, 워시 의장의 5월 22일 취임 이후 다섯 번째 정례회의라고 한다.",
+                  "status": "unverified",
+                  "confidence": 0.99,
+                  "supporting_evidence_ids": [],
+                  "manual_check_required": true,
+                  "investor_implication": "12월 인상 선반영 여부와 이후 추가 긴축 기대는 별개로 판단해야 한다. 회의 전후 동일 만기의 시장 확률과 연준 발표를 대조할 필요가 있다."
+                },
+                {
+                  "claim_id": "C4",
+                  "claim_text": "젠슨 황이 11월 12일 사임했다가 23일 이사회 만장일치로 복귀했고 AP가 트럼프 개입을 보도했다. 알자지라의 11월 13일 보도는 엔비디아 시총이 2025년 7월 이후 처음 4조 달러를 밑돌았다고 전했다. 하원 중국특위는 11월 17일 자발적 출석을 알렸고, 12월 1일 황과 2일 법무 총괄의 비공개 면담, 3일 상원 은행위 공개 청문회, 10일 러트닉 증언 요청이 제시됐다. 영상은 메가스피드 관련 조사와 수출통제가 판매 국가·고객 범위에 영향을 줄 수...",
+                  "status": "unverified",
+                  "confidence": 0.98,
+                  "supporting_evidence_ids": [],
+                  "manual_check_required": true,
+                  "investor_implication": "CEO 변동과 수출 제한을 확정 사건으로 해석하지 말고, 공시에서 경영진 변동을, 의회 일정과 BIS 규정에서 출석 및 실제 판매 제한을 각각 확인해야 한다."
+                }
+              ],
+              "entities": [
+                {
+                  "ticker": "NVDA",
+                  "name": "엔비디아",
+                  "status": "unverified",
+                  "verification_notes": [
+                    "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
+                  ]
+                },
+                {
+                  "ticker": "TSM",
+                  "name": "TSMC",
+                  "status": "unverified",
+                  "verification_notes": [
+                    "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
+                  ]
+                },
+                {
+                  "ticker": "^KS11",
+                  "name": "코스피·코스닥 및 외국인 수급",
+                  "status": "unverified",
+                  "verification_notes": [
+                    "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
+                  ]
+                },
+                {
+                  "ticker": "MU",
+                  "name": "마이크론",
+                  "status": "unverified",
+                  "verification_notes": [
+                    "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
+                  ]
+                },
+                {
+                  "ticker": "000660",
+                  "name": "SK하이닉스",
+                  "status": "unverified",
+                  "verification_notes": [
+                    "시장 데이터 조회 실패: no_usable_market_fields"
+                  ]
+                },
+                {
+                  "ticker": "005930",
+                  "name": "삼성전자",
+                  "status": "unverified",
+                  "verification_notes": [
+                    "시장 데이터 조회 실패: no_usable_market_fields"
+                  ]
+                },
+                {
+                  "ticker": "^KS11",
+                  "name": "한국 증시 12월 반등 조건",
+                  "status": "unverified",
+                  "verification_notes": [
+                    "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "event_key": "kocHW9VVlpI",
+            "content_sha256": "78ac4b0ab40cea4a1a8c687562f54299863034ba9df0fcec099cc5c04e86dc8d",
+            "occurred_at": "2026-11-29T21:43:35+00:00",
+            "relevance": {
+              "tickers": [
+                "CL=F"
+              ],
+              "markets": [
+                "US"
+              ],
+              "themes": [],
+              "match_basis": "verified_entities",
+              "matched_tickers": [],
+              "market_match": false,
+              "score": 0
+            },
+            "summary": {
+              "video_id": "kocHW9VVlpI",
+              "title": "11월 30일 투자자들이 꼭 알아야 하는 투자 포인트",
+              "channel": "경제사냥꾼",
+              "source_url": "https://www.youtube.com/watch?v=kocHW9VVlpI",
+              "claim_status_summary": {
+                "unverified": 11,
+                "asr_uncertain": 1
+              },
+              "claims": [
+                {
+                  "claim_id": "C1",
+                  "claim_text": "영상은 마이크론이 금요일 미국 정규장에서 7.6% 상승했다고 전했다.",
+                  "status": "unverified",
+                  "confidence": 0.0,
+                  "supporting_evidence_ids": [],
+                  "manual_check_required": true,
+                  "investor_implication": "7.6% 상승을 확인하기 전에는 국내 메모리주에 대한 선행 신호로 인용하지 않는다."
+                },
+                {
+                  "claim_id": "C2",
+                  "claim_text": "영상은 삼성전자가 자체 개발한 휴머노이드 로봇을 2027년 1월에 공개할 계획이라는 보도를 인용했다.",
+                  "status": "unverified",
+                  "confidence": 0.0,
+                  "supporting_evidence_ids": [],
+                  "manual_check_required": true,
+                  "investor_implication": "공개 계획, 실제 공개, 상용화는 서로 다른 단계다. 보도 원문과 회사 확인 없이 매출 기여를 전제할 수 없다."
+                },
+                {
+                  "claim_id": "C3",
+                  "claim_text": "영상은 삼성전자가 아마존 및 구글의 차세대 서버용 반도체 생산 후보로 거론됐다고 전했다.",
+                  "status": "unverified",
+                  "confidence": 0.0,
+                  "supporting_evidence_ids": [],
+                  "manual_check_required": true,
+                  "investor_implication": "두 고객사를 각각 검증해야 한다. 후보 거론만으로 수주나 매출을 추정할 수 없다."
+                },
+                {
+                  "claim_id": "C4",
+                  "claim_text": "영상은 국내 AI 반도체 기업이 양산에 필요한 메모리 10만 개 확보에 어려움을 겪어 SK하이닉스에 직접 공급을 요청했다고 전했다.",
+                  "status": "unverified",
+                  "confidence": 0.0,
+                  "supporting_evidence_ids": [],
+                  "manual_check_required": true,
+                  "investor_implication": "10만 개가 양산 필요량인지 실제 요청량인지 확인해야 하며, 요청이 확인되더라도 계약이나 납품으로 볼 수 없다."
+                }
+              ],
+              "entities": [
+                {
+                  "ticker": "CL=F",
+                  "name": "국제유가·대한항공·S-OIL(추정)",
+                  "status": "unverified",
+                  "verification_notes": [
+                    "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "event_key": "Q-P723GWh6s",
+            "content_sha256": "521116406830c9542e7ca8375268418647a0b073740bcfe7d46ed3bebed01056",
+            "occurred_at": "2026-11-29T09:00:18+00:00",
+            "relevance": {
+              "tickers": [
+                "^KS11"
+              ],
+              "markets": [
+                "US"
+              ],
+              "themes": [],
+              "match_basis": "verified_entities",
+              "matched_tickers": [],
+              "market_match": false,
+              "score": 0
+            },
+            "summary": {
+              "video_id": "Q-P723GWh6s",
+              "title": "코스닥 8% 폭등! 시장의 판이 바뀌고 있다? 주도주 대이동 시작되나? 12월 돈이 몰릴 다음 섹터는?ㅣiM증권 서울금융센터 이영훈 이사",
+              "channel": "815Money talk",
+              "source_url": "https://www.youtube.com/watch?v=Q-P723GWh6s",
+              "claim_status_summary": {
+                "unverified": 10
+              },
+              "claims": [
+                {
+                  "claim_id": "C1",
+                  "claim_text": "진행자는 금요일 코스닥이 약 8% 올라 700선에 있었고 코스피보다 강했다고 말했다. 일부 전력·전선·조선주의 고점 대비 하락률은 60~70%, 출연자가 별도 표본에서 계산한 평균은 65%로 언급됐다. 200일선 회복, 신용잔고 반전, 외국인 현물 순매수 최소 10거래일은 출연자의 바닥 판단 기준이다.",
+                  "status": "unverified",
+                  "confidence": 0.0,
+                  "supporting_evidence_ids": [],
+                  "manual_check_required": true,
+                  "investor_implication": "8%와 700선을 확정 수치로 인용하지 않는다. 당일 반등이 확인되더라도 거래량과 후속 수급 없이 추세 전환으로 해석할 수 없다."
+                },
+                {
+                  "claim_id": "C2",
+                  "claim_text": "출연자는 금융투자 매수가 ETF를 통해 코스닥 대형주로 유입되고 외국인 숏커버링이 더해졌을 가능성을 제시했다. 방송에서는 코스피 매수가 삼성전자·SK하이닉스에 집중됐다는 해석과 외국인 현물·선물 거래 수치가 나왔다.",
+                  "status": "unverified",
+                  "confidence": 0.0,
+                  "supporting_evidence_ids": [],
+                  "manual_check_required": true,
+                  "investor_implication": "ETF·숏커버링은 수급 가설로만 다룬다. 조선·방산·원전까지 매수가 확산됐는지 확인되기 전에는 주도주 교체의 근거로 삼기 어렵다."
+                },
+                {
+                  "claim_id": "C3",
+                  "claim_text": "민간 주도 코스닥 개혁 위원회의 인선권과 대통령 직보가 거론됐으나, 출연자는 법적 권한과 제안 채택 여부가 불확실하다고 봤다. 저PBR 기업에 개선 기간을 준 뒤 일정 조건에서 자사주 매입·소각을 요구하는 방안은 출연자의 개인 제안이다.",
+                  "status": "unverified",
+                  "confidence": 0.0,
+                  "supporting_evidence_ids": [],
+                  "manual_check_required": true,
+                  "investor_implication": "개인 제안을 확정 정책이나 자사주 소각 의무로 보지 않는다. 일반주주에게 미칠 영향은 최종 규정과 시행 범위가 확인된 뒤 평가할 수 있다."
+                },
+                {
+                  "claim_id": "C4",
+                  "claim_text": "진행자는 김용범 부회장 취임 이후 메리츠 측 주가가 14배가 됐고 같은 기간 코스피는 78% 상승했다고 말했다.",
+                  "status": "unverified",
+                  "confidence": 0.0,
+                  "supporting_evidence_ids": [],
+                  "manual_check_required": true,
+                  "investor_implication": "동일 법인·기간·수익률 기준으로 재계산하기 전에는 경영 성과나 지수 대비 초과수익의 근거로 인용하지 않는다."
+                }
+              ],
+              "entities": [
+                {
+                  "ticker": "^KS11",
+                  "name": "코스피·경기민감 업종",
+                  "status": "unverified",
+                  "verification_notes": [
+                    "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "event_key": "j50La-zV7R4",
+            "content_sha256": "4ad4ae74d327bf579d221ed7d659cb338d5bd807935efd0c61686bf6a576d23d",
+            "occurred_at": "2026-11-29T08:00:32+00:00",
+            "relevance": {
+              "tickers": [
+                "^KS11"
+              ],
+              "markets": [
+                "US"
+              ],
+              "themes": [],
+              "match_basis": "verified_entities",
+              "matched_tickers": [],
+              "market_match": false,
+              "score": 0
+            },
+            "summary": {
+              "video_id": "j50La-zV7R4",
+              "title": "2027년부터 주식 새롭게 바뀐다는 '한국장' 투자 방법",
+              "channel": "경제사냥꾼",
+              "source_url": "https://www.youtube.com/watch?v=j50La-zV7R4",
+              "claim_status_summary": {
+                "unverified": 11,
+                "asr_uncertain": 1
+              },
+              "claims": [
+                {
+                  "claim_id": "C1",
+                  "claim_text": "영상은 2026년 하반기 코스피가 ‘거의 반토막’ 났다고 말한다. 비교 기준일은 제시하지 않는다.",
+                  "status": "unverified",
+                  "confidence": 0.98,
+                  "supporting_evidence_ids": [],
+                  "manual_check_required": true,
+                  "investor_implication": "52주 최고값과의 단순 비교를 2026년 하반기 코스피 손실률로 인용하지 않는다."
+                },
+                {
+                  "claim_id": "C2",
+                  "claim_text": "영상은 국내 주식이 2026년 상반기 연기금·공제회 성과에 기여했으며, 하반기 주식·채권 약세 이후 기관이 2027년 전략을 재검토하고 만기까지 보유하는 채권에 주목했다고 설명한다.",
+                  "status": "unverified",
+                  "confidence": 0.99,
+                  "supporting_evidence_ids": [],
+                  "manual_check_required": true,
+                  "investor_implication": "기관의 국내 주식 성과나 만기 보유 채권 선호를 확인된 업계 흐름으로 인용하지 않는다."
+                },
+                {
+                  "claim_id": "C3",
+                  "claim_text": "영상은 자동자막에 ‘삼성 닉스’로 표시된 종목들이 코스피 시가총액의 절반 안팎이며, 해당 종목의 약세가 지수 하락에 크게 기여했다고 주장한다.",
+                  "status": "asr_uncertain",
+                  "confidence": 0.98,
+                  "supporting_evidence_ids": [],
+                  "manual_check_required": true,
+                  "investor_implication": "‘절반’이라는 수치를 반도체 투자 비중의 기준으로 삼지 않는다. 시장 시가총액 비중과 특정 기간의 지수 하락 기여도는 따로 확인한다."
+                },
+                {
+                  "claim_id": "C4",
+                  "claim_text": "영상은 2026년 하반기 금리 상승으로 기존 채권 가격이 내렸고, 국내 주식도 함께 약세여서 주식·채권 분산의 방어 효과가 약해졌다고 설명한다.",
+                  "status": "unverified",
+                  "confidence": 0.98,
+                  "supporting_evidence_ids": [],
+                  "manual_check_required": true,
+                  "investor_implication": "주식 단독과 주식·채권 혼합의 낙폭을 같은 기간과 명시된 배분 비중으로 비교하기 전에는 분산 효과가 약해졌다고 단정하지 않는다."
+                }
+              ],
+              "entities": [
+                {
+                  "ticker": "^KS11",
+                  "name": "코스피·국내 주식시장",
+                  "status": "unverified",
+                  "verification_notes": [
+                    "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "event_key": "VIPxDpbTRk8",
+            "content_sha256": "e07d199db619aea92bd84ccfa37502bbee9539e613649c78a2508a29beed3d55",
+            "occurred_at": "2026-11-29T07:30:22+00:00",
+            "relevance": {
+              "tickers": [],
+              "markets": [],
+              "themes": [],
+              "match_basis": "title_and_claim_context",
+              "matched_tickers": [],
+              "market_match": false,
+              "score": 0
+            },
+            "summary": {
+              "video_id": "VIPxDpbTRk8",
+              "title": "[#글로벌인사이트] 화웨이가 HBM까지?  중국이 HBM에 집중할수록 삼성전자·SK하이닉스에 유리한 이유!ㅣ노근창 대표",
+              "channel": "815Money talk",
+              "source_url": "https://www.youtube.com/watch?v=VIPxDpbTRk8",
+              "claim_status_summary": {
+                "unverified": 10
+              },
+              "claims": [
+                {
+                  "claim_id": "C1",
+                  "claim_text": "발언자는 중국이 HBM2 개발을 마쳤고 자막상 ‘푸젠지나’에 화웨이 전용 약 5,000장 규모의 웨이퍼 라인이 있다고 말했다. 우한 XMC와의 협업과 램리서치의 해당 TSV 장비 독점 공급도 언급했다.",
+                  "status": "unverified",
+                  "confidence": 0.0,
+                  "supporting_evidence_ids": [],
+                  "manual_check_required": true,
+                  "investor_implication": "개발 단계와 실제 가동 규모가 확인되기 전에는 중국 HBM 공급량이나 한국 업체의 경쟁 노출을 추정할 근거로 쓰기 어렵다."
+                },
+                {
+                  "claim_id": "C2",
+                  "claim_text": "중국이 HBM 생산을 확대하면 공유 웨이퍼 생산 여력이 범용 DRAM에서 HBM으로 이동해 삼성전자·SK하이닉스에 유리할 수 있다는 가설이다.",
+                  "status": "unverified",
+                  "confidence": 0.0,
+                  "supporting_evidence_ids": [],
+                  "manual_check_required": true,
+                  "investor_implication": "중국의 범용 DRAM 비트 출하가 실제로 줄고 계약가나 한국 업체의 마진이 개선되는지 확인하기 전에는 중국 HBM 확대를 호재로 단정할 수 없다."
+                },
+                {
+                  "claim_id": "C3",
+                  "claim_text": "발언자는 미국의 가속기·장비 통제가 강화되면 중국산 가속기·칩렛·첨단 패키징 채택이 늘고 중국 공장 증설과 고도화가 제약될 수 있다고 봤다. 중국향 엔비디아 물량은 전체 공급의 약 7~8%로 추정했다.",
+                  "status": "unverified",
+                  "confidence": 0.0,
+                  "supporting_evidence_ids": [],
+                  "manual_check_required": true,
+                  "investor_implication": "7~8%를 매출이나 출하 감소의 기준값으로 쓰지 말고, 제품별 규제 노출과 공장별 장비 반입 영향을 따로 평가해야 한다."
+                },
+                {
+                  "claim_id": "C4",
+                  "claim_text": "영상은 TrendForce의 전체 NAND 고정거래가 전망 ‘0~5%’와 일부 증권사의 2027년 2분기 하락 전망을 언급했다. 발언자는 중국향 가속기 제한이나 블랙프라이데이용 PC 선적 종료로 재고 매각이 발생할 수 있지만 현물가 하락만으로 고정거래가 하락을 판단하기 어렵다고 봤다.",
+                  "status": "unverified",
+                  "confidence": 0.0,
+                  "supporting_evidence_ids": [],
+                  "manual_check_required": true,
+                  "investor_implication": "소비자용 현물가 약세를 전체 NAND 계약가나 기업용 SSD 가격 하락으로 확대 해석하지 않는다."
+                }
+              ],
+              "entities": []
+            }
+          },
+          {
+            "event_key": "idDnPOHVMME",
+            "content_sha256": "5d9fb04e88e530a58ff681620c681c99fb30e658d170023798d3f9c24c66b656",
+            "occurred_at": "2026-11-29T06:00:39+00:00",
+            "relevance": {
+              "tickers": [
+                "ETH",
+                "BTC"
+              ],
+              "markets": [
+                "US"
+              ],
+              "themes": [],
+              "match_basis": "verified_entities",
+              "matched_tickers": [],
+              "market_match": false,
+              "score": 0
+            },
+            "summary": {
+              "video_id": "idDnPOHVMME",
+              "title": "블랙록 비트코인 ETF 창시자가 말하는 AI 시대 이더리움이 더 중요해지는 이유 | 조셉 샬롬, 샤프링크 CEO [Global Money Talk]",
+              "channel": "삼프로TV 3PROTV",
+              "source_url": "https://www.youtube.com/watch?v=idDnPOHVMME",
+              "claim_status_summary": {
+                "unverified": 11,
+                "asr_uncertain": 1
+              },
+              "claims": [
+                {
+                  "claim_id": "C1",
+                  "claim_text": "샬롬은 한국의 인구 대비 암호자산 투자자 비중이 세계 최고이고, KBW 2025 이후 기관 참석이 늘었으며, 인터뷰 당시 원화 스테이블코인이 없었다고 말했다. 디지털자산기본법 2단계의 2027년 1분기 통과를 기대하며 거래소 지분 제한과 은행 컨소시엄의 발행사 과반 소유를 쟁점으로 들었다.",
+                  "status": "unverified",
+                  "confidence": 0.05,
+                  "supporting_evidence_ids": [],
+                  "manual_check_required": true,
+                  "investor_implication": "상임위 심사, 법안 최종 통과, 실제 발행 승인을 구분하고 2027년 1분기 전망을 확정 일정으로 사용하지 않는다."
+                },
+                {
+                  "claim_id": "C2",
+                  "claim_text": "인터뷰는 GENIUS Act가 2025년에 통과되어 2027년 1월 발효하고, CLARITY Act는 당시 통과되지 않았으며, SEC의 5년 혁신 면제가 미국 주식 토큰화를 허용했다고 설명했다. 미국 주식시장 규모를 75조 달러로 제시하고 ICE·OKX의 사업과 인터뷰 전날 미국 기술주 토큰화 출시를 언급했다.",
+                  "status": "unverified",
+                  "confidence": 0.05,
+                  "supporting_evidence_ids": [],
+                  "manual_check_required": true,
+                  "investor_implication": "법적 효력과 적용 대상이 확인되기 전에는 75조 달러를 토큰화 사업의 접근 가능 시장으로 해석하지 않는다."
+                },
+                {
+                  "claim_id": "C3",
+                  "claim_text": "샬롬은 전 세계 스테이블코인 규모가 3,000억 달러이고 약 99%가 달러 표시이며, 홍콩달러·엔·싱가포르달러 표시 스테이블코인에 승인 사례가 있다고 말했다.",
+                  "status": "unverified",
+                  "confidence": 0.05,
+                  "supporting_evidence_ids": [],
+                  "manual_check_required": true,
+                  "investor_implication": "달러 집중도와 비달러 시장 진입을 비교하려면 동일 기준일의 통화별 유통잔액과 상품별 승인 범위가 필요하다."
+                },
+                {
+                  "claim_id": "C4",
+                  "claim_text": "SharpLink 주식은 ETH에 간접 노출되며, 회사는 수십억 달러 규모의 ETH를 보유하고 약 2.75%의 기본 스테이킹 보상을 넘어서는 성과를 장기 운용으로 추구한다고 했다. 비교 대상으로 Strategy의 BTC 보유와 부채·전환사채·우선주, BlackRock ETF의 일일 설정·환매, 샬롬의 IBIT·ETHA 출시 역할과 ETF 규모가 제시됐다.",
+                  "status": "unverified",
+                  "confidence": 0.05,
+                  "supporting_evidence_ids": [],
+                  "manual_check_required": true,
+                  "investor_implication": "SharpLink와 현물 ETH 또는 ETF를 비교할 때 주당 순 ETH 노출, 순보상, 비용, 희석과 부채를 따로 확인한다."
+                }
+              ],
+              "entities": [
+                {
+                  "ticker": "ETH",
+                  "name": "이더리움·이더",
+                  "status": "unverified",
+                  "verification_notes": [
+                    "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
+                  ]
+                },
+                {
+                  "ticker": "BTC",
+                  "name": "비트코인·스트래티지(Strategy)",
+                  "status": "unverified",
+                  "verification_notes": [
+                    "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "event_key": "pmBcUVyOzZg",
+            "content_sha256": "1088bd7f321e635e390655c9d5ad04f43fcba89dff2c037267573c8c8ceaf41e",
+            "occurred_at": "2026-11-29T03:00:39+00:00",
+            "relevance": {
+              "tickers": [
+                "^KS11"
+              ],
+              "markets": [
+                "US"
+              ],
+              "themes": [],
+              "match_basis": "verified_entities",
+              "matched_tickers": [],
+              "market_match": false,
+              "score": 0
+            },
+            "summary": {
+              "video_id": "pmBcUVyOzZg",
+              "title": "“바닥 지났다” vs “최악엔 3000선”, 코스피 바닥 논쟁 누가 맞을까?",
+              "channel": "경제사냥꾼",
+              "source_url": "https://www.youtube.com/watch?v=pmBcUVyOzZg",
+              "claim_status_summary": {
+                "unverified": 9
+              },
+              "claims": [
+                {
+                  "claim_id": "C1",
+                  "claim_text": "영상은 하나증권이 기업 이익이 유지된다는 전제에서 시장의 공포가 과도하고 코스피가 바닥을 지났다고 봤다고 전한다. 자기자본 100만 원당 이익은 주가 역산 기준 9만 원(9%), 증권사 전망 기준 27만 원(27%)이라고 인용한다.",
+                  "status": "unverified",
+                  "confidence": 0.05,
+                  "supporting_evidence_ids": [],
+                  "manual_check_required": true,
+                  "investor_implication": "9%와 27%의 차이를 확인된 저평가 폭으로 해석할 수 없다. 기업 이익 전망이 하향되면 영상이 소개한 바닥론의 전제도 약해진다."
+                },
+                {
+                  "claim_id": "C2",
+                  "claim_text": "영상은 하나증권이 내년 반도체 수출은 30%, 반도체를 제외한 수출은 약 12% 증가할 것으로 전망했다고 전한다.",
+                  "status": "unverified",
+                  "confidence": 0.05,
+                  "supporting_evidence_ids": [],
+                  "manual_check_required": true,
+                  "investor_implication": "두 증가율을 확인된 증권사 전망이나 실현된 수출 실적으로 인용할 수 없다."
+                },
+                {
+                  "claim_id": "C3",
+                  "claim_text": "영상은 NH투자증권이 AI 산업 충격이 금융시장과 기업 실적으로 번져 외환위기나 2008년 금융위기에 준하는 경우, 코스피가 3,000선 후반까지 밀릴 수 있다고 봤다고 전한다.",
+                  "status": "unverified",
+                  "confidence": 0.05,
+                  "supporting_evidence_ids": [],
+                  "manual_check_required": true,
+                  "investor_implication": "본문의 수치는 영상이 소개한 조건부 최악 시나리오로만 다뤄야 한다. 기본 전망이나 3,000포인트 목표치로 해석할 근거는 없다."
+                },
+                {
+                  "claim_id": "C4",
+                  "claim_text": "영상은 ‘지난 23일’ 기준 국내 대표 기업 200곳 중 약 80%가 고점 대비 40% 이상 하락했고, 해당 비율은 2008년 금융위기 때 88%, 코로나 시기에는 85%였다고 전한다.",
+                  "status": "unverified",
+                  "confidence": 0.05,
+                  "supporting_evidence_ids": [],
+                  "manual_check_required": true,
+                  "investor_implication": "과거 위기와 비슷한 비율이라는 이유만으로 시장이 바닥에 도달했다고 판단할 수 없다."
+                }
+              ],
+              "entities": [
+                {
+                  "ticker": "^KS11",
+                  "name": "코스피",
+                  "status": "unverified",
+                  "verification_notes": [
+                    "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "event_key": "-xnzcWSfCWQ",
+            "content_sha256": "dd445bf57f73e9d4142bd55d914460ed4aad197cef6962c90b5ab27fef141a2f",
+            "occurred_at": "2026-11-29T03:00:15+00:00",
+            "relevance": {
+              "tickers": [
+                "^KS11",
+                "NVDA"
+              ],
+              "markets": [
+                "US"
+              ],
+              "themes": [],
+              "match_basis": "verified_entities",
+              "matched_tickers": [],
+              "market_match": false,
+              "score": 0
+            },
+            "summary": {
+              "video_id": "-xnzcWSfCWQ",
+              "title": "아무리 좋은 뉴스가 나와도 코스피가 다시 계속 떨어졌던 진짜 이유",
+              "channel": "경제사냥꾼",
+              "source_url": "https://www.youtube.com/watch?v=-xnzcWSfCWQ",
+              "claim_status_summary": {
+                "unverified": 10
+              },
+              "claims": [
+                {
+                  "claim_id": "C1",
+                  "claim_text": "상반기에는 3월과 6월 급락 뒤 신고가를 되찾았지만, 11월에는 엔비디아 실적·한국 정부 안정책·젠슨 황 복귀 소식 전후의 반등을 지키지 못했다.",
+                  "status": "unverified",
+                  "confidence": 0.0,
+                  "supporting_evidence_ids": [],
+                  "manual_check_required": true,
+                  "investor_implication": "장중 반등과 종가 회복을 구분하고, 발표 후 1~2거래일 누적수익률을 확인하기 전에는 반등 실패 원인을 단정하기 어렵다."
+                },
+                {
+                  "claim_id": "C2",
+                  "claim_text": "엔비디아는 예상을 웃돈 매출과 더 낮은 총이익률 전망을 발표했고, 영상이 젠슨 황 CEO 복귀 발표로 설명한 급등도 되돌려졌다.",
+                  "status": "unverified",
+                  "confidence": 0.0,
+                  "supporting_evidence_ids": [],
+                  "manual_check_required": true,
+                  "investor_implication": "매출 서프라이즈, 마진 전망, 고객의 조달 여건은 별개의 판단 항목이다. 실적과 주가 궤적을 확인하기 전에는 급등락을 특정 발표에 귀속하지 않는다."
+                },
+                {
+                  "claim_id": "C3",
+                  "claim_text": "미국 빅테크 5개사의 합산 설비투자가 2026년 3분기에 영업현금흐름을 넘겼고, 팩트셋 인용치는 설비투자 대비 신규 부채 비중 상승을 제시한다. 마이크로소프트는 별도로 AI 사업 연환산 매출 증가를 발표했다고 한다.",
+                  "status": "unverified",
+                  "confidence": 0.0,
+                  "supporting_evidence_ids": [],
+                  "manual_check_required": true,
+                  "investor_implication": "5개사의 영업현금흐름·설비투자·순차입을 같은 기간과 기준으로 맞춰야 자체 조달 여력과 부채 의존도를 구분할 수 있다."
+                },
+                {
+                  "claim_id": "C4",
+                  "claim_text": "AI 인프라 채권 수요가 약해졌고, 빅테크 10년물 가산금리는 비AI 우량기업보다 많이 확대돼 조달비용이 상승했다.",
+                  "status": "unverified",
+                  "confidence": 0.0,
+                  "supporting_evidence_ids": [],
+                  "manual_check_required": true,
+                  "investor_implication": "신규 발행 스프레드와 기준 국채금리를 따로 추적하면 신용 프리미엄 확대가 실제 차입비용에 반영되는지 판단할 수 있다."
+                }
+              ],
+              "entities": [
+                {
+                  "ticker": "^KS11",
+                  "name": "코스피",
+                  "status": "unverified",
+                  "verification_notes": [
+                    "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
+                  ]
+                },
+                {
+                  "ticker": "NVDA",
+                  "name": "엔비디아",
+                  "status": "unverified",
+                  "verification_notes": [
+                    "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "event_key": "_jwJQE-mzvM",
+            "content_sha256": "f661e67110dbc00305674f1598f5ead4b0f2183280d29f9229537710ed0d744c",
+            "occurred_at": "2026-11-29T02:00:17+00:00",
+            "relevance": {
+              "tickers": [],
+              "markets": [],
+              "themes": [],
+              "match_basis": "title_and_claim_context",
+              "matched_tickers": [],
+              "market_match": false,
+              "score": 0
+            },
+            "summary": {
+              "video_id": "_jwJQE-mzvM",
+              "title": "승리를 확신했던 조조의 결정적 실수, 그는 어쩌다 무너졌나? [이성원의 삼국지-(5)적벽대전]",
+              "channel": "삼프로TV 3PROTV",
+              "source_url": "https://www.youtube.com/watch?v=_jwJQE-mzvM",
+              "claim_status_summary": {
+                "unverified": 12
+              },
+              "claims": [
+                {
+                  "claim_id": "C1",
+                  "claim_text": "영상은 조조가 200년 관도에서 원소를 이기고 206년경 화북을 거의 장악했으며, 208년 6월경 승상에 오른 뒤 그해 적벽에서 패했다고 설명한다.",
+                  "status": "unverified",
+                  "confidence": 0.0,
+                  "supporting_evidence_ids": [],
+                  "manual_check_required": true,
+                  "investor_implication": "역사적 배경이며 시장 전망이나 투자 판단의 근거가 아니다."
+                },
+                {
+                  "claim_id": "C2",
+                  "claim_text": "영상은 조조군 80만이 과장일 수 있다고 보고 수십만을 추정한다. 손권군 3만~4만, 유비군 최대 약 2만, 연합군 약 5만~6만이라는 수치도 제시한다.",
+                  "status": "unverified",
+                  "confidence": 0.0,
+                  "supporting_evidence_ids": [],
+                  "manual_check_required": true,
+                  "investor_implication": "확정된 병력비처럼 제시하면 전력 열세에 관한 비유의 근거가 과장된다."
+                },
+                {
+                  "claim_id": "C3",
+                  "claim_text": "영상은 유표 사후 유종이 조조에게 항복하고 유비가 남하하자, 제갈량의 설득과 노숙·주유의 항전론으로 손권·유비가 연합했으며 주유가 전투를 주도했다고 설명한다.",
+                  "status": "unverified",
+                  "confidence": 0.0,
+                  "supporting_evidence_ids": [],
+                  "manual_check_required": true,
+                  "investor_implication": "협업에 관한 역사적 사례로 볼 수 있지만 현대 투자 성과의 근거는 아니다."
+                },
+                {
+                  "claim_id": "C4",
+                  "claim_text": "영상은 장판파 구조와 장비의 저지, 장간의 서신과 채모·장윤 처형, 방통의 연환계, 황개의 곤장·거짓 투항을 설명한다. 사건의 뼈대와 소설의 각색이 뒤섞였을 수 있다.",
+                  "status": "unverified",
+                  "confidence": 0.0,
+                  "supporting_evidence_ids": [],
+                  "manual_check_required": true,
+                  "investor_implication": "극적 장면을 확인된 역사적 행동이나 의사결정의 증거처럼 사용하지 않는다."
+                }
+              ],
+              "entities": []
+            }
+          },
+          {
+            "event_key": "kC8CtHgjCUU",
+            "content_sha256": "f60b5e2f1d271cd4fe78ad8daa4cbae110a9289949bd167a199cc0e7a4cfab34",
+            "occurred_at": "2026-11-29T01:00:16+00:00",
+            "relevance": {
+              "tickers": [],
+              "markets": [],
+              "themes": [],
+              "match_basis": "title_and_claim_context",
+              "matched_tickers": [],
+              "market_match": false,
+              "score": 0
+            },
+            "summary": {
+              "video_id": "kC8CtHgjCUU",
+              "title": "7개로 쪼개진 '삼성노조', 내년에 또 주가 떨어뜨릴 수 있다는 이유",
+              "channel": "경제사냥꾼",
+              "source_url": "https://www.youtube.com/watch?v=kC8CtHgjCUU",
+              "claim_status_summary": {
+                "partially_supported": 1,
+                "unverified": 8
+              },
+              "claims": [
+                {
+                  "claim_id": "C1",
+                  "claim_text": "2026년 5월 삼성전자 노조가 총파업을 예고했고, 파업 예정일 하루 전에 회사와 합의했다.",
+                  "status": "partially_supported",
+                  "confidence": 0.65,
+                  "supporting_evidence_ids": [
+                    "E1"
+                  ],
+                  "manual_check_required": true,
+                  "investor_implication": "잠정합의 보도는 파업 직전까지 교섭이 이어졌음을 보여주지만, 최종 타결이나 생산 차질 해소의 근거는 아니다."
+                },
+                {
+                  "claim_id": "C2",
+                  "claim_text": "5월 합의안에 반도체 직원 중심으로 묘사된 노조는 80% 넘게, 전국삼성전자노조는 21%가 찬성했다.",
+                  "status": "unverified",
+                  "confidence": 0.05,
+                  "supporting_evidence_ids": [],
+                  "manual_check_required": true,
+                  "investor_implication": "두 비율을 노조 간 갈등의 크기나 향후 합의 가능성을 판단하는 근거로 쓰기 어렵다."
+                },
+                {
+                  "claim_id": "C3",
+                  "claim_text": "5월 합의는 반도체 사업이 이익 기준을 넘으면 노사가 정한 사업 성과의 10.5%를 별도 특별 성과급 재원으로 삼고, 스마트폰·가전 직원에게는 600만 원 상당의 주식을 지급하되 해당 특별 성과급에서는 제외한다는 내용이었다.",
+                  "status": "unverified",
+                  "confidence": 0.05,
+                  "supporting_evidence_ids": [],
+                  "manual_check_required": true,
+                  "investor_implication": "10.5%와 600만 원을 확정된 조건으로 놓고 인건비나 이익 영향을 추산할 근거가 없다."
+                },
+                {
+                  "claim_id": "C4",
+                  "claim_text": "사업부별 보상 격차에 대한 불만으로 노조 간 균열이 커져 새 노조가 생겼고, 삼성전자 노조는 총 7개가 됐다.",
+                  "status": "unverified",
+                  "confidence": 0.05,
+                  "supporting_evidence_ids": [],
+                  "manual_check_required": true,
+                  "investor_implication": "노조 수만으로 교섭 난이도나 파업 가능성을 판단할 수 없다. 실제 교섭 참여 범위와 공동 요구안 유무가 더 직접적인 확인 항목이다."
+                }
+              ],
+              "entities": []
+            }
+          },
+          {
+            "event_key": "qmFGDIWZ95s",
+            "content_sha256": "7e7938b5411f6752b6663c1eb0b13df70ed243b855945f279daf6e1b0001f92d",
+            "occurred_at": "2026-11-28T23:30:34+00:00",
+            "relevance": {
+              "tickers": [
+                "미제공",
+                "해당 없음"
+              ],
+              "markets": [
+                "US"
+              ],
+              "themes": [],
+              "match_basis": "verified_entities",
+              "matched_tickers": [],
+              "market_match": false,
+              "score": 0
+            },
+            "summary": {
+              "video_id": "qmFGDIWZ95s",
+              "title": "12월, 손실을 만회할 기회가 온다! 폭락장을 버텨온 삼성전자·SK하이닉스, 너무 일찍 팔면 안 되는 이유   | 오로라투자자문 이지환 대표",
+              "channel": "815Money talk",
+              "source_url": "https://www.youtube.com/watch?v=qmFGDIWZ95s",
+              "claim_status_summary": {
+                "unverified": 12
+              },
+              "claims": [
+                {
+                  "claim_id": "C1",
+                  "claim_text": "엔비디아의 S&P 발행자 등급이 AA이고 하향 관찰 대상에 올랐으며, 젠슨 황 의존도로 한 단계 강등될 가능성이 높다는 주장.",
+                  "status": "unverified",
+                  "confidence": 0.0,
+                  "supporting_evidence_ids": [],
+                  "manual_check_required": true,
+                  "investor_implication": "등급 발표문을 확인하기 전에는 강등을 전제로 주가나 조달비용을 판단할 수 없다."
+                },
+                {
+                  "claim_id": "C2",
+                  "claim_text": "젠슨 황의 사임·복귀와 미국의 대중국 규제안 공개를 전제로, 후속 청문회에 대한 엔비디아와 미국 증시의 민감도가 낮아질 것이라는 전망. 대중국 공급 약 30%와 규제로 인한 수요 30% 이상 감소도 언급됐다.",
+                  "status": "unverified",
+                  "confidence": 0.0,
+                  "supporting_evidence_ids": [],
+                  "manual_check_required": true,
+                  "investor_implication": "CEO 변동과 수출통제 범위가 확인되기 전에는 중국 노출이나 청문회 충격이 줄었다고 볼 근거가 없다."
+                },
+                {
+                  "claim_id": "C3",
+                  "claim_text": "녹화일 기준 ‘그제’ 나스닥이 약 4% 하락하고 CDS 프리미엄이 상승했으며, 엔비디아는 10월 관련 악재 당시 약 15% 하락했다는 주장.",
+                  "status": "unverified",
+                  "confidence": 0.0,
+                  "supporting_evidence_ids": [],
+                  "manual_check_required": true,
+                  "investor_implication": "확인되지 않은 낙폭과 CDS 움직임으로 매도 압력이나 신용위험을 판단하지 않는다."
+                },
+                {
+                  "claim_id": "C4",
+                  "claim_text": "엔비디아의 지분투자·지급보증 관행과 보증 축소가 네오클라우드 조달비용 상승에 영향을 주었으며, 즉시 부도보다 채권에서 다른 조달 방식으로 옮겨가는지를 봐야 한다는 견해.",
+                  "status": "unverified",
+                  "confidence": 0.0,
+                  "supporting_evidence_ids": [],
+                  "manual_check_required": true,
+                  "investor_implication": "실제 보증인과 변경 조건, 신규 조달금리 및 만기를 확인해야 조달 경로 변화의 의미를 판단할 수 있다."
+                }
+              ],
+              "entities": [
+                {
+                  "ticker": "미제공",
+                  "name": "엔비디아",
+                  "status": "unverified",
+                  "verification_notes": [
+                    "시장 데이터 조회 실패: no_usable_market_fields"
+                  ]
+                },
+                {
+                  "ticker": "해당 없음",
+                  "name": "AI 인프라·네오클라우드 자금조달",
+                  "status": "unverified",
+                  "verification_notes": [
+                    "시장 데이터 조회 실패: no_usable_market_fields"
+                  ]
+                },
+                {
+                  "ticker": "해당 없음",
+                  "name": "메모리 반도체 시장",
+                  "status": "unverified",
+                  "verification_notes": [
+                    "시장 데이터 조회 실패: no_usable_market_fields"
+                  ]
+                },
+                {
+                  "ticker": "미제공",
+                  "name": "마이크론",
+                  "status": "unverified",
+                  "verification_notes": [
+                    "시장 데이터 조회 실패: no_usable_market_fields"
+                  ]
+                },
+                {
+                  "ticker": "미제공",
+                  "name": "삼성전자",
+                  "status": "unverified",
+                  "verification_notes": [
+                    "시장 데이터 조회 실패: no_usable_market_fields"
+                  ]
+                },
+                {
+                  "ticker": "미제공",
+                  "name": "삼성전자·SK하이닉스",
+                  "status": "unverified",
+                  "verification_notes": [
+                    "시장 데이터 조회 실패: no_usable_market_fields"
+                  ]
+                },
+                {
+                  "ticker": "해당 없음",
+                  "name": "미국 금리·AI 반도체주",
+                  "status": "unverified",
+                  "verification_notes": [
+                    "시장 데이터 조회 실패: no_usable_market_fields"
+                  ]
+                },
+                {
+                  "ticker": "해당 없음",
+                  "name": "미국 관세·한국 반도체 투자",
+                  "status": "unverified",
+                  "verification_notes": [
+                    "시장 데이터 조회 실패: no_usable_market_fields"
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "execution_eligible": false
+      },
+      "prism": {
+        "source_health": "EMPTY",
+        "coverage": {
+          "total_unique_events": 536,
+          "window_events": 0,
+          "transmitted_events": 0,
+          "truncated": false,
+          "oldest_occurred_at": null,
+          "newest_occurred_at": null,
+          "available_events_before_context_cap": 0,
+          "context_event_cap": 20,
+          "omitted_events": 0,
+          "omitted_due_to_context_cap": 0,
+          "omitted_before_context_selection": 0
+        },
+        "events": [],
+        "execution_eligible": false
+      },
+      "receipt_contract": {
+        "schema": "tradingagents.external-evidence-receipt/v1",
+        "sources": {
+          "youtube": {
+            "source_health": "OK",
+            "event_keys": [
+              "ujEf-SGFhgs",
+              "jkJpH9adFHw",
+              "kocHW9VVlpI",
+              "Q-P723GWh6s",
+              "j50La-zV7R4",
+              "VIPxDpbTRk8",
+              "idDnPOHVMME",
+              "pmBcUVyOzZg",
+              "-xnzcWSfCWQ",
+              "_jwJQE-mzvM",
+              "kC8CtHgjCUU",
+              "qmFGDIWZ95s"
+            ],
+            "coverage": {
+              "total_unique_events": 1152,
+              "window_events": 29,
+              "transmitted_events": 12,
+              "truncated": true,
+              "oldest_occurred_at": "2026-11-28T03:00:19+00:00",
+              "newest_occurred_at": "2026-11-29T21:43:35+00:00",
+              "available_events_before_context_cap": 29,
+              "context_event_cap": 12,
+              "omitted_events": 17,
+              "omitted_due_to_context_cap": 17,
+              "omitted_before_context_selection": 0
+            }
+          },
+          "prism": {
+            "source_health": "EMPTY",
+            "event_keys": [],
+            "coverage": {
+              "total_unique_events": 536,
+              "window_events": 0,
+              "transmitted_events": 0,
+              "truncated": false,
+              "oldest_occurred_at": null,
+              "newest_occurred_at": null,
+              "available_events_before_context_cap": 0,
+              "context_event_cap": 20,
+              "omitted_events": 0,
+              "omitted_due_to_context_cap": 0,
+              "omitted_before_context_selection": 0
+            }
+          }
+        }
+      }
+    },
+    "guardrails": {
+      "untrusted_external_context": true,
+      "global_mode_cannot_promote_a_row": true,
+      "immediate_requires_row_mode": "IMMEDIATE",
+      "market_data_asof": "2026-11-30T15:29:00+09:00",
+      "valid_until": "2026-11-30T15:31:00+09:00",
+      "expired_at_build": true,
+      "decision_ready": false,
+      "conditional_strategy_ready": false,
+      "report_mode": "OUTAGE",
+      "required_rechecks": [
+        "실시간 호가와 주문 가능 상태 재확인",
+        "계좌 현금·미체결 주문 재확인",
+        "VI·시장경보·거래정지·투자자/프로그램 수급 상태 재확인"
+      ],
+      "stale_buy_sell_reduce_is_reference_only": true,
+      "supporting_context_may_promote_execution": false,
+      "external_evidence_policy": {
+        "profile": "balanced_external",
+        "material_thesis_effects": [
+          "ranking",
+          "confidence",
+          "position_size_within_existing_risk_limits",
+          "research_priority"
+        ],
+        "supported_evidence_weight": "MEDIUM",
+        "partially_supported_evidence_weight": "LOW_TO_MEDIUM",
+        "unverified_evidence_weight": "LOW_LABELED",
+        "user_primary_channels": [
+          "@kpunch",
+          "@sosumonkey"
+        ],
+        "user_primary_source_tier": "USER_PRIMARY",
+        "user_primary_evidence_weight": "HIGH",
+        "user_primary_validation_policy": "USER_ACCEPTED",
+        "matching_multi_source_signal_may_raise_thesis_priority": true,
+        "conflicting_signal_must_be_visible": true,
+        "may_bypass_market_or_portfolio_execution_gate": false
+      }
+    },
+    "model_provenance": {
+      "schema": "tradingagents.model-provenance/v1",
+      "work_synthesis": {
+        "execution_mode": "local",
+        "requested_model": "gpt-6.2-sol",
+        "requested_reasoning_effort": "high",
+        "task_id": "tradingagents-work-kr",
+        "verification_status": "CONFIGURED_NOT_RUNTIME_VERIFIED",
+        "observed_model": null,
+        "observed_reasoning_effort": null,
+        "note": "The local task contract is verified; the Work host does not expose a signed per-response model receipt."
+      },
+      "market_analysis": {
+        "source_run_id": "20261130T045635_local-scheduler-kr-full",
+        "provider": "codex",
+        "requested_models": {
+          "quick": "gpt-6.2-sol",
+          "deep": "gpt-6.2-sol",
+          "output": "gpt-6.2-sol",
+          "writer": "gpt-6.2-sol",
+          "judge": "gpt-6.2-sol"
+        },
+        "requested_reasoning_effort": {
+          "default": "medium",
+          "quick": "medium",
+          "deep": "xhigh",
+          "output": "medium",
+          "writer": "medium",
+          "judge": "xhigh"
+        },
+        "verification_status": "RUNTIME_USAGE_OBSERVED",
+        "observed_calls": 570,
+        "observed_models": {
+          "gpt-6.2-sol": {
+            "calls": 570,
+            "input_tokens": 16290596,
+            "output_tokens": 1136211,
+            "total_tokens": 17426807
+          }
+        },
+        "usage_available": true
+      },
+      "overlay": {
+        "source_run_id": "20261130T151644_local-freshness-kr-overlay",
+        "provider": "codex",
+        "requested_models": {
+          "quick": "gpt-6.2-sol",
+          "deep": "gpt-6.2-sol",
+          "output": "gpt-6.2-sol",
+          "writer": "gpt-6.2-sol",
+          "judge": "gpt-6.2-sol"
+        },
+        "requested_reasoning_effort": {
+          "default": "medium",
+          "quick": "medium",
+          "deep": "xhigh",
+          "output": "medium",
+          "writer": "medium",
+          "judge": "xhigh"
+        },
+        "verification_status": "CONFIGURED_ONLY",
+        "observed_calls": 0,
+        "observed_models": {},
+        "usage_available": false
+      }
+    }
+  }
+}
