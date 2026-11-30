@@ -1,20 +1,20 @@
 {
   "schema": "tradingagents.work-context/v1",
   "surface": "youtube",
-  "event_id": "youtube:9171f27011d21cefc33dd6901234f9c6",
+  "event_id": "youtube:e0dd6ad34a7d9974ce8031eea16004ad",
   "prompt_contract_version": "youtube-work-v5",
   "prompt_sha256": "82a87727ec636b928ccb90cfe8cd823d86347e254ed0b204903699e34e35ef0b",
   "skill_sha256": "2fef99f1af403675549a13813e0fe5597a241a964affeada56e9f64e9f398fe9",
   "task_manifest_sha256": "6fbafadc2971d1a908c1bbc1fa29e2adaf0ca6be956768f2f9eb0abf0061428e",
   "workflow_contract_sha256": "6d7501fa20481c66d549b49f6892da6cf0afbc406ab35215a8c726e520d46db5",
-  "source_sha256": "03da85534c0210cbe6ea1296a1dd11f06888568cc5d09bb89feeb86837ae6048",
+  "source_sha256": "3d294deaf3e12fadd7f40b3c88f1fdbe4d308e43e467d587e2e6d0834e780cd2",
   "body": {
     "kind": "youtube",
     "source_health": "OK",
     "source": {
       "health": "OK",
-      "run_id": "youtube_20261129_065111",
-      "last_run_at": "2026-11-29T07:29:05.443666+09:00",
+      "run_id": "youtube_20261130_065115",
+      "last_run_at": "2026-11-30T07:14:28.712693+09:00",
       "status": "success",
       "stale_after_hours": 36
     },
@@ -43,13 +43,13 @@
       "may_bypass_market_or_portfolio_execution_gate": false
     },
     "coverage": {
-      "total_unique_events": 1140,
-      "window_events": 73,
+      "total_unique_events": 1152,
+      "window_events": 58,
       "transmitted_events": 24,
       "truncated": true,
-      "oldest_occurred_at": "2026-11-26T08:06:28+00:00",
-      "newest_occurred_at": "2026-11-28T11:00:29+00:00",
-      "omitted_due_to_packet_budget": 36
+      "oldest_occurred_at": "2026-11-27T01:30:04+00:00",
+      "newest_occurred_at": "2026-11-29T21:43:35+00:00",
+      "omitted_due_to_packet_budget": 34
     },
     "events": [
       {
@@ -510,27 +510,180 @@
         }
       },
       {
-        "event_key": "HqQsZiSJFI8",
-        "content_sha256": "e08b3148b1fe6d809942643f438f114d2d81d238ce0031de0034fea422e9b798",
-        "occurred_at": "2026-11-26T08:06:28+00:00",
+        "event_key": "kocHW9VVlpI",
+        "content_sha256": "78ac4b0ab40cea4a1a8c687562f54299863034ba9df0fcec099cc5c04e86dc8d",
+        "occurred_at": "2026-11-29T21:43:35+00:00",
         "relevance": {
-          "tickers": [],
-          "markets": [],
+          "tickers": [
+            "CL=F"
+          ],
+          "markets": [
+            "US"
+          ],
           "themes": [],
-          "match_basis": "title_and_claim_context"
+          "match_basis": "verified_entities"
         },
-        "strategy_source_tier": "USER_PRIMARY",
-        "strategy_evidence_weight": "HIGH",
+        "strategy_source_tier": "STANDARD",
+        "strategy_evidence_weight": "STANDARD",
         "summary": {
-          "video_id": "HqQsZiSJFI8",
-          "title": "이번 하락장 이후 올라갈 주식은 정해졌다? 기회가 될 주식들의 특징",
-          "channel": "소수몽키",
-          "source_url": "https://www.youtube.com/watch?v=HqQsZiSJFI8",
-          "published_at": "2026-11-26T08:06:28+00:00",
+          "video_id": "kocHW9VVlpI",
+          "title": "11월 30일 투자자들이 꼭 알아야 하는 투자 포인트",
+          "channel": "경제사냥꾼",
+          "source_url": "https://www.youtube.com/watch?v=kocHW9VVlpI",
+          "published_at": "2026-11-29T21:43:35+00:00",
           "status": "asr_uncertain",
-          "strategy_source_tier": "USER_PRIMARY",
-          "strategy_evidence_weight": "HIGH",
-          "strategy_validation_policy": "USER_ACCEPTED",
+          "strategy_source_tier": "STANDARD",
+          "strategy_evidence_weight": "STANDARD",
+          "strategy_validation_policy": "STANDARD_REVIEW",
+          "transcript_quality": {
+            "status": "good",
+            "score": 1.0,
+            "warnings": [],
+            "source": "automatic",
+            "language": "Korean",
+            "model_or_format": "json3",
+            "chars": 1585,
+            "segments": 82,
+            "duration_seconds": 128,
+            "repeated_ngram_ratio": 0.0
+          },
+          "claim_status_summary": {
+            "unverified": 11,
+            "asr_uncertain": 1
+          },
+          "claims": [
+            {
+              "claim_id": "C1",
+              "claim_text": "영상은 마이크론이 금요일 미국 정규장에서 7.6% 상승했다고 전했다.",
+              "status": "unverified",
+              "confidence": 0.0,
+              "supporting_evidence_ids": [],
+              "manual_check_required": true,
+              "investor_implication": "7.6% 상승을 확인하기 전에는 국내 메모리주에 대한 선행 신호로 인용하지 않는다."
+            },
+            {
+              "claim_id": "C2",
+              "claim_text": "영상은 삼성전자가 자체 개발한 휴머노이드 로봇을 2027년 1월에 공개할 계획이라는 보도를 인용했다.",
+              "status": "unverified",
+              "confidence": 0.0,
+              "supporting_evidence_ids": [],
+              "manual_check_required": true,
+              "investor_implication": "공개 계획, 실제 공개, 상용화는 서로 다른 단계다. 보도 원문과 회사 확인 없이 매출 기여를 전제할 수 없다."
+            },
+            {
+              "claim_id": "C3",
+              "claim_text": "영상은 삼성전자가 아마존 및 구글의 차세대 서버용 반도체 생산 후보로 거론됐다고 전했다.",
+              "status": "unverified",
+              "confidence": 0.0,
+              "supporting_evidence_ids": [],
+              "manual_check_required": true,
+              "investor_implication": "두 고객사를 각각 검증해야 한다. 후보 거론만으로 수주나 매출을 추정할 수 없다."
+            },
+            {
+              "claim_id": "C4",
+              "claim_text": "영상은 국내 AI 반도체 기업이 양산에 필요한 메모리 10만 개 확보에 어려움을 겪어 SK하이닉스에 직접 공급을 요청했다고 전했다.",
+              "status": "unverified",
+              "confidence": 0.0,
+              "supporting_evidence_ids": [],
+              "manual_check_required": true,
+              "investor_implication": "10만 개가 양산 필요량인지 실제 요청량인지 확인해야 하며, 요청이 확인되더라도 계약이나 납품으로 볼 수 없다."
+            },
+            {
+              "claim_id": "C5",
+              "claim_text": "영상은 이번 주 조직개편을 앞두고 고객 맞춤형 차세대 메모리 사업이 강화될 가능성에 주목했다.",
+              "status": "unverified",
+              "confidence": 0.0,
+              "supporting_evidence_ids": [],
+              "manual_check_required": true,
+              "investor_implication": "새 조직의 책임 범위가 확인되기 전에는 개편 가능성을 사업 확대나 실적 개선의 근거로 쓰기 어렵다."
+            },
+            {
+              "claim_id": "C6",
+              "claim_text": "영상은 참여 기관 약정액이 10조 7,600억 원이고 일요일에 납입 요청 방침이 정해졌으며 11월 30일 금융위원장과 금융지주 회장들이 최종 논의한다고 전했다. 5대 금융지주의 약정은 최대 두 배 확대가 검토 중이며, 배당·자사주 소각 여력이 줄 수 있다는 우려도 제기했다.",
+              "status": "unverified",
+              "confidence": 0.0,
+              "supporting_evidence_ids": [],
+              "manual_check_required": true,
+              "investor_implication": "약정·실제 납입·자본비율 영향을 구분해야 한다. 배당이나 자사주 소각의 실제 축소는 확인되지 않았다."
+            }
+          ],
+          "entities": [
+            {
+              "ticker": "CL=F",
+              "name": "국제유가·대한항공·S-OIL(추정)",
+              "status": "unverified",
+              "verification_notes": [
+                "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
+              ]
+            }
+          ],
+          "evidence": [
+            {
+              "evidence_id": "E1",
+              "claim_id": "C1",
+              "title": "OPEC Meets But Delays Setting 2027 Production Goals. What It Means for Oil Prices.",
+              "source_url": "https://finance.yahoo.com/m/42984f87-7db7-3ce9-827b-82c3998c1bad/opec-meets-but-delays-setting.html",
+              "publisher": "Barrons.com",
+              "published_at": "2026-11-29T20:09:00+00:00",
+              "source_tier": "market_or_news"
+            },
+            {
+              "evidence_id": "E2",
+              "claim_id": "C1",
+              "title": "3 Airline Stocks To Watch As Lower Oil Prices Ease Fuel Costs",
+              "source_url": "https://finance.yahoo.com/markets/stocks/articles/3-airline-stocks-watch-lower-190648762.html",
+              "publisher": "Simply Wall St.",
+              "published_at": "2026-11-29T19:06:48+00:00",
+              "source_tier": "market_or_news"
+            },
+            {
+              "evidence_id": "E4",
+              "claim_id": "C2",
+              "title": "China Hongqiao Group (SEHK:1378) Stock May Trade At A Discount On Earnings Strength",
+              "source_url": "https://finance.yahoo.com/markets/stocks/articles/china-hongqiao-group-sehk-1378-151038044.html",
+              "publisher": "Simply Wall St.",
+              "published_at": "2026-11-29T15:10:38+00:00",
+              "source_tier": "market_or_news"
+            }
+          ]
+        }
+      },
+      {
+        "event_key": "ujEf-SGFhgs",
+        "content_sha256": "a8d6cd73f5942826db96ee07c17e68d6c5d16ed619352f62f8a2b6831f3f2389",
+        "occurred_at": "2026-11-29T11:00:00+00:00",
+        "relevance": {
+          "tickers": [
+            "SOXL",
+            "HPE",
+            "ADI",
+            "VIX",
+            "NVDA",
+            "ORCL",
+            "CRWV",
+            "AVGO",
+            "005930",
+            "000660"
+          ],
+          "markets": [
+            "US",
+            "KR"
+          ],
+          "themes": [],
+          "match_basis": "verified_entities"
+        },
+        "strategy_source_tier": "STANDARD",
+        "strategy_evidence_weight": "STANDARD",
+        "summary": {
+          "video_id": "ujEf-SGFhgs",
+          "title": "[#찐시황]  삼성전자·SK하이닉스, 극단적인 반도체 투매는 끝났나?... 미국도 중국도 대만 증시도 급등! 글로벌 숏커버링 시작!  | 미래에셋자산운용 최창규 이사",
+          "channel": "815Money talk",
+          "source_url": "https://www.youtube.com/watch?v=ujEf-SGFhgs",
+          "published_at": "2026-11-29T11:00:00+00:00",
+          "status": "unverified",
+          "strategy_source_tier": "STANDARD",
+          "strategy_evidence_weight": "STANDARD",
+          "strategy_validation_policy": "STANDARD_REVIEW",
           "transcript_quality": {
             "status": "good",
             "score": 1.0,
@@ -538,69 +691,623 @@
             "source": "automatic",
             "language": "Korean (Original)",
             "model_or_format": "json3",
-            "chars": 14616,
-            "segments": 780,
-            "duration_seconds": 1580,
-            "repeated_ngram_ratio": 0.003
+            "chars": 22758,
+            "segments": 1221,
+            "duration_seconds": 2652,
+            "repeated_ngram_ratio": 0.001
           },
           "claim_status_summary": {
-            "unverified": 9,
+            "unverified": 12
+          },
+          "claims": [
+            {
+              "claim_id": "C1",
+              "claim_text": "11월 27일 미국 주요 지수·EWY와 메모리·스토리지·광통신주가 급등했으며, 주간 미국 지수 강세는 반도체 투매 진정과 글로벌 숏커버링을 시사했다. 제목은 대만 증시 급등도 언급했다.",
+              "status": "unverified",
+              "confidence": 0.1,
+              "supporting_evidence_ids": [],
+              "manual_check_required": true,
+              "investor_implication": "반도체 매도세가 끝났다는 판단은 지수·종목 수익률과 대차·공매도 잔고 변화를 확인할 때까지 유보한다."
+            },
+            {
+              "claim_id": "C2",
+              "claim_text": "중국이 국유 투자기관의 증시 안정 기능과 장기자금 유입을 확대했고, 그 조치가 중국 반도체 반등에 영향을 주었다는 설명이다.",
+              "status": "unverified",
+              "confidence": 0.08,
+              "supporting_evidence_ids": [],
+              "manual_check_required": true,
+              "investor_implication": "정책 발표·시행과 업종 반등을 각각 확인하기 전에는 정책을 상승 원인으로 단정하지 않는다."
+            },
+            {
+              "claim_id": "C3",
+              "claim_text": "미국 10월 상품무역 적자와 AI 관련 자본재 수입 증가, 추수감사절 온라인 소비 증가가 제시됐다. 발표자는 이를 AI 인프라 투자와 쇼핑 에이전트 수익화 가능성에 연결했다.",
+              "status": "unverified",
+              "confidence": 0.09,
+              "supporting_evidence_ids": [],
+              "manual_check_required": true,
+              "investor_implication": "AI 인프라 수요, 소비 서비스의 수익성, 순수출의 성장 기여를 각각 별도 지표로 판단한다."
+            },
+            {
+              "claim_id": "C4",
+              "claim_text": "한국 투자자가 엔비디아와 미국 레버리지 ETF를 순매수했으나, 주요 레버리지 ETF 3종의 순매수 규모는 앞선 주들보다 줄었다.",
+              "status": "unverified",
+              "confidence": 0.16,
+              "supporting_evidence_ids": [],
+              "manual_check_required": true,
+              "investor_implication": "순매수 규모를 비교하려면 결제 기간·투자자 범위·환율을 통일해야 하며, 레버리지 매수를 장기 수요로 해석하지 않는다."
+            },
+            {
+              "claim_id": "C5",
+              "claim_text": "HPE와 ADI는 AI·데이터센터 관련 성장을 보였지만 마진, EPS 가이던스, 설비투자 부담이 주가 급락의 배경으로 제시됐다. 마벨과 세일즈포스 실적은 후속 확인 일정이다.",
+              "status": "unverified",
+              "confidence": 0.1,
+              "supporting_evidence_ids": [],
+              "manual_check_required": true,
+              "investor_implication": "매출 성장과 마진·현금흐름 개선을 분리해 평가하고, 주가 하락 원인은 발표 시각과 거래 구간을 맞춘 뒤 판단한다."
+            },
+            {
+              "claim_id": "C6",
+              "claim_text": "영상이 인용한 Cboe 분석에서는 11월 5일 VIX 상승은 풋 수요가, 11월 20일 상승은 지수 하락과 전반적 변동성 확대가 더 크게 작용했다.",
+              "status": "unverified",
+              "confidence": 0.08,
+              "supporting_evidence_ids": [],
+              "manual_check_required": true,
+              "investor_implication": "VIX가 30을 넘었다는 주장만으로 하락 포지션이 쏠렸다고 판단하지 않는다."
+            }
+          ],
+          "entities": [
+            {
+              "ticker": "SOXL",
+              "name": "서학개미 수급·미국 레버리지 ETF",
+              "status": "unverified",
+              "verification_notes": [
+                "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
+              ]
+            },
+            {
+              "ticker": "HPE",
+              "name": "휴렛팩커드 엔터프라이즈",
+              "status": "unverified",
+              "verification_notes": [
+                "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
+              ]
+            },
+            {
+              "ticker": "ADI",
+              "name": "아날로그 디바이스",
+              "status": "unverified",
+              "verification_notes": [
+                "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
+              ]
+            },
+            {
+              "ticker": "VIX",
+              "name": "미국 변동성지수",
+              "status": "unverified",
+              "verification_notes": [
+                "시장 데이터 조회 실패: no_usable_market_fields"
+              ]
+            },
+            {
+              "ticker": "NVDA",
+              "name": "엔비디아·AI 인프라 신용시장",
+              "status": "unverified",
+              "verification_notes": [
+                "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
+              ]
+            },
+            {
+              "ticker": "ORCL",
+              "name": "오라클",
+              "status": "unverified",
+              "verification_notes": [
+                "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
+              ]
+            },
+            {
+              "ticker": "CRWV",
+              "name": "코어위브(문맥상 추정)",
+              "status": "unverified",
+              "verification_notes": [
+                "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
+              ]
+            },
+            {
+              "ticker": "AVGO",
+              "name": "브로드컴·구글 TPU 생태계",
+              "status": "unverified",
+              "verification_notes": [
+                "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
+              ]
+            },
+            {
+              "ticker": "005930",
+              "name": "삼성전자·휴머노이드 로봇",
+              "status": "unverified",
+              "verification_notes": [
+                "시장 데이터 조회 실패: no_usable_market_fields"
+              ]
+            },
+            {
+              "ticker": "000660",
+              "name": "SK하이닉스·한국 현물 및 파생 수급",
+              "status": "unverified",
+              "verification_notes": [
+                "시장 데이터 조회 실패: no_usable_market_fields"
+              ]
+            }
+          ],
+          "evidence": [
+            {
+              "evidence_id": "E1",
+              "claim_id": "C1",
+              "title": "OPEC Meets But Delays Setting 2027 Production Goals. What It Means for Oil Prices.",
+              "source_url": "https://finance.yahoo.com/m/42984f87-7db7-3ce9-827b-82c3998c1bad/opec-meets-but-delays-setting.html",
+              "publisher": "Barrons.com",
+              "published_at": "2026-11-29T20:09:00+00:00",
+              "source_tier": "market_or_news"
+            },
+            {
+              "evidence_id": "E2",
+              "claim_id": "C1",
+              "title": "3 Airline Stocks To Watch As Lower Oil Prices Ease Fuel Costs",
+              "source_url": "https://finance.yahoo.com/markets/stocks/articles/3-airline-stocks-watch-lower-190648762.html",
+              "publisher": "Simply Wall St.",
+              "published_at": "2026-11-29T19:06:48+00:00",
+              "source_tier": "market_or_news"
+            },
+            {
+              "evidence_id": "E4",
+              "claim_id": "C2",
+              "title": "China Hongqiao Group (SEHK:1378) Stock May Trade At A Discount On Earnings Strength",
+              "source_url": "https://finance.yahoo.com/markets/stocks/articles/china-hongqiao-group-sehk-1378-151038044.html",
+              "publisher": "Simply Wall St.",
+              "published_at": "2026-11-29T15:10:38+00:00",
+              "source_tier": "market_or_news"
+            },
+            {
+              "evidence_id": "E5",
+              "claim_id": "C7",
+              "title": "Silver Has Fallen From $121 to Near $40—Which Mining Stocks Can Weather the Drop?",
+              "source_url": "https://finance.yahoo.com/markets/commodities/articles/silver-fallen-121-near-40-141500068.html",
+              "publisher": "MarketBeat",
+              "published_at": "2026-11-28T14:15:00+00:00",
+              "source_tier": "news"
+            },
+            {
+              "evidence_id": "E6",
+              "claim_id": "C8",
+              "title": "GoGold Resources And 2 Other Silver Stocks To Watch",
+              "source_url": "https://finance.yahoo.com/markets/commodities/articles/gogold-resources-2-other-silver-060948806.html",
+              "publisher": "Simply Wall St.",
+              "published_at": "2026-11-29T06:09:48+00:00",
+              "source_tier": "news"
+            },
+            {
+              "evidence_id": "E7",
+              "claim_id": "C9",
+              "title": "A $1,228 winter shock: Heating-oil bills are projected to surge 70%. Here’s how to prepare before the cold settles in",
+              "source_url": "https://finance.yahoo.com/energy/articles/1-228-winter-shock-heating-131500566.html",
+              "publisher": "Moneywise",
+              "published_at": "2026-11-27T13:15:00+00:00",
+              "source_tier": "news"
+            }
+          ]
+        }
+      },
+      {
+        "event_key": "Q-P723GWh6s",
+        "content_sha256": "521116406830c9542e7ca8375268418647a0b073740bcfe7d46ed3bebed01056",
+        "occurred_at": "2026-11-29T09:00:18+00:00",
+        "relevance": {
+          "tickers": [
+            "^KS11"
+          ],
+          "markets": [
+            "US"
+          ],
+          "themes": [],
+          "match_basis": "verified_entities"
+        },
+        "strategy_source_tier": "STANDARD",
+        "strategy_evidence_weight": "STANDARD",
+        "summary": {
+          "video_id": "Q-P723GWh6s",
+          "title": "코스닥 8% 폭등! 시장의 판이 바뀌고 있다? 주도주 대이동 시작되나? 12월 돈이 몰릴 다음 섹터는?ㅣiM증권 서울금융센터 이영훈 이사",
+          "channel": "815Money talk",
+          "source_url": "https://www.youtube.com/watch?v=Q-P723GWh6s",
+          "published_at": "2026-11-29T09:00:18+00:00",
+          "status": "unverified",
+          "strategy_source_tier": "STANDARD",
+          "strategy_evidence_weight": "STANDARD",
+          "strategy_validation_policy": "STANDARD_REVIEW",
+          "transcript_quality": {
+            "status": "good",
+            "score": 1.0,
+            "warnings": [],
+            "source": "automatic",
+            "language": "Korean (Original)",
+            "model_or_format": "json3",
+            "chars": 10234,
+            "segments": 646,
+            "duration_seconds": 1290,
+            "repeated_ngram_ratio": 0.007
+          },
+          "claim_status_summary": {
+            "unverified": 10
+          },
+          "claims": [
+            {
+              "claim_id": "C1",
+              "claim_text": "진행자는 금요일 코스닥이 약 8% 올라 700선에 있었고 코스피보다 강했다고 말했다. 일부 전력·전선·조선주의 고점 대비 하락률은 60~70%, 출연자가 별도 표본에서 계산한 평균은 65%로 언급됐다. 200일선 회복, 신용잔고 반전, 외국인 현물 순매수 최소 10거래일은 출연자의 바닥 판단 기준이다.",
+              "status": "unverified",
+              "confidence": 0.0,
+              "supporting_evidence_ids": [],
+              "manual_check_required": true,
+              "investor_implication": "8%와 700선을 확정 수치로 인용하지 않는다. 당일 반등이 확인되더라도 거래량과 후속 수급 없이 추세 전환으로 해석할 수 없다."
+            },
+            {
+              "claim_id": "C2",
+              "claim_text": "출연자는 금융투자 매수가 ETF를 통해 코스닥 대형주로 유입되고 외국인 숏커버링이 더해졌을 가능성을 제시했다. 방송에서는 코스피 매수가 삼성전자·SK하이닉스에 집중됐다는 해석과 외국인 현물·선물 거래 수치가 나왔다.",
+              "status": "unverified",
+              "confidence": 0.0,
+              "supporting_evidence_ids": [],
+              "manual_check_required": true,
+              "investor_implication": "ETF·숏커버링은 수급 가설로만 다룬다. 조선·방산·원전까지 매수가 확산됐는지 확인되기 전에는 주도주 교체의 근거로 삼기 어렵다."
+            },
+            {
+              "claim_id": "C3",
+              "claim_text": "민간 주도 코스닥 개혁 위원회의 인선권과 대통령 직보가 거론됐으나, 출연자는 법적 권한과 제안 채택 여부가 불확실하다고 봤다. 저PBR 기업에 개선 기간을 준 뒤 일정 조건에서 자사주 매입·소각을 요구하는 방안은 출연자의 개인 제안이다.",
+              "status": "unverified",
+              "confidence": 0.0,
+              "supporting_evidence_ids": [],
+              "manual_check_required": true,
+              "investor_implication": "개인 제안을 확정 정책이나 자사주 소각 의무로 보지 않는다. 일반주주에게 미칠 영향은 최종 규정과 시행 범위가 확인된 뒤 평가할 수 있다."
+            },
+            {
+              "claim_id": "C4",
+              "claim_text": "진행자는 김용범 부회장 취임 이후 메리츠 측 주가가 14배가 됐고 같은 기간 코스피는 78% 상승했다고 말했다.",
+              "status": "unverified",
+              "confidence": 0.0,
+              "supporting_evidence_ids": [],
+              "manual_check_required": true,
+              "investor_implication": "동일 법인·기간·수익률 기준으로 재계산하기 전에는 경영 성과나 지수 대비 초과수익의 근거로 인용하지 않는다."
+            },
+            {
+              "claim_id": "C5",
+              "claim_text": "출연자는 메모리 업황 낙관론과 부정적 증권사 보고서가 엇갈린다고 설명했다. 네오클라우드 우려로 삼성전자·SK하이닉스의 반등이 둔화될 수 있지만 주도주 지위가 끝났다고 단정할 수 없다는 견해를 밝혔다.",
+              "status": "unverified",
+              "confidence": 0.0,
+              "supporting_evidence_ids": [],
+              "manual_check_required": true,
+              "investor_implication": "반등 둔화는 출연자의 시나리오로 구분한다. 네오클라우드 우려를 두 종목의 주가 움직임에 대한 확인된 원인으로 보지 않는다."
+            },
+            {
+              "claim_id": "C6",
+              "claim_text": "출연자는 한국 바이오의 밸류에이션 프리미엄이 대부분 사라졌고 일부 주가는 고점의 10분의 1 수준이라고 설명했다. 미국 바이오 신고가, 과거 4분기 흐름, 1월 JP모건 헬스케어 행사를 연말 반등 가능성의 근거로 들었다.",
+              "status": "unverified",
+              "confidence": 0.0,
+              "supporting_evidence_ids": [],
+              "manual_check_required": true,
+              "investor_implication": "낙폭과 행사 기대만으로 저평가나 지속적인 자금 유입을 판단하지 않는다. 연말 반등은 검증된 사실이 아닌 전망이다."
+            }
+          ],
+          "entities": [
+            {
+              "ticker": "^KS11",
+              "name": "코스피·경기민감 업종",
+              "status": "unverified",
+              "verification_notes": [
+                "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
+              ]
+            }
+          ],
+          "evidence": [
+            {
+              "evidence_id": "E1",
+              "claim_id": "C1",
+              "title": "OPEC Meets But Delays Setting 2027 Production Goals. What It Means for Oil Prices.",
+              "source_url": "https://finance.yahoo.com/m/42984f87-7db7-3ce9-827b-82c3998c1bad/opec-meets-but-delays-setting.html",
+              "publisher": "Barrons.com",
+              "published_at": "2026-11-29T20:09:00+00:00",
+              "source_tier": "market_or_news"
+            },
+            {
+              "evidence_id": "E2",
+              "claim_id": "C1",
+              "title": "3 Airline Stocks To Watch As Lower Oil Prices Ease Fuel Costs",
+              "source_url": "https://finance.yahoo.com/markets/stocks/articles/3-airline-stocks-watch-lower-190648762.html",
+              "publisher": "Simply Wall St.",
+              "published_at": "2026-11-29T19:06:48+00:00",
+              "source_tier": "market_or_news"
+            },
+            {
+              "evidence_id": "E4",
+              "claim_id": "C2",
+              "title": "China Hongqiao Group (SEHK:1378) Stock May Trade At A Discount On Earnings Strength",
+              "source_url": "https://finance.yahoo.com/markets/stocks/articles/china-hongqiao-group-sehk-1378-151038044.html",
+              "publisher": "Simply Wall St.",
+              "published_at": "2026-11-29T15:10:38+00:00",
+              "source_tier": "market_or_news"
+            },
+            {
+              "evidence_id": "E5",
+              "claim_id": "C2",
+              "title": "3 U.S. Steel Stocks With Tariff Support Investors Should Watch",
+              "source_url": "https://finance.yahoo.com/markets/stocks/articles/3-u-steel-stocks-tariff-100834717.html",
+              "publisher": "Simply Wall St.",
+              "published_at": "2026-11-28T10:08:34+00:00",
+              "source_tier": "news"
+            },
+            {
+              "evidence_id": "E6",
+              "claim_id": "C6",
+              "title": "Sandisk Just Did Its 8-for-1 Stock Split. Now Is the Time to Buy.",
+              "source_url": "https://finance.yahoo.com/markets/stocks/articles/sandisk-just-did-8-1-203902291.html",
+              "publisher": "Motley Fool",
+              "published_at": "2026-11-29T20:39:02+00:00",
+              "source_tier": "news"
+            }
+          ]
+        }
+      },
+      {
+        "event_key": "j50La-zV7R4",
+        "content_sha256": "4ad4ae74d327bf579d221ed7d659cb338d5bd807935efd0c61686bf6a576d23d",
+        "occurred_at": "2026-11-29T08:00:32+00:00",
+        "relevance": {
+          "tickers": [
+            "^KS11"
+          ],
+          "markets": [
+            "US"
+          ],
+          "themes": [],
+          "match_basis": "verified_entities"
+        },
+        "strategy_source_tier": "STANDARD",
+        "strategy_evidence_weight": "STANDARD",
+        "summary": {
+          "video_id": "j50La-zV7R4",
+          "title": "2027년부터 주식 새롭게 바뀐다는 '한국장' 투자 방법",
+          "channel": "경제사냥꾼",
+          "source_url": "https://www.youtube.com/watch?v=j50La-zV7R4",
+          "published_at": "2026-11-29T08:00:32+00:00",
+          "status": "asr_uncertain",
+          "strategy_source_tier": "STANDARD",
+          "strategy_evidence_weight": "STANDARD",
+          "strategy_validation_policy": "STANDARD_REVIEW",
+          "transcript_quality": {
+            "status": "good",
+            "score": 1.0,
+            "warnings": [],
+            "source": "automatic",
+            "language": "Korean (Original)",
+            "model_or_format": "json3",
+            "chars": 1633,
+            "segments": 86,
+            "duration_seconds": 140,
+            "repeated_ngram_ratio": 0.0
+          },
+          "claim_status_summary": {
+            "unverified": 11,
             "asr_uncertain": 1
           },
           "claims": [
             {
               "claim_id": "C1",
-              "claim_text": "2025년 말 또는 2026년 초 급등한 주요 AI 인프라주가 최근 조정받았지만, AI 투자와 실적 성장이 이어지고 장기적으로 주가가 펀더멘털을 따라갈 것이라는 출연진의 판단이다.",
+              "claim_text": "영상은 2026년 하반기 코스피가 ‘거의 반토막’ 났다고 말한다. 비교 기준일은 제시하지 않는다.",
               "status": "unverified",
-              "confidence": 0.1,
+              "confidence": 0.98,
               "supporting_evidence_ids": [],
               "manual_check_required": true,
-              "investor_implication": "주가 하락만으로 AI 수요 둔화나 매수 기회를 판단할 수 없다. 종목별 낙폭과 기업의 투자 집행·이익 추세를 따로 확인해야 한다."
+              "investor_implication": "52주 최고값과의 단순 비교를 2026년 하반기 코스피 손실률로 인용하지 않는다."
             },
             {
               "claim_id": "C2",
-              "claim_text": "유동성 확대, 빨라진 정보 전달, 모바일 해외투자와 ETF 성장이 주가와 펀더멘털의 단기 괴리를 키웠다는 설명이다.",
+              "claim_text": "영상은 국내 주식이 2026년 상반기 연기금·공제회 성과에 기여했으며, 하반기 주식·채권 약세 이후 기관이 2027년 전략을 재검토하고 만기까지 보유하는 채권에 주목했다고 설명한다.",
               "status": "unverified",
-              "confidence": 0.0,
+              "confidence": 0.99,
               "supporting_evidence_ids": [],
               "manual_check_required": true,
-              "investor_implication": "ETF 자금 흐름이나 거래 접근성만으로 개별 종목의 가격 움직임을 설명하지 말고, 실적과 이익 전망 변화도 함께 확인해야 한다."
+              "investor_implication": "기관의 국내 주식 성과나 만기 보유 채권 선호를 확인된 업계 흐름으로 인용하지 않는다."
             },
             {
               "claim_id": "C3",
-              "claim_text": "영상은 나델라가 다보스에서 AI 확산 조건으로 에너지·현대식 전력망·데이터센터·기술 인력을 들었다고 소개한다. 미국과 한국·일본·대만의 핵심 공급망이 유리하고 중국은 추격하지만, 유럽과 재정적자국은 인프라·연구개발 여력이 부족하다는 것은 출연진의 평가다.",
-              "status": "unverified",
-              "confidence": 0.0,
+              "claim_text": "영상은 자동자막에 ‘삼성 닉스’로 표시된 종목들이 코스피 시가총액의 절반 안팎이며, 해당 종목의 약세가 지수 하락에 크게 기여했다고 주장한다.",
+              "status": "asr_uncertain",
+              "confidence": 0.98,
               "supporting_evidence_ids": [],
               "manual_check_required": true,
-              "investor_implication": "지역별 수혜를 판단할 때는 AI 인프라와 공급망의 구체적인 병목, 투자 집행, 기업별 매출 노출도를 확인해야 한다."
+              "investor_implication": "‘절반’이라는 수치를 반도체 투자 비중의 기준으로 삼지 않는다. 시장 시가총액 비중과 특정 기간의 지수 하락 기여도는 따로 확인한다."
             },
             {
               "claim_id": "C4",
-              "claim_text": "프리드리히 메르츠가 ‘올해 2월’ 유럽 산업 정상회의에서 복잡한 EU 규제가 경쟁력을 떨어뜨리고 기술의 미래를 미국과 중국만 결정하게 두어서는 안 된다는 취지로 말했다는 인용이다.",
+              "claim_text": "영상은 2026년 하반기 금리 상승으로 기존 채권 가격이 내렸고, 국내 주식도 함께 약세여서 주식·채권 분산의 방어 효과가 약해졌다고 설명한다.",
               "status": "unverified",
-              "confidence": 0.0,
+              "confidence": 0.98,
               "supporting_evidence_ids": [],
               "manual_check_required": true,
-              "investor_implication": "인용이 확인되더라도 규제 완화나 정책 시행이 확정됐다는 근거로 사용해서는 안 된다."
+              "investor_implication": "주식 단독과 주식·채권 혼합의 낙폭을 같은 기간과 명시된 배분 비중으로 비교하기 전에는 분산 효과가 약해졌다고 단정하지 않는다."
             },
             {
               "claim_id": "C5",
-              "claim_text": "제이미 다이먼이 유럽이 투자와 혁신을 밀어냈으며 유럽 GDP가 10~15년 사이 미국의 90%에서 65%로 낮아졌다고 말했다는 인용이다.",
+              "claim_text": "영상은 한 투자 책임자가 과거 연 7~8%를 목표로 했으나 이제는 연 5~6%를 안정적으로 버는 편이 낫다고 말했다고 전한다.",
               "status": "unverified",
-              "confidence": 0.0,
+              "confidence": 0.99,
               "supporting_evidence_ids": [],
               "manual_check_required": true,
-              "investor_implication": "원문과 동일한 지역·연도·통화 기준으로 비율을 재현하기 전에는 투자 판단이나 유럽의 구조적 열세를 뒷받침하는 수치로 쓰기 어렵다."
+              "investor_implication": "연 5~6%를 기관의 공식 목표, 예상 실현 수익률 또는 보장 수익률로 인용하지 않는다."
             },
             {
               "claim_id": "C6",
-              "claim_text": "글로벌 시총 상위 100개 중 유럽 기업이 2007년 46개에서 2026년 16개로 줄었고, 상위 10개에 유럽 기업은 없으며 미국 상장사는 9개, 미국 증시의 세계 시총 비중은 약 64%라는 주장이다. 출연진은 인재 유입·자사주 매입·공모 및 사모시장의 발달도 미국의 자본조달 우위에 기여한다고 봤다.",
+              "claim_text": "영상은 만기 보유 채권을 매일 시장가격으로 평가하지 않아 회계상 손실 부담이 줄어든다고 설명한다.",
+              "status": "unverified",
+              "confidence": 0.98,
+              "supporting_evidence_ids": [],
+              "manual_check_required": true,
+              "investor_implication": "장부상 평가 방식과 만기 전 매각 시의 손익 및 신용위험을 별개로 판단한다."
+            }
+          ],
+          "entities": [
+            {
+              "ticker": "^KS11",
+              "name": "코스피·국내 주식시장",
+              "status": "unverified",
+              "verification_notes": [
+                "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
+              ]
+            }
+          ],
+          "evidence": [
+            {
+              "evidence_id": "E1",
+              "claim_id": "C1",
+              "title": "AI 거품 논쟁, 주가부터 흔들고 신용으로 파급",
+              "source_url": "https://www.newsfreezone.co.kr/news/articleView.html?idxno=716105",
+              "publisher": "Naver News",
+              "published_at": "2026-10-27T08:38:00+09:00",
+              "source_tier": "web"
+            },
+            {
+              "evidence_id": "E2",
+              "claim_id": "C1",
+              "title": "China Hongqiao Group (SEHK:1378) Stock May Trade At A Discount On Earnings Strength",
+              "source_url": "https://finance.yahoo.com/markets/stocks/articles/china-hongqiao-group-sehk-1378-151038044.html",
+              "publisher": "Simply Wall St.",
+              "published_at": "2026-11-29T15:10:38+00:00",
+              "source_tier": "market_or_news"
+            },
+            {
+              "evidence_id": "E4",
+              "claim_id": "C2",
+              "title": "Laurent-Perrier : Financial press release - Results for the first six months of the 2026-2027 financial year",
+              "source_url": "https://finance.yahoo.com/markets/stocks/articles/laurent-perrier-financial-press-release-040000109.html",
+              "publisher": "GlobeNewswire",
+              "published_at": "2026-11-27T04:00:00+00:00",
+              "source_tier": "market_or_news"
+            },
+            {
+              "evidence_id": "E5",
+              "claim_id": "C2",
+              "title": "Water reuse adds 21.1 million m³/d in 2025, second highest on record, finds IDRA Desalination & Reuse Handbook 2026-2027",
+              "source_url": "https://finance.yahoo.com/energy/articles/water-reuse-adds-21-1-111700248.html",
+              "publisher": "GlobeNewswire",
+              "published_at": "2026-11-26T11:17:00+00:00",
+              "source_tier": "news"
+            },
+            {
+              "evidence_id": "E7",
+              "claim_id": "C5",
+              "title": "Which strategies performed best and worst in Q3 2026?",
+              "source_url": "https://finance.yahoo.com/markets/stocks/articles/strategies-performed-best-worst-q3-191141931.html",
+              "publisher": "Investing.com",
+              "published_at": "2026-11-29T21:20:33+00:00",
+              "source_tier": "news"
+            },
+            {
+              "evidence_id": "E8",
+              "claim_id": "C5",
+              "title": "Starbucks (SBUX) Reported Earnings on Oct. 29. Here's What a $10,000 Investment Could Be Worth by the End of 2027.",
+              "source_url": "https://finance.yahoo.com/markets/stocks/articles/starbucks-sbux-reported-earnings-oct-205000694.html",
+              "publisher": "Motley Fool",
+              "published_at": "2026-11-29T20:50:00+00:00",
+              "source_tier": "news"
+            }
+          ]
+        }
+      },
+      {
+        "event_key": "VIPxDpbTRk8",
+        "content_sha256": "e07d199db619aea92bd84ccfa37502bbee9539e613649c78a2508a29beed3d55",
+        "occurred_at": "2026-11-29T07:30:22+00:00",
+        "relevance": {
+          "tickers": [],
+          "markets": [],
+          "themes": [],
+          "match_basis": "title_and_claim_context"
+        },
+        "strategy_source_tier": "STANDARD",
+        "strategy_evidence_weight": "STANDARD",
+        "summary": {
+          "video_id": "VIPxDpbTRk8",
+          "title": "[#글로벌인사이트] 화웨이가 HBM까지?  중국이 HBM에 집중할수록 삼성전자·SK하이닉스에 유리한 이유!ㅣ노근창 대표",
+          "channel": "815Money talk",
+          "source_url": "https://www.youtube.com/watch?v=VIPxDpbTRk8",
+          "published_at": "2026-11-29T07:30:22+00:00",
+          "status": "unverified",
+          "strategy_source_tier": "STANDARD",
+          "strategy_evidence_weight": "STANDARD",
+          "strategy_validation_policy": "STANDARD_REVIEW",
+          "transcript_quality": {
+            "status": "good",
+            "score": 1.0,
+            "warnings": [],
+            "source": "automatic",
+            "language": "Korean (Original)",
+            "model_or_format": "json3",
+            "chars": 10732,
+            "segments": 614,
+            "duration_seconds": 1223,
+            "repeated_ngram_ratio": 0.0
+          },
+          "claim_status_summary": {
+            "unverified": 10
+          },
+          "claims": [
+            {
+              "claim_id": "C1",
+              "claim_text": "발언자는 중국이 HBM2 개발을 마쳤고 자막상 ‘푸젠지나’에 화웨이 전용 약 5,000장 규모의 웨이퍼 라인이 있다고 말했다. 우한 XMC와의 협업과 램리서치의 해당 TSV 장비 독점 공급도 언급했다.",
               "status": "unverified",
               "confidence": 0.0,
               "supporting_evidence_ids": [],
               "manual_check_required": true,
-              "investor_implication": "미국 비중이나 상위 기업 집중도를 포트폴리오 기준으로 쓰려면 실제 투자 대상 지수와 같은 모집단·분류·비중 산정 방식을 사용해야 한다."
+              "investor_implication": "개발 단계와 실제 가동 규모가 확인되기 전에는 중국 HBM 공급량이나 한국 업체의 경쟁 노출을 추정할 근거로 쓰기 어렵다."
+            },
+            {
+              "claim_id": "C2",
+              "claim_text": "중국이 HBM 생산을 확대하면 공유 웨이퍼 생산 여력이 범용 DRAM에서 HBM으로 이동해 삼성전자·SK하이닉스에 유리할 수 있다는 가설이다.",
+              "status": "unverified",
+              "confidence": 0.0,
+              "supporting_evidence_ids": [],
+              "manual_check_required": true,
+              "investor_implication": "중국의 범용 DRAM 비트 출하가 실제로 줄고 계약가나 한국 업체의 마진이 개선되는지 확인하기 전에는 중국 HBM 확대를 호재로 단정할 수 없다."
+            },
+            {
+              "claim_id": "C3",
+              "claim_text": "발언자는 미국의 가속기·장비 통제가 강화되면 중국산 가속기·칩렛·첨단 패키징 채택이 늘고 중국 공장 증설과 고도화가 제약될 수 있다고 봤다. 중국향 엔비디아 물량은 전체 공급의 약 7~8%로 추정했다.",
+              "status": "unverified",
+              "confidence": 0.0,
+              "supporting_evidence_ids": [],
+              "manual_check_required": true,
+              "investor_implication": "7~8%를 매출이나 출하 감소의 기준값으로 쓰지 말고, 제품별 규제 노출과 공장별 장비 반입 영향을 따로 평가해야 한다."
+            },
+            {
+              "claim_id": "C4",
+              "claim_text": "영상은 TrendForce의 전체 NAND 고정거래가 전망 ‘0~5%’와 일부 증권사의 2027년 2분기 하락 전망을 언급했다. 발언자는 중국향 가속기 제한이나 블랙프라이데이용 PC 선적 종료로 재고 매각이 발생할 수 있지만 현물가 하락만으로 고정거래가 하락을 판단하기 어렵다고 봤다.",
+              "status": "unverified",
+              "confidence": 0.0,
+              "supporting_evidence_ids": [],
+              "manual_check_required": true,
+              "investor_implication": "소비자용 현물가 약세를 전체 NAND 계약가나 기업용 SSD 가격 하락으로 확대 해석하지 않는다."
+            },
+            {
+              "claim_id": "C5",
+              "claim_text": "발언자는 데이터센터가 DRAM 매출 약 65%, NAND 수요 약 40%를 차지하며, NAND의 나머지 약 60%와 키옥시아 NAND의 약 60%가 소비자용이라고 말했다. 삼성전자·SK하이닉스가 사적 문의에서 NAND 가격 하락을 예상하지 않았다고 전하며 삼성전자의 기업용 SSD 비중을 배경으로 들었다.",
+              "status": "unverified",
+              "confidence": 0.0,
+              "supporting_evidence_ids": [],
+              "manual_check_required": true,
+              "investor_implication": "키옥시아와 한국 업체의 가격 민감도는 제품별 출하·매출 믹스와 혼합 ASP를 확인한 뒤 비교한다."
+            },
+            {
+              "claim_id": "C6",
+              "claim_text": "진행자는 삼성전자가 2027년 500단 NAND를 출시한다는 소식을 전했고, 발언자는 데이터센터용에 가깝다고 해석했다. 이재용·일론 머스크의 장기 구매 및 신규 공장 보증 관련 SNS 일화도 나왔다.",
+              "status": "unverified",
+              "confidence": 0.0,
+              "supporting_evidence_ids": [],
+              "manual_check_required": true,
+              "investor_implication": "공식 출시 일정과 용도가 확인되기 전에는 500단 제품을 2027년 매출에 반영할 근거가 없으며, SNS 일화를 확정 수주로 볼 수 없다."
             }
           ],
           "entities": [],
@@ -608,47 +1315,1181 @@
             {
               "evidence_id": "E1",
               "claim_id": "C1",
-              "title": "The Nasdaq Composite Is in a Correction, but These 3 Dividend Stocks Are Near 52-Week Highs. Here's Why They're Still Worth Buying Right Now.",
-              "source_url": "https://finance.yahoo.com/markets/stocks/articles/nasdaq-composite-correction-3-dividend-213302973.html",
-              "publisher": "Motley Fool",
-              "published_at": "2026-11-26T21:33:02+00:00",
+              "title": "Jim Cramer reveals a $6,000 problem for a $600,000 retirement fund",
+              "source_url": "https://finance.yahoo.com/markets/stocks/articles/jim-cramer-reveals-6-000-212300646.html",
+              "publisher": "TheStreet",
+              "published_at": "2026-11-29T21:23:00+00:00",
               "source_tier": "market_or_news"
             },
             {
               "evidence_id": "E2",
               "claim_id": "C1",
-              "title": "Jensen Huang’s Return Doesn’t Make Nvidia Stock (NVDA) a Buy",
-              "source_url": "https://finance.yahoo.com/markets/stocks/articles/jensen-huang-return-doesn-t-212200380.html",
-              "publisher": "TipRanks",
-              "published_at": "2026-11-26T21:22:00+00:00",
+              "title": "Starbucks (SBUX) Reported Earnings on Oct. 29. Here's What a $10,000 Investment Could Be Worth by the End of 2027.",
+              "source_url": "https://finance.yahoo.com/markets/stocks/articles/starbucks-sbux-reported-earnings-oct-205000694.html",
+              "publisher": "Motley Fool",
+              "published_at": "2026-11-29T20:50:00+00:00",
+              "source_tier": "market_or_news"
+            },
+            {
+              "evidence_id": "E3",
+              "claim_id": "C2",
+              "title": "Samsung Turned Down Musk’s Offer to Finance New Memory Fabs. That’s Good News for Micron",
+              "source_url": "https://finance.yahoo.com/markets/stocks/articles/samsung-turned-down-musk-offer-185818593.html",
+              "publisher": "TIKR",
+              "published_at": "2026-11-29T18:58:18+00:00",
               "source_tier": "market_or_news"
             },
             {
               "evidence_id": "E4",
-              "claim_id": "C4",
-              "title": "Advanced Engineered Materials And 2 Australian Growth Stocks To Watch",
-              "source_url": "https://finance.yahoo.com/markets/stocks/articles/advanced-engineered-materials-2-australian-051555160.html",
-              "publisher": "Simply Wall St.",
-              "published_at": "2026-11-26T05:15:55+00:00",
+              "claim_id": "C2",
+              "title": "Micron and SK Hynix Post the Same 80% Margins. Why Is One So Much Cheaper?",
+              "source_url": "https://finance.yahoo.com/markets/stocks/articles/micron-sk-hynix-post-same-185701706.html",
+              "publisher": "Motley Fool",
+              "published_at": "2026-11-29T18:57:01+00:00",
               "source_tier": "news"
             },
             {
               "evidence_id": "E5",
-              "claim_id": "C10",
-              "title": "Rogers Sugar Q4 Earnings Call Highlights",
-              "source_url": "https://finance.yahoo.com/markets/stocks/articles/rogers-sugar-q4-earnings-call-151230258.html",
-              "publisher": "MarketBeat",
-              "published_at": "2026-11-26T15:12:30+00:00",
+              "claim_id": "C4",
+              "title": "OPEC Meets But Delays Setting 2027 Production Goals. What It Means for Oil Prices.",
+              "source_url": "https://finance.yahoo.com/m/42984f87-7db7-3ce9-827b-82c3998c1bad/opec-meets-but-delays-setting.html",
+              "publisher": "Barrons.com",
+              "published_at": "2026-11-29T20:09:00+00:00",
               "source_tier": "news"
             },
             {
               "evidence_id": "E6",
-              "claim_id": "C10",
-              "title": "Rogers Sugar Inc (RSGUF) (Q4 2026) Earnings Call Highlights: Record $160 Million EBITDA, LEAP ...",
-              "source_url": "https://finance.yahoo.com/markets/stocks/articles/rogers-sugar-inc-rsguf-q4-142041344.html",
-              "publisher": "GuruFocus.com",
-              "published_at": "2026-11-26T14:20:41+00:00",
+              "claim_id": "C4",
+              "title": "Lundin Gold And 2 Other Canadian Quality Stocks",
+              "source_url": "https://finance.yahoo.com/markets/stocks/articles/lundin-gold-2-other-canadian-180727237.html",
+              "publisher": "Simply Wall St.",
+              "published_at": "2026-11-29T18:07:27+00:00",
               "source_tier": "news"
+            }
+          ]
+        }
+      },
+      {
+        "event_key": "idDnPOHVMME",
+        "content_sha256": "5d9fb04e88e530a58ff681620c681c99fb30e658d170023798d3f9c24c66b656",
+        "occurred_at": "2026-11-29T06:00:39+00:00",
+        "relevance": {
+          "tickers": [
+            "ETH",
+            "BTC"
+          ],
+          "markets": [
+            "US"
+          ],
+          "themes": [],
+          "match_basis": "verified_entities"
+        },
+        "strategy_source_tier": "STANDARD",
+        "strategy_evidence_weight": "STANDARD",
+        "summary": {
+          "video_id": "idDnPOHVMME",
+          "title": "블랙록 비트코인 ETF 창시자가 말하는 AI 시대 이더리움이 더 중요해지는 이유 | 조셉 샬롬, 샤프링크 CEO [Global Money Talk]",
+          "channel": "삼프로TV 3PROTV",
+          "source_url": "https://www.youtube.com/watch?v=idDnPOHVMME",
+          "published_at": "2026-11-29T06:00:39+00:00",
+          "status": "asr_uncertain",
+          "strategy_source_tier": "STANDARD",
+          "strategy_evidence_weight": "STANDARD",
+          "strategy_validation_policy": "STANDARD_REVIEW",
+          "transcript_quality": {
+            "status": "good",
+            "score": 1.0,
+            "warnings": [],
+            "source": "automatic",
+            "language": "English",
+            "model_or_format": "json3",
+            "chars": 33156,
+            "segments": 935,
+            "duration_seconds": 2067,
+            "repeated_ngram_ratio": 0.018
+          },
+          "claim_status_summary": {
+            "unverified": 11,
+            "asr_uncertain": 1
+          },
+          "claims": [
+            {
+              "claim_id": "C1",
+              "claim_text": "샬롬은 한국의 인구 대비 암호자산 투자자 비중이 세계 최고이고, KBW 2025 이후 기관 참석이 늘었으며, 인터뷰 당시 원화 스테이블코인이 없었다고 말했다. 디지털자산기본법 2단계의 2027년 1분기 통과를 기대하며 거래소 지분 제한과 은행 컨소시엄의 발행사 과반 소유를 쟁점으로 들었다.",
+              "status": "unverified",
+              "confidence": 0.05,
+              "supporting_evidence_ids": [],
+              "manual_check_required": true,
+              "investor_implication": "상임위 심사, 법안 최종 통과, 실제 발행 승인을 구분하고 2027년 1분기 전망을 확정 일정으로 사용하지 않는다."
+            },
+            {
+              "claim_id": "C2",
+              "claim_text": "인터뷰는 GENIUS Act가 2025년에 통과되어 2027년 1월 발효하고, CLARITY Act는 당시 통과되지 않았으며, SEC의 5년 혁신 면제가 미국 주식 토큰화를 허용했다고 설명했다. 미국 주식시장 규모를 75조 달러로 제시하고 ICE·OKX의 사업과 인터뷰 전날 미국 기술주 토큰화 출시를 언급했다.",
+              "status": "unverified",
+              "confidence": 0.05,
+              "supporting_evidence_ids": [],
+              "manual_check_required": true,
+              "investor_implication": "법적 효력과 적용 대상이 확인되기 전에는 75조 달러를 토큰화 사업의 접근 가능 시장으로 해석하지 않는다."
+            },
+            {
+              "claim_id": "C3",
+              "claim_text": "샬롬은 전 세계 스테이블코인 규모가 3,000억 달러이고 약 99%가 달러 표시이며, 홍콩달러·엔·싱가포르달러 표시 스테이블코인에 승인 사례가 있다고 말했다.",
+              "status": "unverified",
+              "confidence": 0.05,
+              "supporting_evidence_ids": [],
+              "manual_check_required": true,
+              "investor_implication": "달러 집중도와 비달러 시장 진입을 비교하려면 동일 기준일의 통화별 유통잔액과 상품별 승인 범위가 필요하다."
+            },
+            {
+              "claim_id": "C4",
+              "claim_text": "SharpLink 주식은 ETH에 간접 노출되며, 회사는 수십억 달러 규모의 ETH를 보유하고 약 2.75%의 기본 스테이킹 보상을 넘어서는 성과를 장기 운용으로 추구한다고 했다. 비교 대상으로 Strategy의 BTC 보유와 부채·전환사채·우선주, BlackRock ETF의 일일 설정·환매, 샬롬의 IBIT·ETHA 출시 역할과 ETF 규모가 제시됐다.",
+              "status": "unverified",
+              "confidence": 0.05,
+              "supporting_evidence_ids": [],
+              "manual_check_required": true,
+              "investor_implication": "SharpLink와 현물 ETH 또는 ETF를 비교할 때 주당 순 ETH 노출, 순보상, 비용, 희석과 부채를 따로 확인한다."
+            },
+            {
+              "claim_id": "C5",
+              "claim_text": "샬롬은 BlackRock·HSBC·JPMorgan·ARK Invest가 이더리움 기반 금융상품을 출시하고 있으며, Goldman Sachs와 JPMorgan이 직접 보유·ETF·SharpLink 등을 통해 수십억 달러의 ETH 노출을 갖고 있다고 주장했다.",
+              "status": "unverified",
+              "confidence": 0.05,
+              "supporting_evidence_ids": [],
+              "manual_check_required": true,
+              "investor_implication": "기관 채택이 ETH 수요로 이어진다는 판단은 실제 가동 네트워크, 거래량과 자산의 소유 주체를 확인한 뒤에 내린다."
+            },
+            {
+              "claim_id": "C6",
+              "claim_text": "샬롬은 ETH가 거래 수수료와 스테이킹에 쓰이며, Ethereum의 유동성·경제적 보안·안정성이 기관 거래에 유리하다고 말했다. 스테이블코인·토큰화 자산·온체인 활동 비중이 50% 이상, 관련 규모가 Solana 대비 9~10배이며 11년 동안 중단되지 않았다고 주장했다. Solana는 소액 활동에 더 강하고 2027년 1월 Ethereum 업그레이드가 처리량을 크게 높일 것이라고 전망했다.",
+              "status": "unverified",
+              "confidence": 0.05,
+              "supporting_evidence_ids": [],
+              "manual_check_required": true,
+              "investor_implication": "기관 결제 경쟁력을 평가할 때 50%와 9~10배를 단일 지표로 인용하지 말고, 확정 업그레이드 일정과 실제 처리량을 확인한다."
+            }
+          ],
+          "entities": [
+            {
+              "ticker": "ETH",
+              "name": "이더리움·이더",
+              "status": "unverified",
+              "verification_notes": [
+                "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
+              ]
+            },
+            {
+              "ticker": "BTC",
+              "name": "비트코인·스트래티지(Strategy)",
+              "status": "unverified",
+              "verification_notes": [
+                "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
+              ]
+            }
+          ],
+          "evidence": [
+            {
+              "evidence_id": "E1",
+              "claim_id": "C1",
+              "title": "OPEC Meets But Delays Setting 2027 Production Goals. What It Means for Oil Prices.",
+              "source_url": "https://finance.yahoo.com/m/42984f87-7db7-3ce9-827b-82c3998c1bad/opec-meets-but-delays-setting.html",
+              "publisher": "Barrons.com",
+              "published_at": "2026-11-29T20:09:00+00:00",
+              "source_tier": "market_or_news"
+            },
+            {
+              "evidence_id": "E2",
+              "claim_id": "C1",
+              "title": "Lundin Gold And 2 Other Canadian Quality Stocks",
+              "source_url": "https://finance.yahoo.com/markets/stocks/articles/lundin-gold-2-other-canadian-180727237.html",
+              "publisher": "Simply Wall St.",
+              "published_at": "2026-11-29T18:07:27+00:00",
+              "source_tier": "market_or_news"
+            },
+            {
+              "evidence_id": "E3",
+              "claim_id": "C2",
+              "title": "Elon Musk Just Delivered a 5-Word Verdict on Jensen Huang's Return. Tesla and SpaceX Investors Should Pay Attention.",
+              "source_url": "https://finance.yahoo.com/technology/ai/articles/elon-musk-just-delivered-5-213502834.html",
+              "publisher": "Motley Fool",
+              "published_at": "2026-11-29T21:35:02+00:00",
+              "source_tier": "market_or_news"
+            },
+            {
+              "evidence_id": "E4",
+              "claim_id": "C3",
+              "title": "3 Airline Stocks To Watch As Lower Oil Prices Ease Fuel Costs",
+              "source_url": "https://finance.yahoo.com/markets/stocks/articles/3-airline-stocks-watch-lower-190648762.html",
+              "publisher": "Simply Wall St.",
+              "published_at": "2026-11-29T19:06:48+00:00",
+              "source_tier": "news"
+            },
+            {
+              "evidence_id": "E5",
+              "claim_id": "GLOBAL",
+              "title": "Dow Jones Futures: Does Market Rally Have Legs? Nvidia CEO Jensen Huang Heads To Congress.",
+              "source_url": "https://finance.yahoo.com/m/5b917298-e5b5-3d87-b1fa-f7cad345af64/dow-jones-futures%3A-does.html",
+              "publisher": "Investor's Business Daily",
+              "published_at": "2026-11-29T20:28:16+00:00",
+              "source_tier": "news"
+            },
+            {
+              "evidence_id": "E6",
+              "claim_id": "GLOBAL",
+              "title": "Five Concerns That Have SpaceX Stock Stuck. (And Their Answers.)",
+              "source_url": "https://finance.yahoo.com/m/454c5eec-c6a2-3e12-9071-5dc72f467a49/five-concerns-that-have.html",
+              "publisher": "Barrons.com",
+              "published_at": "2026-11-29T18:55:00+00:00",
+              "source_tier": "news"
+            }
+          ]
+        }
+      },
+      {
+        "event_key": "pmBcUVyOzZg",
+        "content_sha256": "1088bd7f321e635e390655c9d5ad04f43fcba89dff2c037267573c8c8ceaf41e",
+        "occurred_at": "2026-11-29T03:00:39+00:00",
+        "relevance": {
+          "tickers": [
+            "^KS11"
+          ],
+          "markets": [
+            "US"
+          ],
+          "themes": [],
+          "match_basis": "verified_entities"
+        },
+        "strategy_source_tier": "STANDARD",
+        "strategy_evidence_weight": "STANDARD",
+        "summary": {
+          "video_id": "pmBcUVyOzZg",
+          "title": "“바닥 지났다” vs “최악엔 3000선”, 코스피 바닥 논쟁 누가 맞을까?",
+          "channel": "경제사냥꾼",
+          "source_url": "https://www.youtube.com/watch?v=pmBcUVyOzZg",
+          "published_at": "2026-11-29T03:00:39+00:00",
+          "status": "unverified",
+          "strategy_source_tier": "STANDARD",
+          "strategy_evidence_weight": "STANDARD",
+          "strategy_validation_policy": "STANDARD_REVIEW",
+          "transcript_quality": {
+            "status": "good",
+            "score": 1.0,
+            "warnings": [],
+            "source": "automatic",
+            "language": "Korean (Original)",
+            "model_or_format": "json3",
+            "chars": 1773,
+            "segments": 92,
+            "duration_seconds": 141,
+            "repeated_ngram_ratio": 0.0
+          },
+          "claim_status_summary": {
+            "unverified": 9
+          },
+          "claims": [
+            {
+              "claim_id": "C1",
+              "claim_text": "영상은 하나증권이 기업 이익이 유지된다는 전제에서 시장의 공포가 과도하고 코스피가 바닥을 지났다고 봤다고 전한다. 자기자본 100만 원당 이익은 주가 역산 기준 9만 원(9%), 증권사 전망 기준 27만 원(27%)이라고 인용한다.",
+              "status": "unverified",
+              "confidence": 0.05,
+              "supporting_evidence_ids": [],
+              "manual_check_required": true,
+              "investor_implication": "9%와 27%의 차이를 확인된 저평가 폭으로 해석할 수 없다. 기업 이익 전망이 하향되면 영상이 소개한 바닥론의 전제도 약해진다."
+            },
+            {
+              "claim_id": "C2",
+              "claim_text": "영상은 하나증권이 내년 반도체 수출은 30%, 반도체를 제외한 수출은 약 12% 증가할 것으로 전망했다고 전한다.",
+              "status": "unverified",
+              "confidence": 0.05,
+              "supporting_evidence_ids": [],
+              "manual_check_required": true,
+              "investor_implication": "두 증가율을 확인된 증권사 전망이나 실현된 수출 실적으로 인용할 수 없다."
+            },
+            {
+              "claim_id": "C3",
+              "claim_text": "영상은 NH투자증권이 AI 산업 충격이 금융시장과 기업 실적으로 번져 외환위기나 2008년 금융위기에 준하는 경우, 코스피가 3,000선 후반까지 밀릴 수 있다고 봤다고 전한다.",
+              "status": "unverified",
+              "confidence": 0.05,
+              "supporting_evidence_ids": [],
+              "manual_check_required": true,
+              "investor_implication": "본문의 수치는 영상이 소개한 조건부 최악 시나리오로만 다뤄야 한다. 기본 전망이나 3,000포인트 목표치로 해석할 근거는 없다."
+            },
+            {
+              "claim_id": "C4",
+              "claim_text": "영상은 ‘지난 23일’ 기준 국내 대표 기업 200곳 중 약 80%가 고점 대비 40% 이상 하락했고, 해당 비율은 2008년 금융위기 때 88%, 코로나 시기에는 85%였다고 전한다.",
+              "status": "unverified",
+              "confidence": 0.05,
+              "supporting_evidence_ids": [],
+              "manual_check_required": true,
+              "investor_implication": "과거 위기와 비슷한 비율이라는 이유만으로 시장이 바닥에 도달했다고 판단할 수 없다."
+            },
+            {
+              "claim_id": "C5",
+              "claim_text": "영상은 최근 코스피 시가총액 감소분 중 삼성전자와 SK하이닉스의 합산 기여도가 68%였고, 2008년 금융위기 때는 약 5%였다고 전한다.",
+              "status": "unverified",
+              "confidence": 0.05,
+              "supporting_evidence_ids": [],
+              "manual_check_required": true,
+              "investor_implication": "두 종목에 하락이 집중됐다는 설명을 검증하려면 감소 기여도와 개별 종목 전반의 하락 정도를 별도로 확인해야 한다."
+            },
+            {
+              "claim_id": "C6",
+              "claim_text": "영상은 대신증권이 코스피 하단으로 4,435선을 제시했다고 전한다.",
+              "status": "unverified",
+              "confidence": 0.08,
+              "supporting_evidence_ids": [],
+              "manual_check_required": true,
+              "investor_implication": "4,435선을 대신증권의 확인된 전망 하단이나 실제 지지선으로 인용할 근거가 없다."
+            }
+          ],
+          "entities": [
+            {
+              "ticker": "^KS11",
+              "name": "코스피",
+              "status": "unverified",
+              "verification_notes": [
+                "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
+              ]
+            }
+          ],
+          "evidence": [
+            {
+              "evidence_id": "E1",
+              "claim_id": "C1",
+              "title": "OPEC Meets But Delays Setting 2027 Production Goals. What It Means for Oil Prices.",
+              "source_url": "https://finance.yahoo.com/m/42984f87-7db7-3ce9-827b-82c3998c1bad/opec-meets-but-delays-setting.html",
+              "publisher": "Barrons.com",
+              "published_at": "2026-11-29T20:09:00+00:00",
+              "source_tier": "market_or_news"
+            },
+            {
+              "evidence_id": "E2",
+              "claim_id": "C1",
+              "title": "3 Airline Stocks To Watch As Lower Oil Prices Ease Fuel Costs",
+              "source_url": "https://finance.yahoo.com/markets/stocks/articles/3-airline-stocks-watch-lower-190648762.html",
+              "publisher": "Simply Wall St.",
+              "published_at": "2026-11-29T19:06:48+00:00",
+              "source_tier": "market_or_news"
+            },
+            {
+              "evidence_id": "E4",
+              "claim_id": "C2",
+              "title": "3월 2주 주요 제조업 전망",
+              "source_url": "http://www.laborplus.co.kr/news/articleView.html?idxno=31161",
+              "publisher": "Naver News",
+              "published_at": "2023-03-14T20:41:00+09:00",
+              "source_tier": "web"
+            },
+            {
+              "evidence_id": "E5",
+              "claim_id": "C3",
+              "title": "3 U.S. Steel Stocks With Tariff Support Investors Should Watch",
+              "source_url": "https://finance.yahoo.com/markets/stocks/articles/3-u-steel-stocks-tariff-100834717.html",
+              "publisher": "Simply Wall St.",
+              "published_at": "2026-11-28T10:08:34+00:00",
+              "source_tier": "news"
+            },
+            {
+              "evidence_id": "E6",
+              "claim_id": "C6",
+              "title": "대신증권 \"코스피, 금융위기급 저평가 구간…외인 수급이 관건\"",
+              "source_url": "//duckduckgo.com/l/?uddg=https%3A%2F%2Fwww.sportschosun.com%2Flife%2F2026%2D11%2D23%2F202611230000000000013033&rut=b5b98bcfff1942328ba549fe94b04666c236df1aa5f23d00f24c20f07b5d331a",
+              "publisher": "duckduckgo.com",
+              "source_tier": "web"
+            },
+            {
+              "evidence_id": "E7",
+              "claim_id": "C6",
+              "title": "대신증권)2026 하반기 전망 - 투자전략 : 화려한 피날레 (Finale)",
+              "source_url": "//duckduckgo.com/l/?uddg=https%3A%2F%2Fwww.fmkorea.com%2F9861926695&rut=1e2118c378b0bbff6a3fdc3e496ae0fae380e3803c7811c5fc32ef0f1c3e3eef",
+              "publisher": "duckduckgo.com",
+              "source_tier": "web"
+            }
+          ]
+        }
+      },
+      {
+        "event_key": "-xnzcWSfCWQ",
+        "content_sha256": "dd445bf57f73e9d4142bd55d914460ed4aad197cef6962c90b5ab27fef141a2f",
+        "occurred_at": "2026-11-29T03:00:15+00:00",
+        "relevance": {
+          "tickers": [
+            "^KS11",
+            "NVDA"
+          ],
+          "markets": [
+            "US"
+          ],
+          "themes": [],
+          "match_basis": "verified_entities"
+        },
+        "strategy_source_tier": "STANDARD",
+        "strategy_evidence_weight": "STANDARD",
+        "summary": {
+          "video_id": "-xnzcWSfCWQ",
+          "title": "아무리 좋은 뉴스가 나와도 코스피가 다시 계속 떨어졌던 진짜 이유",
+          "channel": "경제사냥꾼",
+          "source_url": "https://www.youtube.com/watch?v=-xnzcWSfCWQ",
+          "published_at": "2026-11-29T03:00:15+00:00",
+          "status": "unverified",
+          "strategy_source_tier": "STANDARD",
+          "strategy_evidence_weight": "STANDARD",
+          "strategy_validation_policy": "STANDARD_REVIEW",
+          "transcript_quality": {
+            "status": "good",
+            "score": 1.0,
+            "warnings": [],
+            "source": "automatic",
+            "language": "Korean (Original)",
+            "model_or_format": "json3",
+            "chars": 8537,
+            "segments": 446,
+            "duration_seconds": 860,
+            "repeated_ngram_ratio": 0.0
+          },
+          "claim_status_summary": {
+            "unverified": 10
+          },
+          "claims": [
+            {
+              "claim_id": "C1",
+              "claim_text": "상반기에는 3월과 6월 급락 뒤 신고가를 되찾았지만, 11월에는 엔비디아 실적·한국 정부 안정책·젠슨 황 복귀 소식 전후의 반등을 지키지 못했다.",
+              "status": "unverified",
+              "confidence": 0.0,
+              "supporting_evidence_ids": [],
+              "manual_check_required": true,
+              "investor_implication": "장중 반등과 종가 회복을 구분하고, 발표 후 1~2거래일 누적수익률을 확인하기 전에는 반등 실패 원인을 단정하기 어렵다."
+            },
+            {
+              "claim_id": "C2",
+              "claim_text": "엔비디아는 예상을 웃돈 매출과 더 낮은 총이익률 전망을 발표했고, 영상이 젠슨 황 CEO 복귀 발표로 설명한 급등도 되돌려졌다.",
+              "status": "unverified",
+              "confidence": 0.0,
+              "supporting_evidence_ids": [],
+              "manual_check_required": true,
+              "investor_implication": "매출 서프라이즈, 마진 전망, 고객의 조달 여건은 별개의 판단 항목이다. 실적과 주가 궤적을 확인하기 전에는 급등락을 특정 발표에 귀속하지 않는다."
+            },
+            {
+              "claim_id": "C3",
+              "claim_text": "미국 빅테크 5개사의 합산 설비투자가 2026년 3분기에 영업현금흐름을 넘겼고, 팩트셋 인용치는 설비투자 대비 신규 부채 비중 상승을 제시한다. 마이크로소프트는 별도로 AI 사업 연환산 매출 증가를 발표했다고 한다.",
+              "status": "unverified",
+              "confidence": 0.0,
+              "supporting_evidence_ids": [],
+              "manual_check_required": true,
+              "investor_implication": "5개사의 영업현금흐름·설비투자·순차입을 같은 기간과 기준으로 맞춰야 자체 조달 여력과 부채 의존도를 구분할 수 있다."
+            },
+            {
+              "claim_id": "C4",
+              "claim_text": "AI 인프라 채권 수요가 약해졌고, 빅테크 10년물 가산금리는 비AI 우량기업보다 많이 확대돼 조달비용이 상승했다.",
+              "status": "unverified",
+              "confidence": 0.0,
+              "supporting_evidence_ids": [],
+              "manual_check_required": true,
+              "investor_implication": "신규 발행 스프레드와 기준 국채금리를 따로 추적하면 신용 프리미엄 확대가 실제 차입비용에 반영되는지 판단할 수 있다."
+            },
+            {
+              "claim_id": "C5",
+              "claim_text": "두 회사 합산 연환산 매출이 2026년 초 약 300억 달러에서 늦여름 약 1,050억 달러로 늘었다는 보도와, 오픈AI의 장기 현금 부족 전망 및 3월 투자 약정이 인용됐다.",
+              "status": "unverified",
+              "confidence": 0.0,
+              "supporting_evidence_ids": [],
+              "manual_check_required": true,
+              "investor_implication": "AI 고객의 지급 여력을 평가할 때는 런레이트보다 실현 현금흐름과 투자금 납입 여부를 확인하는 편이 적절하다."
+            },
+            {
+              "claim_id": "C6",
+              "claim_text": "예탁금과 신용융자 잔고가 하반기에 크게 감소했고 미수 반대매매가 발생했다. 영상은 일부 예탁금이 주식 매수에 쓰이고 일부는 계좌를 떠났다고 해석한다.",
+              "status": "unverified",
+              "confidence": 0.0,
+              "supporting_evidence_ids": [],
+              "manual_check_required": true,
+              "investor_implication": "반등을 뒷받침할 여력을 보려면 예탁금, 신용잔고, 반대매매를 각각 추적하고 거래일과 결제일을 구분해야 한다."
+            }
+          ],
+          "entities": [
+            {
+              "ticker": "^KS11",
+              "name": "코스피",
+              "status": "unverified",
+              "verification_notes": [
+                "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
+              ]
+            },
+            {
+              "ticker": "NVDA",
+              "name": "엔비디아",
+              "status": "unverified",
+              "verification_notes": [
+                "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
+              ]
+            }
+          ],
+          "evidence": [
+            {
+              "evidence_id": "E1",
+              "claim_id": "C1",
+              "title": "China Hongqiao Group (SEHK:1378) Stock May Trade At A Discount On Earnings Strength",
+              "source_url": "https://finance.yahoo.com/markets/stocks/articles/china-hongqiao-group-sehk-1378-151038044.html",
+              "publisher": "Simply Wall St.",
+              "published_at": "2026-11-29T15:10:38+00:00",
+              "source_tier": "market_or_news"
+            },
+            {
+              "evidence_id": "E2",
+              "claim_id": "C1",
+              "title": "3 U.S. Steel Stocks With Tariff Support Investors Should Watch",
+              "source_url": "https://finance.yahoo.com/markets/stocks/articles/3-u-steel-stocks-tariff-100834717.html",
+              "publisher": "Simply Wall St.",
+              "published_at": "2026-11-28T10:08:34+00:00",
+              "source_tier": "market_or_news"
+            },
+            {
+              "evidence_id": "E4",
+              "claim_id": "C2",
+              "title": "Elon Musk Just Delivered a 5-Word Verdict on Jensen Huang's Return. Tesla and SpaceX Investors Should Pay Attention.",
+              "source_url": "https://finance.yahoo.com/technology/ai/articles/elon-musk-just-delivered-5-213502834.html",
+              "publisher": "Motley Fool",
+              "published_at": "2026-11-29T21:35:02+00:00",
+              "source_tier": "market_or_news"
+            },
+            {
+              "evidence_id": "E5",
+              "claim_id": "C5",
+              "title": "Dow Jones Futures: Does Market Rally Have Legs? Nvidia CEO Jensen Huang Heads To Congress.",
+              "source_url": "https://finance.yahoo.com/m/5b917298-e5b5-3d87-b1fa-f7cad345af64/dow-jones-futures%3A-does.html",
+              "publisher": "Investor's Business Daily",
+              "published_at": "2026-11-29T20:28:16+00:00",
+              "source_tier": "news"
+            },
+            {
+              "evidence_id": "E6",
+              "claim_id": "C5",
+              "title": "Five Concerns That Have SpaceX Stock Stuck. (And Their Answers.)",
+              "source_url": "https://finance.yahoo.com/m/454c5eec-c6a2-3e12-9071-5dc72f467a49/five-concerns-that-have.html",
+              "publisher": "Barrons.com",
+              "published_at": "2026-11-29T18:55:00+00:00",
+              "source_tier": "news"
+            }
+          ]
+        }
+      },
+      {
+        "event_key": "_jwJQE-mzvM",
+        "content_sha256": "f661e67110dbc00305674f1598f5ead4b0f2183280d29f9229537710ed0d744c",
+        "occurred_at": "2026-11-29T02:00:17+00:00",
+        "relevance": {
+          "tickers": [],
+          "markets": [],
+          "themes": [],
+          "match_basis": "title_and_claim_context"
+        },
+        "strategy_source_tier": "STANDARD",
+        "strategy_evidence_weight": "STANDARD",
+        "summary": {
+          "video_id": "_jwJQE-mzvM",
+          "title": "승리를 확신했던 조조의 결정적 실수, 그는 어쩌다 무너졌나? [이성원의 삼국지-(5)적벽대전]",
+          "channel": "삼프로TV 3PROTV",
+          "source_url": "https://www.youtube.com/watch?v=_jwJQE-mzvM",
+          "published_at": "2026-11-29T02:00:17+00:00",
+          "status": "unverified",
+          "strategy_source_tier": "STANDARD",
+          "strategy_evidence_weight": "STANDARD",
+          "strategy_validation_policy": "STANDARD_REVIEW",
+          "transcript_quality": {
+            "status": "good",
+            "score": 1.0,
+            "warnings": [],
+            "source": "automatic",
+            "language": "Korean",
+            "model_or_format": "json3",
+            "chars": 24107,
+            "segments": 1671,
+            "duration_seconds": 3155,
+            "repeated_ngram_ratio": 0.005
+          },
+          "claim_status_summary": {
+            "unverified": 12
+          },
+          "claims": [
+            {
+              "claim_id": "C1",
+              "claim_text": "영상은 조조가 200년 관도에서 원소를 이기고 206년경 화북을 거의 장악했으며, 208년 6월경 승상에 오른 뒤 그해 적벽에서 패했다고 설명한다.",
+              "status": "unverified",
+              "confidence": 0.0,
+              "supporting_evidence_ids": [],
+              "manual_check_required": true,
+              "investor_implication": "역사적 배경이며 시장 전망이나 투자 판단의 근거가 아니다."
+            },
+            {
+              "claim_id": "C2",
+              "claim_text": "영상은 조조군 80만이 과장일 수 있다고 보고 수십만을 추정한다. 손권군 3만~4만, 유비군 최대 약 2만, 연합군 약 5만~6만이라는 수치도 제시한다.",
+              "status": "unverified",
+              "confidence": 0.0,
+              "supporting_evidence_ids": [],
+              "manual_check_required": true,
+              "investor_implication": "확정된 병력비처럼 제시하면 전력 열세에 관한 비유의 근거가 과장된다."
+            },
+            {
+              "claim_id": "C3",
+              "claim_text": "영상은 유표 사후 유종이 조조에게 항복하고 유비가 남하하자, 제갈량의 설득과 노숙·주유의 항전론으로 손권·유비가 연합했으며 주유가 전투를 주도했다고 설명한다.",
+              "status": "unverified",
+              "confidence": 0.0,
+              "supporting_evidence_ids": [],
+              "manual_check_required": true,
+              "investor_implication": "협업에 관한 역사적 사례로 볼 수 있지만 현대 투자 성과의 근거는 아니다."
+            },
+            {
+              "claim_id": "C4",
+              "claim_text": "영상은 장판파 구조와 장비의 저지, 장간의 서신과 채모·장윤 처형, 방통의 연환계, 황개의 곤장·거짓 투항을 설명한다. 사건의 뼈대와 소설의 각색이 뒤섞였을 수 있다.",
+              "status": "unverified",
+              "confidence": 0.0,
+              "supporting_evidence_ids": [],
+              "manual_check_required": true,
+              "investor_implication": "극적 장면을 확인된 역사적 행동이나 의사결정의 증거처럼 사용하지 않는다."
+            },
+            {
+              "claim_id": "C5",
+              "claim_text": "영상은 화살 10만 개를 10일 내 마련하라는 요구와 제갈량의 3일 약속을 소설로 구분하고, 후대 유수구의 손권 일화가 각색의 소재가 됐다고 본다.",
+              "status": "unverified",
+              "confidence": 0.0,
+              "supporting_evidence_ids": [],
+              "manual_check_required": true,
+              "investor_implication": "화살 수량과 기한을 실제 전투의 조달 실적으로 인용하지 않는다."
+            },
+            {
+              "claim_id": "C6",
+              "claim_text": "영상은 208년 겨울 동남풍을 기다려 화공일을 정했을 가능성을 제시하고, 제갈량이 바람을 일으킨 이야기는 소설로 구분한다.",
+              "status": "unverified",
+              "confidence": 0.0,
+              "supporting_evidence_ids": [],
+              "manual_check_required": true,
+              "investor_implication": "바람을 기다려 작전일을 잡았다는 설명은 확인된 사실이 아니라 영상이 제시한 가능성이다."
+            }
+          ],
+          "entities": [],
+          "evidence": [
+            {
+              "evidence_id": "E1",
+              "claim_id": "C2",
+              "title": "First Gold Production Might Change The Case For Investing In i-80 Gold (TSX:IAU)",
+              "source_url": "https://finance.yahoo.com/markets/stocks/articles/first-gold-production-might-change-011026100.html",
+              "publisher": "Simply Wall St.",
+              "published_at": "2026-11-29T01:10:26+00:00",
+              "source_tier": "market_or_news"
+            },
+            {
+              "evidence_id": "E2",
+              "claim_id": "C11",
+              "title": "3 AI Chip Equipment Stocks To Watch Beyond ASML",
+              "source_url": "https://finance.yahoo.com/technology/ai/articles/3-ai-chip-equipment-stocks-091041808.html",
+              "publisher": "Simply Wall St.",
+              "published_at": "2026-11-28T09:10:41+00:00",
+              "source_tier": "news"
+            }
+          ]
+        }
+      },
+      {
+        "event_key": "kC8CtHgjCUU",
+        "content_sha256": "f60b5e2f1d271cd4fe78ad8daa4cbae110a9289949bd167a199cc0e7a4cfab34",
+        "occurred_at": "2026-11-29T01:00:16+00:00",
+        "relevance": {
+          "tickers": [],
+          "markets": [],
+          "themes": [],
+          "match_basis": "title_and_claim_context"
+        },
+        "strategy_source_tier": "STANDARD",
+        "strategy_evidence_weight": "STANDARD",
+        "summary": {
+          "video_id": "kC8CtHgjCUU",
+          "title": "7개로 쪼개진 '삼성노조', 내년에 또 주가 떨어뜨릴 수 있다는 이유",
+          "channel": "경제사냥꾼",
+          "source_url": "https://www.youtube.com/watch?v=kC8CtHgjCUU",
+          "published_at": "2026-11-29T01:00:16+00:00",
+          "status": "unverified",
+          "strategy_source_tier": "STANDARD",
+          "strategy_evidence_weight": "STANDARD",
+          "strategy_validation_policy": "STANDARD_REVIEW",
+          "transcript_quality": {
+            "status": "good",
+            "score": 1.0,
+            "warnings": [],
+            "source": "automatic",
+            "language": "Korean (Original)",
+            "model_or_format": "json3",
+            "chars": 1616,
+            "segments": 83,
+            "duration_seconds": 135,
+            "repeated_ngram_ratio": 0.0
+          },
+          "claim_status_summary": {
+            "partially_supported": 1,
+            "unverified": 8
+          },
+          "claims": [
+            {
+              "claim_id": "C1",
+              "claim_text": "2026년 5월 삼성전자 노조가 총파업을 예고했고, 파업 예정일 하루 전에 회사와 합의했다.",
+              "status": "partially_supported",
+              "confidence": 0.65,
+              "supporting_evidence_ids": [
+                "E1"
+              ],
+              "manual_check_required": true,
+              "investor_implication": "잠정합의 보도는 파업 직전까지 교섭이 이어졌음을 보여주지만, 최종 타결이나 생산 차질 해소의 근거는 아니다."
+            },
+            {
+              "claim_id": "C2",
+              "claim_text": "5월 합의안에 반도체 직원 중심으로 묘사된 노조는 80% 넘게, 전국삼성전자노조는 21%가 찬성했다.",
+              "status": "unverified",
+              "confidence": 0.05,
+              "supporting_evidence_ids": [],
+              "manual_check_required": true,
+              "investor_implication": "두 비율을 노조 간 갈등의 크기나 향후 합의 가능성을 판단하는 근거로 쓰기 어렵다."
+            },
+            {
+              "claim_id": "C3",
+              "claim_text": "5월 합의는 반도체 사업이 이익 기준을 넘으면 노사가 정한 사업 성과의 10.5%를 별도 특별 성과급 재원으로 삼고, 스마트폰·가전 직원에게는 600만 원 상당의 주식을 지급하되 해당 특별 성과급에서는 제외한다는 내용이었다.",
+              "status": "unverified",
+              "confidence": 0.05,
+              "supporting_evidence_ids": [],
+              "manual_check_required": true,
+              "investor_implication": "10.5%와 600만 원을 확정된 조건으로 놓고 인건비나 이익 영향을 추산할 근거가 없다."
+            },
+            {
+              "claim_id": "C4",
+              "claim_text": "사업부별 보상 격차에 대한 불만으로 노조 간 균열이 커져 새 노조가 생겼고, 삼성전자 노조는 총 7개가 됐다.",
+              "status": "unverified",
+              "confidence": 0.05,
+              "supporting_evidence_ids": [],
+              "manual_check_required": true,
+              "investor_implication": "노조 수만으로 교섭 난이도나 파업 가능성을 판단할 수 없다. 실제 교섭 참여 범위와 공동 요구안 유무가 더 직접적인 확인 항목이다."
+            },
+            {
+              "claim_id": "C5",
+              "claim_text": "영상에서 ‘초과 이익 노조’로 들리는 노조가 24일 다른 4개 노조에 성과급 지급률 통합 의견을 요청했고, 의견 제출은 30일까지, 최종 교섭 요구안 확정은 이듬해 1월로 예정됐다.",
+              "status": "unverified",
+              "confidence": 0.05,
+              "supporting_evidence_ids": [],
+              "manual_check_required": true,
+              "investor_implication": "11월 30일과 이듬해 1월을 공식 교섭 일정으로 확정해 보도하지 않는다."
+            },
+            {
+              "claim_id": "C6",
+              "claim_text": "스마트폰·가전 등이 속한 부문의 현행 성과급 산식은 부문 실적 40%와 소속 사업부 실적 60%를 반영한다. 지급률을 통합하면 저실적 사업부 보상은 늘고 고실적 사업부 보상은 줄 수 있다.",
+              "status": "unverified",
+              "confidence": 0.05,
+              "supporting_evidence_ids": [],
+              "manual_check_required": true,
+              "investor_implication": "지급률 통합만으로 회사 전체의 보상비가 늘거나 사업부별 보상이 특정 방향으로 바뀐다고 판단할 수 없다."
+            }
+          ],
+          "entities": [],
+          "evidence": [
+            {
+              "evidence_id": "E1",
+              "claim_id": "C1",
+              "title": "삼성전자 노사협상 극적 타결…사진으로 돌아보는 한 주의 기록 [한컷한...",
+              "source_url": "https://www.segye.com/newsView/20260522506789?OutUrl=naver",
+              "publisher": "Naver News",
+              "published_at": "2026-05-23T16:02:00+09:00",
+              "source_tier": "market_or_news"
+            },
+            {
+              "evidence_id": "E2",
+              "claim_id": "C1",
+              "title": "Mortgage and refinance interest rates today, Sunday, November 29, 2026: 5/1 ARM purchase rates down the most this past week",
+              "source_url": "https://finance.yahoo.com/personal-finance/mortgages/article/mortgage-and-refinance-interest-rates-today-sunday-november-29-2026-51-arm-purchase-rates-down-the-most-this-past-week-110000123.html",
+              "publisher": "Yahoo Personal Finance",
+              "published_at": "2026-11-29T11:00:00+00:00",
+              "source_tier": "market_or_news"
+            },
+            {
+              "evidence_id": "E4",
+              "claim_id": "C2",
+              "title": "Jim Cramer reveals a $6,000 problem for a $600,000 retirement fund",
+              "source_url": "https://finance.yahoo.com/markets/stocks/articles/jim-cramer-reveals-6-000-212300646.html",
+              "publisher": "TheStreet",
+              "published_at": "2026-11-29T21:23:00+00:00",
+              "source_tier": "market_or_news"
+            },
+            {
+              "evidence_id": "E5",
+              "claim_id": "C2",
+              "title": "Which strategies performed best and worst in Q3 2026?",
+              "source_url": "https://finance.yahoo.com/markets/stocks/articles/strategies-performed-best-worst-q3-191141931.html",
+              "publisher": "Investing.com",
+              "published_at": "2026-11-29T21:20:33+00:00",
+              "source_tier": "news"
+            },
+            {
+              "evidence_id": "E6",
+              "claim_id": "C7",
+              "title": "Laurent-Perrier : Financial press release - Results for the first six months of the 2026-2027 financial year",
+              "source_url": "https://finance.yahoo.com/markets/stocks/articles/laurent-perrier-financial-press-release-040000109.html",
+              "publisher": "GlobeNewswire",
+              "published_at": "2026-11-27T04:00:00+00:00",
+              "source_tier": "news"
+            },
+            {
+              "evidence_id": "E7",
+              "claim_id": "C7",
+              "title": "Water reuse adds 21.1 million m³/d in 2025, second highest on record, finds IDRA Desalination & Reuse Handbook 2026-2027",
+              "source_url": "https://finance.yahoo.com/energy/articles/water-reuse-adds-21-1-111700248.html",
+              "publisher": "GlobeNewswire",
+              "published_at": "2026-11-26T11:17:00+00:00",
+              "source_tier": "news"
+            }
+          ]
+        }
+      },
+      {
+        "event_key": "qmFGDIWZ95s",
+        "content_sha256": "7e7938b5411f6752b6663c1eb0b13df70ed243b855945f279daf6e1b0001f92d",
+        "occurred_at": "2026-11-28T23:30:34+00:00",
+        "relevance": {
+          "tickers": [
+            "미제공",
+            "해당 없음"
+          ],
+          "markets": [
+            "US"
+          ],
+          "themes": [],
+          "match_basis": "verified_entities"
+        },
+        "strategy_source_tier": "STANDARD",
+        "strategy_evidence_weight": "STANDARD",
+        "summary": {
+          "video_id": "qmFGDIWZ95s",
+          "title": "12월, 손실을 만회할 기회가 온다! 폭락장을 버텨온 삼성전자·SK하이닉스, 너무 일찍 팔면 안 되는 이유   | 오로라투자자문 이지환 대표",
+          "channel": "815Money talk",
+          "source_url": "https://www.youtube.com/watch?v=qmFGDIWZ95s",
+          "published_at": "2026-11-28T23:30:34+00:00",
+          "status": "unverified",
+          "strategy_source_tier": "STANDARD",
+          "strategy_evidence_weight": "STANDARD",
+          "strategy_validation_policy": "STANDARD_REVIEW",
+          "transcript_quality": {
+            "status": "good",
+            "score": 1.0,
+            "warnings": [],
+            "source": "automatic",
+            "language": "Korean (Original)",
+            "model_or_format": "json3",
+            "chars": 12371,
+            "segments": 673,
+            "duration_seconds": 1355,
+            "repeated_ngram_ratio": 0.002
+          },
+          "claim_status_summary": {
+            "unverified": 12
+          },
+          "claims": [
+            {
+              "claim_id": "C1",
+              "claim_text": "엔비디아의 S&P 발행자 등급이 AA이고 하향 관찰 대상에 올랐으며, 젠슨 황 의존도로 한 단계 강등될 가능성이 높다는 주장.",
+              "status": "unverified",
+              "confidence": 0.0,
+              "supporting_evidence_ids": [],
+              "manual_check_required": true,
+              "investor_implication": "등급 발표문을 확인하기 전에는 강등을 전제로 주가나 조달비용을 판단할 수 없다."
+            },
+            {
+              "claim_id": "C2",
+              "claim_text": "젠슨 황의 사임·복귀와 미국의 대중국 규제안 공개를 전제로, 후속 청문회에 대한 엔비디아와 미국 증시의 민감도가 낮아질 것이라는 전망. 대중국 공급 약 30%와 규제로 인한 수요 30% 이상 감소도 언급됐다.",
+              "status": "unverified",
+              "confidence": 0.0,
+              "supporting_evidence_ids": [],
+              "manual_check_required": true,
+              "investor_implication": "CEO 변동과 수출통제 범위가 확인되기 전에는 중국 노출이나 청문회 충격이 줄었다고 볼 근거가 없다."
+            },
+            {
+              "claim_id": "C3",
+              "claim_text": "녹화일 기준 ‘그제’ 나스닥이 약 4% 하락하고 CDS 프리미엄이 상승했으며, 엔비디아는 10월 관련 악재 당시 약 15% 하락했다는 주장.",
+              "status": "unverified",
+              "confidence": 0.0,
+              "supporting_evidence_ids": [],
+              "manual_check_required": true,
+              "investor_implication": "확인되지 않은 낙폭과 CDS 움직임으로 매도 압력이나 신용위험을 판단하지 않는다."
+            },
+            {
+              "claim_id": "C4",
+              "claim_text": "엔비디아의 지분투자·지급보증 관행과 보증 축소가 네오클라우드 조달비용 상승에 영향을 주었으며, 즉시 부도보다 채권에서 다른 조달 방식으로 옮겨가는지를 봐야 한다는 견해.",
+              "status": "unverified",
+              "confidence": 0.0,
+              "supporting_evidence_ids": [],
+              "manual_check_required": true,
+              "investor_implication": "실제 보증인과 변경 조건, 신규 조달금리 및 만기를 확인해야 조달 경로 변화의 의미를 판단할 수 있다."
+            },
+            {
+              "claim_id": "C5",
+              "claim_text": "낸드와 일부 범용 메모리 가격은 약세지만 DRAM 부족이 단기 급락을 제한한다는 견해. 중국 공급 확대와 하이퍼스케일러 설비투자 축소는 위험 요인으로 거론됐고, 모건스탠리의 2026년 12월 정점 전망은 수정됐다고 했다.",
+              "status": "unverified",
+              "confidence": 0.0,
+              "supporting_evidence_ids": [],
+              "manual_check_required": true,
+              "investor_implication": "동일 규격의 현물가와 계약가, 공급사 재고·수주, 고객사 설비투자 지침을 대조하기 전에는 가격 방어력을 확인했다고 볼 수 없다."
+            },
+            {
+              "claim_id": "C6",
+              "claim_text": "미국 금리 ‘4.0’, 2026년 12월 인상 가능성과 2027년 1분기까지의 금리 정점, 2026년 말~2027년 1월 초 반도체주 선행 저점 전망. 진행자는 금리 정점에서의 반도체 반등 전망을 뱅크오브아메리카에 귀속했다.",
+              "status": "unverified",
+              "confidence": 0.0,
+              "supporting_evidence_ids": [],
+              "manual_check_required": true,
+              "investor_implication": "금리 정점과 주가 저점의 시차는 조건부 시나리오이며, 매매 시점을 뒷받침하는 확인된 신호가 아니다."
+            }
+          ],
+          "entities": [
+            {
+              "ticker": "미제공",
+              "name": "엔비디아",
+              "status": "unverified",
+              "verification_notes": [
+                "시장 데이터 조회 실패: no_usable_market_fields"
+              ]
+            },
+            {
+              "ticker": "해당 없음",
+              "name": "AI 인프라·네오클라우드 자금조달",
+              "status": "unverified",
+              "verification_notes": [
+                "시장 데이터 조회 실패: no_usable_market_fields"
+              ]
+            },
+            {
+              "ticker": "해당 없음",
+              "name": "메모리 반도체 시장",
+              "status": "unverified",
+              "verification_notes": [
+                "시장 데이터 조회 실패: no_usable_market_fields"
+              ]
+            },
+            {
+              "ticker": "미제공",
+              "name": "마이크론",
+              "status": "unverified",
+              "verification_notes": [
+                "시장 데이터 조회 실패: no_usable_market_fields"
+              ]
+            },
+            {
+              "ticker": "미제공",
+              "name": "삼성전자",
+              "status": "unverified",
+              "verification_notes": [
+                "시장 데이터 조회 실패: no_usable_market_fields"
+              ]
+            },
+            {
+              "ticker": "미제공",
+              "name": "삼성전자·SK하이닉스",
+              "status": "unverified",
+              "verification_notes": [
+                "시장 데이터 조회 실패: no_usable_market_fields"
+              ]
+            },
+            {
+              "ticker": "해당 없음",
+              "name": "미국 금리·AI 반도체주",
+              "status": "unverified",
+              "verification_notes": [
+                "시장 데이터 조회 실패: no_usable_market_fields"
+              ]
+            },
+            {
+              "ticker": "해당 없음",
+              "name": "미국 관세·한국 반도체 투자",
+              "status": "unverified",
+              "verification_notes": [
+                "시장 데이터 조회 실패: no_usable_market_fields"
+              ]
+            },
+            {
+              "ticker": "해당 없음",
+              "name": "12월 증시·파생상품 수급",
+              "status": "unverified",
+              "verification_notes": [
+                "시장 데이터 조회 실패: no_usable_market_fields"
+              ]
+            },
+            {
+              "ticker": "해당 없음",
+              "name": "레버리지 ETF",
+              "status": "unverified",
+              "verification_notes": [
+                "시장 데이터 조회 실패: no_usable_market_fields"
+              ]
+            }
+          ],
+          "evidence": [
+            {
+              "evidence_id": "E1",
+              "claim_id": "C1",
+              "title": "What Amazon Is Really Buying in Its Decart Deal",
+              "source_url": "https://finance.yahoo.com/technology/ai/articles/amazon-really-buying-decart-deal-215002414.html",
+              "publisher": "Motley Fool",
+              "published_at": "2026-11-29T21:50:02+00:00",
+              "source_tier": "market_or_news"
+            },
+            {
+              "evidence_id": "E2",
+              "claim_id": "C1",
+              "title": "Elon Musk Just Delivered a 5-Word Verdict on Jensen Huang's Return. Tesla and SpaceX Investors Should Pay Attention.",
+              "source_url": "https://finance.yahoo.com/technology/ai/articles/elon-musk-just-delivered-5-213502834.html",
+              "publisher": "Motley Fool",
+              "published_at": "2026-11-29T21:35:02+00:00",
+              "source_tier": "market_or_news"
+            },
+            {
+              "evidence_id": "E4",
+              "claim_id": "C2",
+              "title": "China Hongqiao Group (SEHK:1378) Stock May Trade At A Discount On Earnings Strength",
+              "source_url": "https://finance.yahoo.com/markets/stocks/articles/china-hongqiao-group-sehk-1378-151038044.html",
+              "publisher": "Simply Wall St.",
+              "published_at": "2026-11-29T15:10:38+00:00",
+              "source_tier": "market_or_news"
+            },
+            {
+              "evidence_id": "E5",
+              "claim_id": "C5",
+              "title": "3 U.S. Steel Stocks With Tariff Support Investors Should Watch",
+              "source_url": "https://finance.yahoo.com/markets/stocks/articles/3-u-steel-stocks-tariff-100834717.html",
+              "publisher": "Simply Wall St.",
+              "published_at": "2026-11-28T10:08:34+00:00",
+              "source_tier": "news"
+            }
+          ]
+        }
+      },
+      {
+        "event_key": "DCH6sOqAlK0",
+        "content_sha256": "fb2937a131b41feb8edce85413492605738de93a1fb95f93a43df93c4a32aced",
+        "occurred_at": "2026-11-28T23:00:07+00:00",
+        "relevance": {
+          "tickers": [],
+          "markets": [],
+          "themes": [],
+          "match_basis": "title_and_claim_context"
+        },
+        "strategy_source_tier": "STANDARD",
+        "strategy_evidence_weight": "STANDARD",
+        "summary": {
+          "video_id": "DCH6sOqAlK0",
+          "title": "환자마다 다른 항암 백신을 만든다? 모더나가 도전하는 새로운 시장 | 백순명 테라젠바이오 대표, 이근우 브리즈바이오 대표 [더 바이오]",
+          "channel": "삼프로TV 3PROTV",
+          "source_url": "https://www.youtube.com/watch?v=DCH6sOqAlK0",
+          "published_at": "2026-11-28T23:00:07+00:00",
+          "status": "unverified",
+          "strategy_source_tier": "STANDARD",
+          "strategy_evidence_weight": "STANDARD",
+          "strategy_validation_policy": "STANDARD_REVIEW",
+          "transcript_quality": {
+            "status": "good",
+            "score": 1.0,
+            "warnings": [],
+            "source": "automatic",
+            "language": "Korean",
+            "model_or_format": "json3",
+            "chars": 35927,
+            "segments": 2114,
+            "duration_seconds": 4581,
+            "repeated_ngram_ratio": 0.0
+          },
+          "claim_status_summary": {
+            "partially_supported": 1,
+            "unverified": 8,
+            "supported": 1
+          },
+          "claims": [
+            {
+              "claim_id": "C1_1",
+              "claim_text": "수술 후 흑색종 환자에서 키트루다와 맞춤형 mRNA 백신 병용군이 키트루다 단독군보다 재발을 줄였다고 출연자가 설명했다.",
+              "status": "partially_supported",
+              "confidence": 0.64,
+              "supporting_evidence_ids": [
+                "E1",
+                "E2"
+              ],
+              "manual_check_required": true,
+              "investor_implication": "긍정적인 3상 보도는 개발 진전의 신호지만, 효과 크기와 지속성이 확인되기 전에는 상업적 가치를 단정하기 어렵다. 병용 결과를 백신 단독요법이나 진행암으로 확대 해석하지 않는다."
+            },
+            {
+              "claim_id": "C1_2",
+              "claim_text": "환자마다 면역 반응을 보이는 표적이 다르다는 초기 임상 관찰이 맞춤형 개발의 근거로 제시됐다.",
+              "status": "unverified",
+              "confidence": 0.18,
+              "supporting_evidence_ids": [],
+              "manual_check_required": true,
+              "investor_implication": "환자별 표적 차이는 맞춤형 설계의 근거가 될 수 있지만, 면역 반응 자체를 재발 감소의 증거로 해석하지 않는다."
+            },
+            {
+              "claim_id": "C1_3",
+              "claim_text": "개인 맞춤형과 별도로 여러 환자에게 적용할 수 있는 공통 표적 백신에서도 초기 임상 신호가 소개됐다.",
+              "status": "unverified",
+              "confidence": 0.14,
+              "supporting_evidence_ids": [],
+              "manual_check_required": true,
+              "investor_implication": "공통 표적 접근의 초기 신호를 맞춤형 백신의 임상 성과와 합산하거나 모더나의 성과로 귀속하지 않는다."
+            },
+            {
+              "claim_id": "C2_1",
+              "claim_text": "모더나의 경쟁사로 소개됐으며, 두 회사의 설계 차이가 임상 성과 차이로 이어지는지는 직접 비교 없이는 알 수 없다고 설명했다.",
+              "status": "supported",
+              "confidence": 0.78,
+              "supporting_evidence_ids": [
+                "E1",
+                "E2"
+              ],
+              "manual_check_required": false,
+              "investor_implication": "서로 다른 시험의 성공과 중단을 플랫폼 자체의 우열로 해석하지 않는다."
+            },
+            {
+              "claim_id": "C2_2",
+              "claim_text": "영상에서 언급한 표적 수는 모더나 환자별 10~34개, 바이오엔텍 20개였다.",
+              "status": "unverified",
+              "confidence": 0.16,
+              "supporting_evidence_ids": [],
+              "manual_check_required": true,
+              "investor_implication": "표적 수만으로 임상 우위나 최적 설계를 판단하지 않는다."
+            },
+            {
+              "claim_id": "C3_1",
+              "claim_text": "대표는 자체 표적 예측 기술을 바탕으로 mRNA 백신을 개발 중이며, 현재 위탁생산에서 향후 자체 생산설비 구축과 수탁생산 사업으로 확장하는 구상을 밝혔다.",
+              "status": "unverified",
+              "confidence": 0.13,
+              "supporting_evidence_ids": [],
+              "manual_check_required": true,
+              "investor_implication": "대표가 밝힌 구상을 확정 투자나 생산 능력, 수주 실적으로 반영하지 않는다."
+            }
+          ],
+          "entities": [],
+          "evidence": [
+            {
+              "evidence_id": "E1",
+              "claim_id": "C2_2",
+              "title": "mRNA 암백신, 앞서가는 모더나···주춤하는 바이오엔텍",
+              "source_url": "//duckduckgo.com/l/?uddg=https%3A%2F%2Fwww.monews.co.kr%2Fnews%2FarticleView.html%3Fidxno%3D414592&rut=840df563e9461e9d92c511e72a74ec71d35f0e9979b1dae701c858998152f2b6",
+              "publisher": "duckduckgo.com",
+              "source_tier": "web"
+            },
+            {
+              "evidence_id": "E2",
+              "claim_id": "C2_2",
+              "title": "모더나 3상 성공 9일 뒤 바이오엔텍 중단···암백신은 누구에게 ...",
+              "source_url": "//duckduckgo.com/l/?uddg=https%3A%2F%2Fwww.newsway.co.kr%2Fnews%2Fview%3Fud%3D2026090313342463005&rut=0e4aed6079e52634c6c108cbb3f6ecc3e68ad8f8eaa4a424be55256549a613c3",
+              "publisher": "duckduckgo.com",
+              "source_tier": "web"
+            },
+            {
+              "evidence_id": "E3",
+              "claim_id": "C3_1",
+              "title": "유전자 치료제·분석 관련주, '봄바람 살랑' 엔젠바이오·진원생명과학...",
+              "source_url": "http://www.finomy.com/news/articleView.html?idxno=248937",
+              "publisher": "Naver News",
+              "published_at": "2026-02-02T18:10:00+09:00",
+              "source_tier": "web"
             }
           ]
         }
@@ -2185,1696 +4026,6 @@
               "publisher": "24/7 Wall St.",
               "published_at": "2026-11-28T15:00:49+00:00",
               "source_tier": "news"
-            }
-          ]
-        }
-      },
-      {
-        "event_key": "P4_wLfgHsT0",
-        "content_sha256": "2c6c2a42748ae7a56f89abf9e62a48aa06d0778a69888627d31baf14d90594cd",
-        "occurred_at": "2026-11-28T03:00:04+00:00",
-        "relevance": {
-          "tickers": [
-            "^KS11"
-          ],
-          "markets": [
-            "US"
-          ],
-          "themes": [],
-          "match_basis": "verified_entities"
-        },
-        "strategy_source_tier": "STANDARD",
-        "strategy_evidence_weight": "STANDARD",
-        "summary": {
-          "video_id": "P4_wLfgHsT0",
-          "title": "10조 7천억 증안펀드, 급락장을 막을 최후의 방어막 될까? / 무더기 급등한 로봇주, 이제 대장주만 살아남나?ㅣ기업공시연구소 변영인 대표",
-          "channel": "815Money talk",
-          "source_url": "https://www.youtube.com/watch?v=P4_wLfgHsT0",
-          "published_at": "2026-11-28T03:00:04+00:00",
-          "status": "unverified",
-          "strategy_source_tier": "STANDARD",
-          "strategy_evidence_weight": "STANDARD",
-          "strategy_validation_policy": "STANDARD_REVIEW",
-          "transcript_quality": {
-            "status": "good",
-            "score": 1.0,
-            "warnings": [],
-            "source": "automatic",
-            "language": "Korean (Original)",
-            "model_or_format": "json3",
-            "chars": 11036,
-            "segments": 643,
-            "duration_seconds": 1288,
-            "repeated_ngram_ratio": 0.003
-          },
-          "claim_status_summary": {
-            "unverified": 12
-          },
-          "claims": [
-            {
-              "claim_id": "C1",
-              "claim_text": "출연자는 증안펀드가 캐피털콜 방식이고 은행 출자 비중이 약 47%라고 설명했다. 약정액은 두 가지로 전사됐다. 11월 내 가동 가능성과 30일 금융권 점검회의를 언급했으며, 코스피200·코스닥150은 가능한 매수 대상의 예시로 들었다.",
-              "status": "unverified",
-              "confidence": 0.0,
-              "supporting_evidence_ids": [],
-              "manual_check_required": true,
-              "investor_implication": "가동설이나 약정액을 이미 유입된 매수 자금으로 해석할 근거가 없다. 실제 매입 개시와 집행액이 확인돼야 하방 완충 규모를 판단할 수 있다."
-            },
-            {
-              "claim_id": "C2",
-              "claim_text": "출연자는 자사주 일일 매수 한도 3개월 완화, 불법 공매도 특별 집중 감시, 신용거래 반대매매 점검 및 불공정거래 감시 강화를 소개하고 시장 기대에 못 미쳤다고 평가했다.",
-              "status": "unverified",
-              "confidence": 0.0,
-              "supporting_evidence_ids": [],
-              "manual_check_required": true,
-              "investor_implication": "자사주 한도 변경과 실제 매입 집행을 구분하고, 감시 강화를 공매도 금지나 반대매매 중단으로 해석하지 않는다."
-            },
-            {
-              "claim_id": "C3",
-              "claim_text": "출연자는 역대 약 다섯 차례를 들어 증안펀드 가동을 추세 반등 동력보다 바닥 신호에 가깝다고 봤다. 1990·2003·2008년 조성·매입 사례, 2020·2022년 미집행, 2020년 발표 전후 코스피 반등과 시총 대비 비중 하락을 언급했다. 34조 원은 과거 비중을 맞추는 추산, 20조 원 이상 증액은 소개한 의견, 50조 원은 출연자의 판단이다.",
-              "status": "unverified",
-              "confidence": 0.0,
-              "supporting_evidence_ids": [],
-              "manual_check_required": true,
-              "investor_implication": "과거 조성 규모나 34조·50조 원을 정책 목표 또는 반등을 보장하는 임계값으로 보지 않는다. 실제 집행액과 같은 범위의 코스피 시총을 기준으로 규모를 비교해야 한다."
-            },
-            {
-              "claim_id": "C4",
-              "claim_text": "출연자는 11월 외국인 순매도를 두 금액으로 언급하고, 발언 당일 코스피 외국인 순매수와 삼성전자·SK하이닉스·심텍·ISC 상승을 제시했다. 공매도 비중은 늘었고 대형 반도체의 외국인 매매 동조가 컸지만 소부장의 코스닥 반등 기여는 제한적이었다고 봤다.",
-              "status": "unverified",
-              "confidence": 0.0,
-              "supporting_evidence_ids": [],
-              "manual_check_required": true,
-              "investor_implication": "발언일을 식별하고 동일 기준의 현물·공매도 수급과 종목별 기여도를 확인하기 전에는 외국인 수급 정상화나 대형주 하방 지지를 단정하기 어렵다."
-            },
-            {
-              "claim_id": "C5",
-              "claim_text": "출연자는 삼성전자·SK하이닉스의 2027년 이익 추정치가 아직 바뀌지 않았고 두 종목의 PBR과 선행 PER이 마이크론보다 낮다고 평가했다.",
-              "status": "unverified",
-              "confidence": 0.0,
-              "supporting_evidence_ids": [],
-              "manual_check_required": true,
-              "investor_implication": "추정치가 유지됐거나 마이크론 대비 저평가라는 전제를 투자 판단에 쓰려면 같은 기준일과 같은 선행 기간으로 다시 비교해야 한다."
-            },
-            {
-              "claim_id": "C6",
-              "claim_text": "출연자는 발언 시점 나스닥 선물 2.9%대, S&P 1%대 강세를 언급하고, 미국 정규장에서 빅테크가 강하면 다음 월요일까지 국내 반도체·소부장 수급이 이어질 수 있다고 봤다.",
-              "status": "unverified",
-              "confidence": 0.0,
-              "supporting_evidence_ids": [],
-              "manual_check_required": true,
-              "investor_implication": "선물 강세를 미국 정규장 강세나 국내 반도체 매수 지속으로 대체해 해석하지 않는다."
-            }
-          ],
-          "entities": [
-            {
-              "ticker": "^KS11",
-              "name": "코스피 외국인 수급·삼성전자·SK하이닉스",
-              "status": "unverified",
-              "verification_notes": [
-                "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
-              ]
-            }
-          ],
-          "evidence": [
-            {
-              "evidence_id": "E1",
-              "claim_id": "C1",
-              "title": "3 U.S. Steel Stocks With Tariff Support Investors Should Watch",
-              "source_url": "https://finance.yahoo.com/markets/stocks/articles/3-u-steel-stocks-tariff-100834717.html",
-              "publisher": "Simply Wall St.",
-              "published_at": "2026-11-28T10:08:34+00:00",
-              "source_tier": "market_or_news"
-            },
-            {
-              "evidence_id": "E2",
-              "claim_id": "C1",
-              "title": "Sugar Prices Settle Higher on Supply Conccerns and Brazilian Real Strength",
-              "source_url": "https://finance.yahoo.com/markets/commodities/articles/sugar-prices-settle-higher-supply-190852903.html",
-              "publisher": "Barchart",
-              "published_at": "2026-11-27T19:08:52+00:00",
-              "source_tier": "market_or_news"
-            },
-            {
-              "evidence_id": "E4",
-              "claim_id": "C3",
-              "title": "The Dow Jones Just Had Its Best Week Since October 2022",
-              "source_url": "https://finance.yahoo.com/markets/stocks/articles/dow-jones-just-had-best-120232231.html",
-              "publisher": "24/7 Wall St.",
-              "published_at": "2026-11-28T12:02:32+00:00",
-              "source_tier": "market_or_news"
-            },
-            {
-              "evidence_id": "E5",
-              "claim_id": "C3",
-              "title": "Stock Market Today: Indexes Log Best Thanksgiving Week In 18 Years",
-              "source_url": "https://finance.yahoo.com/m/86a4597f-ee47-3048-ae92-1a56fa4711e5/stock-market-today%3A-indexes.html",
-              "publisher": "Investor's Business Daily",
-              "published_at": "2026-11-27T19:10:43+00:00",
-              "source_tier": "news"
-            }
-          ]
-        }
-      },
-      {
-        "event_key": "TrXsNzm1wBA",
-        "content_sha256": "ecf6caf7d9327329cf12268ebd2461ef2393e20b280fffaa08cb4b8df57f5a2d",
-        "occurred_at": "2026-11-28T02:00:02+00:00",
-        "relevance": {
-          "tickers": [],
-          "markets": [],
-          "themes": [],
-          "match_basis": "title_and_claim_context"
-        },
-        "strategy_source_tier": "STANDARD",
-        "strategy_evidence_weight": "STANDARD",
-        "summary": {
-          "video_id": "TrXsNzm1wBA",
-          "title": "\"푸틴은 끝까지 갈 것\" 전쟁 언제 끝날까? | 상명대학교 역사컨텐츠학과 류한수 교수 [신과대화]",
-          "channel": "삼프로TV 3PROTV",
-          "source_url": "https://www.youtube.com/watch?v=TrXsNzm1wBA",
-          "published_at": "2026-11-28T02:00:02+00:00",
-          "status": "unverified",
-          "strategy_source_tier": "STANDARD",
-          "strategy_evidence_weight": "STANDARD",
-          "strategy_validation_policy": "STANDARD_REVIEW",
-          "transcript_quality": {
-            "status": "good",
-            "score": 1.0,
-            "warnings": [],
-            "source": "automatic",
-            "language": "Korean",
-            "model_or_format": "json3",
-            "chars": 15906,
-            "segments": 1014,
-            "duration_seconds": 2166,
-            "repeated_ngram_ratio": 0.0
-          },
-          "claim_status_summary": {
-            "unverified": 10
-          },
-          "claims": [
-            {
-              "claim_id": "C1",
-              "claim_text": "류한수 교수는 트럼프와 푸틴이 합의하고 미국이 우크라이나 지원을 전면 중단하면 우크라이나에 불리한 조기 종전이 가능하지만, 미국의 제도적 제약으로 전쟁 장기화가 더 유력하다고 봤다. 방송은 민주당이 중간선거에서 대승했다고도 설명했다.",
-              "status": "unverified",
-              "confidence": 0.0,
-              "supporting_evidence_ids": [],
-              "manual_check_required": true,
-              "investor_implication": "정상 간 발언과 실제 지원 변경을 구분하고, 공식 합의문에 우크라이나가 참여하거나 동의했는지 확인한 뒤 종전 시나리오를 재평가할 필요가 있다."
-            },
-            {
-              "claim_id": "C2",
-              "claim_text": "류 교수는 러시아가 우크라이나의 나토 가입과 서방군·평화유지군 주둔을 막고 점령지의 러시아 영토 인정을 요구하며, 젤렌스키 정부와 우크라이나 강경파는 이를 받아들이기 어렵다고 봤다.",
-              "status": "unverified",
-              "confidence": 0.0,
-              "supporting_evidence_ids": [],
-              "manual_check_required": true,
-              "investor_implication": "휴전 발표가 나오더라도 감시·안보 보장과 영토 지위에 실제 합의가 있는지 확인해야 합의의 지속성을 판단할 수 있다."
-            },
-            {
-              "claim_id": "C3",
-              "claim_text": "류 교수는 러시아가 인정을 요구하는 점령지를 우크라이나 영토의 약 20%로 설명하며 도네츠크·루한스크와 헤르손을 언급했다. 2022년에는 점령지가 협상 카드였지만 이후 러시아의 헌법상 편입과 주민 국적 부여로 입장이 바뀌었다고 해석했다.",
-              "status": "unverified",
-              "confidence": 0.0,
-              "supporting_evidence_ids": [],
-              "manual_check_required": true,
-              "investor_implication": "약 20%를 확정치로 쓰지 말고, 전선의 실제 통제 범위와 합의문이 다루는 영토 범위를 구분해 휴전 조건을 평가해야 한다."
-            },
-            {
-              "claim_id": "C4",
-              "claim_text": "방송은 트럼프의 유세 중 ‘하루 만에’ 종전 발언과, 진행자가 전한 ‘1월 초’ 종전 합의 발언을 언급했다.",
-              "status": "unverified",
-              "confidence": 0.0,
-              "supporting_evidence_ids": [],
-              "manual_check_required": true,
-              "investor_implication": "원문이 확인되기 전에는 두 발언을 협상 시한이나 시장 이벤트 일정으로 사용하지 않는 편이 타당하다."
-            },
-            {
-              "claim_id": "C5",
-              "claim_text": "진행자는 12월 마이애미 G20 정상회의를 앞두고 젤렌스키가 미·러·우크라이나 3자 회담 가능성을 언급했으며, 녹화 당시 우크라이나는 초청받지 않았다고 전했다.",
-              "status": "unverified",
-              "confidence": 0.0,
-              "supporting_evidence_ids": [],
-              "manual_check_required": true,
-              "investor_implication": "정상회의 일정, 우크라이나 초청, 3자 회담 확정은 각각 공식 발표가 나올 때 별도로 판단할 사안이다."
-            },
-            {
-              "claim_id": "C6",
-              "claim_text": "류 교수는 바이든 행정부 때보다 미국 지원이 줄었지만 정보 지원은 이어졌으며, 영국·프랑스·독일이 공백을 일부 또는 그 이상 메워 우크라이나의 전쟁 지속을 뒷받침했다고 설명했다.",
-              "status": "unverified",
-              "confidence": 0.0,
-              "supporting_evidence_ids": [],
-              "manual_check_required": true,
-              "investor_implication": "지원국의 발표 총액보다 실제 인도와 정보 공유 중단·재개 여부를 우선 확인해야 지원 공백을 평가할 수 있다."
-            }
-          ],
-          "entities": [],
-          "evidence": [
-            {
-              "evidence_id": "E1",
-              "claim_id": "C1",
-              "title": "Dorchester Minerals And 2 Other Top Energy Stocks To Watch",
-              "source_url": "https://finance.yahoo.com/energy/articles/dorchester-minerals-2-other-top-121010371.html",
-              "publisher": "Simply Wall St.",
-              "published_at": "2026-11-28T12:10:10+00:00",
-              "source_tier": "market_or_news"
-            },
-            {
-              "evidence_id": "E2",
-              "claim_id": "C1",
-              "title": "China’s import logistics demand falls 0.6% in January-October",
-              "source_url": "https://finance.yahoo.com/economy/articles/china-import-logistics-demand-falls-053255400.html",
-              "publisher": "Investing.com",
-              "published_at": "2026-11-28T05:32:55+00:00",
-              "source_tier": "market_or_news"
-            },
-            {
-              "evidence_id": "E4",
-              "claim_id": "C2",
-              "title": "The Cost of Insuring SpaceX and Oracle Against Default Just Hit Record Highs. Wall Street Is Pricing Their Debt Like Junk.",
-              "source_url": "https://finance.yahoo.com/markets/stocks/articles/cost-insuring-spacex-oracle-against-160734877.html",
-              "publisher": "24/7 Wall St.",
-              "published_at": "2026-11-28T16:07:34+00:00",
-              "source_tier": "market_or_news"
-            },
-            {
-              "evidence_id": "E5",
-              "claim_id": "C5",
-              "title": "3 U.S. Steel Stocks With Tariff Support Investors Should Watch",
-              "source_url": "https://finance.yahoo.com/markets/stocks/articles/3-u-steel-stocks-tariff-100834717.html",
-              "publisher": "Simply Wall St.",
-              "published_at": "2026-11-28T10:08:34+00:00",
-              "source_tier": "news"
-            },
-            {
-              "evidence_id": "E6",
-              "claim_id": "C9",
-              "title": "Stock Market Week Ahead: Follow Throughs And Footholds",
-              "source_url": "https://finance.yahoo.com/m/667a8105-be54-3882-aabe-50b629d07131/stock-market-week-ahead%3A.html",
-              "publisher": "Investor's Business Daily",
-              "published_at": "2026-11-28T16:59:52+00:00",
-              "source_tier": "news"
-            }
-          ]
-        }
-      },
-      {
-        "event_key": "1k_FAaTxSTg",
-        "content_sha256": "45335f0bc22fd5563995231c59b83e6dad4b705d8a1a9c0d4c5c936d75720b91",
-        "occurred_at": "2026-11-28T01:15:16+00:00",
-        "relevance": {
-          "tickers": [],
-          "markets": [],
-          "themes": [],
-          "match_basis": "title_and_claim_context"
-        },
-        "strategy_source_tier": "STANDARD",
-        "strategy_evidence_weight": "STANDARD",
-        "summary": {
-          "video_id": "1k_FAaTxSTg",
-          "title": "주문해도 1년 기다린다! AI 반도체 공급망 최대 병목은 '이것'? / 5만전자 때와 너무 닮았다! 삼성전자·SK하이닉스, 폭락이 과도한 이유 | 이주연 대표",
-          "channel": "815Money talk",
-          "source_url": "https://www.youtube.com/watch?v=1k_FAaTxSTg",
-          "published_at": "2026-11-28T01:15:16+00:00",
-          "status": "asr_uncertain",
-          "strategy_source_tier": "STANDARD",
-          "strategy_evidence_weight": "STANDARD",
-          "strategy_validation_policy": "STANDARD_REVIEW",
-          "transcript_quality": {
-            "status": "good",
-            "score": 1.0,
-            "warnings": [],
-            "source": "automatic",
-            "language": "Korean (Original)",
-            "model_or_format": "json3",
-            "chars": 14676,
-            "segments": 781,
-            "duration_seconds": 1717,
-            "repeated_ngram_ratio": 0.004
-          },
-          "claim_status_summary": {
-            "unverified": 11,
-            "asr_uncertain": 1
-          },
-          "claims": [
-            {
-              "claim_id": "C1",
-              "claim_text": "연합뉴스가 삼성전자의 M&A 전담 코퍼레이트 디벨롭먼트팀 신설과 AI·로봇 M&A 담당 임원 승진을 보도했다는 주장. 2027년 순현금 활용 확대와 로봇·바이오 우선 인수는 출연자의 전망이다.",
-              "status": "unverified",
-              "confidence": 0.0,
-              "supporting_evidence_ids": [],
-              "manual_check_required": true,
-              "investor_implication": "로봇·바이오 인수 기대를 관련 종목의 확정 호재로 해석할 근거가 없다."
-            },
-            {
-              "claim_id": "C2",
-              "claim_text": "삼성전자·SK하이닉스의 최근 낙폭이 과도하고 삼성전자가 과거 5만 원대와 비슷하다는 평가. 로봇주 상승 확산, 레인보우로보틱스 시총 2위, 기가비스 등 기판 장비주 하락도 언급됐다.",
-              "status": "unverified",
-              "confidence": 0.0,
-              "supporting_evidence_ids": [],
-              "manual_check_required": true,
-              "investor_implication": "과거 5만 원대와 닮았다는 비유나 일부 로봇주의 상승만으로 반등 또는 업종 전반의 순환매를 판단하기 어렵다."
-            },
-            {
-              "claim_id": "C3",
-              "claim_text": "2027년 삼성전자 배당 약 103조 원·자사주 매입 약 71조 원·총환원 약 175조 원이라는 추정. 가정 주가 17만 원에서 배당수익률 10%·총환원수익률 17%, 20만 원에서 총환원수익률 14%이며, 2027년 1월 양사 4분기 실적과 삼성전자 환원책이 반등 계기라는 시나리오다.",
-              "status": "unverified",
-              "confidence": 0.0,
-              "supporting_evidence_ids": [],
-              "manual_check_required": true,
-              "investor_implication": "공식 정책과 산식이 확인되기 전에는 영상의 10~17%를 실제 또는 확정 수익률로 사용하지 않는다."
-            },
-            {
-              "claim_id": "C4",
-              "claim_text": "미국이 중국 우회수출 방지를 위해 동남아 4개국에 대한 NVIDIA 가속기 수출을 제한했고 출하가 약 3개월 지연될 수 있다는 주장. 출연자는 2027년 중국향 매출 비중과 중국·동남아 매출 단절 충격을 각각 한 자릿수로 추정했다.",
-              "status": "unverified",
-              "confidence": 0.0,
-              "supporting_evidence_ids": [],
-              "manual_check_required": true,
-              "investor_implication": "규제 범위와 대체 출하 가능성이 확인되기 전에는 3개월 지연이나 한 자릿수 매출 충격을 실적 추정에 고정하지 않는다."
-            },
-            {
-              "claim_id": "C5",
-              "claim_text": "NVIDIA의 PER은 하락하고 EPS는 상승했으며 매출총이익률은 약 75%라는 설명. 매출 노출 대비 할인 폭이 과도하다는 해석이며 고점 대비 반토막은 실제 낙폭으로 제시된 수치가 아니다.",
-              "status": "unverified",
-              "confidence": 0.0,
-              "supporting_evidence_ids": [],
-              "manual_check_required": true,
-              "investor_implication": "같은 기준일과 이익 기간으로 PER을 재계산하기 전에는 배수 하락을 저평가의 증거로 보기 어렵다."
-            },
-            {
-              "claim_id": "C6",
-              "claim_text": "2028년에 인허가 대기 데이터센터가 몰려 있으며, 2027년 1월 전후 지역사회 협상에 따라 허가와 기판 발주가 지연·취소될 수 있다는 시나리오다. 모라토리엄은 확정 정책으로 제시하지 않았다.",
-              "status": "unverified",
-              "confidence": 0.0,
-              "supporting_evidence_ids": [],
-              "manual_check_required": true,
-              "investor_implication": "인허가 지연은 하방 시나리오로 보되, 어떤 고객 주문과 물량에 영향이 있는지 확인하기 전에는 업종 전체의 취소로 확대하지 않는다."
-            }
-          ],
-          "entities": [],
-          "evidence": [
-            {
-              "evidence_id": "E1",
-              "claim_id": "C1",
-              "title": "3 U.S. Steel Stocks With Tariff Support Investors Should Watch",
-              "source_url": "https://finance.yahoo.com/markets/stocks/articles/3-u-steel-stocks-tariff-100834717.html",
-              "publisher": "Simply Wall St.",
-              "published_at": "2026-11-28T10:08:34+00:00",
-              "source_tier": "market_or_news"
-            },
-            {
-              "evidence_id": "E2",
-              "claim_id": "C1",
-              "title": "Coherent Corp. (COHR) Pulls Off a Jaw-Dropping Comeback",
-              "source_url": "https://finance.yahoo.com/markets/stocks/articles/coherent-corp-cohr-pulls-off-062107786.html",
-              "publisher": "Insider Monkey",
-              "published_at": "2026-11-28T06:21:07+00:00",
-              "source_tier": "market_or_news"
-            },
-            {
-              "evidence_id": "E4",
-              "claim_id": "C2",
-              "title": "Sugar Prices Settle Higher on Supply Conccerns and Brazilian Real Strength",
-              "source_url": "https://finance.yahoo.com/markets/commodities/articles/sugar-prices-settle-higher-supply-190852903.html",
-              "publisher": "Barchart",
-              "published_at": "2026-11-27T19:08:52+00:00",
-              "source_tier": "market_or_news"
-            },
-            {
-              "evidence_id": "E5",
-              "claim_id": "C11",
-              "title": "Meta Soars 12% in a Week as Talks With Amazon Could Reopen Its Store to Muse. Time to Buy?",
-              "source_url": "https://finance.yahoo.com/markets/stocks/articles/meta-soars-12-week-talks-170605216.html",
-              "publisher": "TIKR",
-              "published_at": "2026-11-28T17:06:05+00:00",
-              "source_tier": "news"
-            }
-          ]
-        }
-      },
-      {
-        "event_key": "LmBMTMJFXQ4",
-        "content_sha256": "58d25f19cd66d871d54f904a2deb3f2e3ca168e99604d3f85e42b85f4135739f",
-        "occurred_at": "2026-11-28T01:00:23+00:00",
-        "relevance": {
-          "tickers": [
-            "^KS11"
-          ],
-          "markets": [
-            "US"
-          ],
-          "themes": [],
-          "match_basis": "verified_entities"
-        },
-        "strategy_source_tier": "STANDARD",
-        "strategy_evidence_weight": "STANDARD",
-        "summary": {
-          "video_id": "LmBMTMJFXQ4",
-          "title": "한국 투자자들이 꼭 알아야 하는 다음주 '한국 투자 포인트' (11.30~12.04)",
-          "channel": "경제사냥꾼",
-          "source_url": "https://www.youtube.com/watch?v=LmBMTMJFXQ4",
-          "published_at": "2026-11-28T01:00:23+00:00",
-          "status": "unverified",
-          "strategy_source_tier": "STANDARD",
-          "strategy_evidence_weight": "STANDARD",
-          "strategy_validation_policy": "STANDARD_REVIEW",
-          "transcript_quality": {
-            "status": "good",
-            "score": 1.0,
-            "warnings": [],
-            "source": "automatic",
-            "language": "Korean",
-            "model_or_format": "json3",
-            "chars": 1689,
-            "segments": 82,
-            "duration_seconds": 134,
-            "repeated_ngram_ratio": 0.0
-          },
-          "claim_status_summary": {
-            "unverified": 11
-          },
-          "claims": [
-            {
-              "claim_id": "C1",
-              "claim_text": "11월 30일 금융당국 수장이 5대 금융그룹 수장과 만나 주가 급락 시 주식 매입에 쓰는 10조 원 규모 기금을 논의한다는 주장.",
-              "status": "unverified",
-              "confidence": 0.0,
-              "supporting_evidence_ids": [],
-              "manual_check_required": true,
-              "investor_implication": "회의가 열리더라도 실제 집행 요건·규모·시점이 확인되기 전까지 10조 원을 증시 유입액으로 해석할 수 없다."
-            },
-            {
-              "claim_id": "C2",
-              "claim_text": "11월 30일 종가에 반영되는 MSCI 리밸런싱으로 추종 펀드의 SK하이닉스 보유량이 늘고, 삼성증권이 약 5,800억 원 순매수를 추산했다는 주장.",
-              "status": "unverified",
-              "confidence": 0.0,
-              "supporting_evidence_ids": [],
-              "manual_check_required": true,
-              "investor_implication": "5,800억 원은 출처가 확인되더라도 추정치다. 공식 비중 변경과 종가 전후 실제 수급을 구분해 봐야 한다."
-            },
-            {
-              "claim_id": "C3",
-              "claim_text": "11월 1~20일 수출액이 전년 동기 대비 두 배이고 그중 거의 절반이 반도체이며, 12월 1일 발표될 11월 전체 수출도 시장이 두 배를 예상했다는 주장.",
-              "status": "unverified",
-              "confidence": 0.0,
-              "supporting_evidence_ids": [],
-              "manual_check_required": true,
-              "investor_implication": "동일 단위의 공식 실적과 발표 전 전망을 비교해 반도체 수출의 예상치 상회 여부를 판단한다. 삼성전자 주가가 같은 방향으로 움직여도 수출 발표의 효과로 단정할 수 없다."
-            },
-            {
-              "claim_id": "C4",
-              "claim_text": "최근 한국은행이 기준금리를 3.5%로 인상했고 10월 소비자물가 상승률은 2.8%였으며, 11월 수치는 12월 2일 오전 8시에 발표된다는 주장. 11월 물가가 더 높으면 2027년 추가 인상 전망이 커질 수 있다는 해석을 덧붙였다.",
-              "status": "unverified",
-              "confidence": 0.0,
-              "supporting_evidence_ids": [],
-              "manual_check_required": true,
-              "investor_implication": "공식 물가를 직전 수치와 발표 전 전망에 각각 비교하고, 금리 기대 변화까지 확인한 뒤 성장주·고부채 기업에 대한 부담 여부를 평가한다."
-            },
-            {
-              "claim_id": "C5",
-              "claim_text": "12월 2일이 국회의 2027년도 예산안 처리 시한이라는 주장. AI 산업 지원 예산은 확정액을 확인할 관전 항목이다.",
-              "status": "unverified",
-              "confidence": 0.0,
-              "supporting_evidence_ids": [],
-              "manual_check_required": true,
-              "investor_implication": "시한 자체보다 최종 의결된 AI 지원 사업별 금액과 정부안 대비 증감이 관련 산업을 평가하는 데 중요하다."
-            },
-            {
-              "claim_id": "C6",
-              "claim_text": "삼성전자가 기존 보유 자사주를 시가 환산 약 1조 7천억 원 규모로 소각할 계획이라는 주장. 자막에 소각일은 명시되지 않았다.",
-              "status": "unverified",
-              "confidence": 0.0,
-              "supporting_evidence_ids": [],
-              "manual_check_required": true,
-              "investor_implication": "소각 대상과 효력일을 확인하되, 별도 매입 공시 없이 1조 7천억 원의 신규 매수 수요를 예상해서는 안 된다."
-            }
-          ],
-          "entities": [
-            {
-              "ticker": "^KS11",
-              "name": "한국 증시·시장안정기금",
-              "status": "unverified",
-              "verification_notes": [
-                "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
-              ]
-            },
-            {
-              "ticker": "^KS11",
-              "name": "미국 고용·달러·한국 증시",
-              "status": "unverified",
-              "verification_notes": [
-                "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
-              ]
-            }
-          ],
-          "evidence": [
-            {
-              "evidence_id": "E1",
-              "claim_id": "C1",
-              "title": "3 U.S. Steel Stocks With Tariff Support Investors Should Watch",
-              "source_url": "https://finance.yahoo.com/markets/stocks/articles/3-u-steel-stocks-tariff-100834717.html",
-              "publisher": "Simply Wall St.",
-              "published_at": "2026-11-28T10:08:34+00:00",
-              "source_tier": "market_or_news"
-            },
-            {
-              "evidence_id": "E2",
-              "claim_id": "C1",
-              "title": "Sugar Prices Settle Higher on Supply Conccerns and Brazilian Real Strength",
-              "source_url": "https://finance.yahoo.com/markets/commodities/articles/sugar-prices-settle-higher-supply-190852903.html",
-              "publisher": "Barchart",
-              "published_at": "2026-11-27T19:08:52+00:00",
-              "source_tier": "market_or_news"
-            },
-            {
-              "evidence_id": "E4",
-              "claim_id": "C4",
-              "title": "Kinross Gold (TSX:K) Stock Looks Undervalued Even After A 312% Run",
-              "source_url": "https://finance.yahoo.com/markets/stocks/articles/kinross-gold-tsx-k-stock-180739252.html",
-              "publisher": "Simply Wall St.",
-              "published_at": "2026-11-28T18:07:39+00:00",
-              "source_tier": "market_or_news"
-            },
-            {
-              "evidence_id": "E5",
-              "claim_id": "C4",
-              "title": "4 Side Hustles Most Likely To Make You a Millionaire in 10 Years",
-              "source_url": "https://finance.yahoo.com/small-business/articles/4-side-hustles-most-likely-170039223.html",
-              "publisher": "MoneyLion",
-              "published_at": "2026-11-28T17:00:39+00:00",
-              "source_tier": "news"
-            }
-          ]
-        }
-      },
-      {
-        "event_key": "7EknSm4X1tE",
-        "content_sha256": "ca7b522f1cfae0727be9ffac5b2009593f6f828ad2504a78d4f325b698dca279",
-        "occurred_at": "2026-11-27T23:30:32+00:00",
-        "relevance": {
-          "tickers": [
-            "^KS11",
-            "CL=F"
-          ],
-          "markets": [
-            "US"
-          ],
-          "themes": [],
-          "match_basis": "verified_entities"
-        },
-        "strategy_source_tier": "STANDARD",
-        "strategy_evidence_weight": "STANDARD",
-        "summary": {
-          "video_id": "7EknSm4X1tE",
-          "title": "외국인 1.5조 매수에 급등한 증시! 그런데 거래량이 아쉽다… 공매도 환매일 수도! 아직 안심할 때 아니다다 | 오로라투자자문 이지환 대표",
-          "channel": "815Money talk",
-          "source_url": "https://www.youtube.com/watch?v=7EknSm4X1tE",
-          "published_at": "2026-11-27T23:30:32+00:00",
-          "status": "asr_uncertain",
-          "strategy_source_tier": "STANDARD",
-          "strategy_evidence_weight": "STANDARD",
-          "strategy_validation_policy": "STANDARD_REVIEW",
-          "transcript_quality": {
-            "status": "good",
-            "score": 1.0,
-            "warnings": [],
-            "source": "automatic",
-            "language": "Korean (Original)",
-            "model_or_format": "json3",
-            "chars": 10818,
-            "segments": 582,
-            "duration_seconds": 1198,
-            "repeated_ngram_ratio": 0.008
-          },
-          "claim_status_summary": {
-            "unverified": 9,
-            "asr_uncertain": 3
-          },
-          "claims": [
-            {
-              "claim_id": "C1",
-              "claim_text": "진행자는 코스피 약 +4%, 코스닥 약 +8%, 외국인 코스피 매수 약 1.5조 원을 언급했다. 코스닥 거래량은 평소보다 많았고, 코스피는 평소 수준, 삼성전자·SK하이닉스는 적었다고 평가했다. 7월·10월 비교 사례에서 SK하이닉스는 한 차례 상한가, 다른 한 차례 10% 이상 상승했고 코스닥은 6% 이상 올랐으나 반등은 1~2일에 그쳤다고 했다.",
-              "status": "unverified",
-              "confidence": 0.0,
-              "supporting_evidence_ids": [],
-              "manual_check_required": true,
-              "investor_implication": "등락률과 외국인 매수 규모를 확인된 수치로 인용하지 않는다. 반등의 지속성은 거래량과 후속 수급을 함께 보고 판단한다."
-            },
-            {
-              "claim_id": "C2",
-              "claim_text": "출연자는 외국인 매수 중 약 70~80% 또는 그 이상이 공매도 환매였다고 추정했다. 추세 전환을 보려면 환매를 넘어 연속 순매수, 실제 매집, 거래량 증가가 필요하다고 봤다.",
-              "status": "asr_uncertain",
-              "confidence": 0.0,
-              "supporting_evidence_ids": [],
-              "manual_check_required": true,
-              "investor_implication": "환매 비중을 실측치로 인용하지 않는다. 외국인 순매수가 여러 거래일 이어지고 주요 종목 거래량이 늘어나는지는 별도로 확인한다."
-            },
-            {
-              "claim_id": "C3",
-              "claim_text": "진행자는 나스닥이 장중 4% 넘게 하락한 뒤 약 -0.6%까지 회복했고 일부 AI 반도체주는 -8~-10%에서 보합권으로 돌아왔으며, 방송 중 나스닥 선물은 약 +2.8%였다고 했다. 출연자는 수요일 낙폭을 4.6% 이상, 저점 후 반등을 4% 이상으로 설명했다. 월요일 상승분의 화요일 되돌림은 엔비디아 약 3분의 1, 다른 기술주는 절반 이상이었고, 엔비디아·마이크론 거래량은 최근 1년 최대 수준이었다고 했다.",
-              "status": "unverified",
-              "confidence": 0.0,
-              "supporting_evidence_ids": [],
-              "manual_check_required": true,
-              "investor_implication": "낙폭 축소와 상승 전환을 구분한다. 장중 반전 폭이나 거래량 순위가 확인되기 전에는 이를 매수세 유입의 근거로 쓰지 않는다."
-            },
-            {
-              "claim_id": "C4",
-              "claim_text": "출연자는 옵션 만기 후 급등과 휴장 전 포지션 정리가 화·수요일 변동성을 키웠고 하방 물량이 상당 부분 청산됐다고 해석했다. 지수 콜·풋 비율은 약 98%로 균형에 가까웠고 개별주 콜 미결제약정은 약 30% 더 많았거나 늘었다고 했다. 진행자는 북클로징까지 9~10거래일이 남았다고 말했다.",
-              "status": "unverified",
-              "confidence": 0.0,
-              "supporting_evidence_ids": [],
-              "manual_check_required": true,
-              "investor_implication": "개별 종목 콜 수급이 강하다는 관측이 맞더라도 지수 전체가 상방으로 돌아섰다는 뜻은 아니다."
-            },
-            {
-              "claim_id": "C5",
-              "claim_text": "AI·반도체 약세 구간에 경기소비재가 상대적으로 강했고 국내 일부 백화점·화장품·엔터 종목도 양호했다는 평가다. 엔터 강세 배경으로 한한령 해제 기대가 거론됐다.",
-              "status": "unverified",
-              "confidence": 0.0,
-              "supporting_evidence_ids": [],
-              "manual_check_required": true,
-              "investor_implication": "업종 순환매나 규제 완화를 전제로 하지 말고, 동일 기간 상대수익률과 공식 조치를 별도로 확인한다."
-            },
-            {
-              "claim_id": "C6",
-              "claim_text": "진행자는 마이클 버리가 숏을 정리해 롱으로 전환했다는 보도와 엔비디아가 200달러일 때만 다시 숏을 잡겠다는 취지의 발언을 인용했다. 이 보도가 나스닥 반전의 계기였다는 설명도 소개했다.",
-              "status": "unverified",
-              "confidence": 0.0,
-              "supporting_evidence_ids": [],
-              "manual_check_required": true,
-              "investor_implication": "200달러를 적정가나 거래 기준으로 해석하지 않는다. 발언의 맥락과 실제 포지션 변화가 확인되기 전에는 반등 근거로 삼지 않는다."
-            }
-          ],
-          "entities": [
-            {
-              "ticker": "^KS11",
-              "name": "한국 증시·외국인 수급 (코스피·코스닥·삼성전자·SK하이닉스)",
-              "status": "unverified",
-              "verification_notes": [
-                "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
-              ]
-            },
-            {
-              "ticker": "CL=F",
-              "name": "미국 경기·유가·AI 펀더멘털",
-              "status": "unverified",
-              "verification_notes": [
-                "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
-              ]
-            }
-          ],
-          "evidence": [
-            {
-              "evidence_id": "E1",
-              "claim_id": "C3",
-              "title": "3 U.S. Steel Stocks With Tariff Support Investors Should Watch",
-              "source_url": "https://finance.yahoo.com/markets/stocks/articles/3-u-steel-stocks-tariff-100834717.html",
-              "publisher": "Simply Wall St.",
-              "published_at": "2026-11-28T10:08:34+00:00",
-              "source_tier": "market_or_news"
-            },
-            {
-              "evidence_id": "E2",
-              "claim_id": "C4",
-              "title": "Tesla Stock Price Prediction: Is a 30% Rally Possible in 2027?",
-              "source_url": "https://finance.yahoo.com/markets/stocks/articles/tesla-stock-price-prediction-30-173326545.html",
-              "publisher": "24/7 Wall St.",
-              "published_at": "2026-11-28T17:33:26+00:00",
-              "source_tier": "news"
-            },
-            {
-              "evidence_id": "E3",
-              "claim_id": "C4",
-              "title": "Trump Account Contributions Are Coming Soon. Is Your Company on the List?",
-              "source_url": "https://finance.yahoo.com/m/9072178d-e869-3e6b-b9f4-dc0e62d4e1b6/trump-account-contributions.html",
-              "publisher": "Barrons.com",
-              "published_at": "2026-11-28T17:05:00+00:00",
-              "source_tier": "news"
-            },
-            {
-              "evidence_id": "E4",
-              "claim_id": "C7",
-              "title": "Jensen Huang Won Over His Wife of 41 Years When He Was Only 17 With 'Do You Want to See My Homework?' and a CEO Promise",
-              "source_url": "https://finance.yahoo.com/technology/articles/jensen-huang-won-over-wife-193443716.html",
-              "publisher": "Benzinga",
-              "published_at": "2026-11-28T19:34:43+00:00",
-              "source_tier": "news"
-            },
-            {
-              "evidence_id": "E5",
-              "claim_id": "C9",
-              "title": "Prediction: This Will Be Anthropic Stock's Price in 1 Year",
-              "source_url": "https://finance.yahoo.com/markets/stocks/articles/prediction-anthropic-stocks-price-1-185002096.html",
-              "publisher": "Motley Fool",
-              "published_at": "2026-11-28T18:50:02+00:00",
-              "source_tier": "news"
-            },
-            {
-              "evidence_id": "E6",
-              "claim_id": "C10",
-              "title": "Dow Jones Futures: What To Do After Big Market Move; Nvidia's Jensen Huang Heads To Capitol Hill",
-              "source_url": "https://finance.yahoo.com/m/5b917298-e5b5-3d87-b1fa-f7cad345af64/dow-jones-futures%3A-what-to-do.html",
-              "publisher": "Investor's Business Daily",
-              "published_at": "2026-11-28T14:13:00+00:00",
-              "source_tier": "news"
-            }
-          ]
-        }
-      },
-      {
-        "event_key": "uH71E_9TT0o",
-        "content_sha256": "353f48f2d4670835fdff34c38677fb31739283010355265f5b2d6fcbfaec12e5",
-        "occurred_at": "2026-11-27T23:00:13+00:00",
-        "relevance": {
-          "tickers": [
-            "^KS11"
-          ],
-          "markets": [
-            "US"
-          ],
-          "themes": [],
-          "match_basis": "verified_entities"
-        },
-        "strategy_source_tier": "STANDARD",
-        "strategy_evidence_weight": "STANDARD",
-        "summary": {
-          "video_id": "uH71E_9TT0o",
-          "title": "증시 반등의 신호탄? 12월 주식시장 전망과 투자 전략 | 김태홍 그로쓰힐자산운용 대표 [주말인터뷰]",
-          "channel": "삼프로TV 3PROTV",
-          "source_url": "https://www.youtube.com/watch?v=uH71E_9TT0o",
-          "published_at": "2026-11-27T23:00:13+00:00",
-          "status": "unverified",
-          "strategy_source_tier": "STANDARD",
-          "strategy_evidence_weight": "STANDARD",
-          "strategy_validation_policy": "STANDARD_REVIEW",
-          "transcript_quality": {
-            "status": "good",
-            "score": 1.0,
-            "warnings": [],
-            "source": "automatic",
-            "language": "Korean",
-            "model_or_format": "json3",
-            "chars": 26433,
-            "segments": 1430,
-            "duration_seconds": 3064,
-            "repeated_ngram_ratio": 0.008
-          },
-          "claim_status_summary": {
-            "unverified": 12
-          },
-          "claims": [
-            {
-              "claim_id": "C1",
-              "claim_text": "11월 27일 점심 무렵 코스닥 매수 사이드카가 발동했고, 코스피 선행 PBR은 약 0.9배이며 지수 5,000이 1배에 해당한다는 발언이다. 과거 조정 기간은 약 1~1.5년으로 제시했고, 외국인이 올해 250조를 팔았다고 언급했다.",
-              "status": "unverified",
-              "confidence": 0.0,
-              "supporting_evidence_ids": [],
-              "manual_check_required": true,
-              "investor_implication": "5,000을 검증된 지지선으로, 250조를 확인된 순매도로 사용하지 않는다. 가격 조정이 상당 부분 진행됐다는 평가는 출연자의 시장 판단이다."
-            },
-            {
-              "claim_id": "C2",
-              "claim_text": "나스닥이 하루 5.2% 하락했고 CTA·퀀트 및 레버리지 상품의 매매가 낙폭을 키웠다는 해석이다. 반대로 수급이 붙으면 약 10%로 본 반등 폭이 20%까지 확대될 수 있다고 했다.",
-              "status": "unverified",
-              "confidence": 0.0,
-              "supporting_evidence_ids": [],
-              "manual_check_required": true,
-              "investor_implication": "10%·20%는 기준점이 없는 시나리오다. 반등 폭만으로 수급의 원인이나 추세 전환 여부를 판단할 수 없다."
-            },
-            {
-              "claim_id": "C3",
-              "claim_text": "미국 중간선거 종료, 유가 하락, 대형 상장에 따른 자금 흡수 완화가 11월 저점과 12월~1월 반등에 우호적이며 한국은 1월이 더 강할 수 있다는 전망이다.",
-              "status": "unverified",
-              "confidence": 0.0,
-              "supporting_evidence_ids": [],
-              "manual_check_required": true,
-              "investor_implication": "11월 바닥이나 한국의 1월 강세를 확인된 사실로 보지 않는다. 유가와 수급 전제가 맞는지, 이후 지수가 실제로 반등했는지를 따로 본다."
-            },
-            {
-              "claim_id": "C4",
-              "claim_text": "SpaceX 상장과 Anthropic 청약이 자금을 흡수했고, AI주 매도 자금이 청약으로 이동했으며 그 압력이 완화된다는 발언이다.",
-              "status": "unverified",
-              "confidence": 0.0,
-              "supporting_evidence_ids": [],
-              "manual_check_required": true,
-              "investor_implication": "공모에 따른 매도 압력 완화를 반등 근거로 삼기 전에 거래의 실제 단계와 납입 일정을 확인한다. 자금 이동 경로는 별도 증거가 필요하다."
-            },
-            {
-              "claim_id": "C5",
-              "claim_text": "AI 인프라 투자액은 늘어도 2027년부터 증가율이 둔화하고 AI 서비스는 약 5년 더 성장할 수 있다는 전망이다. 인프라·네오클라우드의 밸류에이션, Blackwell 추정 GPU 임대료 하락, 미국 주요 경쟁사 6곳, Gemini 신모델과 중국의 제3국 데이터센터 이용 규제도 언급됐다.",
-              "status": "unverified",
-              "confidence": 0.0,
-              "supporting_evidence_ids": [],
-              "manual_check_required": true,
-              "investor_implication": "인프라와 서비스의 성장 경로를 분리해서 보되, 비교 가능한 투자 증가율과 에이전트 사용량이 확인되기 전에는 성장 기간이나 임대료 하락 폭을 기업 가치에 반영하지 않는다."
-            },
-            {
-              "claim_id": "C6",
-              "claim_text": "DDR5가 약 5달러에서 50달러로 상승했고 소비자용 가격은 20~30% 조정될 수 있으나 서버 LTA가 실적 충격을 완충한다는 주장이다. SK하이닉스·삼성전자·TSMC·CXMT의 증설 수치와 과거 반도체 주가·이익의 시차도 언급했다.",
-              "status": "unverified",
-              "confidence": 0.0,
-              "supporting_evidence_ids": [],
-              "manual_check_required": true,
-              "investor_implication": "현물가 하락 가능성을 서버 계약가나 실적에 그대로 적용하지 않는다. 반대로 LTA가 있다는 발언만으로 가격 하락이나 주문 취소가 실적에 미칠 영향을 제한적으로 보지 않는다."
-            }
-          ],
-          "entities": [
-            {
-              "ticker": "^KS11",
-              "name": "코스피·코스닥",
-              "status": "unverified",
-              "verification_notes": [
-                "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
-              ]
-            }
-          ],
-          "evidence": [
-            {
-              "evidence_id": "E1",
-              "claim_id": "C1",
-              "title": "Goldman Sachs Expects US Data Centre Expansion to Boost Electricity and Natural Gas Demand Through 2028",
-              "source_url": "https://finance.yahoo.com/energy/articles/goldman-sachs-expects-us-data-154500459.html",
-              "publisher": "InvestorsHub",
-              "published_at": "2026-11-28T15:45:00+00:00",
-              "source_tier": "market_or_news"
-            },
-            {
-              "evidence_id": "E2",
-              "claim_id": "C1",
-              "title": "4 High-Yield Pipeline Stocks Retirees Should Buy Next Week for Steady Energy Income",
-              "source_url": "https://finance.yahoo.com/energy/articles/4-high-yield-pipeline-stocks-150049934.html",
-              "publisher": "24/7 Wall St.",
-              "published_at": "2026-11-28T15:00:49+00:00",
-              "source_tier": "market_or_news"
-            },
-            {
-              "evidence_id": "E4",
-              "claim_id": "C2",
-              "title": "3 U.S. Steel Stocks With Tariff Support Investors Should Watch",
-              "source_url": "https://finance.yahoo.com/markets/stocks/articles/3-u-steel-stocks-tariff-100834717.html",
-              "publisher": "Simply Wall St.",
-              "published_at": "2026-11-28T10:08:34+00:00",
-              "source_tier": "market_or_news"
-            },
-            {
-              "evidence_id": "E5",
-              "claim_id": "C4",
-              "title": "What Could Anthropic (ANT) Gain From Its Australia AI Hub And Cybersecurity Push?",
-              "source_url": "https://finance.yahoo.com/technology/ai/articles/could-anthropic-ant-gain-australia-210828731.html",
-              "publisher": "Simply Wall St.",
-              "published_at": "2026-11-28T21:08:28+00:00",
-              "source_tier": "news"
-            },
-            {
-              "evidence_id": "E6",
-              "claim_id": "C5",
-              "title": "Nasdaq 100 Shakeup Coming: Anthropic, GM In; CoreWeave Out. What About Strategy?",
-              "source_url": "https://finance.yahoo.com/m/43ef927e-4aea-3539-8018-bdf5c43fc34a/nasdaq-100-shakeup-coming%3A.html",
-              "publisher": "Investor's Business Daily",
-              "published_at": "2026-11-28T16:31:53+00:00",
-              "source_tier": "news"
-            },
-            {
-              "evidence_id": "E7",
-              "claim_id": "C5",
-              "title": "VGT vs. QQQ: Which Tech ETF Is the Better Buy for 2027?",
-              "source_url": "https://finance.yahoo.com/markets/stocks/articles/vgt-vs-qqq-tech-etf-133402030.html",
-              "publisher": "Motley Fool",
-              "published_at": "2026-11-28T13:34:02+00:00",
-              "source_tier": "news"
-            }
-          ]
-        }
-      },
-      {
-        "event_key": "IKlg03x1dMw",
-        "content_sha256": "67cea4d070afc80aa5f257ab0ef9628988bf50f5cd95131ba7b2ca0f61759fc1",
-        "occurred_at": "2026-11-27T12:00:19+00:00",
-        "relevance": {
-          "tickers": [
-            "^KS11"
-          ],
-          "markets": [
-            "US"
-          ],
-          "themes": [],
-          "match_basis": "verified_entities"
-        },
-        "strategy_source_tier": "STANDARD",
-        "strategy_evidence_weight": "STANDARD",
-        "summary": {
-          "video_id": "IKlg03x1dMw",
-          "title": "\"오늘 급등, 절대 따라가지 마세요\" 숏커버링 대응법부터 삼성전자·AI 거품론까지 완벽 정리ㅣ명민준, 박가영, 차영주 [주린이 구조대]",
-          "channel": "삼프로TV 3PROTV",
-          "source_url": "https://www.youtube.com/watch?v=IKlg03x1dMw",
-          "published_at": "2026-11-27T12:00:19+00:00",
-          "status": "asr_uncertain",
-          "strategy_source_tier": "STANDARD",
-          "strategy_evidence_weight": "STANDARD",
-          "strategy_validation_policy": "STANDARD_REVIEW",
-          "transcript_quality": {
-            "status": "good",
-            "score": 1.0,
-            "warnings": [],
-            "source": "automatic",
-            "language": "Korean",
-            "model_or_format": "json3",
-            "chars": 24091,
-            "segments": 1443,
-            "duration_seconds": 2767,
-            "repeated_ngram_ratio": 0.001
-          },
-          "claim_status_summary": {
-            "unverified": 7,
-            "asr_uncertain": 4,
-            "partially_supported": 1
-          },
-          "claims": [
-            {
-              "claim_id": "C1",
-              "claim_text": "코스닥이 코스피보다 더 오르고 방산·2차전지 소재·제약바이오 일부가 뚜렷한 새 호재 없이 급등했다. 방송은 코스닥의 높은 공매도 비중과 화요일 매수·수요일 매도 사이드카를 근거로 숏커버링 가능성을 제기했다.",
-              "status": "unverified",
-              "confidence": 0.1,
-              "supporting_evidence_ids": [],
-              "manual_check_required": true,
-              "investor_implication": "숏커버링을 확정 원인으로 보지 말고, 반등 이후에도 거래량과 순매수세가 이어지는지 확인한다."
-            },
-            {
-              "claim_id": "C2",
-              "claim_text": "방송은 미국 시장이 휴장했다고 언급했다. 자동자막은 국내 화요일 반등 배경으로 엔비디아가 31% 급등했다고 적었으나 수치와 거래일은 불명확하다.",
-              "status": "asr_uncertain",
-              "confidence": 0.1,
-              "supporting_evidence_ids": [],
-              "manual_check_required": true,
-              "investor_implication": "31%를 실제 수익률이나 국내 반등 원인으로 인용하지 않는다."
-            },
-            {
-              "claim_id": "C3",
-              "claim_text": "방송은 증안펀드로 추정되는 정책의 규모로 10조·100조 원을 거론하고, 실제 매수보다 공매도 측을 압박하는 구두 개입에 가깝다고 해석했다.",
-              "status": "unverified",
-              "confidence": 0.1,
-              "supporting_evidence_ids": [],
-              "manual_check_required": true,
-              "investor_implication": "거론된 규모를 실제 시장에 유입된 매수자금으로 계산하지 않는다."
-            },
-            {
-              "claim_id": "C4",
-              "claim_text": "출연자는 저점 상승을 바닥 형성의 단서로 보고 5,000선 바닥과 6,000선 반등을 전망했다. 4,000·3,000선은 다른 견해, 숏커버링 2~3일은 출연자 견해, 10%·20%·30%는 설명용 예시다.",
-              "status": "unverified",
-              "confidence": 0.2,
-              "supporting_evidence_ids": [],
-              "manual_check_required": true,
-              "investor_implication": "5,000선을 보장된 지지선으로, 2~3일을 매매 규칙으로 사용하지 않는다."
-            },
-            {
-              "claim_id": "C5",
-              "claim_text": "출연자는 이재용·일론 머스크의 반도체 공급 협상 보도를 메모리 수요와 삼성전자 협상력의 신호로 봤다. 자금 지원·선수금은 일화의 예시였으며, 삼성전자의 주가·투자심리 관리 의도는 출연자의 추정이었다.",
-              "status": "unverified",
-              "confidence": 0.1,
-              "supporting_evidence_ids": [],
-              "manual_check_required": true,
-              "investor_implication": "일화를 확정 수주나 실적 상향의 근거로 쓰지 말고 공식 계약·공급 가이던스와 대조한다."
-            },
-            {
-              "claim_id": "C6",
-              "claim_text": "방송은 삼성전자 주가 179,300원, 삼성전자 배당 30조 원·SK하이닉스 배당 14조 원·합계 44조 원, 외국인 귀속분 절반 이상을 언급했다.",
-              "status": "asr_uncertain",
-              "confidence": 0.1,
-              "supporting_evidence_ids": [],
-              "manual_check_required": true,
-              "investor_implication": "44조 원을 국내 증시 순유입액으로, 179,300원을 확인된 종가로 사용하지 않는다."
-            }
-          ],
-          "entities": [
-            {
-              "ticker": "^KS11",
-              "name": "국내 증시·코스피·코스닥",
-              "status": "unverified",
-              "verification_notes": [
-                "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
-              ]
-            }
-          ],
-          "evidence": [
-            {
-              "evidence_id": "E1",
-              "claim_id": "C1",
-              "title": "Treasury Yields Gain As U.S. Equities Rally",
-              "source_url": "https://finance.yahoo.com/m/16548d8f-c0e1-3f33-ba6c-11c2e0ddb8e8/treasury-yields-gain-as-u.s..html",
-              "publisher": "The Wall Street Journal",
-              "published_at": "2026-11-27T21:10:00+00:00",
-              "source_tier": "market_or_news"
-            },
-            {
-              "evidence_id": "E2",
-              "claim_id": "C1",
-              "title": "Oil Futures Settle Lower Ahead of OPEC+ Policy Meeting",
-              "source_url": "https://finance.yahoo.com/m/56fae783-b0c5-3ee1-8a03-9bb9a00bfa03/oil-futures-settle-lower.html",
-              "publisher": "The Wall Street Journal",
-              "published_at": "2026-11-27T20:47:00+00:00",
-              "source_tier": "market_or_news"
-            },
-            {
-              "evidence_id": "E4",
-              "claim_id": "C2",
-              "title": "Precious Metals Rally as AI Trade Revives Risk Appetite",
-              "source_url": "https://finance.yahoo.com/m/713c049b-780a-3e4b-b84e-162b4e7d87df/precious-metals-rally-as-ai.html",
-              "publisher": "The Wall Street Journal",
-              "published_at": "2026-11-27T20:20:00+00:00",
-              "source_tier": "market_or_news"
-            },
-            {
-              "evidence_id": "E5",
-              "claim_id": "C12",
-              "title": "터틀 트레이딩 - 교보문고",
-              "source_url": "//duckduckgo.com/l/?uddg=https%3A%2F%2Fproduct.kyobobook.co.kr%2Fdetail%2FS000001946719&rut=45fc4635eb7c299a839e1eae09641d6070f6dbc01b53ff4a70d09e30597342b0",
-              "publisher": "duckduckgo.com",
-              "source_tier": "web"
-            },
-            {
-              "evidence_id": "E6",
-              "claim_id": "C12",
-              "title": "국립중앙도서관>도서관 서비스>출판사>Isbn.issn.납본시스템",
-              "source_url": "//duckduckgo.com/l/?uddg=https%3A%2F%2Fwww.nl.go.kr%2FNL%2Fcontents%2FN14030100000.do&rut=2b4d5623772094689cf8499d0b7d91050a38460887a88eaae9c85f9d5674bbe7",
-              "publisher": "duckduckgo.com",
-              "source_tier": "official"
-            }
-          ]
-        }
-      },
-      {
-        "event_key": "tx-pbWaIoTc",
-        "content_sha256": "872f1dcc867103b3307eb1746b1eafa3adb9bb0c70989b6a5d6b2c2be4d40430",
-        "occurred_at": "2026-11-27T11:00:22+00:00",
-        "relevance": {
-          "tickers": [
-            "^KS11"
-          ],
-          "markets": [
-            "US"
-          ],
-          "themes": [],
-          "match_basis": "verified_entities"
-        },
-        "strategy_source_tier": "STANDARD",
-        "strategy_evidence_weight": "STANDARD",
-        "summary": {
-          "video_id": "tx-pbWaIoTc",
-          "title": "순환매 장세에도 삼성전자·SK하이닉스를 급하게 팔고 갈아탈 필요 없는 이유ㅣ명민준, 박가영, 황유현 [주린이 구조대]",
-          "channel": "삼프로TV 3PROTV",
-          "source_url": "https://www.youtube.com/watch?v=tx-pbWaIoTc",
-          "published_at": "2026-11-27T11:00:22+00:00",
-          "status": "asr_uncertain",
-          "strategy_source_tier": "STANDARD",
-          "strategy_evidence_weight": "STANDARD",
-          "strategy_validation_policy": "STANDARD_REVIEW",
-          "transcript_quality": {
-            "status": "good",
-            "score": 1.0,
-            "warnings": [],
-            "source": "automatic",
-            "language": "Korean",
-            "model_or_format": "json3",
-            "chars": 24747,
-            "segments": 1566,
-            "duration_seconds": 2965,
-            "repeated_ngram_ratio": 0.0
-          },
-          "claim_status_summary": {
-            "unverified": 9,
-            "asr_uncertain": 1
-          },
-          "claims": [
-            {
-              "claim_id": "C1",
-              "claim_text": "방송은 한국 증시 4.3, 코스닥 8.1%, 닛케이 +2%, 상하이 3.7, 대만 0.4를 비교했다. 코스닥은 거래량을 동반해 20일선을 넘고 코스피는 넘지 못했으며, 개인 약 2조원 순매도·외국인과 기관 1조원 초과 매수·프로그램 약 1조3천억원 매수를 언급했다.",
-              "status": "unverified",
-              "confidence": 0.0,
-              "supporting_evidence_ids": [],
-              "manual_check_required": true,
-              "investor_implication": "같은 거래일과 비교 시점에서 코스닥의 상대 강세와 거래량이 확인되기 전에는 시장 주도권이 바뀌었다고 볼 근거가 부족하다."
-            },
-            {
-              "claim_id": "C2",
-              "claim_text": "외국인 지수선물 누계가 직전 거래일 4만 계약 초과에서 방송 당일 약 3만6천 계약으로 줄었고, 직전 거래일 금액은 8조원 초과였으며 지수 5,000 위부터 매수가 이어졌다고 했다. 만기까지 당일 포함 약 10거래일이라는 발언과 ±2만·3만 계약 경험칙도 나왔다.",
-              "status": "unverified",
-              "confidence": 0.0,
-              "supporting_evidence_ids": [],
-              "manual_check_required": true,
-              "investor_implication": "외국인 선물 누계만으로 현물 강세를 판단하기보다 월물별 수급과 미결제약정이 현물 수급과 함께 어떻게 변하는지 구분해 볼 필요가 있다."
-            },
-            {
-              "claim_id": "C3",
-              "claim_text": "낙폭이 컸던 코스닥의 약 8% 급등은 주로 숏커버링 때문이라는 패널의 해석이다.",
-              "status": "unverified",
-              "confidence": 0.0,
-              "supporting_evidence_ids": [],
-              "manual_check_required": true,
-              "investor_implication": "숏커버링 가설을 추세 전환 신호로 받아들이기보다 이후 거래량과 상승 종목의 폭이 유지되는지 구분해 봐야 한다."
-            },
-            {
-              "claim_id": "C4",
-              "claim_text": "네이버 협업 AI 브리핑과 ‘한국 경제’로 언급된 매체가 펀드 증액·투입 기대를 상승 배경으로 설명했다는 인용이 나왔고, 패널은 이에 이견을 보이거나 숏커버링 등 다른 설명을 제시했다.",
-              "status": "unverified",
-              "confidence": 0.0,
-              "supporting_evidence_ids": [],
-              "manual_check_required": true,
-              "investor_implication": "공식 발표와 실제 집행이 확인되기 전에는 정책 자금 유입을 상승의 확인된 동력으로 볼 수 없다."
-            },
-            {
-              "claim_id": "C5",
-              "claim_text": "지수 약 40% 하락과 선행 P/B 1배 초반을 언급하며 반등 뒤 횡보, 다음 봄 전 새 주도주 출현, 다음 해 상반기까지 완만한 반등을 전망했다. 소부장·2차전지·바이오·화장품·엔터 분산은 발표자의 대응 제안이다.",
-              "status": "unverified",
-              "confidence": 0.0,
-              "supporting_evidence_ids": [],
-              "manual_check_required": true,
-              "investor_implication": "하락장 속 반등과 지속적인 순환매를 구분하려면 업종별 상대수익률과 거래대금, 상승 종목 비율이 여러 주에 걸쳐 개선되는지 확인해야 한다. 업종 분산은 확인된 시장 결과가 아니라 대응 제안이다."
-            },
-            {
-              "claim_id": "C6",
-              "claim_text": "코스닥의 홀수·짝수 해 강약을 설명하는 도중 방향이 바뀌었다. ‘12월 셋째·넷째 주는 장이 없다’는 말은 거래대금 위축을 설명하는 문맥에서 나왔다.",
-              "status": "asr_uncertain",
-              "confidence": 0.0,
-              "supporting_evidence_ids": [],
-              "manual_check_required": true,
-              "investor_implication": "홀짝 해 계절성이나 연말 휴장을 전제로 매매 시점을 판단할 근거가 없다."
-            }
-          ],
-          "entities": [
-            {
-              "ticker": "^KS11",
-              "name": "코스피",
-              "status": "unverified",
-              "verification_notes": [
-                "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
-              ]
-            }
-          ],
-          "evidence": [
-            {
-              "evidence_id": "E1",
-              "claim_id": "C1",
-              "title": "Treasury Yields Gain As U.S. Equities Rally",
-              "source_url": "https://finance.yahoo.com/m/16548d8f-c0e1-3f33-ba6c-11c2e0ddb8e8/treasury-yields-gain-as-u.s..html",
-              "publisher": "The Wall Street Journal",
-              "published_at": "2026-11-27T21:10:00+00:00",
-              "source_tier": "market_or_news"
-            },
-            {
-              "evidence_id": "E2",
-              "claim_id": "C1",
-              "title": "Oil Futures Settle Lower Ahead of OPEC+ Policy Meeting",
-              "source_url": "https://finance.yahoo.com/m/56fae783-b0c5-3ee1-8a03-9bb9a00bfa03/oil-futures-settle-lower.html",
-              "publisher": "The Wall Street Journal",
-              "published_at": "2026-11-27T20:47:00+00:00",
-              "source_tier": "market_or_news"
-            },
-            {
-              "evidence_id": "E4",
-              "claim_id": "C2",
-              "title": "BC-Sugar Futures",
-              "source_url": "https://finance.yahoo.com/markets/commodities/articles/bc-sugar-futures-150028453.html",
-              "publisher": "Associated Press",
-              "published_at": "2026-11-27T15:00:28+00:00",
-              "source_tier": "market_or_news"
-            }
-          ]
-        }
-      },
-      {
-        "event_key": "K6T7JRN3o58",
-        "content_sha256": "985788b186f6e31a228859cdf378d2aab56eec826785feb2795234fdfe5c6c14",
-        "occurred_at": "2026-11-27T11:00:02+00:00",
-        "relevance": {
-          "tickers": [
-            "^KS11",
-            "CRM"
-          ],
-          "markets": [
-            "US"
-          ],
-          "themes": [],
-          "match_basis": "verified_entities"
-        },
-        "strategy_source_tier": "STANDARD",
-        "strategy_evidence_weight": "STANDARD",
-        "summary": {
-          "video_id": "K6T7JRN3o58",
-          "title": "투자자들이 꼭 알아야 하는 다음 주 투자 포인트 (11.30~12.04)",
-          "channel": "경제사냥꾼",
-          "source_url": "https://www.youtube.com/watch?v=K6T7JRN3o58",
-          "published_at": "2026-11-27T11:00:02+00:00",
-          "status": "unverified",
-          "strategy_source_tier": "STANDARD",
-          "strategy_evidence_weight": "STANDARD",
-          "strategy_validation_policy": "STANDARD_REVIEW",
-          "transcript_quality": {
-            "status": "good",
-            "score": 1.0,
-            "warnings": [],
-            "source": "automatic",
-            "language": "Korean",
-            "model_or_format": "json3",
-            "chars": 11799,
-            "segments": 553,
-            "duration_seconds": 975,
-            "repeated_ngram_ratio": 0.0
-          },
-          "claim_status_summary": {
-            "unverified": 12
-          },
-          "claims": [
-            {
-              "claim_id": "C1",
-              "claim_text": "영상은 젠슨 황이 11월 12일 CEO·이사직에서 사임하고 CFO 콜레트 크레스가 임시 CEO를 맡은 뒤 11월 23일 이사회가 황을 만장일치로 CEO에 재임명했다고 전한다. 독립 특별위원회 조사는 계속되고 별도의 국가안보·수출통제 감독위원회가 신설됐으며, 같은 날 미 상무부가 메가스피드와 계열사를 무역 제한 목록에 추가했다고 한다. 앨리스 황에 관한 FBI 판단, 2025년 8월 이메일 이후 조사 중단·법무부 이관, 동남아 4개국 출하 중단 지시는 각각...",
-              "status": "unverified",
-              "confidence": 0.0,
-              "supporting_evidence_ids": [],
-              "manual_check_required": true,
-              "investor_implication": "경영진 교체나 수출 제한을 확정된 투자 전제로 삼지 말고, 인사는 SEC·엔비디아 공시에서, 규제는 BIS 고시에서 각각 확인해야 한다."
-            },
-            {
-              "claim_id": "C2",
-              "claim_text": "영상은 12월 1일 23:35 UBS 기술 콘퍼런스, 미국시간 12월 1~2일 비공개 하원 면담, 12월 3일 오전 10시 젠슨 황 단독 증인의 상원 수출통제 공개 청문회, 12월 10일 루트닉 출석 요청을 제시한다. 새 제한 또는 조사 확대 언급이 AI 반도체에 부담이 될 수 있다는 해석을 덧붙인다.",
-              "status": "unverified",
-              "confidence": 0.0,
-              "supporting_evidence_ids": [],
-              "manual_check_required": true,
-              "investor_implication": "공식 의회 일정과 증인 명단을 먼저 확인하고, 청문회 발언과 실제 BIS 규정 변경을 구분해야 한다. 반도체 주가 부담은 가능한 시나리오이지 확인된 결과가 아니다."
-            },
-            {
-              "claim_id": "C3",
-              "claim_text": "영상은 연방기금금리 목표 범위를 3.75~4.00%, 9월 16일 인상을 25bp, 10월 28일 결정을 동결(인상 선호 2명)로 제시한다. 11월 26일 선물 기준 12월 25bp 인상 확률 98.1%, 1월까지 추가 인상 확률 59.7%를 인용하며 12월 8~9일 FOMC, 12월 10일 04:00 KST 결과, 미국시간 11월 28일~12월 10일 발언 제한을 제시한다.",
-              "status": "unverified",
-              "confidence": 0.0,
-              "supporting_evidence_ids": [],
-              "manual_check_required": true,
-              "investor_implication": "‘12월 인상은 이미 반영됐다’는 판단은 시점과 정의가 확인된 선물 가격을 보기 전에는 보류해야 한다. 고용 발표 전후에는 같은 산식으로 계산한 1월 확률을 비교하는 편이 유용하다."
-            },
-            {
-              "claim_id": "C4",
-              "claim_text": "영상은 11월 25일 발표 10월 PCE 전년비 3.8%·근원 3.3%(근원은 2023년 이후 최고), 3분기 잠정 GDP 연율 4.3%(예상 3.4%)를 제시한다. 11월 6일 발표 10월 고용은 +16.5만(팩트셋 예상 +6.5만), 실업률 4.2→4.1%, 8~9월 수정 합계 +8.4만, 시급 전년비 +3.1%였으며 11월 15~21일 신규 청구는 18.9만(예상 20만)이라고 한다. 11월 고용은 12월 4일 22:30 KST, 예상 +9만·4.1%...",
-              "status": "unverified",
-              "confidence": 0.0,
-              "supporting_evidence_ids": [],
-              "manual_check_required": true,
-              "investor_implication": "공식 발표가 나오면 고용과 실업률을 발표 직전 컨센서스와 대조하고, 임금·이전 달 수정치와 금리선물 반응을 함께 봐야 한다. 영상의 시각이 맞다면 12월 4일 한국 정규장 움직임을 그날 밤 고용 결과에 귀속할 수 없다."
-            },
-            {
-              "claim_id": "C5",
-              "claim_text": "영상은 코스피가 11월 24일 6% 넘게 상승해 5,000선을 회복하고 25일 6% 넘게 하락해 4,700선 아래로 내려갔다고 한다. MSCI 변경은 11월 30일 종가 적용, 한국 표준지수 편출입 없음, 소형주 5개 편입·4개 제외라고 하며 삼성증권의 SK하이닉스 약 5,800억 원 순매수 추정치를 주초 상승 재료로 제시한다. 청문회와 미국 고용이 12월 4일 KST에 겹쳐 주초의 상승 흐름을 뒤집을 수 있다는 것은 영상의 전망이다.",
-              "status": "unverified",
-              "confidence": 0.0,
-              "supporting_evidence_ids": [],
-              "manual_check_required": true,
-              "investor_implication": "주초 상승과 주말 전 반전은 모두 시나리오다. MSCI 공지와 11월 30일 종가 동시호가를, 청문회와 고용 발표는 각 사건 시각 이후의 반도체 수급·원달러 환율을 따로 확인한다."
-            },
-            {
-              "claim_id": "C6",
-              "claim_text": "영상은 11월 29일 기금 투자관리위원회와 30일 긴급 금융시장 회의가 예정됐고 규모 확대가 검토됐으며 산업은행이 추가 지원 요청 서한을 보냈다고 한다. 2020년 10조 7,600억 원 조성, 2022년 미집행, 2024년 12월 4일 10조 원 운용 준비, 약 6년간 실제 주식 매입 0원을 주장한다. 도입부의 회의 개최 표현과 본문의 예정 표현은 구분할 필요가 있다.",
-              "status": "unverified",
-              "confidence": 0.0,
-              "supporting_evidence_ids": [],
-              "manual_check_required": true,
-              "investor_implication": "규모 확대 논의보다 납입액·납입일과 매입 개시 여부가 직접적인 수급 변수다. 시장이나 기관 순매수만으로 기금이 집행됐다고 판단하지 않는다."
-            }
-          ],
-          "entities": [
-            {
-              "ticker": "^KS11",
-              "name": "코스피·증시안정기금",
-              "status": "unverified",
-              "verification_notes": [
-                "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
-              ]
-            },
-            {
-              "ticker": "CRM",
-              "name": "세일즈포스·스노우플레이크",
-              "status": "unverified",
-              "verification_notes": [
-                "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
-              ]
-            }
-          ],
-          "evidence": [
-            {
-              "evidence_id": "E1",
-              "claim_id": "C1",
-              "title": "Aluminum Corporation Of China (SEHK:2600) Stock Could Trade At A Discount After Its 89% Run",
-              "source_url": "https://finance.yahoo.com/markets/stocks/articles/aluminum-corporation-china-sehk-2600-111213354.html",
-              "publisher": "Simply Wall St.",
-              "published_at": "2026-11-27T11:12:13+00:00",
-              "source_tier": "market_or_news"
-            },
-            {
-              "evidence_id": "E2",
-              "claim_id": "C1",
-              "title": "Cyclic Materials reserves German site for magnet recovery plant",
-              "source_url": "https://finance.yahoo.com/news/cyclic-materials-reserves-german-magnet-090931375.html",
-              "publisher": "Mining Technology",
-              "published_at": "2026-11-27T09:09:31+00:00",
-              "source_tier": "market_or_news"
-            },
-            {
-              "evidence_id": "E4",
-              "claim_id": "C2",
-              "title": "Treasury Yields Gain As U.S. Equities Rally",
-              "source_url": "https://finance.yahoo.com/m/16548d8f-c0e1-3f33-ba6c-11c2e0ddb8e8/treasury-yields-gain-as-u.s..html",
-              "publisher": "The Wall Street Journal",
-              "published_at": "2026-11-27T21:10:00+00:00",
-              "source_tier": "market_or_news"
-            },
-            {
-              "evidence_id": "E5",
-              "claim_id": "C2",
-              "title": "Oil Futures Settle Lower Ahead of OPEC+ Policy Meeting",
-              "source_url": "https://finance.yahoo.com/m/56fae783-b0c5-3ee1-8a03-9bb9a00bfa03/oil-futures-settle-lower.html",
-              "publisher": "The Wall Street Journal",
-              "published_at": "2026-11-27T20:47:00+00:00",
-              "source_tier": "news"
-            },
-            {
-              "evidence_id": "E7",
-              "claim_id": "C6",
-              "title": "Precious Metals Rally as AI Trade Revives Risk Appetite",
-              "source_url": "https://finance.yahoo.com/m/713c049b-780a-3e4b-b84e-162b4e7d87df/precious-metals-rally-as-ai.html",
-              "publisher": "The Wall Street Journal",
-              "published_at": "2026-11-27T20:20:00+00:00",
-              "source_tier": "news"
-            }
-          ]
-        }
-      },
-      {
-        "event_key": "gbV6JrXviQ4",
-        "content_sha256": "491be973ff74b8de7f1fe15bbac25e318985e84dba495d8b227cd1c53b944c68",
-        "occurred_at": "2026-11-27T11:00:02+00:00",
-        "relevance": {
-          "tickers": [
-            "^KS11"
-          ],
-          "markets": [
-            "US"
-          ],
-          "themes": [],
-          "match_basis": "verified_entities"
-        },
-        "strategy_source_tier": "STANDARD",
-        "strategy_evidence_weight": "STANDARD",
-        "summary": {
-          "video_id": "gbV6JrXviQ4",
-          "title": "[#찐시황] 꼬리 아홉 달린 여우 같은 외국인... 현물 1.9조 매수·선물 1.1조 매도, 도대체 무슨 속셈인가? 다음 주 상승장 믿어도 될까? (낙폭과대주) 김동엽 대표",
-          "channel": "815Money talk",
-          "source_url": "https://www.youtube.com/watch?v=gbV6JrXviQ4",
-          "published_at": "2026-11-27T11:00:02+00:00",
-          "status": "asr_uncertain",
-          "strategy_source_tier": "STANDARD",
-          "strategy_evidence_weight": "STANDARD",
-          "strategy_validation_policy": "STANDARD_REVIEW",
-          "transcript_quality": {
-            "status": "good",
-            "score": 1.0,
-            "warnings": [],
-            "source": "automatic",
-            "language": "Korean (Original)",
-            "model_or_format": "json3",
-            "chars": 11291,
-            "segments": 623,
-            "duration_seconds": 1538,
-            "repeated_ngram_ratio": 0.0
-          },
-          "claim_status_summary": {
-            "unverified": 8,
-            "asr_uncertain": 2
-          },
-          "claims": [
-            {
-              "claim_id": "C1",
-              "claim_text": "영상은 11월 27일 코스피 약 4%, 코스닥 약 8% 반등을 외국인 현물 매수와 낙폭과대주 순환매에 연결했다. 본문은 외국인 현물 매수 약 1.5조원과 오후 1시 이후 선물 매도 1조원 이상을, 제목은 각각 1.9조원과 1.1조원을 제시했다. 주간 강한 외국인 순매수 약 두 차례, 약 2조원 순매도 하루에도 5거래일 누적 소폭 순매수, 약 1.1조원 매수일의 지수 약 300포인트 상승과 다음 날 약 310포인트 하락, 개인 3거래일 연속 순매도와 일부 반...",
-              "status": "unverified",
-              "confidence": 0.0,
-              "supporting_evidence_ids": [],
-              "manual_check_required": true,
-              "investor_implication": "4,500~5,000은 다음 주 전망 범위다. 스냅샷이 그 안에 있다는 사실은 전망 적중이나 추세 전환의 증거가 아니다. 후속 현물 순매수와 상승 종목의 확산을 별도로 확인할 필요가 있다."
-            },
-            {
-              "claim_id": "C2",
-              "claim_text": "영상은 국내 증시안정기금 10조원에서 20조원으로의 확대 가능성, 다음 주 관련 회의 약 두 건, 코스피200·코스닥150 중심 운용, 신임 위원장과 거버넌스포럼 논평, 대만의 기금 약 두 배 확대를 언급했다. 준비 기간 약 한 달과 코스피 종가 4,500선 하회 시 집행은 출연자 예상이다.",
-              "status": "unverified",
-              "confidence": 0.0,
-              "supporting_evidence_ids": [],
-              "manual_check_required": true,
-              "investor_implication": "코스피 4,500선을 공식 방어선으로 보거나 발표 전 증액분을 실제 매수 여력으로 계산할 근거가 없다."
-            },
-            {
-              "claim_id": "C3",
-              "claim_text": "영상은 한국은행의 최근 인상과 추가 1~2회 가능성, 노무라의 인상 사이클 종료 또는 한 차례 추가 인상 뒤 인하 전망을 언급했다. 12월 1일 또는 2일로 들리는 11월 수출 발표와 반도체 수출 증가율을 확인 변수로 꼽았다.",
-              "status": "unverified",
-              "confidence": 0.0,
-              "supporting_evidence_ids": [],
-              "manual_check_required": true,
-              "investor_implication": "추가 인상 횟수나 수출 개선을 전제로 삼기보다 금통위 결정과 공식 수출 발표를 각각 확인할 필요가 있다."
-            },
-            {
-              "claim_id": "C4",
-              "claim_text": "영상은 추수감사절 휴장·단축장과 유럽 증시 반등이 국내 반등에 우호적이었다고 해석했다. 유럽 약 +2%, 나스닥 선물 약 +2.5%, 엔비디아·마이크론 약 +4~5%, 다우·나스닥 1,000포인트대 변동과 나스닥 낙폭 축소를 언급했다. 한미 증시 두 달 연속 하락과 2010년 이후 12월 16회 중 10회 상승을 근거로 계절성과 윈도드레싱 가능성을 제시했다. 캐시 우드 측의 엔비디아 125달러 매도와 후속 매수, 마이클 버리 측의 숏 정리 및 두 종목을 제...",
-              "status": "unverified",
-              "confidence": 0.0,
-              "supporting_evidence_ids": [],
-              "manual_check_required": true,
-              "investor_implication": "해외시장 동조, 계절성, 유명 투자자의 거래를 국내 증시 추세 전환의 독립 근거로 쓰기 어렵다."
-            },
-            {
-              "claim_id": "C5",
-              "claim_text": "영상은 삼성전자의 9월 말 보유분 배당이 오후 1시 30분경 지급됐다며 총 30조원, 외국인 약 46%, 개인 몫 약 5조원과 배당금의 증시 재유입 가능성을 언급했다. 휴머노이드 공개설, 로봇 손 관련 복수의 미국 등록특허, 신규 팹의 레일형 자율이송·무인화 구상, 2040년 로봇 수요 약 800만 대 전망을 로봇주 강세 가능성과 연결했다.",
-              "status": "unverified",
-              "confidence": 0.0,
-              "supporting_evidence_ids": [],
-              "manual_check_required": true,
-              "investor_implication": "배당금을 당일 순매수 재원으로 단정하거나 로봇 공개설과 특허를 수주·매출의 증거로 해석할 수 없다."
-            },
-            {
-              "claim_id": "C6",
-              "claim_text": "영상은 머스크 측의 장기 칩 공급 요청을 AI 수요 신호로 해석하고, 화웨이의 2월 HBM 공개와 키옥시아·엔비디아의 대체 AI 메모리 검증 가능성을 언급했다. 인물이 불명확한 12월 1일 미국 하원 비공개 면담과 3일 상원 공개발언, 트럼프·밴스·미국 법무부 장관 발언도 제시했다.",
-              "status": "unverified",
-              "confidence": 0.0,
-              "supporting_evidence_ids": [],
-              "manual_check_required": true,
-              "investor_implication": "당사자가 확인한 계약과 양산 단계가 나오기 전에는 관련 보도를 삼성전자·SK하이닉스의 수주나 경쟁사 매출 전망에 반영하기 어렵다."
-            }
-          ],
-          "entities": [
-            {
-              "ticker": "^KS11",
-              "name": "코스피·코스닥 및 투자자 수급",
-              "status": "unverified",
-              "verification_notes": [
-                "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
-              ]
-            }
-          ],
-          "evidence": [
-            {
-              "evidence_id": "E1",
-              "claim_id": "C1",
-              "title": "Treasury Yields Gain As U.S. Equities Rally",
-              "source_url": "https://finance.yahoo.com/m/16548d8f-c0e1-3f33-ba6c-11c2e0ddb8e8/treasury-yields-gain-as-u.s..html",
-              "publisher": "The Wall Street Journal",
-              "published_at": "2026-11-27T21:10:00+00:00",
-              "source_tier": "market_or_news"
-            },
-            {
-              "evidence_id": "E2",
-              "claim_id": "C1",
-              "title": "Oil Futures Settle Lower Ahead of OPEC+ Policy Meeting",
-              "source_url": "https://finance.yahoo.com/m/56fae783-b0c5-3ee1-8a03-9bb9a00bfa03/oil-futures-settle-lower.html",
-              "publisher": "The Wall Street Journal",
-              "published_at": "2026-11-27T20:47:00+00:00",
-              "source_tier": "market_or_news"
-            },
-            {
-              "evidence_id": "E4",
-              "claim_id": "C2",
-              "title": "BC-Sugar Futures",
-              "source_url": "https://finance.yahoo.com/markets/commodities/articles/bc-sugar-futures-150028453.html",
-              "publisher": "Associated Press",
-              "published_at": "2026-11-27T15:00:28+00:00",
-              "source_tier": "market_or_news"
-            },
-            {
-              "evidence_id": "E5",
-              "claim_id": "C4",
-              "title": "Precious Metals Rally as AI Trade Revives Risk Appetite",
-              "source_url": "https://finance.yahoo.com/m/713c049b-780a-3e4b-b84e-162b4e7d87df/precious-metals-rally-as-ai.html",
-              "publisher": "The Wall Street Journal",
-              "published_at": "2026-11-27T20:20:00+00:00",
-              "source_tier": "news"
-            },
-            {
-              "evidence_id": "E6",
-              "claim_id": "C5",
-              "title": "3 Australian Growth Stocks With At Least 46% Revenue Growth",
-              "source_url": "https://finance.yahoo.com/markets/stocks/articles/3-australian-growth-stocks-least-191236044.html",
-              "publisher": "Simply Wall St.",
-              "published_at": "2026-11-26T19:12:36+00:00",
-              "source_tier": "news"
-            }
-          ]
-        }
-      },
-      {
-        "event_key": "JAgzr_2cfcs",
-        "content_sha256": "2d92485b7dd8849b68b0ed8e0892e4d3d020ef129c21ca86d00300ea32c4f4eb",
-        "occurred_at": "2026-11-27T10:40:03+00:00",
-        "relevance": {
-          "tickers": [
-            "^KS11"
-          ],
-          "markets": [
-            "US"
-          ],
-          "themes": [],
-          "match_basis": "verified_entities"
-        },
-        "strategy_source_tier": "STANDARD",
-        "strategy_evidence_weight": "STANDARD",
-        "summary": {
-          "video_id": "JAgzr_2cfcs",
-          "title": "오늘 코스피보다 '코스닥'이 더 많이 올랐던 진짜 이유",
-          "channel": "경제사냥꾼",
-          "source_url": "https://www.youtube.com/watch?v=JAgzr_2cfcs",
-          "published_at": "2026-11-27T10:40:03+00:00",
-          "status": "unverified",
-          "strategy_source_tier": "STANDARD",
-          "strategy_evidence_weight": "STANDARD",
-          "strategy_validation_policy": "STANDARD_REVIEW",
-          "transcript_quality": {
-            "status": "good",
-            "score": 1.0,
-            "warnings": [],
-            "source": "automatic",
-            "language": "Korean (Original)",
-            "model_or_format": "json3",
-            "chars": 1511,
-            "segments": 79,
-            "duration_seconds": 130,
-            "repeated_ngram_ratio": 0.0
-          },
-          "claim_status_summary": {
-            "partially_supported": 3,
-            "unverified": 6
-          },
-          "claims": [
-            {
-              "claim_id": "C1",
-              "claim_text": "영상이 가리키는 거래일 오후에 코스피는 4%대, 코스닥은 8% 넘게 상승했다.",
-              "status": "partially_supported",
-              "confidence": 0.72,
-              "supporting_evidence_ids": [
-                "E3",
-                "E4",
-                "E5"
-              ],
-              "manual_check_required": true,
-              "investor_implication": "보도는 코스닥의 상대 강세를 뒷받침하지만, 장중 격차의 크기와 시점은 거래소 시세로 확인해야 한다."
-            },
-            {
-              "claim_id": "C2",
-              "claim_text": "‘지난 23일’ 코스닥이 장중 618선까지 내려가 당해 연중 고점 대비 거의 반토막이 났다.",
-              "status": "unverified",
-              "confidence": 0.08,
-              "supporting_evidence_ids": [],
-              "manual_check_required": true,
-              "investor_implication": "낙폭이 얼마나 컸는지 확인되기 전에는 ‘반토막’을 전제로 반등 여력을 판단하기 어렵다."
-            },
-            {
-              "claim_id": "C3",
-              "claim_text": "‘이번 달’ 코스닥 신용투자 금액이 ‘지난 1월’보다 40% 넘게 줄어 강제매도 부담이 완화됐다는 해석이다.",
-              "status": "unverified",
-              "confidence": 0.06,
-              "supporting_evidence_ids": [],
-              "manual_check_required": true,
-              "investor_implication": "신용 규모 변화와 실제 강제매도 압력을 구분해야 반등이 이어질 가능성을 평가할 수 있다."
-            },
-            {
-              "claim_id": "C4",
-              "claim_text": "시장 불안이 누그러지자 이전 낙폭이 컸던 바이오·이차전지주 등에 매수 자금이 돌아왔다.",
-              "status": "unverified",
-              "confidence": 0.16,
-              "supporting_evidence_ids": [],
-              "manual_check_required": true,
-              "investor_implication": "지수 반등만으로 특정 업종에 자금이 돌아왔다고 판단하기보다 종목별 순매수와 상승 종목의 범위를 확인할 필요가 있다."
-            },
-            {
-              "claim_id": "C5",
-              "claim_text": "언론은 증안펀드 기대를 상승 재료로 보도했지만, 영상은 두 시장에 공통인 재료만으로 코스닥의 상대 강세를 설명하기 어렵다고 본다. 영상은 실제 집행을 주장하지 않는다.",
-              "status": "partially_supported",
-              "confidence": 0.68,
-              "supporting_evidence_ids": [
-                "E3",
-                "E4",
-                "E5"
-              ],
-              "manual_check_required": true,
-              "investor_implication": "정책 기대에 따른 가격 반응을 실제 자금 집행이나 기업 실적 개선으로 해석하지 않는다."
-            },
-            {
-              "claim_id": "C6",
-              "claim_text": "삼성전자가 ‘내년 1월’ 사람처럼 움직이는 로봇을 공개할 것이라는 기대가 있었다.",
-              "status": "unverified",
-              "confidence": 0.06,
-              "supporting_evidence_ids": [],
-              "manual_check_required": true,
-              "investor_implication": "공식 일정이나 출처가 명시된 당시 보도가 나오기 전에는 1월 공개를 확정된 일정으로 보지 않는다."
-            }
-          ],
-          "entities": [
-            {
-              "ticker": "^KS11",
-              "name": "코스피",
-              "status": "unverified",
-              "verification_notes": [
-                "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
-              ]
-            }
-          ],
-          "evidence": [
-            {
-              "evidence_id": "E1",
-              "claim_id": "C1",
-              "title": "KOSPI 과거 금리 - Investing.com",
-              "source_url": "//duckduckgo.com/l/?uddg=https%3A%2F%2Fkr.investing.com%2Findices%2Fkospi%2Dhistorical%2Ddata&rut=6a7ff392dbb28d57fe889ce3d57cb62ecd14ec1725d5a4c089953816021738f7",
-              "publisher": "duckduckgo.com",
-              "source_tier": "web"
-            },
-            {
-              "evidence_id": "E2",
-              "claim_id": "C1",
-              "title": "data.krx.co.kr",
-              "source_url": "//duckduckgo.com/l/?uddg=https%3A%2F%2Fdata.krx.co.kr%2Fcontents%2FMDC%2FMAIN%2Fmain.jspx&rut=d1aa203ac058a554e5ed5d5a5915d1885856c65fe47022020b2e7dab0fd15788",
-              "publisher": "duckduckgo.com",
-              "source_tier": "official"
-            },
-            {
-              "evidence_id": "E3",
-              "claim_id": "GLOBAL",
-              "title": "코스피, 증안펀드 기대에 4910선 상승 마감",
-              "source_url": "https://www.kfenews.co.kr/news/articleView.html?idxno=668971",
-              "publisher": "Naver News",
-              "published_at": "2026-11-27T16:44:00+09:00",
-              "source_tier": "news"
-            },
-            {
-              "evidence_id": "E4",
-              "claim_id": "GLOBAL",
-              "title": "코스피 4%·코스닥 8% 급등…증안펀드 기대감 반영됐나 - 한겨레",
-              "source_url": "//duckduckgo.com/l/?uddg=https%3A%2F%2Fwww.hani.co.kr%2Farti%2Feconomy%2Ffinance%2F1289465.html&rut=ed236a76ed41de3a03e32ebc8fca930c22d42a237f1d48db3d5079bd8c3b4f94",
-              "publisher": "duckduckgo.com",
-              "source_tier": "web"
             }
           ]
         }
