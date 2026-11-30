@@ -4,9 +4,9 @@
     "kr": {
       "schema": "tradingagents.work-context/v1",
       "surface": "kr",
-      "event_id": "kr:f29a4f0f7d4cc6c6d8387d383efc8eed",
-      "source_sha256": "b0e65a8b33ee5d2206a832f230052cee993afd26290c22a60a009a9262f6b9e3",
-      "packet_sha256": "128152b4905504a19e104b5e706ecb454d0d35654d92cddc9c0fa615ebc23ad4",
+      "event_id": "kr:cec8cf269a51f13b0bde8357ca7bf04a",
+      "source_sha256": "c209e55e32bc4344fe269d35afbc4a42edcc3ab1a132f2089e36cee79003cf3a",
+      "packet_sha256": "86b0cb560a75730f19bc4880fb8b5f50c59a99105e27e9c38fd52fd19b6fca73",
       "prompt_contract_version": "market-work-v12-kr",
       "prompt_sha256": "ae80093efe2dcfe7f6131b8b09100f75e77b0ca0242b5340d15eb6ec3fd81274",
       "skill_sha256": "2fef99f1af403675549a13813e0fe5597a241a964affeada56e9f64e9f398fe9",
@@ -14,27 +14,35 @@
       "workflow_contract_sha256": "3d89f852dda405d7c44afdbed158e622d8a748f194d9e44d0aca14a8bbe14de1",
       "status_url": "https://nornen0202.github.io/TradingAgents/work/v1/kr/status.json",
       "latest_url": "https://nornen0202.github.io/TradingAgents/work/v1/kr/latest.json",
-      "event_url": "https://nornen0202.github.io/TradingAgents/work/v1/kr/events/kr-f29a4f0f7d4cc6c6d8387d383efc8eed.json",
+      "event_url": "https://nornen0202.github.io/TradingAgents/work/v1/kr/events/kr-cec8cf269a51f13b0bde8357ca7bf04a.json",
       "prompt_url": "https://nornen0202.github.io/TradingAgents/work/v1/prompts/market_kr.md",
-      "source_health": "STALE",
-      "report_mode": "OUTAGE",
+      "source_health": "OK",
+      "report_mode": "READY",
       "freshness_receipt": {
         "schema": "tradingagents.source-freshness/v1",
-        "producer_run_id": "20261130T090324_local-freshness-kr-overlay",
-        "producer_started_at": "2026-11-30T09:03:24.357481+09:00",
-        "producer_finished_at": "2026-11-30T09:04:52.600560+09:00",
+        "producer_run_id": "20261130T125648_local-freshness-kr-overlay",
+        "producer_started_at": "2026-11-30T12:56:48.908662+09:00",
+        "producer_finished_at": "2026-11-30T12:58:26.756398+09:00",
         "analysis_run_id": "20261130T045635_local-scheduler-kr-full",
         "analysis_lineage_status": "RESOLVED",
         "analysis_completed_at": "2026-11-30T06:59:01.791278+09:00",
         "analysis_trade_date_oldest": "2026-11-27",
         "analysis_trade_date_latest": "2026-11-27",
-        "market_data_oldest_at": "2026-11-30T09:04:00+09:00",
-        "market_data_latest_at": "2026-11-30T09:04:00+09:00",
-        "market_data_status": "STALE",
+        "market_data_oldest_at": "2026-11-30T12:57:00+09:00",
+        "market_data_latest_at": "2026-11-30T12:57:00+09:00",
+        "market_data_status": "FRESH",
         "publication_does_not_refresh_inputs": true,
         "execution_max_age_seconds": 120.0,
         "research_market_data_status": "UNVERIFIED",
         "research_market_data_receipts": [
+          {
+            "ticker": "042700.KS",
+            "research_valid": false,
+            "category": "UNVERIFIED_RESEARCH_INPUT",
+            "execution_eligible": false,
+            "basis": "ORIGINAL_RESEARCH_CONTRACT",
+            "market_data_asof": null
+          },
           {
             "ticker": "278470.KS",
             "research_valid": false,
@@ -45,14 +53,6 @@
           },
           {
             "ticker": "058470.KQ",
-            "research_valid": false,
-            "category": "UNVERIFIED_RESEARCH_INPUT",
-            "execution_eligible": false,
-            "basis": "ORIGINAL_RESEARCH_CONTRACT",
-            "market_data_asof": null
-          },
-          {
-            "ticker": "042700.KS",
             "research_valid": false,
             "category": "UNVERIFIED_RESEARCH_INPUT",
             "execution_eligible": false,
@@ -116,23 +116,7 @@
             "market_data_asof": null
           },
           {
-            "ticker": "090430.KS",
-            "research_valid": false,
-            "category": "UNVERIFIED_RESEARCH_INPUT",
-            "execution_eligible": false,
-            "basis": "ORIGINAL_RESEARCH_CONTRACT",
-            "market_data_asof": null
-          },
-          {
             "ticker": "180640.KS",
-            "research_valid": false,
-            "category": "UNVERIFIED_RESEARCH_INPUT",
-            "execution_eligible": false,
-            "basis": "ORIGINAL_RESEARCH_CONTRACT",
-            "market_data_asof": null
-          },
-          {
-            "ticker": "003490.KS",
             "research_valid": false,
             "category": "UNVERIFIED_RESEARCH_INPUT",
             "execution_eligible": false,
@@ -148,23 +132,15 @@
             "market_data_asof": null
           },
           {
+            "ticker": "003490.KS",
+            "research_valid": false,
+            "category": "UNVERIFIED_RESEARCH_INPUT",
+            "execution_eligible": false,
+            "basis": "ORIGINAL_RESEARCH_CONTRACT",
+            "market_data_asof": null
+          },
+          {
             "ticker": "128940.KS",
-            "research_valid": false,
-            "category": "UNVERIFIED_RESEARCH_INPUT",
-            "execution_eligible": false,
-            "basis": "ORIGINAL_RESEARCH_CONTRACT",
-            "market_data_asof": null
-          },
-          {
-            "ticker": "204620.KQ",
-            "research_valid": false,
-            "category": "UNVERIFIED_RESEARCH_INPUT",
-            "execution_eligible": false,
-            "basis": "ORIGINAL_RESEARCH_CONTRACT",
-            "market_data_asof": null
-          },
-          {
-            "ticker": "033780.KS",
             "research_valid": false,
             "category": "UNVERIFIED_RESEARCH_INPUT",
             "execution_eligible": false,
@@ -236,6 +212,30 @@
             "market_data_asof": null
           },
           {
+            "ticker": "090430.KS",
+            "research_valid": false,
+            "category": "UNVERIFIED_RESEARCH_INPUT",
+            "execution_eligible": false,
+            "basis": "ORIGINAL_RESEARCH_CONTRACT",
+            "market_data_asof": null
+          },
+          {
+            "ticker": "204620.KQ",
+            "research_valid": false,
+            "category": "UNVERIFIED_RESEARCH_INPUT",
+            "execution_eligible": false,
+            "basis": "ORIGINAL_RESEARCH_CONTRACT",
+            "market_data_asof": null
+          },
+          {
+            "ticker": "033780.KS",
+            "research_valid": false,
+            "category": "UNVERIFIED_RESEARCH_INPUT",
+            "execution_eligible": false,
+            "basis": "ORIGINAL_RESEARCH_CONTRACT",
+            "market_data_asof": null
+          },
+          {
             "ticker": "001210.KS",
             "research_valid": false,
             "category": "UNVERIFIED_RESEARCH_INPUT",
@@ -259,26 +259,26 @@
       "readable_url": "https://nornen0202.github.io/TradingAgents/work/v1/kr/status.html",
       "integrated_report": {
         "schema": "tradingagents.work-report/v1",
-        "report_id": "kr:b213c95968d74a55b6880aca51342e9a",
-        "report_sha256": "b213c95968d74a55b6880aca51342e9adebf07dc79692aed93104307afe11e92",
-        "event_id": "kr:4469264625cd9d33c95139ac7bcf2c69",
-        "source_sha256": "be0ce91ef32a3b9cf86659578bdee158fd2b45d85f6e900eccfe5e8039b9c22a",
-        "published_at": "2026-11-27T14:48:20.856771+09:00",
-        "as_of": "2026-11-27T14:38:00+09:00",
+        "report_id": "kr:16e590bc8ce125084912b879ba73c95a",
+        "report_sha256": "16e590bc8ce125084912b879ba73c95a48fe91c93d4216e8a5d3972c63f1d6e9",
+        "event_id": "kr:3275841ce4d31d0ca2ec29156c7f810e",
+        "source_sha256": "69ff660dd6070c9d86fa3ee04878e1bee795a195ffd3d78196218eb044268b70",
+        "published_at": "2026-11-30T11:01:45.732238+09:00",
+        "as_of": "2026-11-30T10:39:00+09:00",
         "readable_url": "https://nornen0202.github.io/TradingAgents/work/v1/kr/report/latest.html",
         "markdown_url": "https://nornen0202.github.io/TradingAgents/work/v1/kr/report/latest.md",
         "latest_url": "https://nornen0202.github.io/TradingAgents/work/v1/kr/report/latest.json",
-        "event_url": "https://nornen0202.github.io/TradingAgents/work/v1/kr/report/events/b213c95968d74a55b6880aca51342e9adebf07dc79692aed93104307afe11e92.json",
+        "event_url": "https://nornen0202.github.io/TradingAgents/work/v1/kr/report/events/16e590bc8ce125084912b879ba73c95a48fe91c93d4216e8a5d3972c63f1d6e9.json",
         "history_url": "https://nornen0202.github.io/TradingAgents/work/v1/kr/report/index.html",
-        "history_count": 43
+        "history_count": 44
       }
     },
     "us": {
       "schema": "tradingagents.work-context/v1",
       "surface": "us",
-      "event_id": "us:6a8932f92ee89f025f0f36c016332a9e",
-      "source_sha256": "402db8b3fcbbf43a35234e422b88473272d921f3abb95bbe6757d5ce6766fb2a",
-      "packet_sha256": "e23043304b500b050f4b5204a6f47208d3f176f38e91157d0071f92b898cc820",
+      "event_id": "us:468a07bd2ea64f2a762a490daeeb3e87",
+      "source_sha256": "c6588f1942f3d3ca508b8ba7031013a0cf276c6320f1b1dcc0bd4ddffb9fdad9",
+      "packet_sha256": "ffcef6e3ff863b2fff1bb9d122bdfa58caa28a734cdc8e920b317a673269e188",
       "prompt_contract_version": "market-work-v13-us",
       "prompt_sha256": "a577e06278002eebd491db51786019336a00da570d5c47886bad031cf01cf7fe",
       "skill_sha256": "2fef99f1af403675549a13813e0fe5597a241a964affeada56e9f64e9f398fe9",
@@ -286,7 +286,7 @@
       "workflow_contract_sha256": "c43e03e786420c6d542d346e0a06ae138ac11850adb820262e9f349ae6ce8b9a",
       "status_url": "https://nornen0202.github.io/TradingAgents/work/v1/us/status.json",
       "latest_url": "https://nornen0202.github.io/TradingAgents/work/v1/us/latest.json",
-      "event_url": "https://nornen0202.github.io/TradingAgents/work/v1/us/events/us-6a8932f92ee89f025f0f36c016332a9e.json",
+      "event_url": "https://nornen0202.github.io/TradingAgents/work/v1/us/events/us-468a07bd2ea64f2a762a490daeeb3e87.json",
       "prompt_url": "https://nornen0202.github.io/TradingAgents/work/v1/prompts/market_us.md",
       "source_health": "UNVERIFIED",
       "report_mode": "OUTAGE",
@@ -542,15 +542,15 @@
         "latest_url": "https://nornen0202.github.io/TradingAgents/work/v1/us/report/latest.json",
         "event_url": "https://nornen0202.github.io/TradingAgents/work/v1/us/report/events/90bdb085f1ec8c77a9f132323127e2e91ded501265e54133c2bfc1a5a1c13500.json",
         "history_url": "https://nornen0202.github.io/TradingAgents/work/v1/us/report/index.html",
-        "history_count": 48
+        "history_count": 47
       }
     },
     "youtube": {
       "schema": "tradingagents.work-context/v1",
       "surface": "youtube",
-      "event_id": "youtube:e0dd6ad34a7d9974ce8031eea16004ad",
-      "source_sha256": "3d294deaf3e12fadd7f40b3c88f1fdbe4d308e43e467d587e2e6d0834e780cd2",
-      "packet_sha256": "85a8e52ac847298abf0754fa253001dc5f1e79e0274a1e62dc54ae2d6aacbce2",
+      "event_id": "youtube:8ed16dc85b1eff9d893c27be5ec8507a",
+      "source_sha256": "6fd2f18bfb4164e743002df2f5808f916ac17bd818fab22f516a461cc9400e06",
+      "packet_sha256": "a7c55be30c76414773cf889bef4f78dad9103b777914b733edad46114baa4060",
       "prompt_contract_version": "youtube-work-v5",
       "prompt_sha256": "82a87727ec636b928ccb90cfe8cd823d86347e254ed0b204903699e34e35ef0b",
       "skill_sha256": "2fef99f1af403675549a13813e0fe5597a241a964affeada56e9f64e9f398fe9",
@@ -558,7 +558,7 @@
       "workflow_contract_sha256": "6d7501fa20481c66d549b49f6892da6cf0afbc406ab35215a8c726e520d46db5",
       "status_url": "https://nornen0202.github.io/TradingAgents/work/v1/youtube/status.json",
       "latest_url": "https://nornen0202.github.io/TradingAgents/work/v1/youtube/latest.json",
-      "event_url": "https://nornen0202.github.io/TradingAgents/work/v1/youtube/events/youtube-e0dd6ad34a7d9974ce8031eea16004ad.json",
+      "event_url": "https://nornen0202.github.io/TradingAgents/work/v1/youtube/events/youtube-8ed16dc85b1eff9d893c27be5ec8507a.json",
       "prompt_url": "https://nornen0202.github.io/TradingAgents/work/v1/prompts/youtube.md",
       "source_health": "OK",
       "report_mode": null,
@@ -566,18 +566,18 @@
       "readable_url": "https://nornen0202.github.io/TradingAgents/work/v1/youtube/status.html",
       "integrated_report": {
         "schema": "tradingagents.work-report/v1",
-        "report_id": "youtube:2494af21cc38e0478cc8a81a24c39407",
-        "report_sha256": "2494af21cc38e0478cc8a81a24c3940744fbb04ce3b6cbf975ac6d2b8bb968df",
-        "event_id": "youtube:6b42e34ba543c6dfc756a3e2fbca8e71",
-        "source_sha256": "1d7131e8f3ea2c65b0656a955af43b0b37db51e4eb27cd63f2d5a9c0c7623d7e",
-        "published_at": "2026-11-29T09:43:49.908562+09:00",
-        "as_of": "2026-11-29T09:43:42.243291+09:00",
+        "report_id": "youtube:ac1ac9208a91c4d73eedd9b1a9f4d11b",
+        "report_sha256": "ac1ac9208a91c4d73eedd9b1a9f4d11b4093a13bc0182e720db6d019de662dfc",
+        "event_id": "youtube:436a3a0873163c750023624def2947eb",
+        "source_sha256": "da09b1f2ec5bb3ec3d33a7af26e6a648ee1c39c3041396fc8ba8892f7c4ba53d",
+        "published_at": "2026-11-30T09:37:09.594864+09:00",
+        "as_of": "2026-11-30T09:37:02.761662+09:00",
         "readable_url": "https://nornen0202.github.io/TradingAgents/work/v1/youtube/report/latest.html",
         "markdown_url": "https://nornen0202.github.io/TradingAgents/work/v1/youtube/report/latest.md",
         "latest_url": "https://nornen0202.github.io/TradingAgents/work/v1/youtube/report/latest.json",
-        "event_url": "https://nornen0202.github.io/TradingAgents/work/v1/youtube/report/events/2494af21cc38e0478cc8a81a24c3940744fbb04ce3b6cbf975ac6d2b8bb968df.json",
+        "event_url": "https://nornen0202.github.io/TradingAgents/work/v1/youtube/report/events/ac1ac9208a91c4d73eedd9b1a9f4d11b4093a13bc0182e720db6d019de662dfc.json",
         "history_url": "https://nornen0202.github.io/TradingAgents/work/v1/youtube/report/index.html",
-        "history_count": 14
+        "history_count": 15
       }
     },
     "prism": {
