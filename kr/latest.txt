@@ -1,7 +1,7 @@
 # TradingAgents KR 최신 공개 입력
 
 schema: tradingagents.ai-context/v1
-문서 생성: 2026-11-30T10:02:32.688349+00:00
+문서 생성: 2026-11-30T15:44:06.127449+00:00
 
 이 문서는 이미 공개된 자료의 축약 전사이며 새 분석·주문 승인이 아닙니다. 원분석 거래일(완료 일봉), 분석 완료, 장중 시세, 계좌 관측, 문서 생성은 서로 다른 시각입니다. 휴장·주말의 마지막 완료 거래일을 장애로 단정하지 마세요. null은 미확인이지 0이 아닙니다. 빌드 당시 실행 상태는 현재 상태가 아니며 row_valid_until과 현재 세션을 다시 확인해야 합니다. 현재 문서를 읽지 못하면 과거 대화의 계좌·한도를 최신 사실로 재사용하지 마세요.
 
@@ -33,25 +33,25 @@ schema: tradingagents.ai-context/v1
 ```json
 {
   "status": "available",
-  "as_of": "2026-11-30T14:43:08.947358+09:00",
+  "as_of": "2026-11-30T15:30:27.299454+09:00",
   "snapshot_health": "VALID",
   "currency": "KRW",
   "latest_attempt": {
     "status": "VALID",
-    "account_as_of": "2026-11-30T14:43:08.947358+09:00",
-    "run_started_at": "2026-11-30T14:36:51.512964+09:00",
-    "run_finished_at": "2026-11-30T14:44:58.538671+09:00",
+    "account_as_of": "2026-11-30T15:30:27.299454+09:00",
+    "run_started_at": "2026-11-30T15:16:44.777136+09:00",
+    "run_finished_at": "2026-11-30T15:32:55.603920+09:00",
     "selected_for_public_account": true
   },
   "summary": {
     "position_count": 13,
     "total_purchase_amount_krw": 14944236,
-    "total_market_value_krw": 7806500,
-    "total_unrealized_pnl_krw": -7137736,
+    "total_market_value_krw": 7816000,
+    "total_unrealized_pnl_krw": -7128236,
     "settled_cash_krw": 1016882,
     "available_cash_krw": 1016882,
     "buying_power_krw": 1016882,
-    "total_equity_krw": 8823382
+    "total_equity_krw": 8832882
   },
   "positions": [
     {
@@ -60,9 +60,9 @@ schema: tradingagents.ai-context/v1
       "quantity": 2.0,
       "sellable_quantity": 2.0,
       "average_cost_krw": 2717500,
-      "current_price_krw": 1210500,
-      "market_value_krw": 2421000,
-      "unrealized_pnl_krw": -3014000
+      "current_price_krw": 1201000,
+      "market_value_krw": 2402000,
+      "unrealized_pnl_krw": -3033000
     },
     {
       "ticker": "005930.KS",
@@ -70,9 +70,9 @@ schema: tradingagents.ai-context/v1
       "quantity": 10.0,
       "sellable_quantity": 10.0,
       "average_cost_krw": 332385,
-      "current_price_krw": 187500,
-      "market_value_krw": 1875000,
-      "unrealized_pnl_krw": -1448851
+      "current_price_krw": 187800,
+      "market_value_krw": 1878000,
+      "unrealized_pnl_krw": -1445851
     },
     {
       "ticker": "278470.KS",
@@ -80,9 +80,9 @@ schema: tradingagents.ai-context/v1
       "quantity": 5.0,
       "sellable_quantity": 5.0,
       "average_cost_krw": 414928,
-      "current_price_krw": 303500,
-      "market_value_krw": 1517500,
-      "unrealized_pnl_krw": -557143
+      "current_price_krw": 306500,
+      "market_value_krw": 1532500,
+      "unrealized_pnl_krw": -542143
     },
     {
       "ticker": "010120.KS",
@@ -90,9 +90,9 @@ schema: tradingagents.ai-context/v1
       "quantity": 4.0,
       "sellable_quantity": 4.0,
       "average_cost_krw": 243750,
-      "current_price_krw": 130400,
-      "market_value_krw": 521600,
-      "unrealized_pnl_krw": -453400
+      "current_price_krw": 131600,
+      "market_value_krw": 526400,
+      "unrealized_pnl_krw": -448600
     },
     {
       "ticker": "267260.KS",
@@ -100,9 +100,9 @@ schema: tradingagents.ai-context/v1
       "quantity": 1.0,
       "sellable_quantity": 1.0,
       "average_cost_krw": 1153000,
-      "current_price_krw": 449500,
-      "market_value_krw": 449500,
-      "unrealized_pnl_krw": -703500
+      "current_price_krw": 453000,
+      "market_value_krw": 453000,
+      "unrealized_pnl_krw": -700000
     },
     {
       "ticker": "010140.KS",
@@ -110,9 +110,9 @@ schema: tradingagents.ai-context/v1
       "quantity": 18.0,
       "sellable_quantity": 18.0,
       "average_cost_krw": 31573,
-      "current_price_krw": 15050,
-      "market_value_krw": 270900,
-      "unrealized_pnl_krw": -297415
+      "current_price_krw": 15100,
+      "market_value_krw": 271800,
+      "unrealized_pnl_krw": -296515
     },
     {
       "ticker": "042700.KS",
@@ -120,9 +120,9 @@ schema: tradingagents.ai-context/v1
       "quantity": 1.0,
       "sellable_quantity": 1.0,
       "average_cost_krw": 374167,
-      "current_price_krw": 167100,
-      "market_value_krw": 167100,
-      "unrealized_pnl_krw": -207067
+      "current_price_krw": 167900,
+      "market_value_krw": 167900,
+      "unrealized_pnl_krw": -206267
     },
     {
       "ticker": "035420.KS",
@@ -130,9 +130,9 @@ schema: tradingagents.ai-context/v1
       "quantity": 1.0,
       "sellable_quantity": 1.0,
       "average_cost_krw": 282334,
-      "current_price_krw": 163600,
-      "market_value_krw": 163600,
-      "unrealized_pnl_krw": -118734
+      "current_price_krw": 164200,
+      "market_value_krw": 164200,
+      "unrealized_pnl_krw": -118134
     },
     {
       "ticker": "058470.KQ",
@@ -140,9 +140,9 @@ schema: tradingagents.ai-context/v1
       "quantity": 3.0,
       "sellable_quantity": 3.0,
       "average_cost_krw": 100000,
-      "current_price_krw": 53600,
-      "market_value_krw": 160800,
-      "unrealized_pnl_krw": -139200
+      "current_price_krw": 53400,
+      "market_value_krw": 160200,
+      "unrealized_pnl_krw": -139800
     },
     {
       "ticker": "083450.KQ",
@@ -150,9 +150,9 @@ schema: tradingagents.ai-context/v1
       "quantity": 2.0,
       "sellable_quantity": 2.0,
       "average_cost_krw": 59100,
-      "current_price_krw": 45250,
-      "market_value_krw": 90500,
-      "unrealized_pnl_krw": -27700
+      "current_price_krw": 45300,
+      "market_value_krw": 90600,
+      "unrealized_pnl_krw": -27600
     },
     {
       "ticker": "353200.KS",
@@ -160,9 +160,9 @@ schema: tradingagents.ai-context/v1
       "quantity": 1.0,
       "sellable_quantity": 1.0,
       "average_cost_krw": 172300,
-      "current_price_krw": 79700,
-      "market_value_krw": 79700,
-      "unrealized_pnl_krw": -92600
+      "current_price_krw": 80000,
+      "market_value_krw": 80000,
+      "unrealized_pnl_krw": -92300
     },
     {
       "ticker": "034020.KS",
@@ -170,9 +170,9 @@ schema: tradingagents.ai-context/v1
       "quantity": 1.0,
       "sellable_quantity": 1.0,
       "average_cost_krw": 112931,
-      "current_price_krw": 46700,
-      "market_value_krw": 46700,
-      "unrealized_pnl_krw": -66231
+      "current_price_krw": 46800,
+      "market_value_krw": 46800,
+      "unrealized_pnl_krw": -66131
     },
     {
       "ticker": "403870.KQ",
