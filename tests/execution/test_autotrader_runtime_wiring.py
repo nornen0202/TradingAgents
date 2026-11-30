@@ -1,0 +1,129 @@
+"""Runtime wiring that kept the shadow autotrader from ever trading or reporting.
+
+* US shadow prices went through the KR-only quote provider and always failed.
+* Telegram notifications were stored but no sender was ever attached.
+"""
+from __future__ import annotations
+
+from datetime import datetime
+import sqlite3
+from zoneinfo import ZoneInfo
+
+import pytest
+
+from tradingagents.execution import prism_autotrader
+from tradingagents.execution.prism_autotrader import (
+    AutotraderPolicy,
+    PrismAutoTrader,
+    _load_us_last_price,
+    run_autotrader_tick,
+)
+
+
+class FakeOverseasClient:
+    def __init__(self, listings):
+        self.listings = listings
+        self.calls = []
+
+    def overseas_price(self, symbol, *, exchange):
+        self.calls.append((symbol, exchange))
+        if (symbol, exchange) not in self.listings:
+            return {"rt_cd": "0", "output": {"last": ""}}
+        return {"rt_cd": "0", "output": {"last": str(self.listings[(symbol, exchange)])}}
+
+
+@pytest.fixture(autouse=True)
+def _clear_exchange_cache():
+    prism_autotrader._US_EXCHANGE_CACHE.clear()
+    yield
+    prism_autotrader._US_EXCHANGE_CACHE.clear()
+
+
+def test_us_last_price_finds_the_listing_venue_and_caches_it():
+    client = FakeOverseasClient({("JPM", "NYS"): 251.37})
+    assert _load_us_last_price("JPM", client=client) == pytest.approx(251.37)
+    assert client.calls == [("JPM", "NAS"), ("JPM", "NYS")]
+    client.calls.clear()
+    assert _load_us_last_price("JPM", client=client) == pytest.approx(251.37)
+    assert client.calls == [("JPM", "NYS")]
+
+
+def test_us_last_price_rejects_missing_or_invalid_quotes():
+    assert _load_us_last_price("ZZZZ", client=FakeOverseasClient({})) is None
+    assert _load_us_last_price("005930", client=FakeOverseasClient({})) is None
+
+    class Broken:
+        def overseas_price(self, symbol, *, exchange):
+            raise RuntimeError("timeout")
+
+    assert _load_us_last_price("AAPL", client=Broken()) is None
+
+
+def test_default_quote_loader_routes_us_to_overseas_price(monkeypatch):
+    seen = []
+    monkeypatch.setattr(prism_autotrader, "_load_us_last_price", lambda ticker: seen.append(ticker) or 99.5)
+    now = datetime(2026, 12, 1, 10, 0, tzinfo=ZoneInfo("America/New_York"))
+    assert prism_autotrader._default_quote_loader("US", "MSFT", now) == 99.5
+    assert seen == ["MSFT"]
+
+
+def test_default_telegram_sender_requires_both_settings(monkeypatch):
+    monkeypatch.delenv("TELEGRAM_BOT_TOKEN", raising=False)
+    monkeypatch.delenv("TELEGRAM_NOTIFICATION_CHAT_ID", raising=False)
+    assert prism_autotrader._default_telegram_sender() is None
+    monkeypatch.setenv("TELEGRAM_BOT_TOKEN", "123:abc")
+    assert prism_autotrader._default_telegram_sender() is None
+
+
+def test_run_tick_attaches_sender_only_when_telegram_is_enabled(tmp_path, monkeypatch):
+    captured = {}
+
+    class Recorder:
+        def __init__(self, archive, lane, *, policy, **kwargs):
+            captured.update(kwargs)
+
+        def tick_all(self):
+            return {}
+
+    sender = object()
+    monkeypatch.setattr(prism_autotrader, "PrismAutoTrader", Recorder)
+    monkeypatch.setattr(prism_autotrader, "_default_telegram_sender", lambda: sender)
+    run_autotrader_tick(tmp_path / "archive", tmp_path / "state",
+                        policy=AutotraderPolicy(mode="shadow", enabled=True, telegram_enabled=True))
+    assert captured["telegram_sender"] is sender
+    captured.clear()
+    run_autotrader_tick(tmp_path / "archive", tmp_path / "state",
+                        policy=AutotraderPolicy(mode="shadow", enabled=True, telegram_enabled=False))
+    assert "telegram_sender" not in captured
+    explicit = object()
+    run_autotrader_tick(tmp_path / "archive", tmp_path / "state", telegram_sender=explicit,
+                        policy=AutotraderPolicy(mode="shadow", enabled=True, telegram_enabled=True))
+    assert captured["telegram_sender"] is explicit
+
+
+def test_failed_notifications_are_retried_once_delivery_works(tmp_path):
+    now = datetime(2026, 12, 1, 10, 0, tzinfo=ZoneInfo("Asia/Seoul"))
+    outcomes = [False]
+    delivered = []
+
+    def sender(message):
+        ok = outcomes.pop(0) if outcomes else True
+        if ok:
+            delivered.append(message)
+        return ok
+
+    trader = PrismAutoTrader(
+        tmp_path / "archive", tmp_path / "state",
+        policy=AutotraderPolicy(mode="shadow", enabled=True, telegram_enabled=True),
+        clock=lambda: now, telegram_sender=sender,
+        session_resolver=lambda market, now_local: {"is_open": False, "phase": "closed"},
+    )
+    db = tmp_path / "archive" / "paper" / "autotrader.sqlite"
+    trader.tick_market("KR")  # creates the ledger
+    with sqlite3.connect(db) as conn:
+        trader._queue_notification(conn, "KR", "TEST", "k1", "첫 메시지", now)
+        assert conn.execute("SELECT sent FROM autotrader_notifications WHERE delivery_key='k1'").fetchone()[0] == 0
+        trader._flush_notifications(conn, "KR", now)
+        trader._flush_notifications(conn, "KR", now)
+        assert conn.execute("SELECT sent FROM autotrader_notifications WHERE delivery_key='k1'").fetchone()[0] == 1
+    assert delivered == ["첫 메시지"]

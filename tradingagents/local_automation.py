@@ -871,7 +871,7 @@ def complete_handoffs(site, runtime_dir, publication):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=("run-due", "publish", "paper", "autotrader", "review", "validate-kis", "strategy-kis", "research-kis", "refresh-kis"))
+    parser.add_argument("command", choices=("run-due", "publish", "paper", "autotrader", "review", "validate-kis", "strategy-kis", "research-kis", "refresh-kis", "health"))
     parser.add_argument("--archive-dir", type=Path)
     parser.add_argument("--state-dir", type=Path)
     parser.add_argument("--runtime-dir", type=Path)
@@ -998,6 +998,12 @@ def main():
             result = {"status": "PAPER_ALREADY_RUNNING", "broker_orders_sent": 0}
         print(json.dumps(result, ensure_ascii=True))
         return 0
+    if args.command == "health":
+        from tradingagents.execution.automation_health import run_health_check
+
+        result = run_health_check(args.archive_dir, args.state_dir, dry_run=args.dry_run)
+        print(json.dumps(result, ensure_ascii=False))
+        return 0
     if args.command == "autotrader":
         from tradingagents.execution.autotrader_dashboard import publish_autotrader_dashboard
         from tradingagents.execution.prism_autotrader import load_autotrader_policy, run_autotrader_tick
@@ -1013,9 +1019,10 @@ def main():
             return 0
         try:
             result = run_autotrader_tick(args.archive_dir, args.state_dir / "autotrader")
-            if (policy.mode == "shadow" and policy.enabled is True and not policy.kill_switch
-                    and not (args.state_dir / "autotrader" / "HALT").exists()):
-                publish_autotrader_dashboard(args.archive_dir, policy=policy)
+            # Publish in every enabled mode: a halted lane must show why it is
+            # halted instead of leaving a stale "100% cash" page behind.
+            if policy.enabled is True:
+                publish_autotrader_dashboard(args.archive_dir, policy=policy, state_dir=args.state_dir)
         except TimeoutError:
             result = {"status": "AUTOTRADER_ALREADY_RUNNING", "mode": policy.mode}
         print(json.dumps(result, ensure_ascii=False))
