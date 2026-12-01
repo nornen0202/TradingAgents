@@ -136,7 +136,7 @@ def _stale_refresh_arrivals(state_dir: Path, market: str, now: datetime) -> dict
     if len(rows) < 3:
         return None
     ages = [row.get("market_data_age_at_finish_seconds") for row in rows]
-    stale = sum(1 for age in ages if not isinstance(age, (int, float)) or age > REFRESH_MAX_AGE_SECONDS)
+    stale = sum(1 for age in ages if not isinstance(age, (int, float)) or age >= REFRESH_MAX_AGE_SECONDS)
     if stale * 2 < len(rows):
         return None
     elapsed = sorted(float(row.get("elapsed_seconds") or 0.0) for row in rows)

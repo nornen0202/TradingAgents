@@ -18,6 +18,7 @@ from tradingagents.execution.refresh_policy import MAX_CONSECUTIVE_FAILURES
 from tradingagents.execution.source_diagnostics import diagnose_source
 
 
+EXECUTION_MAX_DATA_AGE_SECONDS = 120
 ATTEMPT_INTERVAL_SECONDS = 60
 FAILURE_RETRY_SECONDS = 300
 EXECUTION_LANE_MODE = "KIS_EXECUTION_REFRESH_V1"
@@ -66,6 +67,7 @@ def _produced_source_health(archive, market, run_id, finished_at):
 
 
 HISTORY_KEYS = ("started_at", "finished_at", "status", "elapsed_seconds", "market_data_age_at_finish_seconds",
+                "oldest_market_data_age_at_finish_seconds", "fresh_rows_at_finish", "evidence_usable_at_finish",
                 "source_run_id", "error_type")
 
 
@@ -164,7 +166,7 @@ def refresh_due(archive, state, *, now, dry_run=False, clock=None, executor=None
             config = replace(config, run=replace(config.run, run_mode="overlay_only"),
                 storage=replace(config.storage, archive_dir=archive), execution=replace(config.execution,
                     execution_refresh_enabled=True, execution_lightweight_refresh=True,
-                    execution_max_data_age_seconds=120, execution_llm_summary_model=None,
+                    execution_max_data_age_seconds=EXECUTION_MAX_DATA_AGE_SECONDS, execution_llm_summary_model=None,
                     execution_refresh_checkpoints_kst=(),
                     execution_refresh_checkpoints_local=(checkpoint,), execution_checkpoint_timezone=zone,
                     execution_session_gate_enabled=True, execution_selective_rerun_enabled=False))
@@ -189,6 +191,17 @@ def refresh_due(archive, state, *, now, dry_run=False, clock=None, executor=None
         newest = instant((receipt.get("source_diagnostics") or {}).get("newest_market_data_at"))
         receipt["market_data_age_at_finish_seconds"] = (
             round((finished - newest).total_seconds(), 1) if newest is not None else None)
+        # Re-judge at the consumption instant, not at evaluation time: slow
+        # post-processing can expire an observation that was fresh when it was
+        # taken. The 120 s limit is deliberately not widened.
+        diagnostics = receipt.get("source_diagnostics") or {}
+        data_age = diagnostics.get("market_data_age_seconds") or {}
+        receipt["oldest_market_data_age_at_finish_seconds"] = data_age.get("oldest")
+        receipt["fresh_rows_at_finish"] = diagnostics.get("fresh_rows")
+        receipt["evidence_usable_at_finish"] = bool(
+            diagnostics.get("fresh_rows")
+            and receipt["market_data_age_at_finish_seconds"] is not None
+            and receipt["market_data_age_at_finish_seconds"] < EXECUTION_MAX_DATA_AGE_SECONDS)
         atomic_write_json(path, receipt)
         _append_attempt_history(state, market, receipt)
         results.append({"target": target, "status": receipt["status"]})
