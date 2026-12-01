@@ -10,7 +10,7 @@ Implements the end-to-end execution architecture benchmarked from dragon1086/pri
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal, ROUND_FLOOR
 import hashlib
 import json
@@ -28,6 +28,10 @@ from tradingagents.charting.bars import instant
 AUTOTRADER_SCHEMA = "tradingagents.prism-autotrader/v1"
 MARKET_ZONES = {"KR": "Asia/Seoul", "US": "America/New_York"}
 MARKET_CURRENCIES = {"KR": "KRW", "US": "USD"}
+
+ENTRY_MODES = ("llm_gate", "rules_only", "rules_llm_veto")
+EXPOSURE_BENCHMARKS = {"KR": "069500", "US": "SPY"}  # KODEX 200, SPDR S&P 500
+RULES_HISTORY_CALENDAR_DAYS = 220
 
 REGIME_BUY_RULES: dict[str, dict[str, float]] = {
     "parabolic": {"min_score": 5.2, "rr_floor": 1.0, "max_loss_pct": 7.0},
@@ -69,6 +73,12 @@ class AutotraderPolicy:
     kr_sell_tax_bps: float = 20.0
     min_vts_trades_for_live: int = 20
     telegram_enabled: bool = False
+    # Lane comparison and benchmark-derived rules. Defaults keep the original behaviour.
+    entry_mode: str = "llm_gate"  # "llm_gate" | "rules_only" | "rules_llm_veto"
+    loss_reentry_cooldown_hours: int = 0  # 0 = off; PRISM uses 24
+    exposure_mode: str = "off"  # "off" | "shadow" (record only) | "live" (caps new-entry slots)
+    exposure_under_pressure_slot_ratio: float = 0.5
+    exposure_correction_slot_ratio: float = 0.0
 
     def __post_init__(self) -> None:
         if self.mode not in {"shadow", "kis_vts", "kis_live"}:
@@ -81,6 +91,15 @@ class AutotraderPolicy:
             raise ValueError("Initial capital must be positive")
         if not 0.5 <= self.max_daily_loss_pct <= 15.0:
             raise ValueError("max_daily_loss_pct must be between 0.5 and 15.0")
+        if self.entry_mode not in ENTRY_MODES:
+            raise ValueError(f"Unsupported entry_mode: {self.entry_mode}")
+        if self.exposure_mode not in {"off", "shadow", "live"}:
+            raise ValueError(f"Unsupported exposure_mode: {self.exposure_mode}")
+        if not 0 <= int(self.loss_reentry_cooldown_hours) <= 24 * 30:
+            raise ValueError("loss_reentry_cooldown_hours must be between 0 and 720")
+        for ratio in (self.exposure_under_pressure_slot_ratio, self.exposure_correction_slot_ratio):
+            if not 0.0 <= float(ratio) <= 1.0:
+                raise ValueError("exposure slot ratios must be between 0.0 and 1.0")
         if not 0.0 <= self.min_stop_distance_pct <= 7.0:
             raise ValueError("min_stop_distance_pct must be between 0 and 7")
 
@@ -398,6 +417,9 @@ def initialize_autotrader_db(db_path: Path, policy: AutotraderPolicy | None = No
             );
             """
         )
+        trade_columns = {str(row[1]) for row in conn.execute("PRAGMA table_info(autotrader_trades)")}
+        if "max_favorable_pct" not in trade_columns:
+            conn.execute("ALTER TABLE autotrader_trades ADD COLUMN max_favorable_pct REAL")
         now_iso = datetime.now(timezone.utc).isoformat()
         for market, capital in (("KR", policy.kr_initial_capital), ("US", policy.us_initial_capital)):
             conn.execute(
@@ -421,6 +443,32 @@ def evaluate_live_promotion_gate(
         "closed_burn_in_trades": 0,
         "required_trades": min_vts_trades,
         "blockers": ["LIVE_PROMOTION_GATE_BLOCKED", "NATIVE_VTS_SETTLEMENT_REVIEW_REQUIRED"],
+    }
+
+
+def summarize_profit_capture(trades: list[Mapping[str, Any]], *, big_move_pct: float = 20.0) -> dict[str, Any]:
+    """How much of each trade's best unrealized gain was kept (PRISM's "selling leaders early" check).
+
+    ``max_favorable_pct`` is the peak gain from the fill price while held. Trades
+    closed before the column existed have no value and are left out.
+    """
+    measured = [t for t in trades if _num(t.get("max_favorable_pct")) is not None]
+    movers = [t for t in measured if float(t["max_favorable_pct"]) >= big_move_pct]
+
+    def median(values: list[float]) -> float | None:
+        if not values:
+            return None
+        ordered = sorted(values)
+        mid = len(ordered) // 2
+        return round(ordered[mid] if len(ordered) % 2 else (ordered[mid - 1] + ordered[mid]) / 2.0, 2)
+
+    return {
+        "measured_trades": len(measured),
+        "median_max_favorable_pct": median([float(t["max_favorable_pct"]) for t in measured]),
+        "big_move_threshold_pct": big_move_pct,
+        "big_move_trades": len(movers),
+        "big_move_median_realized_pct": median([float(t["return_pct"]) for t in movers]),
+        "big_move_median_peak_pct": median([float(t["max_favorable_pct"]) for t in movers]),
     }
 
 
@@ -470,6 +518,8 @@ def compute_performance_metrics(db_path: Path, market: str, mode: str) -> dict[s
     if peak > 0:
         mdd_pct = min(mdd_pct, (nav - peak) / peak * 100.0)
 
+    capture = summarize_profit_capture(trades)
+
     return {
         "market": market,
         "currency": MARKET_CURRENCIES[market],
@@ -490,6 +540,7 @@ def compute_performance_metrics(db_path: Path, market: str, mode: str) -> dict[s
         "avg_loss_pct": round(avg_loss, 2),
         "payoff_ratio": round(payoff_ratio, 2),
         "max_drawdown_pct": round(mdd_pct, 2),
+        "profit_capture": capture,
         "open_slots": len(positions),
         "positions": positions,
         "pending_entries": pending,
@@ -702,6 +753,7 @@ class PrismAutoTrader:
         quote_loader: Callable[[str, str, datetime], float | None] | None = None,
         broker_executor: Callable[[str, str, str, str, int, float, datetime], dict[str, Any]] | None = None,
         telegram_sender: Callable[[str], bool] | None = None,
+        bars_loader: Callable[[str, str, date, date], Mapping[date, Any]] | None = None,
     ) -> None:
         self.archive_dir = Path(archive_dir)
         self.state_dir = Path(state_dir)
@@ -711,6 +763,8 @@ class PrismAutoTrader:
         self.quote_loader = quote_loader or _default_quote_loader
         self.broker_executor = broker_executor or _default_broker_executor
         self.telegram_sender = telegram_sender
+        self._bars_loader = bars_loader
+        self._bars_cache: dict[tuple[str, str, date], Mapping[date, Any]] = {}
         self.db_path = self.archive_dir / "paper" / "autotrader.sqlite"
         if self.policy.mode == "shadow" and self.policy.enabled is True and not self.policy.kill_switch and not (self.state_dir / "HALT").exists():
             initialize_autotrader_db(self.db_path, self.policy)
@@ -790,6 +844,109 @@ class PrismAutoTrader:
         if self.policy.mode == "kis_live":
             blockers.append("LIVE_PROMOTION_GATE_BLOCKED")
         return len(blockers) == 0, blockers
+
+    def _daily_bars(self, market: str, ticker: str, as_of: date) -> Mapping[date, Any]:
+        """Daily bars before ``as_of`` for the rules lanes; an empty mapping on any failure."""
+        key = (market, ticker.upper(), as_of)
+        if key not in self._bars_cache:
+            loader = self._bars_loader
+            if loader is None:
+                from .autotrader_replay import kis_bars_loader  # lazy: KIS client only when a rules mode is on
+                loader = self._bars_loader = kis_bars_loader()
+            try:
+                bars = loader(market, ticker, as_of - timedelta(days=RULES_HISTORY_CALENDAR_DAYS), as_of - timedelta(days=1))
+            except Exception:
+                bars = {}
+            self._bars_cache[key] = {d: b for d, b in (bars or {}).items() if d < as_of}
+        return self._bars_cache[key]
+
+    def _rules_cache_path(self, market: str, as_of: date) -> Path:
+        return self.state_dir / "rules-cache" / f"{market.lower()}-{as_of.isoformat()}.json"
+
+    def _cached_rules(self, market: str, as_of: date) -> dict[str, Any]:
+        path = self._rules_cache_path(market, as_of)
+        try:
+            payload = json.loads(path.read_text(encoding="utf-8"))
+            return payload if isinstance(payload, dict) else {}
+        except (OSError, ValueError):
+            return {}
+
+    def _store_rules(self, market: str, as_of: date, payload: Mapping[str, Any]) -> None:
+        try:
+            atomic_write_json(self._rules_cache_path(market, as_of), dict(payload))
+        except OSError:
+            pass
+
+    def _exposure(self, market: str, as_of: date, cache: dict[str, Any]) -> dict[str, Any]:
+        from .rules_signal import market_exposure_state
+
+        if isinstance(cache.get("exposure"), Mapping):
+            return dict(cache["exposure"])
+        bars = self._daily_bars(market, EXPOSURE_BENCHMARKS[market], as_of)
+        state = market_exposure_state(
+            bars, as_of,
+            under_pressure_slot_ratio=self.policy.exposure_under_pressure_slot_ratio,
+            correction_slot_ratio=self.policy.exposure_correction_slot_ratio,
+        )
+        result = {"benchmark": EXPOSURE_BENCHMARKS[market], "state": state.state, "slot_ratio": state.slot_ratio,
+                  "reasons": list(state.reasons), "metrics": dict(state.metrics), "history_sessions": len(bars)}
+        if bars:  # never cache a failed load; the next tick retries
+            cache["exposure"] = result
+        return result
+
+    def _rules_signal(self, market: str, ticker: str, as_of: date, cache: dict[str, Any]) -> dict[str, Any]:
+        from .rules_signal import trend_entry_signal
+
+        signals = cache.setdefault("signals", {})
+        if isinstance(signals.get(ticker), Mapping):
+            return dict(signals[ticker])
+        bars = self._daily_bars(market, ticker, as_of)
+        sig = trend_entry_signal(bars, as_of)
+        result = {"eligible": sig.eligible, "score": sig.score, "stop_distance_pct": sig.stop_distance_pct,
+                  "reasons": list(sig.reasons), "metrics": dict(sig.metrics)}
+        if bars:
+            signals[ticker] = result
+        return result
+
+    def _rules_gate(self, cand: Mapping[str, Any], signal: Mapping[str, Any], *, ref_price: float, regime: str,
+                    slots_used: int, same_sector_count: int) -> PrismBuyGateResult:
+        """Buy gate for the rules lanes: the entry rule decides, LLM fields only veto (``rules_llm_veto``)."""
+        from .rules_signal import llm_veto_reason
+
+        reasons = [f"rules:{r}" for r in signal.get("reasons") or []]
+        if self.policy.entry_mode == "rules_llm_veto":
+            veto = llm_veto_reason(cand)
+            if veto:
+                reasons.append(f"veto:{veto}")
+        if slots_used >= self.policy.max_slots:
+            reasons.append("max_slots_reached")
+        sector = str(cand.get("sector") or "").strip()
+        if sector and sector.upper() != "UNKNOWN" and same_sector_count >= self.policy.max_same_sector:
+            reasons.append("sector_cap_reached")
+        stop_pct = float(signal.get("stop_distance_pct") or self.policy.default_stop_loss_pct)
+        stop_loss = round(ref_price * (1.0 - stop_pct / 100.0), 4)
+        target = round(ref_price * (1.0 + self.policy.default_target_profit_pct / 100.0), 4)
+        score = float(signal.get("score") or 0.0)
+        return PrismBuyGateResult(
+            allowed=not reasons and bool(signal.get("eligible")), effective_score=score, required_score=0.0,
+            regime=str(regime), stop_loss=stop_loss, target_price=target,
+            reward_risk=round(self.policy.default_target_profit_pct / max(stop_pct, 1e-9), 3),
+            stop_distance_pct=round(stop_pct, 3),
+            slot_fraction=compute_micro_split_fraction(score, stop_pct, enabled=self.policy.micro_split_enabled),
+            reasons=tuple(reasons) or (() if signal.get("eligible") else ("rules:not_eligible",)),
+        )
+
+    def _recent_loss_exit(self, conn: sqlite3.Connection, market: str, ticker: str, now: datetime) -> bool:
+        hours = int(self.policy.loss_reentry_cooldown_hours)
+        if hours <= 0:
+            return False
+        cutoff = now - timedelta(hours=hours)
+        rows = conn.execute(
+            "SELECT closed_at FROM autotrader_trades WHERE market=? AND mode=? AND upper(ticker)=? AND net_pnl<0",
+            (market, self.policy.mode, ticker.upper()),
+        ).fetchall()
+        # closed_at strings may carry different UTC offsets, so compare parsed instants.
+        return any((closed := instant(row[0])) is not None and closed >= cutoff for row in rows)
 
     def tick_market(self, market: str) -> dict[str, Any]:
         market = market.upper()
@@ -942,8 +1099,8 @@ class PrismAutoTrader:
                         INSERT INTO autotrader_trades (
                             intent_id, market, ticker, display_name, sector, mode, quantity,
                             buy_price, sell_price, fee_and_tax, net_pnl, return_pct, slot_fraction,
-                            holding_days, exit_reason, source_run_id, opened_at, closed_at
-                        ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+                            holding_days, exit_reason, source_run_id, opened_at, closed_at, max_favorable_pct
+                        ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
                         """,
                         (
                             sell_intent_id, market, ticker, pos.get("display_name") or ticker, pos.get("sector"),
@@ -951,6 +1108,7 @@ class PrismAutoTrader:
                             round(buy_cost + sell_cost, 4), round(net_pnl, 4), round(realized_ret_pct, 4),
                             float(pos["slot_fraction"]), holding_days, exit_reason, pos.get("source_run_id"),
                             pos["opened_at"], now.isoformat(),
+                            round((max(float(pos["peak_price"]), eff_sell) / buy_p - 1.0) * 100.0, 4),
                         ),
                     )
                     msg = format_sell_telegram_message(
@@ -997,12 +1155,24 @@ class PrismAutoTrader:
 
             # Ingest candidates from latest run into queue (if closed) or direct evaluation
             source_run_id = str((manifest or {}).get("run_id") or "")
+            rules_mode = self.policy.entry_mode != "llm_gate"
+            rules_day = local_now.date()
+            rules_cache = self._cached_rules(market, rules_day) if (rules_mode or self.policy.exposure_mode != "off") else {}
+            entry_skips: dict[str, int] = {}
+
+            def skip(reason: str) -> None:
+                key = reason.split(":", 1)[0] if not reason.startswith(("rules:", "veto:")) else ":".join(reason.split(":")[:2])
+                entry_skips[key] = entry_skips.get(key, 0) + 1
+
             if safe and not daily_loss_hit and unknown_count == 0 and candidate_list and source_run_id:
                 for cand in candidate_list:
                     if not isinstance(cand, Mapping):
                         continue
                     ticker = str(cand.get("canonical_ticker") or "").strip().upper()
                     if not ticker or ticker in held_tickers:
+                        continue
+                    if self._recent_loss_exit(conn, market, ticker, now):
+                        skip("LOSS_REENTRY_COOLDOWN")
                         continue
                     from tradingagents.performance.price_evidence import native_reference
                     dh = cand.get("data_health") if isinstance(cand.get("data_health"), Mapping) else {}
@@ -1022,17 +1192,26 @@ class PrismAutoTrader:
                     if ref_price is None or ref_price <= 0:
                         continue
                     sec = str(cand.get("sector") or "").strip()
-                    gate = evaluate_prism_buy_gate(
-                        cand,
-                        current_price=ref_price,
-                        regime=regime,
-                        slots_used=len(open_positions),
-                        max_slots=self.policy.max_slots,
-                        same_sector_count=sector_counts.get(sec, 0),
-                        max_same_sector=self.policy.max_same_sector,
-                        policy=self.policy,
-                    )
+                    if rules_mode:
+                        gate = self._rules_gate(
+                            cand, self._rules_signal(market, ticker, rules_day, rules_cache),
+                            ref_price=ref_price, regime=regime, slots_used=len(open_positions),
+                            same_sector_count=sector_counts.get(sec, 0),
+                        )
+                    else:
+                        gate = evaluate_prism_buy_gate(
+                            cand,
+                            current_price=ref_price,
+                            regime=regime,
+                            slots_used=len(open_positions),
+                            max_slots=self.policy.max_slots,
+                            same_sector_count=sector_counts.get(sec, 0),
+                            max_same_sector=self.policy.max_same_sector,
+                            policy=self.policy,
+                        )
                     if not gate.allowed:
+                        for reason in gate.reasons[:1]:
+                            skip(reason)
                         # The latest report no longer supports buying this name, so an
                         # older queued plan for it must not fill. Capacity limits are not
                         # a verdict on the name and leave the queue alone.
@@ -1076,6 +1255,15 @@ class PrismAutoTrader:
                     )
                     entries_queued.append(ticker)
 
+            exposure: dict[str, Any] | None = None
+            entry_slot_cap = int(self.policy.max_slots)
+            if self.policy.exposure_mode != "off":
+                exposure = self._exposure(market, rules_day, rules_cache)
+                exposure["applied"] = self.policy.exposure_mode == "live"
+                if exposure["applied"]:
+                    entry_slot_cap = min(entry_slot_cap, int(math.floor(self.policy.max_slots * float(exposure["slot_ratio"]) + 1e-9)))
+            if rules_cache:
+                self._store_rules(market, rules_day, rules_cache)
             # One plan per name: only the newest queued entry for a ticker may fill.
             conn.execute(
                 "UPDATE autotrader_pending_entries SET status='SUPERSEDED', updated_at=? "
@@ -1096,6 +1284,9 @@ class PrismAutoTrader:
                 )]
                 for item in queued_rows:
                     if len(open_positions) >= self.policy.max_slots:
+                        break
+                    if len(open_positions) >= entry_slot_cap:
+                        blockers.append(f"EXPOSURE_{(exposure or {}).get('state', 'CAP')}")
                         break
                     ticker = item["ticker"]
                     if ticker in held_tickers:
@@ -1242,6 +1433,9 @@ class PrismAutoTrader:
             "entries_queued": entries_queued,
             "entries_executed": entries_executed,
             "exits_executed": exits_executed,
+            "entry_mode": self.policy.entry_mode,
+            "entry_skips": entry_skips,
+            "exposure": exposure,
             "quote_misses": sorted(set(quote_misses)),
             "metrics": metrics,
             "promotion_gate": promotion,

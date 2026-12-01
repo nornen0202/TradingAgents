@@ -1,0 +1,182 @@
+"""When may a strategy lane manage real money? A benchmark-first promotion gate.
+
+The rule comes from the external benchmark review (PRISM-INSIGHT's public
+record trailed KOSPI by about 68 points in its second season; long-horizon
+studies find LLM strategies trail buy-and-hold in bull markets). A lane earns a
+real-money "satellite" allocation only when its own record, net of costs,
+beats holding the index ETF over enough sessions and enough sizeable trades,
+without a deeper drawdown than the ETF.
+
+How large the satellite is, and which account holds the index core (ISA,
+pension, general), are the investor's decisions. They are inputs here, never
+defaults: with no steps configured the gate still says whether the lane
+qualifies, and says that the allocation is not set.
+"""
+from __future__ import annotations
+
+from dataclasses import asdict, dataclass, field, fields
+import json
+from pathlib import Path
+from typing import Any, Mapping
+
+PROMOTION_SCHEMA = "tradingagents.satellite-promotion/v1"
+
+
+@dataclass(frozen=True)
+class PromotionCriteria:
+    min_sessions: int = 63  # about three months of trading days
+    min_closed_trades: int = 20
+    min_trade_nav_pct: float = 1.0  # a closed trade counts only if it used at least this share of capital
+    min_excess_return_pct: float = 0.0  # lane return minus ETF return, both net of costs
+    require_drawdown_not_worse: bool = True
+    require_forward_record: bool = True  # replays inform, only a forward record promotes
+    # Investor decisions, deliberately empty by default.
+    satellite_steps_pct: tuple[float, ...] = ()
+    core_account: str = ""
+
+    def __post_init__(self) -> None:
+        if self.min_sessions < 1 or self.min_closed_trades < 0:
+            raise ValueError("min_sessions must be positive and min_closed_trades non-negative")
+        steps = tuple(float(s) for s in self.satellite_steps_pct)
+        if any(not 0.0 < s <= 100.0 for s in steps) or list(steps) != sorted(steps):
+            raise ValueError("satellite_steps_pct must be increasing percentages in (0, 100]")
+        object.__setattr__(self, "satellite_steps_pct", steps)
+
+
+def load_promotion_criteria(path: Path | None) -> PromotionCriteria:
+    """Read criteria from JSON; unknown keys are ignored and a missing file gives the defaults."""
+    if path is None or not Path(path).is_file():
+        return PromotionCriteria()
+    raw = json.loads(Path(path).read_text(encoding="utf-8-sig"))
+    if not isinstance(raw, dict):
+        return PromotionCriteria()
+    allowed = {f.name for f in fields(PromotionCriteria)}
+    values = {k: v for k, v in raw.items() if k in allowed}
+    if "satellite_steps_pct" in values:
+        values["satellite_steps_pct"] = tuple(values["satellite_steps_pct"] or ())
+    return PromotionCriteria(**values)
+
+
+@dataclass(frozen=True)
+class LaneRecord:
+    name: str
+    evidence: str  # "forward" | "replay"
+    sessions: int
+    initial_capital: float
+    total_return_pct: float
+    max_drawdown_pct: float  # negative number, e.g. -12.5
+    benchmark_ticker: str
+    benchmark_return_pct: float | None
+    benchmark_max_drawdown_pct: float | None
+    trade_notionals: tuple[float, ...] = field(default_factory=tuple)
+
+
+def lane_record_from_replay(summary: Mapping[str, Any], *, name: str | None = None) -> LaneRecord:
+    bench = summary.get("benchmark") or {}
+    return LaneRecord(
+        name=name or str((summary.get("policy") or {}).get("entry_mode") or "llm_gate"),
+        evidence="replay",
+        sessions=int((summary.get("period") or {}).get("sessions") or 0),
+        initial_capital=float(summary.get("initial_capital") or 0.0),
+        total_return_pct=float(summary.get("total_return_pct") or 0.0),
+        max_drawdown_pct=float(summary.get("max_drawdown_pct") or 0.0),
+        benchmark_ticker=str(bench.get("ticker") or ""),
+        benchmark_return_pct=None if bench.get("total_return_pct") is None else float(bench["total_return_pct"]),
+        benchmark_max_drawdown_pct=None if bench.get("max_drawdown_pct") is None else float(bench["max_drawdown_pct"]),
+        trade_notionals=tuple(float(t["quantity"]) * float(t["buy_price"]) for t in summary.get("trades") or []),
+    )
+
+
+def lane_record_from_metrics(
+    metrics: Mapping[str, Any],
+    *,
+    benchmark_ticker: str,
+    benchmark_return_pct: float | None,
+    benchmark_max_drawdown_pct: float | None,
+    trades: list[Mapping[str, Any]] | None = None,
+    name: str = "forward",
+) -> LaneRecord:
+    """Adapt :func:`prism_autotrader.compute_performance_metrics` output (a forward shadow record)."""
+    rows = trades if trades is not None else list(metrics.get("recent_trades") or [])
+    return LaneRecord(
+        name=name,
+        evidence="forward",
+        sessions=len(metrics.get("equity_curve") or []),
+        initial_capital=float(metrics.get("initial_capital") or 0.0),
+        total_return_pct=float(metrics.get("season_return_pct") or 0.0),
+        max_drawdown_pct=float(metrics.get("max_drawdown_pct") or 0.0),
+        benchmark_ticker=benchmark_ticker,
+        benchmark_return_pct=benchmark_return_pct,
+        benchmark_max_drawdown_pct=benchmark_max_drawdown_pct,
+        trade_notionals=tuple(float(t["quantity"]) * float(t["buy_price"]) for t in rows),
+    )
+
+
+def evaluate_satellite_promotion(
+    record: LaneRecord,
+    criteria: PromotionCriteria | None = None,
+    *,
+    current_satellite_pct: float = 0.0,
+) -> dict[str, Any]:
+    criteria = criteria or PromotionCriteria()
+    blockers: list[dict[str, str]] = []
+
+    def block(code: str, message: str) -> None:
+        blockers.append({"code": code, "message": message})
+
+    floor = record.initial_capital * criteria.min_trade_nav_pct / 100.0
+    sized_trades = sum(1 for n in record.trade_notionals if n >= floor)
+    excess = None if record.benchmark_return_pct is None else round(record.total_return_pct - record.benchmark_return_pct, 3)
+
+    if criteria.require_forward_record and record.evidence != "forward":
+        block("REPLAY_EVIDENCE_ONLY", "재현 백테스트 결과입니다. 실계좌 전환은 날짜가 기록된 전진(shadow) 기록으로만 판단합니다.")
+    if record.sessions < criteria.min_sessions:
+        block("TOO_FEW_SESSIONS", f"기록 {record.sessions}거래일 < 필요 {criteria.min_sessions}거래일")
+    if sized_trades < criteria.min_closed_trades:
+        block("TOO_FEW_CLOSED_TRADES",
+              f"자본의 {criteria.min_trade_nav_pct:g}% 이상을 쓴 청산 {sized_trades}건 < 필요 {criteria.min_closed_trades}건")
+    if excess is None:
+        block("BENCHMARK_UNAVAILABLE", f"비교 지수 {record.benchmark_ticker or '-'} 가격이 없어 초과수익을 계산할 수 없습니다.")
+    elif excess <= criteria.min_excess_return_pct:
+        block("DOES_NOT_BEAT_INDEX",
+              f"비용 차감 후 수익률 {record.total_return_pct:+.2f}%가 {record.benchmark_ticker} {record.benchmark_return_pct:+.2f}%를 넘지 못했습니다.")
+    if criteria.require_drawdown_not_worse:
+        if record.benchmark_max_drawdown_pct is None:
+            block("BENCHMARK_DRAWDOWN_UNAVAILABLE", "비교 지수의 최대 낙폭을 계산할 수 없습니다.")
+        elif record.max_drawdown_pct < record.benchmark_max_drawdown_pct:
+            block("DEEPER_DRAWDOWN_THAN_INDEX",
+                  f"최대 낙폭 {record.max_drawdown_pct:.2f}%가 {record.benchmark_ticker} {record.benchmark_max_drawdown_pct:.2f}%보다 깊습니다.")
+
+    eligible = not blockers
+    allocation: dict[str, Any]
+    if not criteria.satellite_steps_pct:
+        allocation = {"status": "NOT_SET",
+                      "message": "위성(전략) 비중 단계가 설정되지 않았습니다. 비중은 투자자가 정해 satellite_steps_pct에 넣어야 합니다."}
+    else:
+        next_steps = [s for s in criteria.satellite_steps_pct if s > current_satellite_pct + 1e-9]
+        allocation = {
+            "status": "READY" if eligible and next_steps else ("AT_MAX" if eligible else "HOLD"),
+            "current_pct": current_satellite_pct,
+            "next_pct": next_steps[0] if eligible and next_steps else None,
+            "steps_pct": list(criteria.satellite_steps_pct),
+        }
+    return {
+        "schema": PROMOTION_SCHEMA,
+        "lane": record.name,
+        "evidence": record.evidence,
+        "eligible": eligible,
+        "blockers": blockers,
+        "measured": {
+            "sessions": record.sessions,
+            "sized_closed_trades": sized_trades,
+            "total_return_pct": record.total_return_pct,
+            "benchmark_ticker": record.benchmark_ticker,
+            "benchmark_return_pct": record.benchmark_return_pct,
+            "excess_return_pct": excess,
+            "max_drawdown_pct": record.max_drawdown_pct,
+            "benchmark_max_drawdown_pct": record.benchmark_max_drawdown_pct,
+        },
+        "criteria": asdict(criteria),
+        "allocation": allocation,
+        "core_account": criteria.core_account or None,
+    }
