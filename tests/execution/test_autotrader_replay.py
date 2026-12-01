@@ -92,3 +92,21 @@ def test_report_is_written_in_korean(tmp_path, archive):
     assert "자동매매 규칙 재현 백테스트" in text and "비교 지수 069500: 가격 없음" in text
     assert json.loads(paths["json"].read_text(encoding="utf-8"))["schema"] == "tradingagents.autotrader-replay/v1"
     assert len(summary["open_positions"]) == 2  # still held at the end, marked at the last close
+
+
+def test_stopped_name_is_not_bought_back_at_the_same_mid_low(tmp_path):
+    root = tmp_path / "archive"
+    _run(root, datetime(2026, 11, 22, 18, 0, tzinfo=SEOUL), {"222222": 10_000.0})
+    # A fresh analysis lands before the DAYS[1] mid check, while the first entry is stopped out there.
+    _run(root, datetime(2026, 11, 24, 10, 30, tzinfo=SEOUL), {"222222": 8_800.0})
+    loser = {DAYS[0]: Bar(10_000, 10_100, 9_950, 10_000), DAYS[1]: Bar(9_900, 9_950, 8_800, 9_000),
+             DAYS[2]: Bar(9_000, 9_100, 8_900, 9_000), DAYS[3]: Bar(9_000, 9_100, 8_900, 9_000)}
+    bench = {d: Bar(100, 101, 99, 100) for d in DAYS}
+    summary = replay_autotrader(root, "KR", DAYS[0], DAYS[-1], sessions=SESSIONS,
+                                bars_loader=_loader({"222222": loser, "069500": bench}),
+                                policy=AutotraderPolicy(default_stop_loss_pct=5.0, default_target_profit_pct=12.0))
+    assert [t["exit_reason"] for t in summary["trades"]] == ["손절가 도달 (9,500.00)"]
+    # The new plan may fill later (at the close), but never at the mid-check low the name was stopped at.
+    reentry = summary["open_positions"][0]
+    assert not reentry["opened_at"].endswith("12:15:00+09:00")
+    assert reentry["buy_price"] == pytest.approx(9_000 * 1.0005)

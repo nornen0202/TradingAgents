@@ -147,7 +147,8 @@ def replay_autotrader(
     try:
         runs = _copy_runs(Path(archive_dir), scratch, market, start, end)
         db_path = scratch / "paper" / "autotrader.sqlite"
-        clock: dict[str, Any] = {"now": sessions[0][1], "phase": "open", "day": sessions[0][0]}
+        clock: dict[str, Any] = {"now": sessions[0][1], "phase": "open", "day": sessions[0][0],
+                                "mid_held": set(), "mid_quoted": set()}
         bars_cache: dict[str, Mapping[date, Bar]] = {}
         first_day, last_day = sessions[0][0], sessions[-1][0]
 
@@ -186,7 +187,15 @@ def replay_autotrader(
                 return bar.open
             if clock["phase"] == "close":
                 return bar.close
-            return bar.low if ticker.upper() in held() else None
+            # The trader marks and stops held names first, so only a name's first mid-tick quote is
+            # the low. A later quote (a re-entry candidate or queued fill for a name just stopped
+            # out) gets None; the sale is not yet committed, so asking the database would still
+            # report it as held.
+            name = ticker.upper()
+            if name in clock["mid_quoted"] or name not in clock["mid_held"]:
+                return None
+            clock["mid_quoted"].add(name)
+            return bar.low
 
         trader = PrismAutoTrader(
             scratch, scratch / "state", policy=policy, clock=lambda: clock["now"],
@@ -200,6 +209,8 @@ def replay_autotrader(
             for phase, at in (("open", opened + timedelta(minutes=1)), ("mid", midday),
                               ("close", closed - timedelta(minutes=1))):
                 clock.update(now=at, phase=phase)
+                if phase == "mid":
+                    clock["mid_held"], clock["mid_quoted"] = held(), set()
                 trader.tick_market(market)
             with sqlite3.connect(db_path) as conn:
                 cash = float(conn.execute("SELECT cash FROM autotrader_accounts WHERE market=?", (market,)).fetchone()[0])
