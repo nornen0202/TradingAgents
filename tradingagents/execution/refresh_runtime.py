@@ -4,6 +4,7 @@ This producer never renews a saved signal. It reuses the existing research
 baseline, fetches new observations and runs the existing execution engine.
 """
 from dataclasses import replace
+import json
 from datetime import datetime, timezone
 from pathlib import Path
 import re
@@ -62,6 +63,23 @@ def _produced_source_health(archive, market, run_id, finished_at):
     except (AttributeError, OSError, TypeError, ValueError):
         return None
 
+
+
+HISTORY_KEYS = ("started_at", "finished_at", "status", "elapsed_seconds", "market_data_age_at_finish_seconds",
+                "source_run_id", "error_type")
+
+
+def _append_attempt_history(state, market, receipt):
+    """One line per refresh attempt, so slow nights can be measured afterwards."""
+    row = {key: receipt.get(key) for key in HISTORY_KEYS}
+    row["baseline_lookup_seconds"] = (receipt.get("baseline_lookup") or {}).get("elapsed_seconds")
+    try:
+        path = Path(state) / "execution-refresh" / f"{market}-history.jsonl"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with path.open("a", encoding="utf-8") as handle:
+            handle.write(json.dumps(row, ensure_ascii=False) + "\n")
+    except OSError:
+        pass
 
 def refresh_due(archive, state, *, now, dry_run=False, clock=None, executor=None,
                 session_resolver=None):
@@ -133,6 +151,7 @@ def refresh_due(archive, state, *, now, dry_run=False, clock=None, executor=None
                    "status": "STARTED", "consecutive_failures": failures + 1,
                    "real_orders_enabled": False}
         atomic_write_json(path, receipt)
+        attempt_started = perf_counter()
         try:
             from tradingagents.scheduled.config import load_scheduled_config
             from tradingagents.scheduled.runner import execute_scheduled_run, _verified_completed_partial_overlay
@@ -166,6 +185,11 @@ def refresh_due(archive, state, *, now, dry_run=False, clock=None, executor=None
         receipt["finished_at"] = finished.isoformat()
         if receipt["status"] == "COMPLETED":
             receipt["source_diagnostics"] = _produced_source_health(archive, market, receipt["source_run_id"], finished)
+        receipt["elapsed_seconds"] = round(perf_counter() - attempt_started, 3)
+        newest = instant((receipt.get("source_diagnostics") or {}).get("newest_market_data_at"))
+        receipt["market_data_age_at_finish_seconds"] = (
+            round((finished - newest).total_seconds(), 1) if newest is not None else None)
         atomic_write_json(path, receipt)
+        _append_attempt_history(state, market, receipt)
         results.append({"target": target, "status": receipt["status"]})
     return results

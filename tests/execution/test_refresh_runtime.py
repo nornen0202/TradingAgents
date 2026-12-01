@@ -56,6 +56,10 @@ def test_expired_source_causes_new_observation_not_renewal_and_uses_existing_con
     assert args["paper_state_dir"] == state
     assert config.storage.archive_dir == archive
     assert all(Path(p).read_bytes() == contents for p, contents in originals.items())
+    history = [json.loads(line) for line in (state / "execution-refresh/kr-history.jsonl").read_text().splitlines()]
+    assert [row["status"] for row in history] == ["COMPLETED"]
+    assert history[0]["started_at"] == AT.isoformat() and history[0]["elapsed_seconds"] >= 0
+    assert history[0]["baseline_lookup_seconds"] is not None
     assert refresh.refresh_due(archive, state, now=AT + timedelta(seconds=30),
         session_resolver=open_kr, executor=lambda *a, **k: pytest.fail("no duplicate producer"))[0]["status"] == "REFRESH_COOLDOWN"
 

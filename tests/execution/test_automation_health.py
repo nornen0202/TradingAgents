@@ -173,3 +173,29 @@ def test_quote_misses_during_the_session_raise_a_warning(tmp_path):
     report = evaluate_health(archive, state, now=NOW, session_resolver=_open_kr)
     issue = next(i for i in report["issues"] if i["key"] == "AUTOTRADER_QUOTES_MISSING:KR")
     assert issue["tickers"] == ["003350.KS", "180640.KS"]
+
+
+def _history(state: Path, rows):
+    path = state / "execution-refresh" / "kr-history.jsonl"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
+
+
+def test_refreshes_landing_with_expired_quotes_raise_a_warning(tmp_path):
+    # 2026-12-01 01:00-03:10 KST: every US refresh finished with quotes older
+    # than the 120 s execution limit, so strategy signals were always expired.
+    archive, state = tmp_path / "archive", tmp_path / "state"
+    _policy(state, season_started_at=NOW.isoformat())
+    _touch(state / "autotrader.log", NOW)
+    slow = [{"finished_at": (NOW - timedelta(minutes=m)).isoformat(), "status": "COMPLETED",
+             "elapsed_seconds": 700, "market_data_age_at_finish_seconds": 190} for m in (20, 10, 1)]
+    _history(state, slow)
+    issue = next(i for i in evaluate_health(archive, state, now=NOW, session_resolver=_open_kr)["issues"]
+                 if i["key"] == "EXECUTION_DATA_STALE_ON_ARRIVAL:KR")
+    assert issue["stale"] == 3 and issue["median_elapsed"] == 700
+    fast = [dict(row, elapsed_seconds=60, market_data_age_at_finish_seconds=70) for row in slow]
+    _history(state, fast)
+    assert "EXECUTION_DATA_STALE_ON_ARRIVAL:KR" not in _keys(evaluate_health(archive, state, now=NOW, session_resolver=_open_kr))
+    old = [dict(row, finished_at=(NOW - timedelta(hours=2)).isoformat()) for row in slow]
+    _history(state, old)
+    assert "EXECUTION_DATA_STALE_ON_ARRIVAL:KR" not in _keys(evaluate_health(archive, state, now=NOW, session_resolver=_open_kr))
