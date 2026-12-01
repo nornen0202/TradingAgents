@@ -110,6 +110,38 @@ def _recent_entry_count(db_path: Path, mode: str, since: datetime) -> int | None
     return int(row[0] or 0) + int(closed[0] or 0)
 
 
+
+REFRESH_MAX_AGE_SECONDS = 120
+REFRESH_WINDOW = timedelta(minutes=30)
+
+
+def _stale_refresh_arrivals(state_dir: Path, market: str, now: datetime) -> dict[str, Any] | None:
+    """Recent refresh attempts that landed with quotes already past the execution age limit."""
+    path = Path(state_dir) / "execution-refresh" / f"{market.lower()}-history.jsonl"
+    try:
+        lines = path.read_text(encoding="utf-8").splitlines()[-10:]
+    except OSError:
+        return None
+    rows = []
+    for line in lines:
+        try:
+            row = json.loads(line)
+        except ValueError:
+            continue
+        finished = _instant(row.get("finished_at")) if isinstance(row, dict) else None
+        if finished is None or not timedelta(0) <= now - finished <= REFRESH_WINDOW:
+            continue
+        if row.get("status") in {"COMPLETED", "COMPLETED_PARTIAL"}:
+            rows.append(row)
+    if len(rows) < 3:
+        return None
+    ages = [row.get("market_data_age_at_finish_seconds") for row in rows]
+    stale = sum(1 for age in ages if not isinstance(age, (int, float)) or age > REFRESH_MAX_AGE_SECONDS)
+    if stale * 2 < len(rows):
+        return None
+    elapsed = sorted(float(row.get("elapsed_seconds") or 0.0) for row in rows)
+    return {"checked": len(rows), "stale": stale, "median_elapsed": elapsed[len(elapsed) // 2]}
+
 def evaluate_health(
     archive_dir: Path,
     state_dir: Path,
@@ -171,6 +203,16 @@ def evaluate_health(
                     f"{minutes}분째 기록이 없습니다. 예약 작업이 멈췄을 수 있습니다.",
                     lane=lane.name, last_write=written.isoformat(),
                 ))
+
+        for market in open_markets:
+            stale = _stale_refresh_arrivals(state_dir, market, now)
+            if stale is not None:
+                issues.append(_issue(
+                    f"EXECUTION_DATA_STALE_ON_ARRIVAL:{market}", "warning",
+                    f"{market} 시세 갱신이 느려 최근 {stale['checked']}회 중 {stale['stale']}회는 끝났을 때 이미 "
+                    f"시세가 {REFRESH_MAX_AGE_SECONDS}초를 넘었습니다(중앙 {stale['median_elapsed']:.0f}초 소요). "
+                    "전략 주문 신호가 만료됩니다.",
+                    market=market, **stale))
 
         receipt = _read_json(archive_dir / "paper" / "autotrader-status.json")
         for market in open_markets:
