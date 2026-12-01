@@ -1263,6 +1263,19 @@ class PrismAutoTrader:
                             (now.isoformat(), item["intent_id"]),
                         )
                         continue
+                    # The queue was priced against the report's reference. Re-check the
+                    # trade at the real fill: a gap can leave the target at or under the
+                    # entry (seen with SGOV) or shrink reward:risk below the regime floor.
+                    fill_stop = min(float(item["stop_loss"]), live_price * (1.0 - self.policy.min_stop_distance_pct / 100.0))
+                    fill_target = float(item["target_price"])
+                    rr_floor = REGIME_BUY_RULES.get(str(item.get("regime") or ""), REGIME_BUY_RULES["constructive_but_selective"])["rr_floor"]
+                    fill_rr = (fill_target - live_price) / max(live_price - fill_stop, 1e-9)
+                    if fill_target <= live_price or fill_rr + 1e-9 < rr_floor:
+                        conn.execute(
+                            "UPDATE autotrader_pending_entries SET status='CANCELLED_REWARD_RISK', updated_at=? WHERE intent_id=?",
+                            (now.isoformat(), item["intent_id"]),
+                        )
+                        continue
                     acct_cash = float(conn.execute("SELECT cash FROM autotrader_accounts WHERE market=?", (market,)).fetchone()[0])
                     slot_unit = nav_now / float(self.policy.max_slots)
                     order_budget = min(acct_cash * 0.98, slot_unit * float(item["slot_fraction"]))
