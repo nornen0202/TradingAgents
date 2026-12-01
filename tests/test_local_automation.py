@@ -765,3 +765,29 @@ def test_private_capture_setting_reaches_only_full_scheduler_child(tmp_path, mon
         {"target": item.name, "status": "DUE"}
     ]
     assert len(calls) == 1 and not private_path.exists()
+
+
+def test_minute_freshness_overlays_change_the_outbox_at_most_once_per_market_hour(tmp_path, monkeypatch):
+    # On 2026-12-01 overlays landed every 1-3 minutes and each one restarted a
+    # site build that ran for five hours and read 21 GB from the archive disk.
+    monkeypatch.delenv("TRADINGAGENTS_PRISM_TELEGRAM_ARCHIVE_DIR", raising=False)
+    monkeypatch.delenv("TRADINGAGENTS_YOUTUBE_ARCHIVE_DIR", raising=False)
+
+    def run(name):
+        path = tmp_path / "runs" / "2026" / name / "run.json"
+        path.parent.mkdir(parents=True)
+        path.write_text(json.dumps({"run_id": name, "status": "success"}))
+
+    run("20261201T001000_local-freshness-kr-overlay")
+    first = local.archive_fingerprint(tmp_path)
+    run("20261201T001200_local-freshness-kr-overlay")
+    run("20261201T005900_local-freshness-kr-overlay")
+    assert local.archive_fingerprint(tmp_path) == first
+    run("20261201T010100_local-freshness-kr-overlay")
+    next_hour = local.archive_fingerprint(tmp_path)
+    assert next_hour != first
+    run("20261201T010300_local-freshness-us-overlay")
+    assert local.archive_fingerprint(tmp_path) != next_hour
+    with_us = local.archive_fingerprint(tmp_path)
+    run("20261201T011000_local-scheduler-kr-full")
+    assert local.archive_fingerprint(tmp_path) != with_us
