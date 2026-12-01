@@ -239,28 +239,50 @@ def test_queued_entry_is_rechecked_for_reward_risk_at_the_fill(tmp_path, target,
 
 
 class FakeDomesticClient:
-    def __init__(self, output):
-        self.output = output
-        self.codes = []
+    """Minute bar and order book as KIS returns them at 10:00:00 KST on 2026-12-01."""
 
-    def domestic_price(self, code):
+    def __init__(self, *, bar_time="095900", bar_date="20261201", book_time="100000", fail=False):
+        self.bar = {"stck_bsop_date": bar_date, "stck_cntg_hour": bar_time, "stck_oprc": "13950",
+                    "stck_hgpr": "13990", "stck_lwpr": "13940", "stck_prpr": "13960", "cntg_vol": "500"}
+        self.book_time, self.fail, self.codes = book_time, fail, []
+
+    def domestic_time_itemchartprice(self, code, *, input_hour, include_past_data):
         self.codes.append(code)
-        if isinstance(self.output, Exception):
-            raise self.output
-        return {"rt_cd": "0", "output": self.output}
+        if self.fail:
+            raise RuntimeError("timeout")
+        return {"rt_cd": "0", "output2": [dict(self.bar)]}
+
+    def domestic_asking_price(self, code):
+        return {"rt_cd": "0", "output1": {"bidp1": "13955", "askp1": "13965", "aspr_acpt_hour": self.book_time}}
 
 
-def test_kr_last_price_uses_the_current_price_without_a_trade_clock():
-    # FHKST01010100 returns no stck_bsop_date/stck_cntg_hour; the research
-    # provider rejected every quote for that, so no KR entry could ever fill.
-    client = FakeDomesticClient({"stck_prpr": "13,960"})
+KR_NOW = datetime(2026, 12, 1, 10, 0, tzinfo=ZoneInfo("Asia/Seoul"))
+
+
+@pytest.mark.parametrize("client,expected", [
+    (FakeDomesticClient(), 13960.0),
+    (FakeDomesticClient(bar_time="094500"), None),            # stale minute bar
+    (FakeDomesticClient(bar_time="100100"), None),            # future bar
+    (FakeDomesticClient(bar_date="20261130"), None),          # yesterday's bar
+    (FakeDomesticClient(book_time="095000"), None),           # stale order book
+    (FakeDomesticClient(fail=True), None),                    # transport error
+])
+def test_kr_last_price_comes_from_a_dated_minute_bar(client, expected):
+    # FHKST01010100 carries no trade date or clock, so the research provider
+    # rejected every KR quote and no KR entry could ever fill. The shadow lane
+    # now uses the paper lane's dated bar + order book check instead.
     from tradingagents.execution.prism_autotrader import _load_kr_last_price
 
-    assert _load_kr_last_price("003350.KS", client=client) == 13960.0
+    assert _load_kr_last_price("003350.KS", client=client, clock=lambda: KR_NOW) == expected
     assert client.codes == ["003350"]
-    assert _load_kr_last_price("058470.KQ", client=FakeDomesticClient({"stck_prpr": "0"})) is None
-    assert _load_kr_last_price("AAPL", client=FakeDomesticClient({"stck_prpr": "1"})) is None
-    assert _load_kr_last_price("005930.KS", client=FakeDomesticClient(RuntimeError("timeout"))) is None
+
+
+def test_kr_last_price_rejects_non_domestic_symbols():
+    from tradingagents.execution.prism_autotrader import _load_kr_last_price
+
+    client = FakeDomesticClient()
+    assert _load_kr_last_price("AAPL", client=client, clock=lambda: KR_NOW) is None
+    assert client.codes == []
 
 
 def test_default_quote_loader_routes_kr_to_domestic_price(monkeypatch):

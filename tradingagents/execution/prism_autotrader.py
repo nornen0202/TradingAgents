@@ -595,25 +595,22 @@ def _load_us_last_price(ticker: str, client: Any | None = None) -> float | None:
     return None
 
 
-def _load_kr_last_price(ticker: str, client: Any | None = None) -> float | None:
-    """Current KIS domestic last price (FHKST01010100 ``stck_prpr``) for a KR listing.
+def _load_kr_last_price(ticker: str, client: Any | None = None, clock: Callable[[], datetime] | None = None) -> float | None:
+    """Dated KIS price for a KR listing: the last completed one-minute close.
 
-    The research quote provider insists on a trade date and clock that this
-    endpoint does not return, so it rejected every KR quote and the shadow lane
-    could never fill a KR entry. The shadow lane only asks for a price during the
-    regular session, where this endpoint is the live price.
+    The research quote provider reads FHKST01010100, which carries no trade
+    date or clock, so it rejected every KR quote and the shadow lane could never
+    fill a KR entry. This uses the same dated minute bar plus order-book clock
+    check as the paper lane, so an old or future price is still refused.
     """
-    code = str(ticker or "").strip().upper().split(":")[-1].split(".")[0]
-    if not code.isdigit():
-        return None
-    if client is None:
-        from tradingagents.portfolio.kis import KisClient
-        client = KisClient.from_api_keys(environment="real")
+    from tradingagents.execution.paper_quotes import ReadOnlyPaperQuotes
+
+    symbol = str(ticker or "").strip().upper().split(":")[-1]
     try:
-        output = (client.domestic_price(code.zfill(6)) or {}).get("output") or {}
+        quotes, _blockers = ReadOnlyPaperQuotes(client=client, clock=clock).fetch([symbol], market="kr")
     except Exception:
         return None
-    price = _num(str(output.get("stck_prpr") or "").replace(",", ""))
+    price = _num((quotes.get(symbol) or {}).get("price_krw"))
     return float(price) if price is not None and price > 0 else None
 
 
