@@ -754,6 +754,29 @@ def ensure_branch_pages(state):
         raise ValueError("Independent Pages publishing source was not applied")
 
 
+
+def _work_report_bindings(archive, *surfaces):
+    bindings = []
+    for market in surfaces or ("kr", "us"):
+        report = read_json(Path(archive) / "work-reports" / market / "latest.json")
+        if report:
+            bindings.append({"surface": market, "event_id": report["event_id"], "report_sha256": report["report_sha256"]})
+    return bindings
+
+
+def _verify_superseded_work_report(archive, *, surface, event_id, report_sha256):
+    """A report replaced during the build must still be an intact, content-addressed event."""
+    from tradingagents.work.runtime import validate_work_report
+
+    path = Path(archive) / "work-reports" / surface / "events" / f"{str(report_sha256).lower()}.json"
+    report = read_json(path)
+    if not isinstance(report, dict):
+        raise ValueError("Superseded Work report event is missing")
+    validate_work_report(report)
+    if (report.get("surface") != surface or report.get("event_id") != event_id
+            or str(report.get("report_sha256") or "").lower() != str(report_sha256).lower()):
+        raise ValueError("Superseded Work report event does not match the build binding")
+
 def publish(archive, state, runtime_dir, *, rebuild=False, publication_locked=False, reports_only=False):
     from tradingagents.notifications.local import reconcile_safely
 
@@ -787,6 +810,10 @@ def publish(archive, state, runtime_dir, *, rebuild=False, publication_locked=Fa
         # attached to a partial tree after a worker exits or the host restarts.
         atomic_write_json(receipt_path, {**receipt, "status": "BUILDING",
                                         "build_started_at": datetime.now(timezone.utc).isoformat()})
+        # Bind the Work reports the build reads now. A report published while a
+        # long build runs must not fail verification of the site built from the
+        # previous one; the changed outbox fingerprint rebuilds it next run.
+        bindings = _work_report_bindings(archive)
         if reports_only:
             refresh_report_history(archive, state, receipt)
         else:
@@ -801,12 +828,12 @@ def publish(archive, state, runtime_dir, *, rebuild=False, publication_locked=Fa
             build_public_autotrader_dashboard(archive, site, mode=dashboard_mode)
         # Preserve exact Work hashes and existing reference-only lineage rules.
         verifier = script("verify_work_pages_handoff")
-        for market in ("kr", "us"):
-            report = read_json(archive / "work-reports" / market / "latest.json")
-            if report:
-                binding = {"surface": market, "event_id": report["event_id"], "report_sha256": report["report_sha256"]}
+        for binding in bindings:
+            if _work_report_bindings(archive, binding["surface"]) == [binding]:
                 verifier.verify_latest_report(archive, **binding)
-                verifier.verify_built_site(site, **binding)
+            else:
+                _verify_superseded_work_report(archive, **binding)
+            verifier.verify_built_site(site, **binding)
         revision = git_run(["-C", str(ROOT), "rev-parse", "HEAD"]) if (ROOT / ".git").exists() else os.environ["TRADINGAGENTS_SOURCE_SHA"]
         script("pages_snapshot").create_snapshot(site, repository=REPOSITORY, workflow="Local Automation",
                                                 run_id=time.time_ns() // 1_000_000, run_attempt=1, commit_sha=revision,

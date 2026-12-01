@@ -791,3 +791,45 @@ def test_minute_freshness_overlays_change_the_outbox_at_most_once_per_market_hou
     with_us = local.archive_fingerprint(tmp_path)
     run("20261201T011000_local-scheduler-kr-full")
     assert local.archive_fingerprint(tmp_path) != with_us
+
+
+def test_report_published_during_a_long_build_does_not_fail_the_built_generation(monkeypatch, delayed_publication):
+    # 2026-12-01: a five-hour build failed its final check because the KR Work
+    # report changed mid-build and the site was compared with the newer one.
+    from tradingagents.scheduled import site
+
+    archive, state, runtime, calls = delayed_publication
+    reports = archive / "work-reports" / "kr"
+    (reports / "events").mkdir(parents=True)
+
+    def publish_report(name):
+        sha = (name * 64)[:64]
+        body = json.dumps({"surface": "kr", "event_id": f"kr:{name}", "report_sha256": sha})
+        (reports / "events" / f"{sha}.json").write_text(body, encoding="utf-8")
+        (reports / "latest.json").write_text(body, encoding="utf-8")
+        return {"surface": "kr", "event_id": f"kr:{name}", "report_sha256": sha}
+
+    old = publish_report("a")
+    built_with = []
+
+    def build(archive_dir, destination, settings):
+        built_with.append(local.read_json(reports / "latest.json")["event_id"])
+        publish_report("b")  # a new report lands while the build runs
+        (destination / "ai").mkdir(parents=True, exist_ok=True)
+        (destination / "ai/manifest.json").write_text("{}", encoding="utf-8")
+
+    checked = {"latest": [], "site": []}
+    verifier = SimpleNamespace(verify_latest_report=lambda a, **b: checked["latest"].append(b),
+                               verify_built_site=lambda s, **b: checked["site"].append(b))
+    original = local.script
+    monkeypatch.setattr(local, "script", lambda name: verifier if name == "verify_work_pages_handoff" else original(name))
+    monkeypatch.setattr(site, "build_site", build)
+    monkeypatch.setattr("tradingagents.work.runtime.validate_work_report", lambda report: None)
+    monkeypatch.setattr(local, "archive_fingerprint", lambda _: "before-new-report")
+    monkeypatch.setattr(local, "verify_live", lambda _: True)
+
+    receipt = local.publish(archive, state, runtime, publication_locked=True)
+
+    assert built_with == ["kr:a"]
+    assert checked == {"latest": [], "site": [old]}
+    assert receipt["status"] == "DELIVERY_VERIFIED" and receipt["fingerprint"] == "before-new-report"
