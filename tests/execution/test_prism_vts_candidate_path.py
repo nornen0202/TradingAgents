@@ -126,12 +126,13 @@ class NormalCli:
         return {**quote, "quote_basis": "DATED_BOOK", "orderbook_date_basis": "EXPLICIT",
                 "orderbook_at": self.h.now.isoformat(), "bid": self.h.price, "ask": self.h.price}
 
-    def source(self, suffix, *, action="STARTER_NOW", parent=None, complete=True, reference=None, cohort=False):
+    def source(self, suffix, *, action="STARTER_NOW", parent=None, complete=True, reference=None, cohort=False,
+               risk_action="HOLD"):
         h = self.h
         identity = f"{h.now:%Y%m%dT%H%M%S}_{suffix}"
         contract = {"ticker": h.ticker, "analysis_asof": (h.now - timedelta(hours=1)).isoformat(),
                     "action_if_triggered": "STARTER", "entry_valid_until": (h.now + timedelta(hours=4)).isoformat(),
-                    "entry_action_base": "WAIT", "risk_action": "HOLD", "invalid_if_intraday_below": h.price * .95,
+                    "entry_action_base": "WAIT", "risk_action": risk_action, "invalid_if_intraday_below": h.price * .95,
                     "breakout_level": h.price * .99}
         path, _ = native_source(h, identity, action=action, contract=contract)
         manifest = read(path / "run.json")
@@ -257,6 +258,44 @@ def test_offhours_queue_native_buy_and_deterministic_exit_use_one_vts_journal(cl
     assert cli.fill_events() == ["FILLED", "FILLED"]
     cli.run("strategy-kis")
     assert len(h.orders) == 2 and cli.fill_events() == ["FILLED", "FILLED"]
+
+
+def _bought(cli):
+    h = cli.h
+    h.now = h.now.replace(hour=8 if h.market == "KR" else 9, minute=58 if h.market == "KR" else 28)
+    baseline = cli.source("production-full", action="WAIT")
+    cli.open = False
+    cli.run("autotrader")
+    h.now = h.now.replace(hour=10, minute=1)
+    cli.open = True
+    cli.source("production-overlay", parent=baseline)
+    cli.run("strategy-kis")
+    h.fill()
+    h.now += timedelta(seconds=20)
+    assert cli.run("strategy-kis")["owned"][h.ticker] == 1
+    return baseline
+
+
+def test_native_risk_reduction_does_not_require_prism_hint(cli):
+    h = cli.h
+    baseline = _bought(cli)
+    h.now += timedelta(seconds=15)  # price unchanged: PRISM's own stop/target rules have no exit to hint
+    cli.source("reduce-overlay", action="REDUCE_NOW", parent=baseline, risk_action="REDUCE_RISK")
+    assert cli.run("autotrader")["risk_exit_candidates"] == 0
+    sell = cli.run("strategy-kis")
+    assert sell["orders"][-1]["status"] == "ACKNOWLEDGED" and sell["orders"][-1]["side"] == "SELL", sell
+    assert [item["side"] for item in h.orders.values()] == ["BUY", "SELL"]
+    assert "PRISM_CANDIDATE_NOT_ADMITTED" not in json.dumps(sell)
+
+
+def test_unverified_reduction_stays_blocked(cli):
+    h = cli.h
+    baseline = _bought(cli)
+    h.now += timedelta(seconds=15)
+    # A trim whose contract names no risk action cannot size itself; it is not a risk reduction.
+    cli.source("trim-overlay", action="REDUCE_NOW", parent=baseline, risk_action="HOLD")
+    blocked = cli.run("strategy-kis")
+    assert [item["side"] for item in h.orders.values()] == ["BUY"], blocked
 
 
 def test_indeterminate_wire_response_is_queried_on_restart_without_economic_effect(cli):

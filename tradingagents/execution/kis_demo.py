@@ -304,8 +304,12 @@ class KisDemoClient:
             rows.extend(payload["output1"])
             totals = payload.get("output2", totals)
             flag = next(
-                (str(v) for k, v in headers.items() if k.lower() == "tr_cont"), ""
+                (str(v).strip() for k, v in headers.items() if k.lower() == "tr_cont"), ""
             )
+            # An unregistered value is not "last page": treating it as complete could report
+            # zero open orders while the real ones sit on a page that was never read.
+            if flag not in {"", "D", "E", "M", "F"}:
+                raise DemoError("VTS unknown continuation state")
             if flag not in {"M", "F"}:
                 return rows, totals
             cursor = (
@@ -595,39 +599,54 @@ class DemoOrderJournal:
             row = self.db.execute(
                 "SELECT * FROM requests WHERE id=?", (intent_id,)
             ).fetchone()
-            if row:
+            rearmed = bool(row and endpoint == "order-rvsecncl" and row["status"] == "NOT_SENT")
+            if rearmed:
+                # NOT_SENT proves the request never left this host, so the same cancel may go out
+                # again once a fresh reconciliation has shown the order still has a remainder. The
+                # row goes back to UNKNOWN before the call, like a first attempt. UNKNOWN, ACK and
+                # REJECTED rows are never re-sent.
+                self.db.execute(
+                    "UPDATE requests SET fingerprint=?, status='UNKNOWN', response='{}', created_at=? WHERE id=?",
+                    (fingerprint, now, intent_id),
+                )
+                self.db.execute(
+                    "UPDATE intents SET tr_id=?, body=? WHERE id=?",
+                    (tr_id, json.dumps({k: v for k, v in body.items() if k not in {"CANO", "ACNT_PRDT_CD"}}), intent_id),
+                )
+            elif row:
                 if row["fingerprint"] != fingerprint:
                     raise DemoError("Intent ID reused with different order content")
                 self.db.execute("COMMIT")
                 return {"status": row["status"], **json.loads(row["response"])}
-            if endpoint in {"order-cash", "order"} and (
+            if not rearmed and endpoint in {"order-cash", "order"} and (
                 has_unresolved_demo_requests(self.db)
                 or self.db.execute("SELECT 1 FROM reconciliation_issues").fetchone()
             ):
                 raise DemoError(
                     "Resolve ambiguous demo request before submitting another intent"
                 )
-            # Persist before any network call. A crash leaves UNKNOWN, never resubmit.
-            self.db.execute(
-                "INSERT INTO requests VALUES (?,?,?,?,?)",
-                (intent_id, fingerprint, "UNKNOWN", "{}", now),
-            )
-            # Retain immutable requested terms, without account IDs or credentials.
-            self.db.execute(
-                "INSERT INTO intents VALUES (?,?,?,?)",
-                (
-                    intent_id,
-                    endpoint,
-                    tr_id,
-                    json.dumps(
-                        {
-                            k: v
-                            for k, v in body.items()
-                            if k not in {"CANO", "ACNT_PRDT_CD"}
-                        }
+            if not rearmed:
+                # Persist before any network call. A crash leaves UNKNOWN, never resubmit.
+                self.db.execute(
+                    "INSERT INTO requests VALUES (?,?,?,?,?)",
+                    (intent_id, fingerprint, "UNKNOWN", "{}", now),
+                )
+                # Retain immutable requested terms, without account IDs or credentials.
+                self.db.execute(
+                    "INSERT INTO intents VALUES (?,?,?,?)",
+                    (
+                        intent_id,
+                        endpoint,
+                        tr_id,
+                        json.dumps(
+                            {
+                                k: v
+                                for k, v in body.items()
+                                if k not in {"CANO", "ACNT_PRDT_CD"}
+                            }
+                        ),
                     ),
-                ),
-            )
+                )
             self.db.execute("COMMIT")
         except Exception:
             self.db.execute("ROLLBACK")
@@ -845,7 +864,7 @@ class DemoOrderJournal:
         previous = self.db.execute(
             "SELECT status,response FROM requests WHERE id=?", ("cancel:" + intent_id,)
         ).fetchone()
-        if previous:
+        if previous and previous["status"] != "NOT_SENT":
             return {"status": previous["status"], **json.loads(previous["response"])}
         receipt = (self.reconcile(intent_id=intent_id, trade_date=trade_date)
                    if reconciled_receipt is None else reconciled_receipt)

@@ -60,11 +60,11 @@
 
 R19는 운영 shadow의 진입 정책이 실제 레짐에 따라 달라지는 **동작 변경**입니다(`defensive` 등에서 점수·손익비 기준이 더 엄격). 그래서 receipt에 출처를 남겨 변경 전후를 구분할 수 있게 합니다. 이 변경이 적용되는 시점부터 shadow 성과 시계열의 정책이 바뀌었다는 점을 성과 해석에 반영해야 합니다.
 
-### WP-C — VTS 주문 안전(R06, R07), PR 3
+### WP-C — VTS 주문 안전(R06, R07) · 구현 완료
 
-- native 위험 축소와 PRISM 연결 청산의 인가를 분리하되 보유·잔량·시세·대사 검증은 공통으로 유지합니다.
-- KR 연속 조회 헤더를 enum으로 검증해 알 수 없는 값이면 "불완전 조회"로 보고 주문 POST를 막습니다.
-- 취소는 NOT_SENT / REJECTED / UNKNOWN / ACK를 구분하고 명백한 미전송만 최신 잔량 확인 후 제한 재시도합니다. UNKNOWN 자동 재전송 0건 원칙은 유지합니다.
+- native 위험 축소와 PRISM 연결 청산의 인가를 분리하되 보유·잔량·시세·대사 검증은 공통으로 유지합니다. PRISM 힌트가 있으면 그 증거를 그대로 붙이고, 없을 때만 native 매도를 막지 않습니다(`test_native_risk_reduction_does_not_require_prism_hint`, 근거 없는 REDUCE_NOW는 계속 차단). 신규 매수는 PRISM 인가가 그대로 필요합니다.
+- KR 연속 조회 헤더를 enum으로 검증해 알 수 없는 값이면 오류로 처리해 주문 POST를 막습니다(US와 동일, `test_kr_unknown_pagination_blocks_order_post`).
+- 취소는 NOT_SENT / REJECTED / UNKNOWN / ACK를 구분합니다. 명백한 미전송(NOT_SENT)만 다음 틱에 최신 잔량을 다시 조회한 뒤 같은 취소 ID로 다시 보내고, UNKNOWN·REJECTED·ACK는 다시 보내지 않습니다. 취소가 실패하면 틱 결과에 `ORDER_CANCEL_NOT_SENT/REJECTED/UNKNOWN`이 남습니다(`test_cancel_not_sent_can_recover_without_retrying_unknown`, `test_cancel_with_unknown_outcome_is_never_resent`). 틱 수준의 `ORDER_CANCEL_*` 표시는 전용 회귀 테스트가 아직 없습니다.
 
 ### WP-D — 시세 생산·게시·운영(R09~R12), 1개월
 
