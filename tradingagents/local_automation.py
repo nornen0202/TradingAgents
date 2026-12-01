@@ -601,10 +601,24 @@ def archive_fingerprint(archive):
             paths += list((root / "runs").glob("*/*/operator-integrity-budget.json"))
             paths += list((root / "work-reports").glob("*/latest.json"))
             paths += list((root / "work-reports").glob("*/historical-events/*.json"))
+        overlay_hours = {}
         for path in sorted(paths):
+            # Minute execution overlays land every one to three minutes in a
+            # session. Hashing each one restarted the multi-hour site build all
+            # day and re-read thousands of manifests from the archive disk.
+            # They still reach the site, at most one rebuild per market-hour.
+            match = _FRESHNESS_OVERLAY_RUN.match(path.parent.name) if label == "research" else None
+            if match:
+                overlay_hours[match.group(2)] = max(overlay_hours.get(match.group(2), ""), match.group(1))
+                continue
             digest.update(f"{label}:{path.relative_to(root).as_posix()}".encode())
             digest.update(path.read_bytes())
+        for market, hour in sorted(overlay_hours.items()):
+            digest.update(f"{label}:freshness-overlay:{market}:{hour}".encode())
     return digest.hexdigest()
+
+
+_FRESHNESS_OVERLAY_RUN = re.compile(r"^(\d{8}T\d{2})\d{4}_local-freshness-(kr|us)-overlay$")
 
 
 def git_run(args, *, input=None, env=None):
