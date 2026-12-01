@@ -539,7 +539,7 @@ def delayed_publication(tmp_path, monkeypatch):
     state = tmp_path / "state"
     state.mkdir()
 
-    def build(archive, destination, settings):
+    def build(archive, destination, settings, **kwargs):
         calls["build"].append(destination)
         (destination / "ai").mkdir(parents=True, exist_ok=True)
         (destination / "ai/manifest.json").write_text("{}", encoding="utf-8")
@@ -811,8 +811,10 @@ def test_report_published_during_a_long_build_does_not_fail_the_built_generation
 
     old = publish_report("a")
     built_with = []
+    pinned = []
 
-    def build(archive_dir, destination, settings):
+    def build(archive_dir, destination, settings, **kwargs):
+        pinned.append(kwargs.get("pinned_work_reports"))
         built_with.append(local.read_json(reports / "latest.json")["event_id"])
         publish_report("b")  # a new report lands while the build runs
         (destination / "ai").mkdir(parents=True, exist_ok=True)
@@ -831,5 +833,7 @@ def test_report_published_during_a_long_build_does_not_fail_the_built_generation
     receipt = local.publish(archive, state, runtime, publication_locked=True)
 
     assert built_with == ["kr:a"]
+    # The builders are told which generation to read instead of re-resolving latest.json.
+    assert pinned == [{"kr": old["report_sha256"]}]
     assert checked == {"latest": [], "site": [old]}
     assert receipt["status"] == "DELIVERY_VERIFIED" and receipt["fingerprint"] == "before-new-report"

@@ -817,7 +817,10 @@ def publish(archive, state, runtime_dir, *, rebuild=False, publication_locked=Fa
         if reports_only:
             refresh_report_history(archive, state, receipt)
         else:
-            build_site(archive, site, config.site)
+            # Every Work and mobile page reads the generation bound above, never
+            # a later ``latest.json``.
+            build_site(archive, site, config.site,
+                       pinned_work_reports={item["surface"]: item["report_sha256"] for item in bindings})
             from tradingagents.execution.prism_autotrader import load_autotrader_policy
             from tradingagents.execution.public_autotrader_dashboard import build_public_autotrader_dashboard
 

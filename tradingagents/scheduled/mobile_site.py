@@ -7,7 +7,7 @@ import re
 from collections.abc import Iterable
 from datetime import date, datetime, timezone
 from pathlib import Path
-from typing import Any
+from typing import Any, Mapping
 
 from tradingagents.report_reader import READER_CSS, READER_JS
 from tradingagents.dataflows.market_policy import aware_datetime
@@ -240,6 +240,7 @@ def build_mobile_site(
     refresh_research_prices: bool = False,
     as_of: datetime | None = None,
     previous_closes: dict[str, Any] | None = None,
+    pinned_work_reports: Mapping[str, str] | None = None,
 ) -> dict[str, Any]:
     """Build the public research hub and a plaintext, action-only strategy view.
 
@@ -277,6 +278,9 @@ def build_mobile_site(
             Path(archive_dir),
             market,
             current_packet=private_packet,
+            pinned_report_sha256=(
+                str((pinned_work_reports or {}).get(market) or "") if pinned_work_reports is not None else None
+            ),
         )
         current_integrated_report: dict[str, Any] = {}
         if integrated_report:
@@ -823,8 +827,13 @@ def _load_latest_work_report(
     market: str,
     *,
     current_packet: dict[str, Any] | None = None,
+    pinned_report_sha256: str | None = None,
 ) -> dict[str, Any]:
     """Load a validated, content-addressed Work report and classify its lineage.
+
+    ``pinned_report_sha256`` (not None) restricts the read to that one immutable
+    event, the same generation the Work pages were built from; an empty value
+    means no report was bound for this market at publication start.
 
     A report is never allowed to influence current action cards merely because a
     file named ``latest.json`` exists.  The runtime report contract, immutable
@@ -835,13 +844,17 @@ def _load_latest_work_report(
 
     reports_root = Path(archive_dir) / "work-reports"
     normalized_market = str(market or "").strip().lower()
-    candidates = [
-        reports_root / normalized_market / "latest.json",
-        reports_root / normalized_market.upper() / "latest.json",
-        reports_root / f"latest-{normalized_market}.json",
-        reports_root / f"latest_{normalized_market}.json",
-    ]
-    if reports_root.exists():
+    if pinned_report_sha256 is not None:
+        pinned = str(pinned_report_sha256).strip().lower()
+        candidates = [reports_root / normalized_market / "events" / f"{pinned}.json"] if pinned else []
+    else:
+        candidates = [
+            reports_root / normalized_market / "latest.json",
+            reports_root / normalized_market.upper() / "latest.json",
+            reports_root / f"latest-{normalized_market}.json",
+            reports_root / f"latest_{normalized_market}.json",
+        ]
+    if pinned_report_sha256 is None and reports_root.exists():
         try:
             discovered = sorted(
                 reports_root.rglob("latest.json"),
@@ -869,6 +882,8 @@ def _load_latest_work_report(
         try:
             validate_work_report(payload)
         except (WorkRuntimeError, TypeError, ValueError):
+            continue
+        if pinned_report_sha256 and str(payload.get("report_sha256") or "").lower() != str(pinned_report_sha256).lower():
             continue
         if not _work_report_has_immutable_backing(
             payload,
