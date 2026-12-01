@@ -229,6 +229,7 @@ class KISMicrostructureProvider:
             program_flow_status="available" if program_flow.get("rows") else "missing",
             vi_status=vi_status,
             market_alert_status=market_alert_status,
+            bar_clock_missing=_bar_asof_strict(bars, timezone_name=market_timezone) is None,
         )
 
         asof = _bar_asof(bars, fallback=now_local, timezone_name=market_timezone)
@@ -518,6 +519,7 @@ class KISMicrostructureProvider:
             execution_strength=execution_strength,
             halt_status=halt_status,
             source_limit_reasons=source_limit_reasons,
+            bar_clock_missing=_bar_asof_strict(bars, timezone_name=market_timezone) is None,
         )
         bar_asof = _bar_asof(bars, fallback=now_local, timezone_name=market_timezone)
         asof = bar_asof
@@ -878,10 +880,11 @@ def _us_session_vwap(
     # requests). Fall back only when the observed regular session includes its
     # opening interval. KIS's documented overseas bar fields are EVOL/EAMT.
     if bars and bounds is not None:
-        stamps = [_bar_asof([row], fallback=now_local, timezone_name=str(now_local.tzinfo)) for row in bars]
+        stamps = [_bar_asof_strict([row], timezone_name=str(now_local.tzinfo)) for row in bars]
         step = timedelta(minutes=max(1, interval_minutes))
         covered = (
-            stamps[-1] <= bounds[0] + step
+            all(stamp is not None for stamp in stamps)
+            and stamps[-1] <= bounds[0] + step
             and min(now_local, bounds[1]) - stamps[0] <= step
             and all(left - right <= step for left, right in zip(stamps, stamps[1:]))
         )
@@ -1153,9 +1156,11 @@ def _microstructure_quality(
     market_alert_status: dict[str, Any] | None = None,
     halt_status: dict[str, Any] | None = None,
     source_limit_reasons: tuple[str, ...] = (),
+    bar_clock_missing: bool = False,
 ) -> str:
     missing_required = (
-        session_vwap is None
+        bar_clock_missing
+        or session_vwap is None
         or relative_volume is None
         or (spread_bps is None and orderbook_imbalance is None)
         or execution_strength is None
@@ -1178,9 +1183,14 @@ def _status_is_clear(value: dict[str, Any] | None) -> bool:
     return bool(value and value.get("is_clear") is True)
 
 
-def _bar_asof(rows: list[dict[str, Any]], *, fallback: datetime, timezone_name: str) -> datetime:
+def _bar_asof_strict(rows: list[dict[str, Any]], *, timezone_name: str) -> datetime | None:
+    """Return the first bar's own clock, or None when it cannot be proven.
+
+    The date is never borrowed from the evaluation clock: a bar without its
+    own date/time must not look like it was observed "now".
+    """
     if not rows:
-        return fallback
+        return None
     row = rows[0]
     raw = str(row.get("stck_cntg_hour") or row.get("XHMS") or row.get("xhms") or "").strip()
     date_text = str(
@@ -1189,15 +1199,20 @@ def _bar_asof(rows: list[dict[str, Any]], *, fallback: datetime, timezone_name: 
         or row.get("xymd")
         or row.get("TYMD")
         or row.get("tymd")
-        or fallback.strftime("%Y%m%d")
-    )
-    if len(raw) >= 6:
-        try:
-            parsed = datetime.strptime(date_text[:8] + raw[:6], "%Y%m%d%H%M%S")
-            return parsed.replace(tzinfo=ZoneInfo(timezone_name))
-        except ValueError:
-            return fallback
-    return fallback
+        or ""
+    ).strip()
+    if len(raw) < 6 or len(date_text) < 8:
+        return None
+    try:
+        parsed = datetime.strptime(date_text[:8] + raw[:6], "%Y%m%d%H%M%S")
+        return parsed.replace(tzinfo=ZoneInfo(timezone_name))
+    except ValueError:
+        return None
+
+
+def _bar_asof(rows: list[dict[str, Any]], *, fallback: datetime, timezone_name: str) -> datetime:
+    strict = _bar_asof_strict(rows, timezone_name=timezone_name)
+    return strict if strict is not None else fallback
 
 
 def _interval_minutes(interval: str) -> int:

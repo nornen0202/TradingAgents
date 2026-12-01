@@ -73,10 +73,10 @@ R19는 운영 shadow의 진입 정책이 실제 레짐에 따라 달라지는 **
 - G:(느린 USB 디스크) 부하의 구조적 원인인 전체 manifest 재읽기를 변경 journal/index 기반 증분 게시로 바꿉니다(R11). 합성 3,100개 입력에서 read 호출 수를 계수하는 테스트로 검증합니다.
 - Git fetch 장애와 거래 감시를 분리해 health·위험 관리가 마지막으로 검증된 revision에서 계속 돌게 합니다. 신규 매수 허용 revision 정책은 소유자가 정합니다(R12). 예약 작업·`enabled.json` 변경이 필요하면 PC 안전 규칙대로 사용자 승인을 받습니다.
 
-### WP-E — 시점 무결성(R08, R14), 1개월
+### WP-E — 시점 무결성(R08, R14) · 구현 완료
 
-- 사용한 가격과 같은 증거의 거래 시각을 요구하고, 원본 시각이 없으면 research-only로 내립니다(현재 시각 보간 금지).
-- FRED 반환 행의 날짜 범위·값을 로컬에서 재검증합니다.
+- 분봉에 자체 날짜·시각이 없거나 해석되지 않으면 평가 시각을 빌리지 않고 스냅샷을 `DELAYED_ANALYSIS_ONLY`로 내립니다. 세션 VWAP 보정 판정에서도 시각 없는 봉은 커버리지로 인정하지 않습니다(`test_microstructure_missing_bar_clock_never_becomes_realtime`). 가격·호가·체결 등 다른 증거 각각의 원본 시각 요구는 WP-D의 세대 snapshot 설계에서 이어서 다룹니다.
+- FRED 반환 행의 비유한·형식 오류 값, 요청 구간 밖 날짜, 중복 날짜를 로컬에서 버리고 note에 남깁니다(`FredResponseValidationTests`).
 
 ### WP-F — 연구 설계(R03 잔여, R15~R17), 3개월
 

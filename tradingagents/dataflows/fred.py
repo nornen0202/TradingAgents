@@ -9,6 +9,7 @@ A free API key (https://fred.stlouisfed.org/docs/api/api_key.html) is read from
 the routing layer treats it as "unavailable" rather than a hard crash.
 """
 import logging
+import math
 import os
 from datetime import datetime, timedelta
 
@@ -152,6 +153,37 @@ def _request(path: str, params: dict) -> dict:
     return response.json()
 
 
+def _valid_points(observations, start_date: str, end_date: str) -> tuple[list[tuple[str, str]], int]:
+    """Observations that really fall in the requested window, oldest first.
+
+    The request carries the window and the vintage, but the response is checked here too: a
+    row dated outside [start, end], with a malformed date, or with a non-finite value must not
+    reach the statistics. FRED marks a missing observation with ".". Returns the kept
+    ``(date, value)`` pairs and how many returned rows were rejected as out-of-window or
+    malformed (missing values are expected and not counted).
+    """
+    kept: dict[str, str] = {}
+    dropped = 0
+    for row in observations or []:
+        if not isinstance(row, dict):
+            dropped += 1
+            continue
+        value = row.get("value")
+        if value in (".", None, ""):
+            continue
+        try:
+            day = datetime.strptime(str(row.get("date")), "%Y-%m-%d").date()
+            number = float(value)
+        except (TypeError, ValueError):
+            dropped += 1
+            continue
+        if not math.isfinite(number) or not start_date <= day.isoformat() <= end_date:
+            dropped += 1
+            continue
+        kept[day.isoformat()] = str(value)
+    return sorted(kept.items()), dropped
+
+
 def get_macro_data(
     indicator: str,
     curr_date: str,
@@ -222,12 +254,7 @@ def get_macro_data(
         },
     ).get("observations", [])
 
-    # FRED encodes a missing observation as ".".
-    points = [
-        (o["date"], o["value"])
-        for o in observations
-        if o.get("value") not in (".", None, "")
-    ]
+    points, dropped = _valid_points(observations, start_date, curr_date)
 
     header = (
         f"## FRED: {title} ({series_id})\n"
@@ -264,6 +291,8 @@ def get_macro_data(
     if len(points) > MAX_ROWS:
         shown = points[-MAX_ROWS:]
         note = f"\n_(showing the most recent {MAX_ROWS} of {len(points)} observations)_\n"
+    if dropped:
+        note += f"\n_({dropped} returned observation(s) outside the requested window or malformed were ignored)_\n"
 
     table = (
         "\n| Date | Value |\n| --- | --- |\n"
