@@ -24,8 +24,10 @@ from __future__ import annotations
 
 from dataclasses import asdict, dataclass, replace
 from datetime import date, datetime, timedelta, timezone
+import hashlib
 import json
 import math
+import os
 from pathlib import Path
 import shutil
 import sqlite3
@@ -102,7 +104,9 @@ def _copy_runs(archive_dir: Path, scratch: Path, market: str, start: date, end: 
         (target / "portfolio-private").mkdir(parents=True, exist_ok=True)
         shutil.copyfile(manifest_path, target / "run.json")
         shutil.copyfile(candidates, target / "portfolio-private" / "portfolio_candidates.json")
-        copied.append({"run_id": manifest.get("run_id") or run_dir.name, "finished_at": finished.isoformat()})
+        copied.append({"run_id": manifest.get("run_id") or run_dir.name, "finished_at": finished.isoformat(),
+                       "manifest_sha256": hashlib.sha256(manifest_path.read_bytes()).hexdigest(),
+                       "candidates_sha256": hashlib.sha256(candidates.read_bytes()).hexdigest()})
     return copied
 
 
@@ -124,6 +128,40 @@ def _bench_return(bars: Mapping[date, Bar], days: list[date]) -> tuple[float | N
     # the capital the strategy started with, not from that day's close.
     curve = [1.0] + [bar.close / base for bar in priced]
     return (priced[-1].close / base - 1.0) * 100.0, curve
+
+
+def _benchmark_summary(bars_loader: BarsLoader, market: str, ticker: str, days: list[date]) -> dict[str, Any]:
+    """Benchmark return over the *requested* sessions, or an explicit "not comparable".
+
+    A benchmark that lacks the first or last requested session would silently
+    measure a shorter period than the strategy, so no return is reported then.
+    """
+    try:
+        bars = bars_loader(market, ticker, days[0], days[-1]) or {}
+    except Exception:
+        bars = {}
+    priced = [day for day in days if day in bars]
+    endpoints = bool(days) and days[0] in bars and days[-1] in bars
+    value, curve = _bench_return(bars, days) if endpoints else (None, [])
+    return {
+        "ticker": ticker,
+        "total_return_pct": None if value is None else round(value, 3),
+        "max_drawdown_pct": round(_max_drawdown(curve), 3) if curve else None,
+        "comparable": value is not None,
+        "coverage": {
+            "requested_sessions": len(days), "priced_sessions": len(priced),
+            "first_priced": priced[0].isoformat() if priced else None,
+            "last_priced": priced[-1].isoformat() if priced else None,
+            "missing_endpoint": None if endpoints else (
+                "start" if days and days[0] not in bars else "end"),
+        },
+        "price_sha256": _bars_digest(bars),
+    }
+
+
+def _bars_digest(bars: Mapping[date, Bar]) -> str:
+    rows = [[day.isoformat(), bar.open, bar.high, bar.low, bar.close] for day, bar in sorted(bars.items())]
+    return hashlib.sha256(json.dumps(rows, separators=(",", ":")).encode("utf-8")).hexdigest()
 
 
 def replay_autotrader(
@@ -205,6 +243,7 @@ def replay_autotrader(
             quote_loader=quote, bars_loader=history,
         )
         equity: list[tuple[str, float]] = []
+        held_at_close: list[bool] = []
         for day, opened, closed in sessions:
             clock["day"] = day
             midday = opened + (closed - opened) / 2
@@ -224,6 +263,9 @@ def replay_autotrader(
                 bar = bars_for(str(ticker)).get(day)
                 value += int(quantity) * (bar.close if bar else float(current))
             equity.append((day.isoformat(), value))
+            # Exposure means a position was actually held at the close; a flat
+            # account that still carries realised P&L is not exposed.
+            held_at_close.append(bool(positions))
 
         with sqlite3.connect(db_path) as conn:
             conn.row_factory = sqlite3.Row
@@ -244,10 +286,15 @@ def replay_autotrader(
     capital = policy.kr_initial_capital if market == "KR" else policy.us_initial_capital
     days = [s[0] for s in sessions]
     bench_ticker = BENCHMARKS[market]
-    bench_return, bench_curve = _bench_return(bars_loader(market, bench_ticker, days[0], days[-1]) or {}, days)
     wins = [t for t in trades if float(t["net_pnl"]) > 0]
     final = equity[-1][1] if equity else capital
-    invested_days = sum(1 for _, v in equity if not math.isclose(v, capital))
+    invested_days = sum(1 for flag in held_at_close if flag)
+    closed_costs = sum(float(t["fee_and_tax"]) for t in trades)
+    # The buy-side fee of a still-open position is a real cost too; it has no
+    # closed-trade row yet, so itemise it instead of leaving it out of the table.
+    open_buy_fees = sum(float(p["buy_price"]) * int(p["quantity"]) * (policy.fee_bps / 10_000.0)
+                        for p in open_positions)
+    benchmark = _benchmark_summary(bars_loader, market, bench_ticker, days)
     return {
         "schema": REPLAY_SCHEMA,
         "market": market,
@@ -258,15 +305,25 @@ def replay_autotrader(
         "final_equity": round(final, 4),
         "total_return_pct": round((final / capital - 1.0) * 100.0, 3),
         "max_drawdown_pct": round(_max_drawdown([capital, *(v for _, v in equity)]), 3),
-        "benchmark": {"ticker": bench_ticker,
-                      "total_return_pct": None if bench_return is None else round(bench_return, 3),
-                      "max_drawdown_pct": round(_max_drawdown(bench_curve), 3) if bench_curve else None},
+        "benchmark": benchmark,
+        "experiment_manifest": {
+            "code_revision": os.getenv("TRADINGAGENTS_SOURCE_SHA") or None,
+            "policy_sha256": hashlib.sha256(json.dumps(
+                {k: v for k, v in sorted(asdict(policy).items()) if k != "live_orders_confirmed"},
+                sort_keys=True, default=str).encode("utf-8")).hexdigest(),
+            "runs": runs,
+            "price_inputs": {ticker: _bars_digest(bars) for ticker, bars in sorted(bars_cache.items())},
+            "history_inputs": {ticker: _bars_digest(bars) for ticker, bars in sorted(history_cache.items())},
+            "benchmark_price_sha256": benchmark["price_sha256"],
+        },
         "closed_trades": len(trades),
         "win_rate_pct": round(len(wins) / len(trades) * 100.0, 1) if trades else None,
         "average_return_pct": round(sum(float(t["return_pct"]) for t in trades) / len(trades), 3) if trades else None,
         "realized_pnl": round(sum(float(t["net_pnl"]) for t in trades), 4),
         "profit_capture": summarize_profit_capture(trades),
-        "costs_paid": round(sum(float(t["fee_and_tax"]) for t in trades), 4),
+        "costs_paid": round(closed_costs + open_buy_fees, 4),
+        "costs_breakdown": {"closed_trades_fee_and_tax": round(closed_costs, 4),
+                            "open_positions_buy_fees": round(open_buy_fees, 4)},
         "sessions_with_exposure": invested_days,
         "open_positions": open_positions,
         "pending_entry_outcomes": pending,
@@ -277,7 +334,10 @@ def replay_autotrader(
             "손절은 장중 저가에 체결된 것으로 계산해 손실을 크게, 목표가는 시가·종가에서만 인정해 이익을 작게 잡습니다.",
             "수수료·슬리피지·한국 매도세는 실제 shadow 정책 값을 그대로 씁니다.",
             "보고서는 당시 아카이브에 저장된 것만 쓰며, 이후 수정된 결과를 미리 보지 않습니다.",
+            "일봉 근사입니다. 정오 저가 손절은 오후에 생긴 저가를 정오에 당겨 쓰므로, 재투자 가능한 전체 포트폴리오 수익률의 하한이 아닙니다. 장중 인과성이 필요한 성과는 분봉 재생으로 따로 검증해야 합니다.",
+            "비교 지수는 요청 구간의 첫날 시가와 마지막 날 종가가 모두 있을 때만 수익률을 냅니다. 배당·기업행위·지수 추종 비용은 반영하지 않습니다.",
         ],
+        "evidence_class": "DAILY_BAR_APPROXIMATION_RESEARCH_ONLY",
     }
 
 
