@@ -181,7 +181,8 @@ def _derive_stop_and_target(
     exec_levels = structured.get("execution_levels") if isinstance(structured.get("execution_levels"), Mapping) else {}
     levels = exec_levels.get("levels") if isinstance(exec_levels.get("levels"), list) else []
     stop_candidates: list[float] = []
-    target_candidates: list[float] = []
+    target_candidates: list[float] = []  # explicit take-profit levels
+    resistance_candidates: list[float] = []
 
     risk_level = candidate.get("risk_action_level")
     if isinstance(risk_level, Mapping):
@@ -205,8 +206,10 @@ def _derive_stop_and_target(
             continue
         if ltype in {"STOP_LOSS", "INVALIDATION", "SUPPORT"} and val < current_price:
             stop_candidates.append(val)
-        elif ltype in {"TAKE_PROFIT", "RESISTANCE"} and val > current_price:
+        elif ltype == "TAKE_PROFIT" and val > current_price:
             target_candidates.append(val)
+        elif ltype == "RESISTANCE" and val > current_price:
+            resistance_candidates.append(val)
 
     farthest_noise_stop = current_price * (1.0 - max(0.0, min_stop_pct) / 100.0)
     stop_candidates = [value for value in stop_candidates if value <= farthest_noise_stop]
@@ -215,8 +218,53 @@ def _derive_stop_and_target(
     stop_loss = max(stop_candidates) if stop_candidates else default_stop
     if (current_price - stop_loss) / current_price > 0.07:
         stop_loss = max(stop_loss, min_allowed_stop) if not stop_candidates else stop_loss
-    target_price = max(target_candidates) if target_candidates else current_price * (1.0 + default_target_pct / 100.0)
+    # The first explicit take-profit, else the first resistance the price must clear.
+    # Taking the highest level let a falling 200-day average (58% above the entry
+    # for 058470) pass as the target and inflate reward:risk to 14.
+    if target_candidates:
+        target_price = min(target_candidates)
+    elif resistance_candidates:
+        target_price = min(resistance_candidates)
+    else:
+        target_price = current_price * (1.0 + default_target_pct / 100.0)
     return round(stop_loss, 4), round(target_price, 4)
+
+
+_NOW_BUY_ACTIONS = frozenset({"STARTER_NOW", "ADD_NOW", "BUY_NOW"})
+
+
+def _conditional_entry_ceiling(candidate: Mapping[str, Any]) -> tuple[str, float] | None:
+    """For a buy that is only valid once triggered, the trigger kind and its price.
+
+    Returns ("PULLBACK", zone high) when the plan names a pullback entry zone, or
+    ("BREAKOUT", lowest breakout level) when it only names a breakout. None when
+    the candidate is a buy-now plan or names no entry level.
+    """
+    action_now = str(candidate.get("suggested_action_now") or candidate.get("action_now") or "").strip().upper()
+    if action_now in _NOW_BUY_ACTIONS:
+        return None
+    structured = candidate.get("structured_decision") if isinstance(candidate.get("structured_decision"), Mapping) else {}
+    exec_levels = structured.get("execution_levels") if isinstance(structured.get("execution_levels"), Mapping) else {}
+    levels = exec_levels.get("levels") if isinstance(exec_levels.get("levels"), list) else []
+    pullback: list[float] = []
+    breakout: list[float] = []
+    for item in levels:
+        if not isinstance(item, Mapping):
+            continue
+        ltype = str(item.get("level_type") or "").strip().upper()
+        if ltype == "PULLBACK":
+            val = _num(item.get("high")) or _num(item.get("price")) or _num(item.get("low"))
+            if val and val > 0:
+                pullback.append(val)
+        elif ltype == "BREAKOUT":
+            val = _num(item.get("price")) or _num(item.get("low")) or _num(item.get("high"))
+            if val and val > 0:
+                breakout.append(val)
+    if pullback:
+        return "PULLBACK", max(pullback)
+    if breakout:
+        return "BREAKOUT", min(breakout)
+    return None
 
 
 def evaluate_prism_buy_gate(
@@ -249,8 +297,15 @@ def evaluate_prism_buy_gate(
         reasons.append("non_bullish_stance")
     if risk_action in {"EXIT", "STOP_LOSS", "REDUCE_RISK"}:
         reasons.append("conflicting_risk_action")
-    if action_now not in {"STARTER_NOW", "ADD_NOW", "BUY_NOW"} and action_trig not in {"STARTER_IF_TRIGGERED", "ADD_IF_TRIGGERED"}:
+    if action_now not in _NOW_BUY_ACTIONS and action_trig not in {"STARTER_IF_TRIGGERED", "ADD_IF_TRIGGERED"}:
         reasons.append("no_actionable_or_conditional_buy_intent")
+    # A triggered-only plan is not a buy at today's price: 058470 was bought 8.6%
+    # above its 48,500-48,900 pullback zone.
+    trigger = _conditional_entry_ceiling(candidate)
+    if trigger is not None and valid_price:
+        kind, level = trigger
+        if (kind == "PULLBACK" and current_price > level) or (kind == "BREAKOUT" and current_price < level):
+            reasons.append(f"entry_trigger_not_met:{kind.lower()}")
 
     if slots_used >= max_slots:
         reasons.append("max_slots_reached")
@@ -1236,6 +1291,9 @@ class PrismAutoTrader:
                         (now.isoformat(), market, self.policy.mode, ticker),
                     )
                     max_entry = round(ref_price * (1.0 + self.policy.buy_max_premium_pct / 100.0), 4)
+                    trigger = _conditional_entry_ceiling(cand)
+                    if trigger is not None and trigger[0] == "PULLBACK":
+                        max_entry = min(max_entry, round(trigger[1], 4))
                     expires = (now + timedelta(hours=self.policy.session_entry_ttl_hours)).isoformat()
                     conn.execute(
                         """
