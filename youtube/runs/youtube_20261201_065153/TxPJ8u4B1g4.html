@@ -1,0 +1,615 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>YouTube 투자자용 검증 리포트 - SK하이닉스, 자사주 매입 2배 확대! 외국인 공매도 세력과 정면승부? 반도체 주가 대반격의 시작일까?ㅣ이권희 대표</title>
+  <style>
+:root {
+  color-scheme: light;
+  --bg: #f7f8fb;
+  --panel: #ffffff;
+  --text: #172033;
+  --muted: #667085;
+  --line: #d9dee8;
+  --accent: #0f766e;
+  --accent-2: #2563eb;
+  --warn: #b45309;
+  --bad: #b42318;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+main { width: min(1120px, calc(100% - 32px)); margin: 0 auto; padding: 32px 0 56px; }
+a { color: var(--accent-2); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.hero { padding: 28px 0 22px; border-bottom: 1px solid var(--line); margin-bottom: 28px; }
+.hero.compact { padding-top: 12px; }
+.hero h1 { margin: 0; font-size: clamp(28px, 4vw, 44px); line-height: 1.15; letter-spacing: 0; }
+.hero p { max-width: 760px; color: var(--muted); margin: 12px 0 0; }
+.eyebrow { color: var(--accent); font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0; margin: 0 0 8px; }
+section { margin: 28px 0; }
+h2, h3, h4, h5 { letter-spacing: 0; line-height: 1.25; }
+.synthesis-callout { padding: clamp(20px, 4vw, 34px); border: 1px solid #6ee7d8; border-radius: 18px; background: linear-gradient(135deg, #ecfdf9 0%, #eff6ff 100%); box-shadow: 0 18px 44px rgba(15, 118, 110, .12); }
+.synthesis-callout.unavailable { border-color: var(--line); background: var(--panel); box-shadow: none; }
+.synthesis-callout h2 { margin: 0; font-size: clamp(24px, 3.2vw, 36px); }
+.synthesis-callout .lead { max-width: 900px; font-size: 17px; color: #334155; }
+.cta-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.primary-link, .secondary-link { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 16px; border-radius: 999px; font-weight: 800; }
+.primary-link { color: white; background: var(--accent); }
+.secondary-link { color: var(--accent-2); border: 1px solid #93c5fd; background: white; }
+.primary-link:hover, .secondary-link:hover { text-decoration: none; filter: brightness(.97); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.card, .run { display: flex; flex-direction: column; gap: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; color: var(--text); min-height: 128px; }
+.run { padding: 16px; }
+.card:hover, .run:hover { border-color: var(--accent-2); text-decoration: none; }
+.thumb { display: flex; align-items: center; justify-content: center; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; background: #e9edf5; border-radius: 8px 8px 0 0; color: var(--muted); font-size: 13px; font-weight: 700; }
+.thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.thumb-empty span { padding: 0 14px; text-align: center; }
+.card-body { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px 16px; }
+.card strong { line-height: 1.35; }
+.source-line { color: #3f4a5f; font-weight: 600; }
+.runs { display: grid; gap: 10px; }
+.badge { display: inline-flex; width: fit-content; border-radius: 999px; padding: 2px 9px; background: #e6f4f1; color: var(--accent); font-size: 12px; font-weight: 700; }
+.status-contradicted, .status-llm_failed { background: #fee4e2; color: var(--bad); }
+.status-unverified, .status-stale { background: #fff4d6; color: var(--warn); }
+small, .muted { color: var(--muted); }
+.topnav { display: flex; gap: 14px; margin-bottom: 16px; font-size: 14px; }
+.stats { display: flex; flex-wrap: wrap; gap: 10px; }
+.stats span { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; }
+.report { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: min(5vw, 36px); }
+.report-head { border-bottom: 1px solid var(--line); margin-bottom: 24px; padding-bottom: 20px; }
+.report-head h1 { margin: 0; font-size: clamp(24px, 3.5vw, 38px); line-height: 1.2; }
+.meta { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
+.scope-note { padding: 12px 14px; border-left: 4px solid var(--warn); border-radius: 6px; background: #fff7ed; color: #7c2d12; }
+.synthesis-report h2 { margin-top: 34px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.synthesis-report h3 { margin: 24px 0 8px; color: #0f4c5c; }
+.synthesis-report p, .synthesis-report li { overflow-wrap: anywhere; }
+pre { overflow: auto; background: #111827; color: #f9fafb; border-radius: 8px; padding: 14px; }
+code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+details { margin-top: 28px; border-top: 1px solid var(--line); padding-top: 18px; }
+@media (max-width: 640px) {
+  main { width: min(100% - 20px, 1120px); padding-top: 18px; }
+  .report { padding: 18px; }
+  .synthesis-callout { border-radius: 14px; padding: 18px; }
+  .cta-row a { width: 100%; }
+  .mobile-report { border-radius: 12px; }
+}
+</style>
+</head>
+<body>
+  <main>
+<nav class="topnav"><a href="index.html">실행 목록</a><a href="../../index.html">YouTube 홈</a></nav>
+<article class="report">
+  <header class="report-head">
+    <p class="eyebrow">youtube_20261201_065153</p>
+    <h1>SK하이닉스, 자사주 매입 2배 확대! 외국인 공매도 세력과 정면승부? 반도체 주가 대반격의 시작일까?ㅣ이권희 대표</h1>
+    <div class="meta">
+      <span class="badge status-unverified">unverified</span>
+      <a href="https://www.youtube.com/watch?v=TxPJ8u4B1g4">원본 영상</a>
+    </div>
+  </header>
+  <h2>SK하이닉스 반등 점검: 자사주 매입 확대와 숏커버는 확인됐나</h2>
+<p>2026년 12월 1일 기준 · <a href="https://www.youtube.com/watch?v=TxPJ8u4B1g4">815Money talk 영상</a> · 2026년 11월 30일 공개</p>
+<p><strong>핵심 판정: 미검증.</strong> 영상은 미국 반도체주 반등에 SK하이닉스의 자사주 매입 확대와 외국인 공매도 청산이 겹치면서 국내 반도체주 반등이 이어질 수 있다고 봤다. 그러나 제공된 자료에는 <strong>매입 규모가 두 배로 늘었다는 공시도, 외국인 매수가 공매도 상환이었다는 거래 자료도 없다.</strong> 검토한 12개 주장 중 11개는 미검증이며, HD현대중공업 목표가 하향만 기사 발췌로 부분 지지된다. 근거가 부족하다는 것은 주장이 틀렸다는 뜻은 아니다.</p>
+<h3>핵심 쟁점: 영상 주장과 확인된 사실·근거</h3>
+<p>| 쟁점·영상 위치 | 영상 주장 | 확인된 사실·근거 |</p>
+<p>|---|---|---|</p>
+<p>| <strong>SK하이닉스 자사주</strong> · 19:34 | 매입을 기존 대비 두 배로 확대했고, 이것이 삼성전자 대비 상대 강세와 추가 숏커버로 이어질 수 있다는 해석. | 최초·변경 공시와 실제 취득 내역이 없다. 두 배의 기준이 금액, 주식 수, 일일 집행량 중 무엇인지 확인되지 않았다. 매입 계획, 실제 취득, 소각은 각각 별개다. |</p>
+<p>| <strong>외국인 수급과 파생상품</strong> · 00:05·06:31·13:11 | SK하이닉스 +7.5%, 금요일 외국인 순매수는 SK하이닉스 3,788억 원·삼성전자 4,400억 원으로 제시됐다. 야간선물 +0.38%, 외국인 최근월물 18,000계약 이상도 언급됐다. 옵션을 포함하면 박스권이라는 판단이다. | 종목별 순매수·공매도 잔고와 선물·옵션 원자료가 없다. 18,000계약은 순포지션인지 누적 순매매인지 불명확하고, 장중 매도액 약 800억 원과 1,600억 원 초과는 시장·상품·시각이 확인되지 않았다. 5,000·5,050은 출연자가 제시한 관전 수준이다. |</p>
+<p>| <strong>미국 반도체·EWY</strong> · 00:05 | AI 기술주가 금요일 단축장 반등을 주도했고, S&amp;P 500 +1.6%, 나스닥 +2.3%, 필라델피아 반도체지수로 추정되는 지수 +4.6%, 마이크론 정규장 +7.6%·시간외 추가 +2%, 샌디스크 +15%, EWY +5%를 언급했다. | 단축장 일정과 동일 세션 시세가 없고, 업종별 지수 기여도도 확인되지 않았다. 호스트가 조회한 <strong>코스피(^KS11) 5,221.17</strong>은 11월 30일 22:26 UTC 조회 스냅샷으로, 영상 시점의 장중 수치도 미국 상장 ETF인 EWY의 가격도 아니다. |</p>
+<p>| <strong>AI 산업 전망·HDD</strong> · 00:05 | 영상은 레오폴드 서한을 근거로 AI 설계 자동화가 일부 소프트웨어·팹리스보다 제조의 상대적 중요성을 높일 수 있다고 소개했다. 시게이트의 HDD 납기 장기화와 도시바 증설에도 공급 부족이 이어진다는 견해도 전했다. | 서한의 저자·발행일·원문, 시게이트 납기와 도시바 증설 규모·가동 시점이 확인되지 않았다. HDD 공급 제약이 확인되더라도 메모리주 급등의 원인을 입증하지는 않는다. |</p>
+<p>| <strong>환율·금리·유가</strong> · 00:05 | 원·달러 1,334원대, 달러지수 104 돌파, 미 10년물 4.9%, WTI 83달러대를 언급했다. 숏커버 이익의 환전·해외 반출이 원·달러를 다시 끌어올릴 수 있다는 가설도 제시했다. | 같은 시각과 기준으로 비교할 시계열이 없다. 미 10년물 상승폭은 5bp와 10bp로 다르게 해석되는 발언이 있었고, WTI는 현물·선물 및 비교 계약이 불명확하다. 1,200~1,250원과 1,400원대는 전망이지 관측값이 아니다. |</p>
+<h3>다른 종목과 정책: 기대와 확정 사실을 구분할 항목</h3>
+<p>| 영상 위치·주제 | 영상 주장 | 확인된 사실·근거 및 관찰 항목 |</p>
+<p>|---|---|---|</p>
+<p>| 06:31·13:11·19:34 · <strong>삼성전자 DS·로봇</strong> | 2028년 협동·이송 로봇 투입을 전망하고 레인보우로보틱스·티로보틱스·제우스를 수혜 후보로 거론했다. CES와 비중국 공급망 기대, 주체가 불분명한 휴머노이드 단독 수주도 언급했다. | 공식 투입 일정이나 공급 계약은 확인되지 않았다. 시험과 양산 투입을 분리해 보고, 고객·공급사가 명시된 계약을 확인할 필요가 있다. 중국산 부품 조달이 옵티머스 2 생산 차질의 원인이라는 주장도 미검증이다. |</p>
+<p>| 06:31·19:34 · <strong>알테오젠·머크</strong> | 4,000만 달러(약 540억 원) 지급을 근거로 가이던스 상회 가능성을 제시하고, 독일 판매중지 문제가 해결됐다고 설명했다. | 지급 공시와 독일 법원 자료가 없다. 영상에서 수령 완료와 예정의 구분도 불명확하다. 지급 조건 충족일·실제 입금일·수익 인식 분기와 독일 판매 제한의 효력은 각각 확인해야 한다. |</p>
+<p>| 06:31 · <strong>LG CNS·현대오토에버</strong> | LG CNS는 클라우드·AX 개선, 연간 약 17%, 목표가 9만 원 유지로 소개됐다. 현대오토에버는 기존 사업의 수익성 회복과 신사업 잠재력이 거론됐고 목표가 47만 원이 언급됐다. | 증권사 원문이 없다. 17%의 지표와 기간, 현대오토에버 목표가의 변경 방향은 미확인이다. 신사업 잠재력과 실제 실적 기여를 구분해야 한다. |</p>
+<p>| 06:31 · <strong>HD현대중공업</strong> | 중국과의 경쟁을 부담으로, 해양·특수선과 미국 신설 조선소를 상대 강점으로 제시했다. 목표가 46만 원 하향과 연내 사업 윤곽, 2027년 추가 구체화 전망을 전했다. | <strong>부분 지지.</strong> <a href="https://www.newsquest.co.kr/news/articleView.html?idxno=306059">11월 27일 뉴스퀘스트 보도</a>는 iM증권이 목표가를 53만 원에서 46만 원으로 13.2% 낮췄으며 2027년 업황 둔화와 경쟁 심화를 우려했다고 전했다. 제공된 발췌로는 중국 경쟁의 구체적 평가, 해양·특수선 이익, 미국 조선소 상대방·본계약·투자 승인·일정을 확인할 수 없다. |</p>
+<p>| 13:11 · <strong>증안펀드·원전·증시 개혁</strong> | 증안펀드 10조·20조 원, 대통령 원전 발언, 증시 개혁 인선과 메리츠금융지주 자회사 통합 경위를 거론했다. | 공식 발표·발언록·공시가 없다. 펀드의 제안·약정·의결·실제 집행을 구분하고, 원전 발언은 발주나 사업 확정으로 해석하지 않는다. 인명·직책과 통합 절차도 공식 기록 확인이 필요하다. |</p>
+<p>| 13:11·19:34 이후 · <strong>개별주 반등·큐리옥스 소송</strong> | 미래에셋증권 장전 +6%·전주 +16%, 두산에너빌리티 장전 약 +4%, 에이비엘바이오로 추정되는 종목의 전주 +28% 등을 언급했다. LG전자·레인보우로보틱스·큐리옥스·PSK홀딩스·로보티즈의 가격대나 차트 신호, 큐리옥스의 특허분쟁 가능성도 거론했다. | 해당 세션 체결가와 주간 수정주가가 없다. 미래에셋증권 반등을 SpaceX나 증안펀드 기대에 귀속할 근거도 없다. 이동평균 교차는 대상 종목을 식별한 뒤 재계산해야 하며, 큐리옥스 소송은 회사 공시나 법원 기록에서 당사자·사건번호·진행 단계가 확인되기 전까지 미검증이다. |</p>
+<h3>상승 논리와 무효화 조건</h3>
+<p>미국 반도체 강세가 다음 정규장까지 이어지고, SK하이닉스가 늘어난 규모로 자사주를 실제 취득하며, 외국인 현물 순매수가 여러 거래일 지속된다면 <strong>단기 반등이 이어질 가능성</strong>을 뒷받침할 수 있다. 같은 기간 공매도 잔고가 줄면 숏커버 가설에는 부합하지만, 공개 집계만으로 현물 매수자와 공매도 상환자가 같은 계정인지 알 수 없다. 또 자사주 발표와 상대 강세가 같은 날 나타나도, 미국 반도체주와 함께 오른 효과를 분리하지 않으면 발표의 영향을 단정할 수 없다.</p>
+<ul>
+<li><strong>자사주 논리 약화·무효화:</strong> 변경 공시가 비교 가능한 기준에서 두 배 확대를 뒷받침하지 않으면 제목의 전제가 성립하지 않는다. 계획이 확대돼도 실제 집행이 늘지 않으면 수급 효과에 대한 기대는 약해진다.</li>
+<li><strong>숏커버 논리 약화:</strong> 공표 시차를 맞춘 뒤에도 잔고가 줄지 않거나 늘면, 시장 전체에서 청산이 반등을 이끌었다는 해석은 약해진다. 현물 순매수가 순매도로 돌아서고 삼성전자 대비 초과수익도 사라지면 반등 지속 논리 역시 약해진다.</li>
+<li><strong>미국발 반등 논리 약화:</strong> 다음 미국 정규장에서 반도체지수와 주요 메모리주가 상승분을 되돌리거나, 상승이 일부 종목에만 집중된 것으로 확인되면 국내 반도체 전반으로 강세를 확대 해석하기 어렵다.</li>
+</ul>
+<h3>다음 거래일과 공시에서 볼 항목</h3>
+<p>1. <strong>자사주 최초·변경 공시와 취득 결과:</strong> DART·KIND·회사 IR에서 결의·공개 시각, 금액, 주식 수, 기간, 방식과 실제 취득량을 대조한다. 발표 전후 SK하이닉스와 삼성전자 수익률은 같은 세션 기준으로 비교한다.</p>
+<p>2. <strong>현물·공매도·파생을 따로 기록:</strong> KRX에서 SK하이닉스·삼성전자 등 종목별 외국인 순매수 대금과 공매도 잔고를 잔고 기준일에 맞춰 본다. 야간선물은 거래일·계약월·기준가를, 옵션은 만기·행사가·콜·풋과 포지션 산식을 확인한다.</p>
+<p>3. <strong>미국장과 거시 지표의 기준 통일:</strong> 후보 거래일인 11월 27일의 단축장 여부부터 확인하고, 정규장 수익률과 마이크론 시간외 수익률을 각각 직전 정규장 종가와 당일 정규장 종가 기준으로 계산한다. EWY는 코스피와 별도로 확인하고, 환율·금리·WTI는 관측 시각과 단위·계약을 맞춘다.</p>
+<p>4. <strong>테마의 실적 연결 확인:</strong> 로봇은 공급 계약과 양산 일정, 알테오젠은 입금과 회계 인식, 큐리옥스는 사건 기록, 미국 조선소는 양측 공식 발표와 투자 승인 여부를 확인한다. 증안펀드는 실제 집행 발표 전까지 확정 유동성으로 보지 않는다.</p>
+<h3>자료의 한계와 수동 확인 대상</h3>
+<p>한국어 자동 자막은 742개 구간이며, 자막 품질(<code>transcript_quality</code>)은 양호(<code>good</code>, 1.0)로 평가됐다. 이는 숫자·고유명사나 주장 자체의 정확성을 보증하지 않는다. 표의 시각도 개별 발화 시각이 아니라 자막 청크의 시작점이다. 주장 검증에서 SK하이닉스 자사주 확대의 자동 자막 인식 신뢰도(<code>asr_confidence</code>)는 0.93이지만 외부 근거 신뢰도(<code>source_confidence</code>)는 0.00이다. 외국인 수급은 각각 0.85와 0.00, HD현대중공업은 0.82와 0.70으로, 후자도 기사에 나온 범위만 지지된다.</p>
+<p>수집 자료 6건 중 5건은 주제와 무관하거나 제목·발췌만으로 해당 수치를 검증할 수 없어 근거에서 제외했다. 코스피 스냅샷의 52주 저점 0.0도 품질 이상 가능성이 있어 사용하지 않았다. <strong>Bloomberg·Morningstar 원문, 고객 전용 투자자 서한·증권사 리서치, 비공개 수주·지급 증빙·법원 문건은 미검증이며 수동 확인이 필요하다.</strong> 특정 외국인 계정의 공매도 상환·현물 매수·선물 매도·환전·송금을 연결하는 주장도 거래 원장 없이는 공개 집계로 확정할 수 없다.</p>
+  <details>
+    <summary>공개 요약 JSON</summary>
+    <pre>{
+  &quot;version&quot;: 4,
+  &quot;video_id&quot;: &quot;TxPJ8u4B1g4&quot;,
+  &quot;title&quot;: &quot;SK하이닉스, 자사주 매입 2배 확대! 외국인 공매도 세력과 정면승부? 반도체 주가 대반격의 시작일까?ㅣ이권희 대표&quot;,
+  &quot;url&quot;: &quot;https://www.youtube.com/watch?v=TxPJ8u4B1g4&quot;,
+  &quot;channel&quot;: &quot;815Money talk&quot;,
+  &quot;channel_id&quot;: &quot;UCCG6BEYjfQMGzypJw2EJCDQ&quot;,
+  &quot;source_url&quot;: &quot;https://www.youtube.com/@815moneytalk/videos&quot;,
+  &quot;thumbnail_url&quot;: &quot;https://i.ytimg.com/vi/TxPJ8u4B1g4/maxresdefault.jpg&quot;,
+  &quot;published_at&quot;: &quot;2026-11-30T04:00:04+00:00&quot;,
+  &quot;status&quot;: &quot;unverified&quot;,
+  &quot;strategy_source_tier&quot;: &quot;STANDARD&quot;,
+  &quot;strategy_evidence_weight&quot;: &quot;STANDARD&quot;,
+  &quot;strategy_validation_policy&quot;: &quot;STANDARD_REVIEW&quot;,
+  &quot;transcript_status&quot;: &quot;available&quot;,
+  &quot;transcript_source&quot;: &quot;automatic&quot;,
+  &quot;transcript_chars&quot;: 11294,
+  &quot;transcript_quality&quot;: {
+    &quot;status&quot;: &quot;good&quot;,
+    &quot;score&quot;: 1.0,
+    &quot;warnings&quot;: [],
+    &quot;source&quot;: &quot;automatic&quot;,
+    &quot;language&quot;: &quot;Korean (Original)&quot;,
+    &quot;model_or_format&quot;: &quot;json3&quot;,
+    &quot;chars&quot;: 11294,
+    &quot;segments&quot;: 742,
+    &quot;duration_seconds&quot;: 1386,
+    &quot;repeated_ngram_ratio&quot;: 0.0
+  },
+  &quot;generated_at&quot;: &quot;2026-12-01T06:51:53.137973+09:00&quot;,
+  &quot;llm_status&quot;: &quot;success&quot;,
+  &quot;research_status&quot;: &quot;success&quot;,
+  &quot;claim_verification_status&quot;: &quot;success&quot;,
+  &quot;research_pipeline_version&quot;: 4,
+  &quot;evidence_count&quot;: 6,
+  &quot;claim_status_summary&quot;: {
+    &quot;unverified&quot;: 11,
+    &quot;partially_supported&quot;: 1
+  },
+  &quot;claims&quot;: [
+    {
+      &quot;claim_id&quot;: &quot;C1&quot;,
+      &quot;claim_text&quot;: &quot;SK하이닉스가 자사주 매입을 기존 대비 두 배로 확대했으며, 이 소식이 삼성전자 대비 상대 강세를 설명하고 추가 숏커버를 유도할 수 있다는 주장.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:19:34&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.93,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;기존 대비 2배&quot;,
+        &quot;observed&quot;: &quot;비교할 공시상 수량·금액·기간 및 실제 취득 내역 없음&quot;
+      },
+      &quot;investor_implication&quot;: &quot;최초·변경 공시에서 두 배의 기준이 금액, 주식 수, 일일 집행량 중 무엇인지 확인하기 전에는 수급 효과를 추정하기 어렵다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C2&quot;,
+      &quot;claim_text&quot;: &quot;SK하이닉스 +7.5%, 금요일 외국인 종목별 순매수, 야간선물 +0.38%, 당일 지수 움직임과 외국인 최근월물 18,000계약 이상이 언급됐다. 숏커버와 옵션을 합친 박스권은 출연자 해석이다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:00:05&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.85,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;SK하이닉스 +7.5%; 외국인 순매수 SK하이닉스 3,788억 원·삼성전자 4,400억 원·한미반도체 약 260억 원·주성엔지니어링 약 500억 원; 야간선물 +0.38%; 지수 시초 약 +2%·장중 +1.5%대; 관전 수준 5,000·5,050; 최근월물 18,000계약 이상; 장중 매도 1,600억 원 초과 또는 약 800억 원&quot;,
+        &quot;observed&quot;: &quot;yfinance ^KS11 스냅샷 5,221.17(2026-11-30 22:26 UTC 조회 기준). 영상의 장중 관측과 동일 시점인지 확인되지 않았으며 나머지 수치의 대응 자료도 없음.&quot;
+      },
+      &quot;investor_implication&quot;: &quot;반등 지속을 판단할 때 외국인 현물 순매수의 연속성과 공매도 잔고 변화를 따로 보되, 두 지표가 함께 움직여도 숏커버로 단정하지 않는다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C3&quot;,
+      &quot;claim_text&quot;: &quot;금요일 미국 단축장 상승을 AI 기술주가 주도했으며 주요 지수와 마이크론·샌디스크·EWY가 상승했다는 주장. 엔비디아 비하락과 시게이트 상승도 언급됐다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:00:05&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.86,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;다우 +1%대, S&amp;P 500 +1.6%, 나스닥 +2.3%, SOX 추정 +4.6%, 마이크론 정규장 +7.6%·시간외 추가 +2%, 샌디스크 +15%, EWY +5%&quot;,
+        &quot;observed&quot;: &quot;거래소 일정 및 동일 세션의 지수·종목·ETF 시세 없음&quot;
+      },
+      &quot;investor_implication&quot;: &quot;미국장 반등을 국내 반도체주에 적용하기 전에 동일 거래일의 지수·업종 기여도와 개별 종목의 정규장·시간외 수익률을 분리해 확인해야 한다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C4&quot;,
+      &quot;claim_text&quot;: &quot;레오폴드 서한이 AI 설계 자동화로 일부 소프트웨어·팹리스의 상대 가치가 약해지고 제조의 중요성이 커진다고 봤다는 주장. 별도로 HDD 납기가 길어졌고 도시바 증설에도 공급이 부족하다는 발언.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:00:05&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.8,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;납기 장기화 및 증설 언급; 구체 수치 없음&quot;,
+        &quot;observed&quot;: &quot;서한 원문, 납기 및 증설 수치 없음&quot;
+      },
+      &quot;investor_implication&quot;: &quot;서한의 산업 전망과 HDD 수급을 별개로 판단하고, 납기·증설 규모·가동 시점이 확인되기 전에는 공급 부족의 지속성을 전제하지 않는다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C5&quot;,
+      &quot;claim_text&quot;: &quot;원·달러 1,334원대, DXY 104 돌파, 미 10년물 4.9%, WTI 83달러대가 언급됐다. 환율 전망과 숏커버 이익 환전·반출에 따른 환율 상승 가설도 제시됐다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:00:05&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.83,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;원·달러 1,334원대; DXY 104 돌파; 미 10년물 4.9% 및 +0.05 또는 +0.10%p로 해석되는 발언; WTI 83달러대·약 1달러 하락; 환율 전망 1,200~1,250원 및 1,400원대&quot;,
+        &quot;observed&quot;: &quot;시간대와 비교 기준이 일치하는 환율·금리·유가 시계열 없음&quot;
+      },
+      &quot;investor_implication&quot;: &quot;환율 전망과 관측값을 구분하고, 외국인 매매만으로 환율 방향을 판단하지 않는다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C6&quot;,
+      &quot;claim_text&quot;: &quot;삼성전자 DS가 협동·이송 로봇 중심으로 자동화를 추진해 2028년 투입할 것이라는 전망, 관련 수혜 후보와 주체 불명의 휴머노이드 단독 수주, CES·비중국 공급망 기대, 중국 부품 조달에 따른 옵티머스 2 생산 차질이 언급됐다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:06:31&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.82,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;2028년 현장 투입 전망; 레인보우로보틱스 약 30만 원 저점에서 60만 원 접근; 5일선·20일선 상향 교차 언급&quot;,
+        &quot;observed&quot;: &quot;공식 투입 일정과 해당 종목의 비교 시세 없음; 이동평균 발언의 대상 미확인&quot;
+      },
+      &quot;investor_implication&quot;: &quot;공정별 시험·양산 투입 시점과 계약 공시를 확인하기 전에는 수혜 후보를 확정 공급사로 보거나 매출에 반영하지 않는다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C7&quot;,
+      &quot;claim_text&quot;: &quot;알테오젠의 머크 관련 지급액이 4,000만 달러이고 실적이 가이던스를 웃돌 수 있으며 독일 판매중지 문제가 해결됐다는 발언. 수령 완료와 수령 예정 표현이 혼용됐다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:06:31&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.86,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;4,000만 달러, 약 540억 원&quot;,
+        &quot;observed&quot;: &quot;공시상 지급액·환산 기준·입금일·수익 인식 분기 자료 없음&quot;
+      },
+      &quot;investor_implication&quot;: &quot;실적에 반영하기 전에 공시상 수령 상태와 해당 분기의 수익 인식을 확인하고, 독일 판매 가능 여부는 별도로 판단한다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C8&quot;,
+      &quot;claim_text&quot;: &quot;LG CNS는 AI 데이터센터 테마 보고서에서 클라우드·AX 개선, 연간 약 17%, 목표가 9만 원 유지로 소개됐다. 현대오토에버는 기존 사업의 이익 레버리지와 신사업 잠재력, 목표가 47만 원이 제시됐으나 하향은 출연자 추정이다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:06:31&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.84,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;LG CNS 연간 약 17%·목표가 9만 원 유지; 현대오토에버 목표가 47만 원&quot;,
+        &quot;observed&quot;: &quot;보고서 원문, 17% 산식, 두 목표가의 비교 이력 없음&quot;
+      },
+      &quot;investor_implication&quot;: &quot;17%를 이익 성장률로 해석하거나 목표가를 투자 판단에 사용하기 전에 증권사 원문의 산식과 동일 증권사의 변경 이력을 확인한다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C9&quot;,
+      &quot;claim_text&quot;: &quot;HD현대중공업 조선 전망은 중국 경쟁을 부담으로, 해양·특수선 이익과 미국 신설 조선소를 강점으로 봤다고 한다. 목표가 46만 원 하향, 연내 윤곽과 2027년 추가 구체화는 보고서 전망으로 소개됐다.&quot;,
+      &quot;status&quot;: &quot;partially_supported&quot;,
+      &quot;confidence&quot;: 0.65,
+      &quot;supporting_evidence_ids&quot;: [
+        &quot;E6&quot;
+      ],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:06:31&quot;,
+      &quot;source_confidence&quot;: 0.7,
+      &quot;asr_confidence&quot;: 0.82,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;목표가 46만 원으로 하향; 2026년 내 윤곽·2027년 추가 구체화 전망&quot;,
+        &quot;observed&quot;: &quot;E6 보도: 53만 원에서 46만 원으로 13.2% 하향. 사업 일정은 미확인.&quot;
+      },
+      &quot;investor_implication&quot;: &quot;목표가 하향 보도는 참고할 수 있지만, 미국 조선소를 확정 투자나 실적 기여로 반영할 근거는 없다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C10&quot;,
+      &quot;claim_text&quot;: &quot;증안펀드 10조·20조 원, 대통령의 원전 발언, 증시개혁 위원장 인선, 메리츠금융지주의 증권·화재 자회사 통합 경위가 거론됐다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:13:11&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.76,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;증안펀드 10조 원·20조 원&quot;,
+        &quot;observed&quot;: &quot;공식 발표상 제안·약정·의결·집행 규모 확인 불가&quot;
+      },
+      &quot;investor_implication&quot;: &quot;펀드 규모를 확정 유동성으로, 원전 발언을 확정 사업이나 발주로 보지 않는다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C11&quot;,
+      &quot;claim_text&quot;: &quot;큐리옥스바이오시스템즈 관련 특허침해 소송 가능성이 언급됐으나 당사자, 제기 여부, 사건 단계가 불명확하다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:19:34&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.86,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;해당 없음&quot;,
+        &quot;observed&quot;: &quot;해당 없음&quot;
+      },
+      &quot;investor_implication&quot;: &quot;사건번호와 당사자가 확인되기 전에는 소송을 확정 악재로 보거나 주가 움직임의 원인으로 연결하지 않는다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C12&quot;,
+      &quot;claim_text&quot;: &quot;미래에셋증권·두산에너빌리티의 장전 상승, LG전자·레인보우로보틱스·큐리옥스·PSK홀딩스·로보티즈의 가격대, 에이비엘바이오 추정 종목의 주간 상승 및 차트 해석이 제시됐다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:13:11&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.81,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;미래에셋증권 장전 +6%·전주 +16%; 두산에너빌리티 장전 약 +4%; LG전자 15만 원대; 레인보우로보틱스 약 30만 원 저점·60만 원 접근; 큐리옥스 +7%대·5만 원 부근; PSK홀딩스 12만 원대; 로보티즈 30만 원대·33만 원대 박스권 상단; 에이비엘바이오 추정 종목 전주 +28%; 5일선·20일선 교차 언급&quot;,
+        &quot;observed&quot;: &quot;해당 세션 체결가·주간 수정주가·이동평균 산출 자료 없음&quot;
+      },
+      &quot;investor_implication&quot;: &quot;장전 등락과 주간 수익률을 같은 기준으로 검증하고, 가격대 회복이나 단일 장대양봉만으로 추세 전환을 확정하지 않는다.&quot;
+    }
+  ],
+  &quot;entities&quot;: [
+    {
+      &quot;ticker&quot;: &quot;^KS11&quot;,
+      &quot;name&quot;: &quot;한국 증시·외국인 수급&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;claims&quot;: [
+        &quot;출연자는 대형 반도체주와 일부 코스닥 종목의 반등을 외국인 숏커버로 해석했다. 선물만 보면 상방이지만 옵션까지 합치면 박스권이라는 판단이며, 반등 지속 여부는 외국인 현물 매수에 달렸다고 봤다.&quot;
+      ],
+      &quot;numeric_claims&quot;: [
+        &quot;EWY 5%, 야간 선물 0.38% 상승을 언급했다.&quot;,
+        &quot;한미반도체 약 260억 원, 주성엔지니어링 약 500억 원의 외국인 매수를 언급했다.&quot;,
+        &quot;당일 지수는 약 2% 상승 출발 후 1.5%대였고, 관전 수준으로 5,000과 5,050을 제시했다. 외국인 최근월물 선물 보유는 18,000계약 이상으로 언급했다.&quot;
+      ],
+      &quot;verification_notes&quot;: [
+        &quot;공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다.&quot;
+      ],
+      &quot;market_snapshot&quot;: {
+        &quot;ticker&quot;: &quot;^KS11&quot;,
+        &quot;as_of&quot;: &quot;2026-11-30T22:26:45.340084+00:00&quot;,
+        &quot;current_price&quot;: 5221.17,
+        &quot;market_cap&quot;: null,
+        &quot;forward_pe&quot;: null,
+        &quot;trailing_pe&quot;: null,
+        &quot;fifty_two_week_high&quot;: 9385.59,
+        &quot;fifty_two_week_low&quot;: 0.0,
+        &quot;average_target_price&quot;: null,
+        &quot;source&quot;: &quot;yfinance&quot;,
+        &quot;status&quot;: &quot;verified&quot;
+      },
+      &quot;external_context_status&quot;: &quot;verified&quot;
+    }
+  ],
+  &quot;evidence&quot;: [
+    {
+      &quot;evidence_id&quot;: &quot;E1&quot;,
+      &quot;claim_id&quot;: &quot;C1&quot;,
+      &quot;title&quot;: &quot;Could UBS Upgrade Alter The Investment Case For Rio Tinto Stock?&quot;,
+      &quot;source_url&quot;: &quot;https://finance.yahoo.com/markets/stocks/articles/could-ubs-upgrade-alter-investment-160924026.html&quot;,
+      &quot;publisher&quot;: &quot;Simply Wall St.&quot;,
+      &quot;published_at&quot;: &quot;2026-11-30T16:09:24+00:00&quot;,
+      &quot;source_tier&quot;: &quot;market_or_news&quot;,
+      &quot;excerpt&quot;: &quot;Could UBS Upgrade Alter The Investment Case For Rio Tinto Stock? Oops, something went wrong Skip to navigation Skip to main content Skip to right column Home News Finance Sports More News US Politics World Tech Science Originals 2026 Elections Weather Newsl...&quot;
+    },
+    {
+      &quot;evidence_id&quot;: &quot;E2&quot;,
+      &quot;claim_id&quot;: &quot;C1&quot;,
+      &quot;title&quot;: &quot;BC-Sugar Futures&quot;,
+      &quot;source_url&quot;: &quot;https://finance.yahoo.com/markets/commodities/articles/bc-sugar-futures-150050172.html&quot;,
+      &quot;publisher&quot;: &quot;Associated Press&quot;,
+      &quot;published_at&quot;: &quot;2026-11-30T15:00:50+00:00&quot;,
+      &quot;source_tier&quot;: &quot;market_or_news&quot;,
+      &quot;excerpt&quot;: &quot;BC-Sugar Futures Oops, something went wrong Skip to navigation Skip to main content Skip to right column Home News Finance Sports More News US Politics World Tech Science Originals 2026 Elections Weather Newsletters Finance My portfolio News Markets Researc...&quot;
+    },
+    {
+      &quot;evidence_id&quot;: &quot;E4&quot;,
+      &quot;claim_id&quot;: &quot;C3&quot;,
+      &quot;title&quot;: &quot;Treasury Yield Curve Narrows in November&quot;,
+      &quot;source_url&quot;: &quot;https://finance.yahoo.com/m/e3d0cfdf-147c-37c9-91da-a450654a5cb9/treasury-yield-curve-narrows.html&quot;,
+      &quot;publisher&quot;: &quot;The Wall Street Journal&quot;,
+      &quot;published_at&quot;: &quot;2026-11-30T20:48:00+00:00&quot;,
+      &quot;source_tier&quot;: &quot;market_or_news&quot;,
+      &quot;excerpt&quot;: &quot;Treasury Yield Curve Narrows in November Oops, something went wrong Skip to navigation Skip to main content Skip to right column Home News Finance Sports More News US Politics World Tech Science Originals 2026 Elections Weather Newsletters Finance My portfo...&quot;
+    },
+    {
+      &quot;evidence_id&quot;: &quot;E5&quot;,
+      &quot;claim_id&quot;: &quot;C7&quot;,
+      &quot;title&quot;: &quot;How a 66-Year-Old Widow Can Turn a $700,000 Life Insurance Payout Into Monthly Dividend Income&quot;,
+      &quot;source_url&quot;: &quot;https://finance.yahoo.com/markets/stocks/articles/66-old-widow-turn-700-212137332.html&quot;,
+      &quot;publisher&quot;: &quot;24/7 Wall St.&quot;,
+      &quot;published_at&quot;: &quot;2026-11-30T21:21:37+00:00&quot;,
+      &quot;source_tier&quot;: &quot;news&quot;,
+      &quot;excerpt&quot;: &quot;&quot;
+    },
+    {
+      &quot;evidence_id&quot;: &quot;E6&quot;,
+      &quot;claim_id&quot;: &quot;C9&quot;,
+      &quot;title&quot;: &quot;\&quot;3분의 1 토막 주가 되돌릴 승부수…HD현대중공업 &#x27;미국 합작 조선소&#x27; 연...&quot;,
+      &quot;source_url&quot;: &quot;https://www.newsquest.co.kr/news/articleView.html?idxno=306059&quot;,
+      &quot;publisher&quot;: &quot;Naver News&quot;,
+      &quot;published_at&quot;: &quot;2026-11-27T17:08:00+09:00&quot;,
+      &quot;source_tier&quot;: &quot;news&quot;,
+      &quot;excerpt&quot;: &quot;HD현대중공업이 2027년 업황 둔화와 경쟁 심화 우려라는 암초를 만났다. iM증권은 27일 HD현대중공업에 대해 투자의견 &#x27;BUY(매수)&#x27;를 유지하면서도, 목표주가는 기존 53만원에서 46만원으로 13.2% 하향 조정했다. 전일...&quot;
+    }
+  ],
+  &quot;source_policy&quot;: {
+    &quot;raw_transcript_published&quot;: false,
+    &quot;raw_transcript_in_evidence&quot;: false,
+    &quot;research_pipeline_version&quot;: 4,
+    &quot;closed_source_claims&quot;: &quot;unverified_external_source&quot;,
+    &quot;auto_caption_warning&quot;: true,
+    &quot;local_asr_warning&quot;: false
+  }
+}</pre>
+  </details>
+</article>
+</main>
+  <style>
+.reader-contents { margin: 16px 0; padding: 12px 16px; border: 1px solid var(--line, #64748b); border-radius: 12px; }
+.reader-contents > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 750; }
+.reader-contents nav { display: grid; gap: 4px; max-height: 45vh; overflow: auto; margin: 8px 0; }
+.reader-contents a { display: block; min-height: 44px; padding: 10px; border-radius: 6px; color: inherit; overflow-wrap: anywhere; }
+.reader-contents a:hover { background: #80808020; }
+.reader-contents .reader-subsection { padding-inline-start: 24px; font-size: .92em; }
+.reader-prose, .report { overflow-wrap: anywhere; line-height: 1.8; }
+.reader-prose p, .reader-prose li { max-width: 85ch; }
+.reader-prose h2, .reader-prose h3, .reader-prose h4, [data-reader-heading] { scroll-margin-top: 100px; line-height: 1.45; }
+.reader-prose h2 { margin-top: 1.8em; padding-bottom: 8px; border-bottom: 1px solid var(--line, #64748b); }
+.reader-prose h3 { margin-top: 1.5em; }
+.reader-prose li { margin: .5em 0; }
+.reader-prose pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.reader-prose blockquote { margin: 16px 0; padding: 4px 16px; border-left: 3px solid var(--accent, #64748b); }
+.reader-table { overflow: auto; max-width: 100%; margin: 16px 0; border: 1px solid var(--line, #64748b); border-radius: 10px; }
+.reader-table table { border-collapse: collapse; width: 100%; margin: 0; font-size: .92rem; }
+.reader-table th, .reader-table td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line, #64748b); min-width: 110px; max-width: 400px; overflow-wrap: anywhere; white-space: normal; }
+.reader-table th { background: #80808018; }
+.reader-table tr:nth-child(even) { background: #80808008; }
+.reader-search { display: grid; gap: 8px; margin: 16px 0; }
+.reader-search label { font-weight: 700; }
+.reader-search input { box-sizing: border-box; width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid var(--line, #64748b); border-radius: 10px; background: var(--panel, #fff); color: var(--text, #132238); font: inherit; }
+.reader-search p { margin: 0; font-size: .86rem; }
+.reader-back { position: fixed; bottom: max(14px, env(safe-area-inset-bottom)); right: 14px; z-index: 30; min-height: 44px; border: 1px solid #778899; border-radius: 99px; padding: 10px 16px; background: #18344a; color: #fff; font: 700 14px system-ui; cursor: pointer; box-shadow: 0 3px 12px #0003; }
+[data-reader-source] { margin-top: 20px; }
+[data-reader-source] > summary { min-height: 44px; cursor: pointer; }
+[data-reader-source] pre { font-size: .85rem; }
+[data-reader-source] pre, .reader-prose { min-width: 0; }
+.reader-contents :focus-visible, .reader-search :focus-visible, .reader-back:focus-visible, .reader-table:focus-visible { outline: 3px solid var(--accent, #008c95); outline-offset: 3px; }
+.reader-search + .grid > [hidden] { display: none !important; }
+@media (max-width: 600px) { .reader-prose { font-size: 1rem; } .reader-contents { padding: 8px 12px; } }
+@media print { .reader-back, .reader-search, .reader-contents, [data-reader-source] { display: none !important; } .reader-table { overflow: visible; } .reader-prose { color: #000; background: #fff; } }
+</style><script>
+(() => {
+  'use strict';
+  let serial = 0;
+  const rendered = new WeakMap();
+  const node = (tag, text) => { const el = document.createElement(tag); if (text != null) el.textContent = text; return el; };
+  function inline(parent, text) {
+    const pattern = /(`[^`]+`|\*\*[^*]+\*\*|\[[^\]]+\]\(https?:\/\/[^\s)]+\))/g;
+    let start = 0;
+    for (const match of String(text).matchAll(pattern)) {
+      parent.append(document.createTextNode(text.slice(start, match.index)));
+      const value = match[0];
+      if (value.startsWith('`')) parent.append(node('code', value.slice(1, -1)));
+      else if (value.startsWith('**')) parent.append(node('strong', value.slice(2, -2)));
+      else {
+        const link = value.match(/^\[([^\]]+)\]\((.+)\)$/);
+        const a = node('a', link[1]); a.href = link[2]; a.rel = 'noopener noreferrer'; parent.append(a);
+      }
+      start = match.index + value.length;
+    }
+    parent.append(document.createTextNode(text.slice(start)));
+  }
+  const cells = line => line.trim().replace(/^\|/, '').replace(/\|$/, '').split(/(?<!\\)\|/).map(v => v.trim().replace(/\\\|/g, '|'));
+  function markdown(source) {
+    const article = node('article'); article.className = 'reader-prose';
+    const lines = source.split(/\r?\n/); let list = null;
+    for (let i = 0; i < lines.length; i += 1) {
+      const line = lines[i], value = line.trim();
+      if (!value) { list = null; continue; }
+      if (/^```/.test(value)) {
+        const code = []; i += 1;
+        while (i < lines.length && !/^```/.test(lines[i].trim())) code.push(lines[i++]);
+        const pre = node('pre'); pre.append(node('code', code.join('\n'))); article.append(pre); list = null; continue;
+      }
+      if (i + 1 < lines.length && value.includes('|') && cells(lines[i + 1]).every(v => /^:?-{3,}:?$/.test(v))) {
+        const table = node('table'), head = node('thead'), body = node('tbody');
+        const row = (values, tag) => { const tr = node('tr'); values.forEach(v => { const cell = node(tag); if (tag === 'th') cell.scope = 'col'; inline(cell, v); tr.append(cell); }); return tr; };
+        head.append(row(cells(line), 'th')); i += 2;
+        while (i < lines.length && lines[i].trim() && lines[i].includes('|')) body.append(row(cells(lines[i++]), 'td'));
+        i -= 1; table.append(head, body); article.append(table); list = null; continue;
+      }
+      const heading = value.match(/^(#{1,6})\s+(.+)$/);
+      if (heading) { const h = node('h' + Math.min(4, heading[1].length + 1)); inline(h, heading[2]); article.append(h); list = null; continue; }
+      const bullet = value.match(/^(?:[-*+] |\d+\. )(.+)$/);
+      if (bullet) {
+        const tag = /^\d/.test(value) ? 'ol' : 'ul';
+        if (!list || list.tagName.toLowerCase() !== tag) { list = node(tag); if (tag === 'ol') list.start = parseInt(value, 10); article.append(list); }
+        const li = node('li'); inline(li, bullet[1]); list.append(li); continue;
+      }
+      list = null;
+      if (/^(---+|\*\*\*+)$/.test(value)) { article.append(node('hr')); continue; }
+      const p = node(value.startsWith('> ') ? 'blockquote' : 'p'); inline(p, value.startsWith('> ') ? value.slice(2) : line); article.append(p);
+    }
+    return article;
+  }
+  function contents(root) {
+    root.querySelectorAll(':scope > .reader-contents').forEach(el => el.remove());
+    const headings = [...root.querySelectorAll('h2,h3,h4')].filter(h => !h.closest('.card,.run-card,.reader-contents,[data-reader-source],[hidden]'));
+    if (headings.length < 2) return;
+    const details = node('details'); details.className = 'reader-contents';
+    details.append(node('summary', '이 리포트 목차 · ' + headings.length + '개 항목'));
+    const nav = node('nav'); nav.setAttribute('aria-label', '리포트 목차');
+    headings.forEach(h => {
+      if (!h.id) h.id = 'reader-section-' + (++serial);
+      h.dataset.readerHeading = ''; h.tabIndex = -1;
+      const a = node('a', h.textContent); a.href = '#' + h.id;
+      if (h.tagName !== 'H2') a.className = 'reader-subsection';
+      a.addEventListener('click', event => {
+        event.preventDefault();
+        for (let ancestor = h.parentElement; ancestor; ancestor = ancestor.parentElement) if (ancestor.tagName === 'DETAILS') ancestor.open = true;
+        h.scrollIntoView({block: 'start'}); h.focus({preventScroll: true});
+      }); nav.append(a);
+    });
+    details.append(nav); root.prepend(details);
+  }
+  function enhance(root) {
+    if (!root) return;
+    root.querySelectorAll('pre[data-report-markdown]').forEach(pre => {
+      const previous = rendered.get(pre);
+      if (previous && previous.source === pre.textContent) return;
+      const article = markdown(pre.textContent);
+      if (previous) previous.article.replaceWith(article);
+      else {
+        const details = node('details'); details.dataset.readerSource = '';
+        details.append(node('summary', 'Markdown 원문 보기'));
+        pre.before(article, details); details.append(pre);
+      }
+      rendered.set(pre, {source: pre.textContent, article});
+    });
+    root.querySelectorAll('table').forEach(table => {
+      if (table.closest('.reader-table,.account-table-wrap,.summary-scroll')) return;
+      const wrap = node('div'); wrap.className = 'reader-table'; wrap.tabIndex = 0;
+      wrap.setAttribute('role', 'region'); wrap.setAttribute('aria-label', '리포트 표 · 가로로 스크롤하여 전체 보기');
+      table.before(wrap); wrap.append(table);
+    });
+    root.querySelectorAll('.grid').forEach(grid => {
+      const cards = [...grid.querySelectorAll(':scope > a.card')];
+      if (cards.length < 2 || grid.dataset.readerSearch) return;
+      grid.dataset.readerSearch = 'true';
+      const box = node('div'); box.className = 'reader-search';
+      const input = node('input'); input.type = 'search'; input.placeholder = '제목 · 종목 · 채널 · 키워드'; input.id = 'report-search-' + (++serial);
+      const label = node('label', '리포트 찾기'); label.htmlFor = input.id;
+      const status = node('p'); status.setAttribute('role', 'status'); status.setAttribute('aria-live', 'polite');
+      const update = () => {
+        const terms = input.value.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean); let count = 0;
+        cards.forEach(card => { card.hidden = !terms.every(t => card.textContent.toLocaleLowerCase().includes(t)); if (!card.hidden) count += 1; });
+        status.textContent = cards.length + '개 중 ' + count + '개 표시' + (count ? '' : ' · 검색어를 지우거나 다른 키워드를 입력하세요.');
+      };
+      input.addEventListener('input', update); box.append(label, input, status); grid.before(box); update();
+    });
+    contents(root);
+  }
+  window.TradingAgentsReader = {enhance};
+  const main = document.querySelector('main');
+  if (main && !main.hasAttribute('data-reader-dynamic')) enhance(main);
+  if (main) {
+    const top = node('button', '↑ 맨 위'); top.type = 'button'; top.className = 'reader-back'; top.setAttribute('aria-label', '리포트 맨 위로 이동');
+    top.addEventListener('click', () => { const target = document.querySelector('h1') || main; target.tabIndex = -1; target.scrollIntoView({block: 'start'}); target.focus({preventScroll: true}); });
+    document.body.append(top);
+  }
+})();
+</script>
+</body>
+</html>

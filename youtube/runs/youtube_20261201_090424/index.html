@@ -1,0 +1,740 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>YouTube 투자자용 검증 리포트 - youtube_20261201_090424</title>
+  <style>
+:root {
+  color-scheme: light;
+  --bg: #f7f8fb;
+  --panel: #ffffff;
+  --text: #172033;
+  --muted: #667085;
+  --line: #d9dee8;
+  --accent: #0f766e;
+  --accent-2: #2563eb;
+  --warn: #b45309;
+  --bad: #b42318;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+main { width: min(1120px, calc(100% - 32px)); margin: 0 auto; padding: 32px 0 56px; }
+a { color: var(--accent-2); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.hero { padding: 28px 0 22px; border-bottom: 1px solid var(--line); margin-bottom: 28px; }
+.hero.compact { padding-top: 12px; }
+.hero h1 { margin: 0; font-size: clamp(28px, 4vw, 44px); line-height: 1.15; letter-spacing: 0; }
+.hero p { max-width: 760px; color: var(--muted); margin: 12px 0 0; }
+.eyebrow { color: var(--accent); font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0; margin: 0 0 8px; }
+section { margin: 28px 0; }
+h2, h3, h4, h5 { letter-spacing: 0; line-height: 1.25; }
+.synthesis-callout { padding: clamp(20px, 4vw, 34px); border: 1px solid #6ee7d8; border-radius: 18px; background: linear-gradient(135deg, #ecfdf9 0%, #eff6ff 100%); box-shadow: 0 18px 44px rgba(15, 118, 110, .12); }
+.synthesis-callout.unavailable { border-color: var(--line); background: var(--panel); box-shadow: none; }
+.synthesis-callout h2 { margin: 0; font-size: clamp(24px, 3.2vw, 36px); }
+.synthesis-callout .lead { max-width: 900px; font-size: 17px; color: #334155; }
+.cta-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.primary-link, .secondary-link { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 16px; border-radius: 999px; font-weight: 800; }
+.primary-link { color: white; background: var(--accent); }
+.secondary-link { color: var(--accent-2); border: 1px solid #93c5fd; background: white; }
+.primary-link:hover, .secondary-link:hover { text-decoration: none; filter: brightness(.97); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.card, .run { display: flex; flex-direction: column; gap: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; color: var(--text); min-height: 128px; }
+.run { padding: 16px; }
+.card:hover, .run:hover { border-color: var(--accent-2); text-decoration: none; }
+.thumb { display: flex; align-items: center; justify-content: center; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; background: #e9edf5; border-radius: 8px 8px 0 0; color: var(--muted); font-size: 13px; font-weight: 700; }
+.thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.thumb-empty span { padding: 0 14px; text-align: center; }
+.card-body { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px 16px; }
+.card strong { line-height: 1.35; }
+.source-line { color: #3f4a5f; font-weight: 600; }
+.runs { display: grid; gap: 10px; }
+.badge { display: inline-flex; width: fit-content; border-radius: 999px; padding: 2px 9px; background: #e6f4f1; color: var(--accent); font-size: 12px; font-weight: 700; }
+.status-contradicted, .status-llm_failed { background: #fee4e2; color: var(--bad); }
+.status-unverified, .status-stale { background: #fff4d6; color: var(--warn); }
+small, .muted { color: var(--muted); }
+.topnav { display: flex; gap: 14px; margin-bottom: 16px; font-size: 14px; }
+.stats { display: flex; flex-wrap: wrap; gap: 10px; }
+.stats span { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; }
+.report { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: min(5vw, 36px); }
+.report-head { border-bottom: 1px solid var(--line); margin-bottom: 24px; padding-bottom: 20px; }
+.report-head h1 { margin: 0; font-size: clamp(24px, 3.5vw, 38px); line-height: 1.2; }
+.meta { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
+.scope-note { padding: 12px 14px; border-left: 4px solid var(--warn); border-radius: 6px; background: #fff7ed; color: #7c2d12; }
+.synthesis-report h2 { margin-top: 34px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.synthesis-report h3 { margin: 24px 0 8px; color: #0f4c5c; }
+.synthesis-report p, .synthesis-report li { overflow-wrap: anywhere; }
+pre { overflow: auto; background: #111827; color: #f9fafb; border-radius: 8px; padding: 14px; }
+code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+details { margin-top: 28px; border-top: 1px solid var(--line); padding-top: 18px; }
+@media (max-width: 640px) {
+  main { width: min(100% - 20px, 1120px); padding-top: 18px; }
+  .report { padding: 18px; }
+  .synthesis-callout { border-radius: 14px; padding: 18px; }
+  .cta-row a { width: 100%; }
+  .mobile-report { border-radius: 12px; }
+}
+</style>
+</head>
+<body>
+  <main>
+<nav class="topnav"><a href="../../index.html">YouTube 홈</a><a href="../../../index.html">TradingAgents 홈</a></nav>
+<header class="hero compact">
+  <p class="eyebrow">투자 유튜브 채널</p>
+  <h1>youtube_20261201_090424</h1>
+  <p>2026-11-30T09:04:24.712973+09:00 - 2026-12-01T09:04:24.712973+09:00</p>
+</header>
+
+<section class="synthesis-callout">
+  <p class="eyebrow">CODEX CROSS-VIDEO SYNTHESIS</p>
+  <h2>영상 전체를 다시 종합한 투자 인사이트</h2>
+  <p>개별 영상 주장과 검증 근거를 한 번 더 비교해 공통점·충돌·조건부 전략으로 정리했습니다.</p>
+  <a class="primary-link" href="../../insights.html">종합 인사이트 보기</a>
+</section>
+
+<section class="stats">
+  <span>총 40개</span>
+  <span>성공 40개</span>
+  <span>실패 0개</span>
+</section>
+<section>
+  <h2>영상별 리포트</h2>
+  <div class="grid">
+<a class="card" href="runs/youtube_20261201_090424/9L_pZIdg0B0.html">
+  <span class="thumb"><img src="https://i.ytimg.com/vi/9L_pZIdg0B0/maxresdefault.jpg" alt="최종 공포 테스트에 팔 사람은 다 팔았다? 조용한 산타랠리 시작될까" loading="lazy" referrerpolicy="no-referrer"></span>
+  <span class="card-body">
+    <span class="badge status-asr_uncertain">asr_uncertain</span>
+    <span class="badge user-primary">사용자 검증 최우선</span>
+    <strong>최종 공포 테스트에 팔 사람은 다 팔았다? 조용한 산타랠리 시작될까</strong>
+    <small class="source-line">출처/채널: 소수몽키 · @sosumonkey / 동영상</small>
+    <small>2026-11-30T12:00:29+00:00</small>
+  </span>
+</a>
+
+
+<a class="card" href="runs/youtube_20261201_090424/wGrJtQzNjOo.html">
+  <span class="thumb"><img src="https://i.ytimg.com/vi/wGrJtQzNjOo/maxresdefault.jpg" alt="20조로 증시 떠받치면 대출 금리 오르는 이유 (박종훈의 지식한방)" loading="lazy" referrerpolicy="no-referrer"></span>
+  <span class="card-body">
+    <span class="badge status-asr_uncertain">asr_uncertain</span>
+    <span class="badge user-primary">사용자 검증 최우선</span>
+    <strong>20조로 증시 떠받치면 대출 금리 오르는 이유 (박종훈의 지식한방)</strong>
+    <small class="source-line">출처/채널: 박종훈의 지식한방 · @kpunch / 동영상</small>
+    <small>2026-11-30T10:15:13+00:00</small>
+  </span>
+</a>
+
+
+<a class="card" href="runs/youtube_20261201_090424/TJCjfyqGtaY.html">
+  <span class="thumb"><img src="https://i.ytimg.com/vi/TJCjfyqGtaY/maxresdefault.jpg" alt="코스피 저점 확인은 아직? 5500선이 중요한 이유 | 박병창 MP파트너스 대표 [마켓 인사이드]" loading="lazy" referrerpolicy="no-referrer"></span>
+  <span class="card-body">
+    <span class="badge status-asr_uncertain">asr_uncertain</span>
+    
+    <strong>코스피 저점 확인은 아직? 5500선이 중요한 이유 | 박병창 MP파트너스 대표 [마켓 인사이드]</strong>
+    <small class="source-line">출처/채널: 삼프로TV 3PROTV · @3protv / 동영상</small>
+    <small>2026-12-01T00:01:55+00:00</small>
+  </span>
+</a>
+
+
+<a class="card" href="runs/youtube_20261201_090424/m2sdFUP_WWM.html">
+  <span class="thumb"><img src="https://i.ytimg.com/vi/m2sdFUP_WWM/maxresdefault.jpg" alt="&#x27;주가 누르기 방지법·전기차 세액공제&#x27; 재경위 통과...저PBR 상속세 더 낸다 | 증시 방어 &#x27;20조 실탄&#x27; 장전 | 권순우 삼프로TV 취재팀장 [뉴스3]" loading="lazy" referrerpolicy="no-referrer"></span>
+  <span class="card-body">
+    <span class="badge status-asr_uncertain">asr_uncertain</span>
+    
+    <strong>&#x27;주가 누르기 방지법·전기차 세액공제&#x27; 재경위 통과...저PBR 상속세 더 낸다 | 증시 방어 &#x27;20조 실탄&#x27; 장전 | 권순우 삼프로TV 취재팀장 [뉴스3]</strong>
+    <small class="source-line">출처/채널: 삼프로TV 3PROTV · @3protv / 동영상</small>
+    <small>2026-11-30T23:17:34+00:00</small>
+  </span>
+</a>
+
+
+<a class="card" href="runs/youtube_20261201_090424/kALU8zEIQgI.html">
+  <span class="thumb"><img src="https://i.ytimg.com/vi/kALU8zEIQgI/maxresdefault.jpg" alt="내년 코스피 7500 전망…반도체 반등은 이미 시작됐다? | 여도은, 박세익 체슬리투자자문 대표 [글로벌 인터뷰]" loading="lazy" referrerpolicy="no-referrer"></span>
+  <span class="card-body">
+    <span class="badge status-asr_uncertain">asr_uncertain</span>
+    
+    <strong>내년 코스피 7500 전망…반도체 반등은 이미 시작됐다? | 여도은, 박세익 체슬리투자자문 대표 [글로벌 인터뷰]</strong>
+    <small class="source-line">출처/채널: 삼프로TV 3PROTV · @3protv / 동영상</small>
+    <small>2026-11-30T22:53:29+00:00</small>
+  </span>
+</a>
+
+
+<a class="card" href="runs/youtube_20261201_090424/rc0N6KaGwOQ.html">
+  <span class="thumb"><img src="https://i.ytimg.com/vi/rc0N6KaGwOQ/maxresdefault.jpg" alt="12월 1일 오늘 코스피 어떻게 흘러갈까?" loading="lazy" referrerpolicy="no-referrer"></span>
+  <span class="card-body">
+    <span class="badge status-asr_uncertain">asr_uncertain</span>
+    
+    <strong>12월 1일 오늘 코스피 어떻게 흘러갈까?</strong>
+    <small class="source-line">출처/채널: 경제사냥꾼 · @경제사냥꾼 / 쇼츠</small>
+    <small>2026-11-30T22:52:24+00:00</small>
+  </span>
+</a>
+
+
+<a class="card" href="runs/youtube_20261201_090424/VOYPf13NE4k.html">
+  <span class="thumb"><img src="https://i.ytimg.com/vi/VOYPf13NE4k/maxresdefault.jpg" alt="앤트로픽 $100 돌파, 알파벳 6%↑...엔비디아, 젠슨황 청문회 앞두고 지지부진 | 여도은, 박명석 큐레이터 [월가 뉴스레터]" loading="lazy" referrerpolicy="no-referrer"></span>
+  <span class="card-body">
+    <span class="badge status-unverified">unverified</span>
+    
+    <strong>앤트로픽 $100 돌파, 알파벳 6%↑...엔비디아, 젠슨황 청문회 앞두고 지지부진 | 여도은, 박명석 큐레이터 [월가 뉴스레터]</strong>
+    <small class="source-line">출처/채널: 삼프로TV 3PROTV · @3protv / 동영상</small>
+    <small>2026-11-30T22:14:06+00:00</small>
+  </span>
+</a>
+
+
+<a class="card" href="runs/youtube_20261201_090424/XurYuOuBnGk.html">
+  <span class="thumb"><img src="https://i.ytimg.com/vi/XurYuOuBnGk/maxresdefault.jpg" alt="12월 1일 투자자들이 꼭 알아야 하는 투자 포인트" loading="lazy" referrerpolicy="no-referrer"></span>
+  <span class="card-body">
+    <span class="badge status-asr_uncertain">asr_uncertain</span>
+    
+    <strong>12월 1일 투자자들이 꼭 알아야 하는 투자 포인트</strong>
+    <small class="source-line">출처/채널: 경제사냥꾼 · @경제사냥꾼 / 쇼츠</small>
+    <small>2026-11-30T21:56:56+00:00</small>
+  </span>
+</a>
+
+
+<a class="card" href="runs/youtube_20261201_090424/xXQhPJ0FhG0.html">
+  <span class="thumb"><img src="https://i.ytimg.com/vi/xXQhPJ0FhG0/maxresdefault.jpg" alt="대한광통신, 역대급 호재에도 주가 안 오르는 진짜 이유" loading="lazy" referrerpolicy="no-referrer"></span>
+  <span class="card-body">
+    <span class="badge status-contradicted">contradicted</span>
+    
+    <strong>대한광통신, 역대급 호재에도 주가 안 오르는 진짜 이유</strong>
+    <small class="source-line">출처/채널: 경제사냥꾼 · @경제사냥꾼 / 쇼츠</small>
+    <small>2026-11-30T14:30:30+00:00</small>
+  </span>
+</a>
+
+
+<a class="card" href="runs/youtube_20261201_090424/basa_tXmOWI.html">
+  <span class="thumb"><img src="https://i.ytimg.com/vi/basa_tXmOWI/maxresdefault.jpg" alt="정부가 밀어주기 시작한 &#x27;현대차&#x27;, 주가 회복할 수 있을까?" loading="lazy" referrerpolicy="no-referrer"></span>
+  <span class="card-body">
+    <span class="badge status-asr_uncertain">asr_uncertain</span>
+    
+    <strong>정부가 밀어주기 시작한 &#x27;현대차&#x27;, 주가 회복할 수 있을까?</strong>
+    <small class="source-line">출처/채널: 경제사냥꾼 · @경제사냥꾼 / 쇼츠</small>
+    <small>2026-11-30T13:15:23+00:00</small>
+  </span>
+</a>
+
+
+<a class="card" href="runs/youtube_20261201_090424/ceYH9MpGpfg.html">
+  <span class="thumb"><img src="https://i.ytimg.com/vi/ceYH9MpGpfg/maxresdefault.jpg" alt="12월 산타랠리 오기 전 꼭 알아야 할 미국발 변수 2가지…&quot;지금 삼전닉스 버리는건 가장 큰 실수&quot;ㅣ명민준, 서수진, 송재경 [주린이 구조대]" loading="lazy" referrerpolicy="no-referrer"></span>
+  <span class="card-body">
+    <span class="badge status-asr_uncertain">asr_uncertain</span>
+    
+    <strong>12월 산타랠리 오기 전 꼭 알아야 할 미국발 변수 2가지…&quot;지금 삼전닉스 버리는건 가장 큰 실수&quot;ㅣ명민준, 서수진, 송재경 [주린이 구조대]</strong>
+    <small class="source-line">출처/채널: 삼프로TV 3PROTV · @3protv / 동영상</small>
+    <small>2026-11-30T12:00:14+00:00</small>
+  </span>
+</a>
+
+
+<a class="card" href="runs/youtube_20261201_090424/dsh9mwW-Lb8.html">
+  <span class="thumb"><img src="https://i.ytimg.com/vi/dsh9mwW-Lb8/maxresdefault.jpg" alt="오늘 코스피 상승한 결정적 이유 &#x27;3가지&#x27;" loading="lazy" referrerpolicy="no-referrer"></span>
+  <span class="card-body">
+    <span class="badge status-unverified">unverified</span>
+    
+    <strong>오늘 코스피 상승한 결정적 이유 &#x27;3가지&#x27;</strong>
+    <small class="source-line">출처/채널: 경제사냥꾼 · @경제사냥꾼 / 쇼츠</small>
+    <small>2026-11-30T12:00:11+00:00</small>
+  </span>
+</a>
+
+
+<a class="card" href="runs/youtube_20261201_090424/4nG3gsMYRUM.html">
+  <span class="thumb"><img src="https://i.ytimg.com/vi/4nG3gsMYRUM/maxresdefault.jpg" alt="앞으로 로봇 시장에서 가장 비싸질 것은 &#x27;이것&#x27;입니다" loading="lazy" referrerpolicy="no-referrer"></span>
+  <span class="card-body">
+    <span class="badge status-unverified">unverified</span>
+    
+    <strong>앞으로 로봇 시장에서 가장 비싸질 것은 &#x27;이것&#x27;입니다</strong>
+    <small class="source-line">출처/채널: 경제사냥꾼 · @경제사냥꾼 / 동영상</small>
+    <small>2026-11-30T11:30:31+00:00</small>
+  </span>
+</a>
+
+
+<a class="card" href="runs/youtube_20261201_090424/ONs58M9kUpg.html">
+  <span class="thumb"><img src="https://i.ytimg.com/vi/ONs58M9kUpg/maxresdefault.jpg" alt="[#찐시황]  공매도 세력 쫄았다! 엄청난 숏커버링 이제 시작인가? 장 막판 외인 선물 1.3조 매도가 오히려 호재인 이유! | 이권희 대표" loading="lazy" referrerpolicy="no-referrer"></span>
+  <span class="card-body">
+    <span class="badge status-unverified">unverified</span>
+    
+    <strong>[#찐시황]  공매도 세력 쫄았다! 엄청난 숏커버링 이제 시작인가? 장 막판 외인 선물 1.3조 매도가 오히려 호재인 이유! | 이권희 대표</strong>
+    <small class="source-line">출처/채널: 815Money talk · @815moneytalk / 동영상</small>
+    <small>2026-11-30T11:00:32+00:00</small>
+  </span>
+</a>
+
+
+<a class="card" href="runs/youtube_20261201_090424/9R523Kp0V8I.html">
+  <span class="thumb"><img src="https://i.ytimg.com/vi/9R523Kp0V8I/maxresdefault.jpg" alt="코스피 6,000선까지 열려 있다! 그럼에도 삼성전자·SK하이닉스 비중을 줄인 이유ㅣ명민준, 서수진, 유창희 [주린이 구조대]" loading="lazy" referrerpolicy="no-referrer"></span>
+  <span class="card-body">
+    <span class="badge status-asr_uncertain">asr_uncertain</span>
+    
+    <strong>코스피 6,000선까지 열려 있다! 그럼에도 삼성전자·SK하이닉스 비중을 줄인 이유ㅣ명민준, 서수진, 유창희 [주린이 구조대]</strong>
+    <small class="source-line">출처/채널: 삼프로TV 3PROTV · @3protv / 동영상</small>
+    <small>2026-11-30T11:00:11+00:00</small>
+  </span>
+</a>
+
+
+<a class="card" href="runs/youtube_20261201_090424/6FSkF_1yITs.html">
+  <span class="thumb"><img src="https://i.ytimg.com/vi/6FSkF_1yITs/maxresdefault.jpg" alt="이번주가 코스피 &#x27;운명의 일주일&#x27; 인 이유" loading="lazy" referrerpolicy="no-referrer"></span>
+  <span class="card-body">
+    <span class="badge status-asr_uncertain">asr_uncertain</span>
+    
+    <strong>이번주가 코스피 &#x27;운명의 일주일&#x27; 인 이유</strong>
+    <small class="source-line">출처/채널: 경제사냥꾼 · @경제사냥꾼 / 쇼츠</small>
+    <small>2026-11-30T10:30:21+00:00</small>
+  </span>
+</a>
+
+
+<a class="card" href="runs/youtube_20261201_090424/PRmw5TT2PRM.html">
+  <span class="thumb"><img src="https://i.ytimg.com/vi/PRmw5TT2PRM/maxresdefault.jpg" alt="[#긴급인터뷰]  아직 팔면 안 되는 이유!  지금은 손실을 만회하는 구간... 진짜 추세 상승장을 알리는 결정적 신호는 &#x27;이것&#x27; |  황유현 팀장" loading="lazy" referrerpolicy="no-referrer"></span>
+  <span class="card-body">
+    <span class="badge status-asr_uncertain">asr_uncertain</span>
+    
+    <strong>[#긴급인터뷰]  아직 팔면 안 되는 이유!  지금은 손실을 만회하는 구간... 진짜 추세 상승장을 알리는 결정적 신호는 &#x27;이것&#x27; |  황유현 팀장</strong>
+    <small class="source-line">출처/채널: 815Money talk · @815moneytalk / 동영상</small>
+    <small>2026-11-30T09:30:19+00:00</small>
+  </span>
+</a>
+
+
+<a class="card" href="runs/youtube_20261201_090424/1VcyojsyzT8.html">
+  <span class="thumb"><img src="https://i.ytimg.com/vi/1VcyojsyzT8/maxresdefault.jpg" alt="7개월 동안 174조를 던진 외국인이 다시 돌아오는 순간" loading="lazy" referrerpolicy="no-referrer"></span>
+  <span class="card-body">
+    <span class="badge status-unverified">unverified</span>
+    
+    <strong>7개월 동안 174조를 던진 외국인이 다시 돌아오는 순간</strong>
+    <small class="source-line">출처/채널: 경제사냥꾼 · @경제사냥꾼 / 동영상</small>
+    <small>2026-11-30T09:20:00+00:00</small>
+  </span>
+</a>
+
+
+<a class="card" href="runs/youtube_20261201_090424/uwRIuiYrS_s.html">
+  <span class="thumb"><img src="https://i.ytimg.com/vi/uwRIuiYrS_s/maxresdefault.jpg" alt="반등했다고 모든 주식을 가져갈 필요는 없다…이번 급등을 매도 기회로 활용해야 할 종목ㅣ홍선애, 박병창 MP파트너스 대표 [여의도 인사이트]261130 인사이트" loading="lazy" referrerpolicy="no-referrer"></span>
+  <span class="card-body">
+    <span class="badge status-asr_uncertain">asr_uncertain</span>
+    
+    <strong>반등했다고 모든 주식을 가져갈 필요는 없다…이번 급등을 매도 기회로 활용해야 할 종목ㅣ홍선애, 박병창 MP파트너스 대표 [여의도 인사이트]261130 인사이트</strong>
+    <small class="source-line">출처/채널: 삼프로TV 3PROTV · @3protv / 동영상</small>
+    <small>2026-11-30T09:09:52+00:00</small>
+  </span>
+</a>
+
+
+<a class="card" href="runs/youtube_20261201_090424/mdBxGPx3FXk.html">
+  <span class="thumb"><img src="https://i.ytimg.com/vi/mdBxGPx3FXk/maxresdefault.jpg" alt="증안펀드 40조, 투자자들이 꼭 알아야 할 투자 포인트" loading="lazy" referrerpolicy="no-referrer"></span>
+  <span class="card-body">
+    <span class="badge status-asr_uncertain">asr_uncertain</span>
+    
+    <strong>증안펀드 40조, 투자자들이 꼭 알아야 할 투자 포인트</strong>
+    <small class="source-line">출처/채널: 경제사냥꾼 · @경제사냥꾼 / 쇼츠</small>
+    <small>2026-11-30T08:30:19+00:00</small>
+  </span>
+</a>
+
+
+<a class="card" href="runs/youtube_20261201_090424/SZtDVqWmOMU.html">
+  <span class="thumb"><img src="https://i.ytimg.com/vi/SZtDVqWmOMU/maxresdefault.jpg" alt="[11월 30일 마감시황] 증안펀드 확대 기대감에 외국인 3조 원 순매수…지금 추격 매수를 경계해야 하는 이유ㅣ홍선애, 이권희, 김장열 [클로징벨 라이브]" loading="lazy" referrerpolicy="no-referrer"></span>
+  <span class="card-body">
+    <span class="badge status-unverified">unverified</span>
+    
+    <strong>[11월 30일 마감시황] 증안펀드 확대 기대감에 외국인 3조 원 순매수…지금 추격 매수를 경계해야 하는 이유ㅣ홍선애, 이권희, 김장열 [클로징벨 라이브]</strong>
+    <small class="source-line">출처/채널: 삼프로TV 3PROTV · @3protv / 동영상</small>
+    <small>2026-11-30T08:16:33+00:00</small>
+  </span>
+</a>
+
+
+<a class="card" href="runs/youtube_20261201_090424/0RfjVcszCRs.html">
+  <span class="thumb"><img src="https://i.ytimg.com/vi/0RfjVcszCRs/maxresdefault.jpg" alt="[#긴급인터뷰]  개인이 던진 7조 원, 외국인은 왜 쓸어 담았나? 삼성전자·SK하이닉스 대반전! 12월 코스피 6,000선까지 갈까? (급등장) 유창희 대표" loading="lazy" referrerpolicy="no-referrer"></span>
+  <span class="card-body">
+    <span class="badge status-asr_uncertain">asr_uncertain</span>
+    
+    <strong>[#긴급인터뷰]  개인이 던진 7조 원, 외국인은 왜 쓸어 담았나? 삼성전자·SK하이닉스 대반전! 12월 코스피 6,000선까지 갈까? (급등장) 유창희 대표</strong>
+    <small class="source-line">출처/채널: 815Money talk · @815moneytalk / 동영상</small>
+    <small>2026-11-30T08:07:02+00:00</small>
+  </span>
+</a>
+
+
+<a class="card" href="runs/youtube_20261201_090424/MTha9xIc3xc.html">
+  <span class="thumb"><img src="https://i.ytimg.com/vi/MTha9xIc3xc/maxresdefault.jpg" alt="시장이 회복해도 &#x27;적립식 투자&#x27;를 멈추면 안 되는 진짜 이유" loading="lazy" referrerpolicy="no-referrer"></span>
+  <span class="card-body">
+    <span class="badge status-unverified">unverified</span>
+    
+    <strong>시장이 회복해도 &#x27;적립식 투자&#x27;를 멈추면 안 되는 진짜 이유</strong>
+    <small class="source-line">출처/채널: 경제사냥꾼 · @경제사냥꾼 / 동영상</small>
+    <small>2026-11-30T07:17:31+00:00</small>
+  </span>
+</a>
+
+
+<a class="card" href="runs/youtube_20261201_090424/txGf76Z2_bU.html">
+  <span class="thumb"><img src="https://i.ytimg.com/vi/txGf76Z2_bU/maxresdefault.jpg" alt="추격 매수와 물타기 대신 &#x27;신규 매수 상계 전략&#x27;! 연말까지 유리한 포트폴리오 배분법ㅣ권다영, 이주연 M인베스트먼트 대표 [2시 마켓워치]" loading="lazy" referrerpolicy="no-referrer"></span>
+  <span class="card-body">
+    <span class="badge status-asr_uncertain">asr_uncertain</span>
+    
+    <strong>추격 매수와 물타기 대신 &#x27;신규 매수 상계 전략&#x27;! 연말까지 유리한 포트폴리오 배분법ㅣ권다영, 이주연 M인베스트먼트 대표 [2시 마켓워치]</strong>
+    <small class="source-line">출처/채널: 삼프로TV 3PROTV · @3protv / 동영상</small>
+    <small>2026-11-30T06:46:54+00:00</small>
+  </span>
+</a>
+
+
+<a class="card" href="runs/youtube_20261201_090424/JtckdiR0wHo.html">
+  <span class="thumb"><img src="https://i.ytimg.com/vi/JtckdiR0wHo/maxresdefault.jpg" alt="폭락했던 2차전지 주가&#x27;40% 상승&#x27; 전망 나온 진짜 이유" loading="lazy" referrerpolicy="no-referrer"></span>
+  <span class="card-body">
+    <span class="badge status-unverified">unverified</span>
+    
+    <strong>폭락했던 2차전지 주가&#x27;40% 상승&#x27; 전망 나온 진짜 이유</strong>
+    <small class="source-line">출처/채널: 경제사냥꾼 · @경제사냥꾼 / 쇼츠</small>
+    <small>2026-11-30T06:30:13+00:00</small>
+  </span>
+</a>
+
+
+<a class="card" href="runs/youtube_20261201_090424/YVj7nBJq_Mc.html">
+  <span class="thumb"><img src="https://i.ytimg.com/vi/YVj7nBJq_Mc/maxresdefault.jpg" alt="[#긴급시황]  대만 반도체 팔고 삼성전자·SK하이닉스로 돌아오는 외인?  48% 폭락한 코스피로 글로벌 자금 대이동 시작됐다! | 박근형 부장" loading="lazy" referrerpolicy="no-referrer"></span>
+  <span class="card-body">
+    <span class="badge status-asr_uncertain">asr_uncertain</span>
+    
+    <strong>[#긴급시황]  대만 반도체 팔고 삼성전자·SK하이닉스로 돌아오는 외인?  48% 폭락한 코스피로 글로벌 자금 대이동 시작됐다! | 박근형 부장</strong>
+    <small class="source-line">출처/채널: 815Money talk · @815moneytalk / 동영상</small>
+    <small>2026-11-30T06:30:08+00:00</small>
+  </span>
+</a>
+
+
+<a class="card" href="runs/youtube_20261201_090424/548ssKh5qYE.html">
+  <span class="thumb"><img src="https://i.ytimg.com/vi/548ssKh5qYE/maxresdefault.jpg" alt="내년 정책 수혜 &#x27;코스닥 지수 ETF&#x27; 지금 담을까? 진짜 추세 전환의 열쇠 &#x27;코어위브&#x27;와 금리 안정 시점ㅣ권다영, 함정남 IBK투자증권 분당WM센터 차장" loading="lazy" referrerpolicy="no-referrer"></span>
+  <span class="card-body">
+    <span class="badge status-asr_uncertain">asr_uncertain</span>
+    
+    <strong>내년 정책 수혜 &#x27;코스닥 지수 ETF&#x27; 지금 담을까? 진짜 추세 전환의 열쇠 &#x27;코어위브&#x27;와 금리 안정 시점ㅣ권다영, 함정남 IBK투자증권 분당WM센터 차장</strong>
+    <small class="source-line">출처/채널: 삼프로TV 3PROTV · @3protv / 동영상</small>
+    <small>2026-11-30T05:57:31+00:00</small>
+  </span>
+</a>
+
+
+<a class="card" href="runs/youtube_20261201_090424/rA96LZ6WNeY.html">
+  <span class="thumb"><img src="https://i.ytimg.com/vi/rA96LZ6WNeY/maxresdefault.jpg" alt="[#긴급시황]  급등하는 삼성전자·SK하이닉스, 지금 팔아야 하나? 이번 상승장의 끝은 어디일까?ㅣ김태성 본부장" loading="lazy" referrerpolicy="no-referrer"></span>
+  <span class="card-body">
+    <span class="badge status-asr_uncertain">asr_uncertain</span>
+    
+    <strong>[#긴급시황]  급등하는 삼성전자·SK하이닉스, 지금 팔아야 하나? 이번 상승장의 끝은 어디일까?ㅣ김태성 본부장</strong>
+    <small class="source-line">출처/채널: 815Money talk · @815moneytalk / 동영상</small>
+    <small>2026-11-30T05:30:39+00:00</small>
+  </span>
+</a>
+
+
+<a class="card" href="runs/youtube_20261201_090424/dFQ3wUbqZW4.html">
+  <span class="thumb"><img src="https://i.ytimg.com/vi/dFQ3wUbqZW4/maxresdefault.jpg" alt="삼성전자·하이닉스 폭락론이 나올 때마다 반복된 소름 돋는 패턴" loading="lazy" referrerpolicy="no-referrer"></span>
+  <span class="card-body">
+    <span class="badge status-asr_uncertain">asr_uncertain</span>
+    
+    <strong>삼성전자·하이닉스 폭락론이 나올 때마다 반복된 소름 돋는 패턴</strong>
+    <small class="source-line">출처/채널: 경제사냥꾼 · @경제사냥꾼 / 동영상</small>
+    <small>2026-11-30T04:40:57+00:00</small>
+  </span>
+</a>
+
+
+<a class="card" href="runs/youtube_20261201_090424/Uu3vXAuP6OE.html">
+  <span class="thumb"><img src="https://i.ytimg.com/vi/Uu3vXAuP6OE/maxresdefault.jpg" alt="SK하이닉스가 자사주 사는 속도를 두 배로 올린 진짜 이유" loading="lazy" referrerpolicy="no-referrer"></span>
+  <span class="card-body">
+    <span class="badge status-unverified">unverified</span>
+    
+    <strong>SK하이닉스가 자사주 사는 속도를 두 배로 올린 진짜 이유</strong>
+    <small class="source-line">출처/채널: 경제사냥꾼 · @경제사냥꾼 / 쇼츠</small>
+    <small>2026-11-30T04:23:19+00:00</small>
+  </span>
+</a>
+
+
+<a class="card" href="runs/youtube_20261201_090424/TxPJ8u4B1g4.html">
+  <span class="thumb"><img src="https://i.ytimg.com/vi/TxPJ8u4B1g4/maxresdefault.jpg" alt="SK하이닉스, 자사주 매입 2배 확대! 외국인 공매도 세력과 정면승부? 반도체 주가 대반격의 시작일까?ㅣ이권희 대표" loading="lazy" referrerpolicy="no-referrer"></span>
+  <span class="card-body">
+    <span class="badge status-unverified">unverified</span>
+    
+    <strong>SK하이닉스, 자사주 매입 2배 확대! 외국인 공매도 세력과 정면승부? 반도체 주가 대반격의 시작일까?ㅣ이권희 대표</strong>
+    <small class="source-line">출처/채널: 815Money talk · @815moneytalk / 동영상</small>
+    <small>2026-11-30T04:00:04+00:00</small>
+  </span>
+</a>
+
+
+<a class="card" href="runs/youtube_20261201_090424/cmc6rpQS164.html">
+  <span class="thumb"><img src="https://i.ytimg.com/vi/cmc6rpQS164/maxresdefault.jpg" alt="비트코인 하락을 키운 건 금리·유동성…중국·홍콩이 그리는 디지털 금융과 금의 미래 | 서동주, 김동환, 안유화 중국증권행정연구원 교수 [크립토 PLUS]" loading="lazy" referrerpolicy="no-referrer"></span>
+  <span class="card-body">
+    <span class="badge status-asr_uncertain">asr_uncertain</span>
+    
+    <strong>비트코인 하락을 키운 건 금리·유동성…중국·홍콩이 그리는 디지털 금융과 금의 미래 | 서동주, 김동환, 안유화 중국증권행정연구원 교수 [크립토 PLUS]</strong>
+    <small class="source-line">출처/채널: 삼프로TV 3PROTV · @3protv / 동영상</small>
+    <small>2026-11-30T03:35:38+00:00</small>
+  </span>
+</a>
+
+
+<a class="card" href="runs/youtube_20261201_090424/G_Va6po2FQ.html">
+  <span class="thumb"><img src="https://i.ytimg.com/vi/-G_Va6po2FQ/maxresdefault.jpg" alt="비트코인 ETF 역대 최대 순유출…젠슨 황 청문회·트럼프 코인 악재 속 반등 가능할까? | 서동주, 김동환, 박상혁 디지털애셋 편집장 [크립토 PLUS]" loading="lazy" referrerpolicy="no-referrer"></span>
+  <span class="card-body">
+    <span class="badge status-unverified">unverified</span>
+    
+    <strong>비트코인 ETF 역대 최대 순유출…젠슨 황 청문회·트럼프 코인 악재 속 반등 가능할까? | 서동주, 김동환, 박상혁 디지털애셋 편집장 [크립토 PLUS]</strong>
+    <small class="source-line">출처/채널: 삼프로TV 3PROTV · @3protv / 동영상</small>
+    <small>2026-11-30T03:18:36+00:00</small>
+  </span>
+</a>
+
+
+<a class="card" href="runs/youtube_20261201_090424/4EcUyd2LRy4.html">
+  <span class="thumb"><img src="https://i.ytimg.com/vi/4EcUyd2LRy4/maxresdefault.jpg" alt="글로벌 금리 인상 사이클 막바지…2027년 기회는 채권시장에서 찾아라? | 강승원 NH투자증권 차장 [아침N투자]" loading="lazy" referrerpolicy="no-referrer"></span>
+  <span class="card-body">
+    <span class="badge status-unverified">unverified</span>
+    
+    <strong>글로벌 금리 인상 사이클 막바지…2027년 기회는 채권시장에서 찾아라? | 강승원 NH투자증권 차장 [아침N투자]</strong>
+    <small class="source-line">출처/채널: 삼프로TV 3PROTV · @3protv / 동영상</small>
+    <small>2026-11-30T02:59:02+00:00</small>
+  </span>
+</a>
+
+
+<a class="card" href="runs/youtube_20261201_090424/Njxg5b5EJv8.html">
+  <span class="thumb"><img src="https://i.ytimg.com/vi/Njxg5b5EJv8/maxresdefault.jpg" alt="&quot;로봇주 익절 모멘텀입니다&quot; 들고 있으면 안돼요...? | 권택중 하나증권 더센터필드W 부지점장 [더블 크루]" loading="lazy" referrerpolicy="no-referrer"></span>
+  <span class="card-body">
+    <span class="badge status-unverified">unverified</span>
+    
+    <strong>&quot;로봇주 익절 모멘텀입니다&quot; 들고 있으면 안돼요...? | 권택중 하나증권 더센터필드W 부지점장 [더블 크루]</strong>
+    <small class="source-line">출처/채널: 삼프로TV 3PROTV · @3protv / 동영상</small>
+    <small>2026-11-30T02:32:40+00:00</small>
+  </span>
+</a>
+
+
+<a class="card" href="runs/youtube_20261201_090424/kFzwumKLX20.html">
+  <span class="thumb"><img src="https://i.ytimg.com/vi/kFzwumKLX20/maxresdefault.jpg" alt="연말까지 주가 불안할 것...&#x27;데이터센터의 진짜 문제&#x27; | 김열매 더큐리어스 대표 [더블 업]" loading="lazy" referrerpolicy="no-referrer"></span>
+  <span class="card-body">
+    <span class="badge status-asr_uncertain">asr_uncertain</span>
+    
+    <strong>연말까지 주가 불안할 것...&#x27;데이터센터의 진짜 문제&#x27; | 김열매 더큐리어스 대표 [더블 업]</strong>
+    <small class="source-line">출처/채널: 삼프로TV 3PROTV · @3protv / 동영상</small>
+    <small>2026-11-30T02:05:51+00:00</small>
+  </span>
+</a>
+
+
+<a class="card" href="runs/youtube_20261201_090424/FJlkgv3pheY.html">
+  <span class="thumb"><img src="https://i.ytimg.com/vi/FJlkgv3pheY/maxresdefault.jpg" alt="주말 사이 역대급 호재 터진 &#x27;삼성전자&#x27; 로봇 근황" loading="lazy" referrerpolicy="no-referrer"></span>
+  <span class="card-body">
+    <span class="badge status-unverified">unverified</span>
+    
+    <strong>주말 사이 역대급 호재 터진 &#x27;삼성전자&#x27; 로봇 근황</strong>
+    <small class="source-line">출처/채널: 경제사냥꾼 · @경제사냥꾼 / 쇼츠</small>
+    <small>2026-11-30T01:46:39+00:00</small>
+  </span>
+</a>
+
+
+<a class="card" href="runs/youtube_20261201_090424/jgYC7SJQCQs.html">
+  <span class="thumb"><img src="https://i.ytimg.com/vi/jgYC7SJQCQs/maxresdefault.jpg" alt="&quot;사실상 수급 바닥 다지기 끝&quot; 매수 신호 떴나?ㅣ이재규 SK증권 차장 [더블 체크]" loading="lazy" referrerpolicy="no-referrer"></span>
+  <span class="card-body">
+    <span class="badge status-unverified">unverified</span>
+    
+    <strong>&quot;사실상 수급 바닥 다지기 끝&quot; 매수 신호 떴나?ㅣ이재규 SK증권 차장 [더블 체크]</strong>
+    <small class="source-line">출처/채널: 삼프로TV 3PROTV · @3protv / 동영상</small>
+    <small>2026-11-30T01:34:49+00:00</small>
+  </span>
+</a>
+
+
+<a class="card" href="runs/youtube_20261201_090424/r1sxiryFga8.html">
+  <span class="thumb"><img src="https://i.ytimg.com/vi/r1sxiryFga8/maxresdefault.jpg" alt="증안펀드 20조 확대 논의에 자본시장 개혁까지…드디어 한국증시 판이 바뀌나? 코스피, 대반전의 시작일까?ㅣ이주연 대표" loading="lazy" referrerpolicy="no-referrer"></span>
+  <span class="card-body">
+    <span class="badge status-unverified">unverified</span>
+    
+    <strong>증안펀드 20조 확대 논의에 자본시장 개혁까지…드디어 한국증시 판이 바뀌나? 코스피, 대반전의 시작일까?ㅣ이주연 대표</strong>
+    <small class="source-line">출처/채널: 815Money talk · @815moneytalk / 동영상</small>
+    <small>2026-11-30T01:32:24+00:00</small>
+  </span>
+</a>
+
+
+<a class="card" href="runs/youtube_20261201_090424/d9w9H7GbxQY.html">
+  <span class="thumb"><img src="https://i.ytimg.com/vi/d9w9H7GbxQY/maxresdefault.jpg" alt="코스피 5,000 이번엔 안착할까? 반드시 확인해야 할 세 가지 | 박병창 MP파트너스 대표 [마켓 인사이드]" loading="lazy" referrerpolicy="no-referrer"></span>
+  <span class="card-body">
+    <span class="badge status-asr_uncertain">asr_uncertain</span>
+    
+    <strong>코스피 5,000 이번엔 안착할까? 반드시 확인해야 할 세 가지 | 박병창 MP파트너스 대표 [마켓 인사이드]</strong>
+    <small class="source-line">출처/채널: 삼프로TV 3PROTV · @3protv / 동영상</small>
+    <small>2026-11-30T00:18:09+00:00</small>
+  </span>
+</a>
+</div>
+</section>
+</main>
+  <style>
+.reader-contents { margin: 16px 0; padding: 12px 16px; border: 1px solid var(--line, #64748b); border-radius: 12px; }
+.reader-contents > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 750; }
+.reader-contents nav { display: grid; gap: 4px; max-height: 45vh; overflow: auto; margin: 8px 0; }
+.reader-contents a { display: block; min-height: 44px; padding: 10px; border-radius: 6px; color: inherit; overflow-wrap: anywhere; }
+.reader-contents a:hover { background: #80808020; }
+.reader-contents .reader-subsection { padding-inline-start: 24px; font-size: .92em; }
+.reader-prose, .report { overflow-wrap: anywhere; line-height: 1.8; }
+.reader-prose p, .reader-prose li { max-width: 85ch; }
+.reader-prose h2, .reader-prose h3, .reader-prose h4, [data-reader-heading] { scroll-margin-top: 100px; line-height: 1.45; }
+.reader-prose h2 { margin-top: 1.8em; padding-bottom: 8px; border-bottom: 1px solid var(--line, #64748b); }
+.reader-prose h3 { margin-top: 1.5em; }
+.reader-prose li { margin: .5em 0; }
+.reader-prose pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.reader-prose blockquote { margin: 16px 0; padding: 4px 16px; border-left: 3px solid var(--accent, #64748b); }
+.reader-table { overflow: auto; max-width: 100%; margin: 16px 0; border: 1px solid var(--line, #64748b); border-radius: 10px; }
+.reader-table table { border-collapse: collapse; width: 100%; margin: 0; font-size: .92rem; }
+.reader-table th, .reader-table td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line, #64748b); min-width: 110px; max-width: 400px; overflow-wrap: anywhere; white-space: normal; }
+.reader-table th { background: #80808018; }
+.reader-table tr:nth-child(even) { background: #80808008; }
+.reader-search { display: grid; gap: 8px; margin: 16px 0; }
+.reader-search label { font-weight: 700; }
+.reader-search input { box-sizing: border-box; width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid var(--line, #64748b); border-radius: 10px; background: var(--panel, #fff); color: var(--text, #132238); font: inherit; }
+.reader-search p { margin: 0; font-size: .86rem; }
+.reader-back { position: fixed; bottom: max(14px, env(safe-area-inset-bottom)); right: 14px; z-index: 30; min-height: 44px; border: 1px solid #778899; border-radius: 99px; padding: 10px 16px; background: #18344a; color: #fff; font: 700 14px system-ui; cursor: pointer; box-shadow: 0 3px 12px #0003; }
+[data-reader-source] { margin-top: 20px; }
+[data-reader-source] > summary { min-height: 44px; cursor: pointer; }
+[data-reader-source] pre { font-size: .85rem; }
+[data-reader-source] pre, .reader-prose { min-width: 0; }
+.reader-contents :focus-visible, .reader-search :focus-visible, .reader-back:focus-visible, .reader-table:focus-visible { outline: 3px solid var(--accent, #008c95); outline-offset: 3px; }
+.reader-search + .grid > [hidden] { display: none !important; }
+@media (max-width: 600px) { .reader-prose { font-size: 1rem; } .reader-contents { padding: 8px 12px; } }
+@media print { .reader-back, .reader-search, .reader-contents, [data-reader-source] { display: none !important; } .reader-table { overflow: visible; } .reader-prose { color: #000; background: #fff; } }
+</style><script>
+(() => {
+  'use strict';
+  let serial = 0;
+  const rendered = new WeakMap();
+  const node = (tag, text) => { const el = document.createElement(tag); if (text != null) el.textContent = text; return el; };
+  function inline(parent, text) {
+    const pattern = /(`[^`]+`|\*\*[^*]+\*\*|\[[^\]]+\]\(https?:\/\/[^\s)]+\))/g;
+    let start = 0;
+    for (const match of String(text).matchAll(pattern)) {
+      parent.append(document.createTextNode(text.slice(start, match.index)));
+      const value = match[0];
+      if (value.startsWith('`')) parent.append(node('code', value.slice(1, -1)));
+      else if (value.startsWith('**')) parent.append(node('strong', value.slice(2, -2)));
+      else {
+        const link = value.match(/^\[([^\]]+)\]\((.+)\)$/);
+        const a = node('a', link[1]); a.href = link[2]; a.rel = 'noopener noreferrer'; parent.append(a);
+      }
+      start = match.index + value.length;
+    }
+    parent.append(document.createTextNode(text.slice(start)));
+  }
+  const cells = line => line.trim().replace(/^\|/, '').replace(/\|$/, '').split(/(?<!\\)\|/).map(v => v.trim().replace(/\\\|/g, '|'));
+  function markdown(source) {
+    const article = node('article'); article.className = 'reader-prose';
+    const lines = source.split(/\r?\n/); let list = null;
+    for (let i = 0; i < lines.length; i += 1) {
+      const line = lines[i], value = line.trim();
+      if (!value) { list = null; continue; }
+      if (/^```/.test(value)) {
+        const code = []; i += 1;
+        while (i < lines.length && !/^```/.test(lines[i].trim())) code.push(lines[i++]);
+        const pre = node('pre'); pre.append(node('code', code.join('\n'))); article.append(pre); list = null; continue;
+      }
+      if (i + 1 < lines.length && value.includes('|') && cells(lines[i + 1]).every(v => /^:?-{3,}:?$/.test(v))) {
+        const table = node('table'), head = node('thead'), body = node('tbody');
+        const row = (values, tag) => { const tr = node('tr'); values.forEach(v => { const cell = node(tag); if (tag === 'th') cell.scope = 'col'; inline(cell, v); tr.append(cell); }); return tr; };
+        head.append(row(cells(line), 'th')); i += 2;
+        while (i < lines.length && lines[i].trim() && lines[i].includes('|')) body.append(row(cells(lines[i++]), 'td'));
+        i -= 1; table.append(head, body); article.append(table); list = null; continue;
+      }
+      const heading = value.match(/^(#{1,6})\s+(.+)$/);
+      if (heading) { const h = node('h' + Math.min(4, heading[1].length + 1)); inline(h, heading[2]); article.append(h); list = null; continue; }
+      const bullet = value.match(/^(?:[-*+] |\d+\. )(.+)$/);
+      if (bullet) {
+        const tag = /^\d/.test(value) ? 'ol' : 'ul';
+        if (!list || list.tagName.toLowerCase() !== tag) { list = node(tag); if (tag === 'ol') list.start = parseInt(value, 10); article.append(list); }
+        const li = node('li'); inline(li, bullet[1]); list.append(li); continue;
+      }
+      list = null;
+      if (/^(---+|\*\*\*+)$/.test(value)) { article.append(node('hr')); continue; }
+      const p = node(value.startsWith('> ') ? 'blockquote' : 'p'); inline(p, value.startsWith('> ') ? value.slice(2) : line); article.append(p);
+    }
+    return article;
+  }
+  function contents(root) {
+    root.querySelectorAll(':scope > .reader-contents').forEach(el => el.remove());
+    const headings = [...root.querySelectorAll('h2,h3,h4')].filter(h => !h.closest('.card,.run-card,.reader-contents,[data-reader-source],[hidden]'));
+    if (headings.length < 2) return;
+    const details = node('details'); details.className = 'reader-contents';
+    details.append(node('summary', '이 리포트 목차 · ' + headings.length + '개 항목'));
+    const nav = node('nav'); nav.setAttribute('aria-label', '리포트 목차');
+    headings.forEach(h => {
+      if (!h.id) h.id = 'reader-section-' + (++serial);
+      h.dataset.readerHeading = ''; h.tabIndex = -1;
+      const a = node('a', h.textContent); a.href = '#' + h.id;
+      if (h.tagName !== 'H2') a.className = 'reader-subsection';
+      a.addEventListener('click', event => {
+        event.preventDefault();
+        for (let ancestor = h.parentElement; ancestor; ancestor = ancestor.parentElement) if (ancestor.tagName === 'DETAILS') ancestor.open = true;
+        h.scrollIntoView({block: 'start'}); h.focus({preventScroll: true});
+      }); nav.append(a);
+    });
+    details.append(nav); root.prepend(details);
+  }
+  function enhance(root) {
+    if (!root) return;
+    root.querySelectorAll('pre[data-report-markdown]').forEach(pre => {
+      const previous = rendered.get(pre);
+      if (previous && previous.source === pre.textContent) return;
+      const article = markdown(pre.textContent);
+      if (previous) previous.article.replaceWith(article);
+      else {
+        const details = node('details'); details.dataset.readerSource = '';
+        details.append(node('summary', 'Markdown 원문 보기'));
+        pre.before(article, details); details.append(pre);
+      }
+      rendered.set(pre, {source: pre.textContent, article});
+    });
+    root.querySelectorAll('table').forEach(table => {
+      if (table.closest('.reader-table,.account-table-wrap,.summary-scroll')) return;
+      const wrap = node('div'); wrap.className = 'reader-table'; wrap.tabIndex = 0;
+      wrap.setAttribute('role', 'region'); wrap.setAttribute('aria-label', '리포트 표 · 가로로 스크롤하여 전체 보기');
+      table.before(wrap); wrap.append(table);
+    });
+    root.querySelectorAll('.grid').forEach(grid => {
+      const cards = [...grid.querySelectorAll(':scope > a.card')];
+      if (cards.length < 2 || grid.dataset.readerSearch) return;
+      grid.dataset.readerSearch = 'true';
+      const box = node('div'); box.className = 'reader-search';
+      const input = node('input'); input.type = 'search'; input.placeholder = '제목 · 종목 · 채널 · 키워드'; input.id = 'report-search-' + (++serial);
+      const label = node('label', '리포트 찾기'); label.htmlFor = input.id;
+      const status = node('p'); status.setAttribute('role', 'status'); status.setAttribute('aria-live', 'polite');
+      const update = () => {
+        const terms = input.value.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean); let count = 0;
+        cards.forEach(card => { card.hidden = !terms.every(t => card.textContent.toLocaleLowerCase().includes(t)); if (!card.hidden) count += 1; });
+        status.textContent = cards.length + '개 중 ' + count + '개 표시' + (count ? '' : ' · 검색어를 지우거나 다른 키워드를 입력하세요.');
+      };
+      input.addEventListener('input', update); box.append(label, input, status); grid.before(box); update();
+    });
+    contents(root);
+  }
+  window.TradingAgentsReader = {enhance};
+  const main = document.querySelector('main');
+  if (main && !main.hasAttribute('data-reader-dynamic')) enhance(main);
+  if (main) {
+    const top = node('button', '↑ 맨 위'); top.type = 'button'; top.className = 'reader-back'; top.setAttribute('aria-label', '리포트 맨 위로 이동');
+    top.addEventListener('click', () => { const target = document.querySelector('h1') || main; target.tabIndex = -1; target.scrollIntoView({block: 'start'}); target.focus({preventScroll: true}); });
+    document.body.append(top);
+  }
+})();
+</script>
+</body>
+</html>
