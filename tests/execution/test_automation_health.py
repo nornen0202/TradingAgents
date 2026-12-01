@@ -159,3 +159,17 @@ def test_calendar_failure_does_not_hide_halt(tmp_path):
 
     report = evaluate_health(archive, state, now=NOW, session_resolver=broken)
     assert "AUTOTRADER_HALT" in _keys(report)
+
+
+def test_quote_misses_during_the_session_raise_a_warning(tmp_path):
+    archive, state = tmp_path / "archive", tmp_path / "state"
+    _policy(state, season_started_at=NOW.isoformat())
+    _touch(state / "autotrader.log", NOW)
+    receipt = archive / "paper" / "autotrader-status.json"
+    receipt.parent.mkdir(parents=True)
+    receipt.write_text(json.dumps({"markets": {"KR": {
+        "checked_at": NOW.isoformat(), "session_open": True, "blockers": [],
+        "quote_misses": ["003350.KS", "180640.KS"]}}}), encoding="utf-8")
+    report = evaluate_health(archive, state, now=NOW, session_resolver=_open_kr)
+    issue = next(i for i in report["issues"] if i["key"] == "AUTOTRADER_QUOTES_MISSING:KR")
+    assert issue["tickers"] == ["003350.KS", "180640.KS"]

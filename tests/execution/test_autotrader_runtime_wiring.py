@@ -236,3 +236,74 @@ def test_queued_entry_is_rechecked_for_reward_risk_at_the_fill(tmp_path, target,
     trader.tick_market("US")
     with sqlite3.connect(db) as conn:
         assert conn.execute("SELECT status FROM autotrader_pending_entries WHERE intent_id='i1'").fetchone()[0] == expected
+
+
+class FakeDomesticClient:
+    def __init__(self, output):
+        self.output = output
+        self.codes = []
+
+    def domestic_price(self, code):
+        self.codes.append(code)
+        if isinstance(self.output, Exception):
+            raise self.output
+        return {"rt_cd": "0", "output": self.output}
+
+
+def test_kr_last_price_uses_the_current_price_without_a_trade_clock():
+    # FHKST01010100 returns no stck_bsop_date/stck_cntg_hour; the research
+    # provider rejected every quote for that, so no KR entry could ever fill.
+    client = FakeDomesticClient({"stck_prpr": "13,960"})
+    from tradingagents.execution.prism_autotrader import _load_kr_last_price
+
+    assert _load_kr_last_price("003350.KS", client=client) == 13960.0
+    assert client.codes == ["003350"]
+    assert _load_kr_last_price("058470.KQ", client=FakeDomesticClient({"stck_prpr": "0"})) is None
+    assert _load_kr_last_price("AAPL", client=FakeDomesticClient({"stck_prpr": "1"})) is None
+    assert _load_kr_last_price("005930.KS", client=FakeDomesticClient(RuntimeError("timeout"))) is None
+
+
+def test_default_quote_loader_routes_kr_to_domestic_price(monkeypatch):
+    monkeypatch.setattr(prism_autotrader, "_load_kr_last_price", lambda ticker: 70300.0)
+    now = datetime(2026, 12, 1, 10, 0, tzinfo=ZoneInfo("Asia/Seoul"))
+    assert prism_autotrader._default_quote_loader("KR", "005930.KS", now) == 70300.0
+
+
+def _kr_run(tmp_path, name, finished, price):
+    from tradingagents.atomic_io import atomic_write_json
+
+    run = tmp_path / "archive" / "runs" / "2026" / name
+    atomic_write_json(run / "run.json", {"run_id": name, "status": "success", "settings": {"market": "KR"},
+                                         "finished_at": finished})
+    atomic_write_json(run / "portfolio-private" / "portfolio_candidates.json", {
+        "batch_metrics": {"market_regime": "constructive"},
+        "candidates": [{"canonical_ticker": "180640.KS", "stance": "BULLISH", "suggested_action_now": "STARTER_NOW",
+                        "confidence": 0.9, "thesis_strength": 0.9, "setup_quality": "COMPELLING",
+                        "data_health": {"last_price": price, "currency": "KRW"},
+                        "structured_decision": {"execution_levels": {"levels": [
+                            {"level_type": "SUPPORT", "price": price * 0.94},
+                            {"level_type": "TAKE_PROFIT", "price": price * 1.12}]}}}],
+    })
+
+
+def test_newer_report_supersedes_the_queued_plan_and_quote_misses_are_reported(tmp_path):
+    db = tmp_path / "archive" / "paper" / "autotrader.sqlite"
+    first = datetime(2026, 11, 30, 22, 6, tzinfo=ZoneInfo("Asia/Seoul"))
+    _kr_run(tmp_path, "20261130T120000_kr_full", "2026-11-30T13:00:00+00:00", 276000.0)
+    clock = {"now": first}
+    trader = PrismAutoTrader(
+        tmp_path / "archive", tmp_path / "state",
+        policy=AutotraderPolicy(mode="shadow", enabled=True), clock=lambda: clock["now"],
+        session_resolver=lambda market, now_local: {"is_open": clock["now"].hour >= 9 and clock["now"].hour < 15,
+                                                    "phase": "regular"},
+        quote_loader=lambda market, ticker, now: None,
+    )
+    assert trader.tick_market("KR")["entries_queued"] == ["180640.KS"]
+
+    clock["now"] = datetime(2026, 12, 1, 9, 16, tzinfo=ZoneInfo("Asia/Seoul"))
+    _kr_run(tmp_path, "20261201T000000_kr_full", "2026-12-01T00:10:00+00:00", 253000.0)
+    receipt = trader.tick_market("KR")
+    assert receipt["quote_misses"] == ["180640.KS"]
+    with sqlite3.connect(db) as conn:
+        rows = conn.execute("SELECT reference_price, status FROM autotrader_pending_entries ORDER BY created_at").fetchall()
+    assert rows == [(276000.0, "SUPERSEDED"), (253000.0, "QUEUED")]
