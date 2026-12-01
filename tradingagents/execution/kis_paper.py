@@ -415,7 +415,7 @@ class KisPaperBroker:
     def cancel(self, *, intent_id: str) -> dict:
         with interprocess_file_lock(self.path.with_suffix(self.path.suffix + ".paper.lock"), timeout=60):
             previous = self.db.execute("SELECT status,response FROM requests WHERE id=?", ("cancel:" + intent_id,)).fetchone()
-            if previous:
+            if previous and previous["status"] != "NOT_SENT":
                 return {"status": previous["status"], **json.loads(previous["response"]), "mode": "demo", "duplicate": True}
             if not self.enabled:
                 raise DemoError("Paper cancellation requires explicit VTS opt-in")

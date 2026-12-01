@@ -494,7 +494,12 @@ def _reconcile_existing(broker, *, market, now, regular, allow_cancel, clock, ca
                 if at(order["prepared_at"]).astimezone(ZoneInfo(ZONES[market])).date() != now.astimezone(ZoneInfo(ZONES[market])).date():
                     issues.append("PREVIOUS_SESSION_ORDER_UNRESOLVED")
                 elif regular and (allow_cancel or halted_candidate or at(clock()) - at(order["prepared_at"]) >= timedelta(minutes=5)):
-                    broker.cancel(intent_id=order["id"])
+                    outcome = str((broker.cancel(intent_id=order["id"]) or {}).get("status") or "")
+                    # A cancel that did not go through leaves the order working at the broker: say
+                    # so instead of treating the call as done. NOT_SENT is retried on the next tick
+                    # with a fresh remainder; REJECTED and UNKNOWN wait for an operator or the report.
+                    if outcome in {"NOT_SENT", "REJECTED", "UNKNOWN"}:
+                        issues.append(f"ORDER_CANCEL_{outcome}")
             elif report.get("status") in {"UNKNOWN", "UNRESOLVED"}:
                 issues.append("AMBIGUOUS_ORDER")
         except Exception:
@@ -785,17 +790,27 @@ def advance(archive, root, validation_root, market, *, clock, tickers, broker_fa
                     if at(clock()) >= entry_deadline or (root / "HALT").exists() or (validation_root / "HALT").exists():
                         issues.append("STRATEGY_SIGNAL_EXPIRED_OR_HALTED_DURING_ADMISSION")
                         break
+                # PRISM authorizes new entries and the exits it bridged itself. A sale the native
+                # planner already verified (decision, regular session, strategy-owned holding,
+                # dated top of book, sellable quantity, limits) is risk reduction: it still takes
+                # PRISM's evidence when PRISM has a hint, but a missing hint no longer blocks it.
+                # Before, a REDUCE_RISK sale stayed blocked while the entry lane remained open.
+                # Broker holdings, size and reconciliation checks below run either way.
+                native_risk_reduction = candidate["side"] == "SELL" and not candidate.get("prism_bridged_exit")
                 if prism_candidate_gate:
                     from . import prism_candidate_runtime
+                    hint = None
                     try:
                         hint = prism_candidate_runtime.authorize(
                             archive, lane, market, source, candidate, terms, quote, account, current, at(clock()), session,
                         )
                     except (OSError, ValueError, TypeError, KeyError, AttributeError, ArithmeticError, sqlite3.Error):
-                        issues.append("PRISM_CANDIDATE_NOT_ADMITTED")
-                        continue
-                    source_evidence = {**(source_evidence or {}), "prism_candidate": hint}
-                    entry_deadline = min(entry_deadline, at(hint["valid_until"]))
+                        if not native_risk_reduction:
+                            issues.append("PRISM_CANDIDATE_NOT_ADMITTED")
+                            continue
+                    if hint is not None:
+                        source_evidence = {**(source_evidence or {}), "prism_candidate": hint}
+                        entry_deadline = min(entry_deadline, at(hint["valid_until"]))
                     if at(clock()) >= entry_deadline or any((p / "HALT").exists() for p in (root, validation_root, lane)):
                         issues.append("STRATEGY_SIGNAL_EXPIRED_OR_HALTED_DURING_ADMISSION")
                         break

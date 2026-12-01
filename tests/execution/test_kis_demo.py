@@ -257,3 +257,57 @@ def test_rejected_and_ambiguous_receipts_never_become_fills(tmp_path, payload, s
         journal.reconcile(intent_id="intent-1", trade_date="20260922")
     assert len(s.calls) == 2
     journal.close()
+
+
+@pytest.mark.parametrize("flag", ["", "D", "E"])
+def test_registered_last_page_values_complete_the_order_query(flag):
+    c, _ = client(Response({"rt_cd": "0", "output1": [{"odno": "1"}]}, headers={"tr_cont": flag} if flag else {}))
+    assert len(c.orders("20260921")) == 1
+
+
+def test_kr_unknown_pagination_blocks_order_post():
+    # An unregistered continuation header used to count as "last page", so a first page that
+    # was not the whole answer could report zero open orders and let the next order through.
+    c, s = client(Response({"rt_cd": "0", "output1": []}, headers={"tr_cont": "Z"}))
+    with pytest.raises(DemoError, match="unknown continuation"):
+        c.orders("20260921")
+    assert [call[0] for call in s.calls[1:]] == ["GET"]  # token request, then only the read
+
+
+def _open_order_journal(tmp_path, after_reconcile):
+    """A journal holding a partly filled order, queued with the broker's next responses."""
+    partial = Response({"rt_cd": "0", "output1": [{
+        "odno": "123", "ord_qty": "2", "tot_ccld_qty": "1", "rmn_qty": "1", "cncl_yn": "N", "pdno": "005930",
+        "sll_buy_dvsn_cd": "02", "ord_unpr": "70000"}]})
+    c, s = client(ack(), partial, *after_reconcile(partial))
+    journal = DemoOrderJournal(tmp_path / "journal.sqlite", c)
+    journal.submit(**args())
+    journal.reconcile(intent_id="intent-1", trade_date="20260921")
+    return journal, s, partial
+
+
+def test_cancel_not_sent_can_recover_without_retrying_unknown(tmp_path):
+    late = "2026-09-21T10:00:30+09:00"  # already past when the cancel is paced out
+    journal, s, partial = _open_order_journal(tmp_path, lambda p: [p, p, ack()])
+    first = journal.cancel(intent_id="intent-1", trade_date="20260921", now=args()["now"], deadline=late)
+    assert first["status"] == "NOT_SENT"
+    posts = lambda: [call for call in s.calls if call[0] == "POST" and "order-rvsecncl" in call[1]]
+    assert not posts()  # nothing left the host
+    # The next tick re-reads the remainder and sends the same cancel again.
+    second = journal.cancel(intent_id="intent-1", trade_date="20260921", now=args()["now"])
+    assert second["status"] == "ACKNOWLEDGED" and len(posts()) == 1
+    assert posts()[0][2]["json"]["ORD_QTY"] == "1"
+    # An acknowledged cancel is never sent twice.
+    assert journal.cancel(intent_id="intent-1", trade_date="20260921", now=args()["now"])["status"] == "ACKNOWLEDGED"
+    assert len(posts()) == 1
+    journal.close()
+
+
+def test_cancel_with_unknown_outcome_is_never_resent(tmp_path):
+    journal, s, _ = _open_order_journal(tmp_path, lambda p: [p, requests.Timeout("lost")])
+    first = journal.cancel(intent_id="intent-1", trade_date="20260921", now=args()["now"])
+    assert first["status"] == "UNKNOWN"
+    calls = len(s.calls)
+    again = journal.cancel(intent_id="intent-1", trade_date="20260921", now=args()["now"])
+    assert again["status"] == "UNKNOWN" and len(s.calls) == calls
+    journal.close()

@@ -278,7 +278,7 @@ class USOrderJournal(DemoOrderJournal):
                 or self.client._now().astimezone(NEW_YORK).strftime("%Y%m%d") != trade_date):
             raise DemoError("US DAY cancellation requires the original NY session")
         previous = self.db.execute("SELECT status,response FROM requests WHERE id=?", ("cancel:" + intent_id,)).fetchone()
-        if previous:
+        if previous and previous["status"] != "NOT_SENT":
             return {"status": previous["status"], **json.loads(previous["response"])}
         receipt = self.reconcile(intent_id=intent_id, trade_date=trade_date) if reconciled_receipt is None else reconciled_receipt
         if receipt.get("status") not in {"OPEN", "PARTIAL"} or receipt.get("remaining_qty", 0) <= 0:
@@ -548,7 +548,7 @@ class KisPaperUSBroker:
     def cancel(self, *, intent_id: str) -> dict:
         with interprocess_file_lock(self.path.with_suffix(self.path.suffix + ".paper.lock"), timeout=60):
             previous = self.db.execute("SELECT status,response FROM requests WHERE id=?", ("cancel:" + intent_id,)).fetchone()
-            if previous:
+            if previous and previous["status"] != "NOT_SENT":
                 return {"status": previous["status"], **json.loads(previous["response"]), "mode": "demo",
                         "duplicate": True, "live_orders_enabled": False}
             if not self.enabled:
