@@ -40,23 +40,23 @@
 
 ## 3. 작업 패키지와 순서
 
-### PR 1 — 공개 경계(R01) + 이 문서
+### PR 1 — 공개 경계(R01) + 이 문서 · #592 머지 완료
 
 - `mobile/strategy.json`에서 계좌 단위 금액(순자산·가용 현금·주문가능금액·현금 원장·예산 부족액 등)을 제거합니다. 키 목록은 `mobile_site._ACCOUNT_TOTAL_KEYS` 한 곳이며 생성 단계에서 제거하고, 같은 목록으로 `assert_strategy_payload_safe`가 다시 막습니다. 새 필드가 생겨도 이름이 목록에 없으면 통과하므로 **목록 방식은 임시 방어**이고, 근본 해법은 아래 소유자 결정 후의 공개 allowlist 스키마입니다.
 - 화면은 해당 줄을 숨기고 "계좌 금액은 공개 페이지에 싣지 않습니다"를 표시합니다. 종목별 수량·가격 범위·거래대금(투자 행동 정보)은 기존 소유자 결정(README: 행동 정보 평문 공개)대로 유지합니다.
 - 테스트: `test_public_strategy_excludes_capital_and_cash_ledgers`, `test_strategy_payload_guard_rejects_account_totals_and_strips_ledger_amounts`.
 - 남는 위험(소유자 결정 필요): 종목별 보유 수량·매도 수량·거래대금은 여전히 공개되어 합산하면 포트폴리오 규모를 추정할 수 있습니다.
 
-### PR 2 — 재현·shadow 정확성(R02, R04, R05, R18, R19, R13 최소안)
+### PR 2 — 재현·shadow 정확성(R02, R04, R05, R18, R19, R13 최소안) · 구현 완료
 
 | 항목 | 변경 | 회귀 테스트 |
 |---|---|---|
 | R02 | 전략 곡선 앞에 시작 자본, 벤치마크 곡선 앞에 1.0을 넣고 MDD 계산 | `test_drawdown_includes_initial_capital_and_benchmark_open` |
 | R18 | 종목·벤치마크가 같은 종료일에 값이 있을 때만 `benchmark_excess_Nd`를 기록, 결측이면 horizon을 뒤로 밀지 않고 비움 | `test_benchmark_excess_uses_identical_session_endpoints` |
-| R04 | 보유종목 시세 조회 실패 시 직전 가격으로 위험 청산을 만들지 않고 `STALE_QUOTE_EXIT_DEFERRED` 위험 알림만 남김(포지션 보존). US 시세는 거래 시각이 없는 응답을 실행용으로 쓰지 않음 | `test_exit_without_fresh_quote_preserves_position`, `test_us_undated_quote_cannot_fill` |
+| R04 | 보유종목 시세 조회 실패 시 직전 가격으로 위험 청산을 만들지 않고 `STALE_QUOTE_EXIT_DEFERRED` 위험 알림만 남김(포지션 보존). US 시세는 거래 시각이 없는 현재가 대신 KR과 같은 방식의 완료된 1분봉(오늘 정규장·2분 이내)만 사용 | `test_exit_without_fresh_quote_preserves_position`, `test_us_undated_or_stale_quote_cannot_fill` |
 | R05 | 대기 큐에 `min_entry_price`(돌파 하한)를 저장(기존 DB는 멱등 ALTER)하고 체결 직전에 재검사 | `test_queued_breakout_rechecks_trigger_at_fill` |
-| R19 | 후보 파일에 레짐이 없으면 같은 run의 `portfolio_report.json`의 `market_regime`을 읽고, 출처(`candidates_file`/`portfolio_report`/`default`)를 receipt에 남김. 재현은 이 파일도 복사 | `test_saved_portfolio_candidates_preserve_authoritative_regime` |
-| R13 | 재현 증거는 `require_forward_record=False`여도 실계좌 적격이 되지 않음, NaN/무한 수익률·낙폭 차단 | `test_replay_override_never_grants_live_eligibility`, `test_promotion_rejects_nan_metrics` |
+| R19 | 후보 파일에 레짐이 없으면 같은 run의 `portfolio_report.json`, 그다음 manifest `batch_metrics`에서 추정하고, 출처(`candidates_file`/`portfolio_report`/`manifest_batch_metrics`/`default`)를 receipt의 `market_regime_source`에 남김(재현은 복사한 `run.json`으로 같은 경로를 탐) | `test_saved_portfolio_candidates_preserve_authoritative_regime` |
+| R13 | 재현 증거는 `require_forward_record=False`여도 실계좌 적격이 되지 않음, NaN/무한 수익률·낙폭 차단 | `test_replay_override_never_grants_live_eligibility`, `test_promotion_rejects_nan_metrics`, `test_forward_sessions_count_distinct_dates_not_rows` |
 
 R19는 운영 shadow의 진입 정책이 실제 레짐에 따라 달라지는 **동작 변경**입니다(`defensive` 등에서 점수·손익비 기준이 더 엄격). 그래서 receipt에 출처를 남겨 변경 전후를 구분할 수 있게 합니다. 이 변경이 적용되는 시점부터 shadow 성과 시계열의 정책이 바뀌었다는 점을 성과 해석에 반영해야 합니다.
 
