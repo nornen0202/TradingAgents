@@ -565,6 +565,7 @@ def _default_session_resolver(*, market: str, now_local: datetime) -> dict[str, 
     return _runtime_session(market=market.lower(), now_local=now_local)
 
 
+_CAPACITY_GATE_REASONS = frozenset({"max_slots_reached", "sector_cap_reached"})
 _US_EXCHANGE_CACHE: dict[str, str] = {}
 
 
@@ -1032,6 +1033,15 @@ class PrismAutoTrader:
                         policy=self.policy,
                     )
                     if not gate.allowed:
+                        # The latest report no longer supports buying this name, so an
+                        # older queued plan for it must not fill. Capacity limits are not
+                        # a verdict on the name and leave the queue alone.
+                        if any(r not in _CAPACITY_GATE_REASONS for r in gate.reasons):
+                            conn.execute(
+                                "UPDATE autotrader_pending_entries SET status='CANCELLED_SIGNAL_CHANGED', updated_at=? "
+                                "WHERE market=? AND mode=? AND ticker=? AND status='QUEUED' AND source_run_id<>?",
+                                (now.isoformat(), market, self.policy.mode, ticker, source_run_id),
+                            )
                         continue
                     intent_id = hashlib.sha256(f"BUY|{market}|{self.policy.mode}|{source_run_id}|{ticker}".encode()).hexdigest()[:32]
                     existing_pending = conn.execute(
@@ -1065,6 +1075,17 @@ class PrismAutoTrader:
                         ),
                     )
                     entries_queued.append(ticker)
+
+            # One plan per name: only the newest queued entry for a ticker may fill.
+            conn.execute(
+                "UPDATE autotrader_pending_entries SET status='SUPERSEDED', updated_at=? "
+                "WHERE market=? AND mode=? AND status='QUEUED' AND EXISTS ("
+                " SELECT 1 FROM autotrader_pending_entries newer WHERE newer.market=autotrader_pending_entries.market"
+                " AND newer.mode=autotrader_pending_entries.mode AND newer.ticker=autotrader_pending_entries.ticker"
+                " AND newer.status='QUEUED' AND (newer.created_at>autotrader_pending_entries.created_at"
+                " OR (newer.created_at=autotrader_pending_entries.created_at AND newer.rowid>autotrader_pending_entries.rowid)))",
+                (now.isoformat(), market, self.policy.mode),
+            )
 
             # Execute queued entries if regular session is open!
             if is_open and safe and not daily_loss_hit and unknown_count == 0:
