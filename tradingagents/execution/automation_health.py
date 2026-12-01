@@ -180,6 +180,12 @@ def evaluate_health(
                 issues.append(_issue(f"AUTOTRADER_RECEIPT_STALE:{market}", "warning",
                                      f"{market} 정규장 중 자동매매 점검 기록이 15분 넘게 갱신되지 않았습니다.",
                                      market=market, checked_at=row.get("checked_at")))
+            misses = [str(m) for m in row.get("quote_misses") or []]
+            if row.get("session_open") and misses:
+                issues.append(_issue(f"AUTOTRADER_QUOTES_MISSING:{market}", "warning",
+                                     f"{market} 정규장인데 시세를 못 받아 {len(misses)}종목을 매수·평가하지 못했습니다: "
+                                     f"{', '.join(misses[:5])}{' 외' if len(misses) > 5 else ''}",
+                                     market=market, tickers=misses))
             other = [b for b in row.get("blockers") or [] if b not in {"KILL_SWITCH_ACTIVE"}]
             if other:
                 issues.append(_issue(f"AUTOTRADER_BLOCKED:{market}", "warning",
