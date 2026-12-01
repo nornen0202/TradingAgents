@@ -475,6 +475,9 @@ def initialize_autotrader_db(db_path: Path, policy: AutotraderPolicy | None = No
         trade_columns = {str(row[1]) for row in conn.execute("PRAGMA table_info(autotrader_trades)")}
         if "max_favorable_pct" not in trade_columns:
             conn.execute("ALTER TABLE autotrader_trades ADD COLUMN max_favorable_pct REAL")
+        pending_columns = {str(row[1]) for row in conn.execute("PRAGMA table_info(autotrader_pending_entries)")}
+        if "min_entry_price" not in pending_columns:
+            conn.execute("ALTER TABLE autotrader_pending_entries ADD COLUMN min_entry_price REAL")
         now_iso = datetime.now(timezone.utc).isoformat()
         for market, capital in (("KR", policy.kr_initial_capital), ("US", policy.us_initial_capital)):
             conn.execute(
@@ -679,9 +682,17 @@ def _us_symbol(ticker: str) -> str:
     return str(ticker or "").strip().upper().split(":")[-1]
 
 
-def _load_us_last_price(ticker: str, client: Any | None = None) -> float | None:
-    """Current KIS overseas last price for a US listing, trying the cached venue first."""
-    from tradingagents.dataflows.intraday.microstructure import _price_row_from_payload
+def _load_us_last_price(ticker: str, client: Any | None = None, clock: Callable[[], datetime] | None = None) -> float | None:
+    """Dated KIS price for a US listing: the last completed one-minute close.
+
+    The overseas current-price response carries no trade date or clock, so an old
+    price was indistinguishable from a fresh one and could fill a shadow entry or
+    exit. This uses the dated minute bar the paper lane uses and refuses a bar
+    that is not from today's open session or older than two minutes.
+    """
+    from tradingagents.charting.bars import instant
+    from tradingagents.charting.capture import normalize_kis_bars
+    from tradingagents.scheduled.market_calendar import market_session_state
 
     symbol = _us_symbol(ticker)
     if not symbol or not symbol[0].isalpha():
@@ -689,13 +700,33 @@ def _load_us_last_price(ticker: str, client: Any | None = None) -> float | None:
     if client is None:
         from tradingagents.portfolio.kis import KisClient
         client = KisClient.from_api_keys(environment="real")
+    now = instant((clock or (lambda: datetime.now(timezone.utc)))())
+    if now is None:
+        return None
+    zone = ZoneInfo("America/New_York")
     cached = _US_EXCHANGE_CACHE.get(symbol)
     for exchange in tuple(dict.fromkeys(([cached] if cached else []) + ["NAS", "NYS", "AMS"])):
         try:
-            row = _price_row_from_payload(client.overseas_price(symbol, exchange=exchange))
+            payload = client.overseas_time_itemchartprice(symbol, exchange=exchange, nmin="1", include_previous="0")
+            chart = payload[0] if isinstance(payload, tuple) else payload
+            if not isinstance(chart, dict) or str(chart.get("rt_cd")) != "0":
+                continue
+            rows = chart.get("output2")
+            if not isinstance(rows, list) or not rows or any(not isinstance(r, dict) for r in rows):
+                continue
+            bars = [b for b in normalize_kis_bars(rows, observed_at=now, timezone_name="America/New_York")
+                    if instant(b["available_at"]).astimezone(zone).date() == now.astimezone(zone).date()]
+            if not bars:
+                continue
+            latest = max(bars, key=lambda b: instant(b["available_at"]))
+            quote_at = instant(latest["available_at"])
+            if not 0 <= (now - quote_at).total_seconds() <= 120:
+                continue
+            if not market_session_state(market="us", now_local=quote_at).get("is_open"):
+                continue
+            price = _num(latest.get("close"))
         except Exception:
             continue
-        price = _num(row.get("last"))
         if price is not None and price > 0:
             _US_EXCHANGE_CACHE[symbol] = exchange
             return float(price)
@@ -719,6 +750,48 @@ def _load_kr_last_price(ticker: str, client: Any | None = None, clock: Callable[
         return None
     price = _num((quotes.get(symbol) or {}).get("price_krw"))
     return float(price) if price is not None and price > 0 else None
+
+
+DEFAULT_MARKET_REGIME = "constructive_but_selective"
+
+
+def _resolve_market_regime(
+    run_dir: Path | None, manifest: Mapping[str, Any] | None, candidates_payload: Mapping[str, Any],
+) -> tuple[str, str]:
+    """The regime the run's analysis produced, and where it came from.
+
+    The candidates file the producer writes holds only the candidates, so the old
+    lookup of ``batch_metrics`` in it always fell through to the default and the
+    regime-specific score and reward:risk floors never applied. The regime lives in
+    the same run's ``portfolio_report.json`` and is derivable from the manifest's
+    ``batch_metrics``; the default is reported as such rather than passed off as data.
+    """
+    def usable(value: Any) -> str | None:
+        text = str(value or "").strip().lower()
+        return text if text in REGIME_BUY_RULES else None
+
+    found = usable((candidates_payload.get("batch_metrics") or {}).get("market_regime"))
+    if found:
+        return found, "candidates_file"
+    if run_dir is not None:
+        try:
+            report = json.loads((run_dir / "portfolio-private" / "portfolio_report.json").read_text(encoding="utf-8"))
+            found = usable(report.get("market_regime")) if isinstance(report, Mapping) else None
+        except Exception:
+            found = None
+        if found:
+            return found, "portfolio_report"
+    metrics = (manifest or {}).get("batch_metrics")
+    if isinstance(metrics, Mapping) and metrics:
+        from tradingagents.portfolio.gates import infer_market_regime
+
+        try:
+            found = usable(infer_market_regime(dict(metrics)))
+        except Exception:
+            found = None
+        if found:
+            return found, "manifest_batch_metrics"
+    return DEFAULT_MARKET_REGIME, "default"
 
 
 def _default_quote_loader(market: str, ticker: str, now: datetime) -> float | None:
@@ -1037,6 +1110,7 @@ class PrismAutoTrader:
         entries_executed: list[dict[str, Any]] = []
         entries_queued: list[str] = []
         quote_misses: list[str] = []
+        exits_deferred_no_quote: list[str] = []
 
         run_dir, manifest = self._latest_market_run(market, now)
         candidates_payload: dict[str, Any] = {}
@@ -1048,7 +1122,7 @@ class PrismAutoTrader:
             except Exception:
                 candidates_payload = {}
         candidate_list = candidates_payload.get("candidates") if isinstance(candidates_payload.get("candidates"), list) else []
-        regime = str((candidates_payload.get("batch_metrics") or {}).get("market_regime") or "constructive_but_selective")
+        regime, regime_source = _resolve_market_regime(run_dir, manifest, candidates_payload)
         risk_veto_map = {
             str(c.get("canonical_ticker") or "").upper(): str(c.get("risk_action") or "NONE").upper()
             for c in candidate_list
@@ -1101,6 +1175,18 @@ class PrismAutoTrader:
                     peak=float(pos["peak_price"]), runner=bool(pos["runner_active"]), days=holding_days,
                     risk=risk_veto_map.get(ticker.upper()), policy=self.policy,
                 )
+
+                if exit_reason and (live_price is None or live_price <= 0):
+                    # The mark above is the last price seen, not a price observed now.
+                    # A shadow sale at a remembered price books a fill that never existed,
+                    # so keep the position and say why the exit did not happen.
+                    exits_deferred_no_quote.append(ticker)
+                    self._queue_notification(
+                        conn, market, "EXIT_DEFERRED", f"exit-deferred:{market}:{ticker}:{local_now.date().isoformat()}",
+                        f"{ticker}: 청산 신호({exit_reason})가 있으나 지금 시점의 시세를 받지 못해 보유를 유지합니다 ({self.policy.mode}).",
+                        now,
+                    )
+                    continue
 
                 if exit_reason:
                     sell_intent_id = hashlib.sha256(
@@ -1292,8 +1378,13 @@ class PrismAutoTrader:
                     )
                     max_entry = round(ref_price * (1.0 + self.policy.buy_max_premium_pct / 100.0), 4)
                     trigger = _conditional_entry_ceiling(cand)
+                    min_entry = None
                     if trigger is not None and trigger[0] == "PULLBACK":
                         max_entry = min(max_entry, round(trigger[1], 4))
+                    elif trigger is not None and trigger[0] == "BREAKOUT":
+                        # A breakout plan is only valid at or above its level. The first gate
+                        # checked it; keep the floor so the fill re-checks it as well.
+                        min_entry = round(trigger[1], 4)
                     expires = (now + timedelta(hours=self.policy.session_entry_ttl_hours)).isoformat()
                     conn.execute(
                         """
@@ -1301,14 +1392,14 @@ class PrismAutoTrader:
                             intent_id, market, ticker, display_name, sector, mode,
                             reference_price, max_entry_price, stop_loss, target_price,
                             slot_fraction, buy_score, regime, source_run_id, status,
-                            created_at, expires_at, updated_at
-                        ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+                            created_at, expires_at, updated_at, min_entry_price
+                        ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
                         """,
                         (
                             intent_id, market, ticker, str(cand.get("display_name") or ticker), sec,
                             self.policy.mode, ref_price, max_entry, gate.stop_loss, gate.target_price,
                             gate.slot_fraction, gate.effective_score, gate.regime, source_run_id,
-                            "QUEUED", now.isoformat(), expires, now.isoformat(),
+                            "QUEUED", now.isoformat(), expires, now.isoformat(), min_entry,
                         ),
                     )
                     entries_queued.append(ticker)
@@ -1356,6 +1447,10 @@ class PrismAutoTrader:
                     live_price = self.quote_loader(market, ticker, now)
                     if live_price is None or live_price <= 0:
                         quote_misses.append(ticker)
+                        continue
+                    floor = item.get("min_entry_price")
+                    if floor is not None and live_price < float(floor):
+                        # Breakout not (or no longer) confirmed: keep waiting until the plan expires.
                         continue
                     if live_price > float(item["max_entry_price"]) or live_price <= float(item["stop_loss"]):
                         conn.execute(
@@ -1492,9 +1587,12 @@ class PrismAutoTrader:
             "entries_executed": entries_executed,
             "exits_executed": exits_executed,
             "entry_mode": self.policy.entry_mode,
+            "market_regime": regime,
+            "market_regime_source": regime_source,
             "entry_skips": entry_skips,
             "exposure": exposure,
             "quote_misses": sorted(set(quote_misses)),
+            "exits_deferred_no_quote": sorted(set(exits_deferred_no_quote)),
             "metrics": metrics,
             "promotion_gate": promotion,
         }

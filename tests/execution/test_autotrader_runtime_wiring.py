@@ -20,16 +20,23 @@ from tradingagents.execution.prism_autotrader import (
 )
 
 
+US_NOW = datetime(2026, 12, 1, 10, 0, tzinfo=ZoneInfo("America/New_York"))
+
+
 class FakeOverseasClient:
-    def __init__(self, listings):
-        self.listings = listings
+    """HHDFS76950200 one-minute bars (exchange-local xymd/xhms) as the venue lists them."""
+
+    def __init__(self, listings, *, bar_time="095900", bar_date="20261201"):
+        self.listings, self.bar_time, self.bar_date = listings, bar_time, bar_date
         self.calls = []
 
-    def overseas_price(self, symbol, *, exchange):
+    def overseas_time_itemchartprice(self, symbol, *, exchange, nmin, include_previous):
         self.calls.append((symbol, exchange))
         if (symbol, exchange) not in self.listings:
-            return {"rt_cd": "0", "output": {"last": ""}}
-        return {"rt_cd": "0", "output": {"last": str(self.listings[(symbol, exchange)])}}
+            return {"rt_cd": "0", "output2": []}
+        last = str(self.listings[(symbol, exchange)])
+        return {"rt_cd": "0", "output2": [{"xymd": self.bar_date, "xhms": self.bar_time, "open": last, "high": last,
+                                           "low": last, "last": last, "evol": "100"}]}
 
 
 @pytest.fixture(autouse=True)
@@ -41,22 +48,40 @@ def _clear_exchange_cache():
 
 def test_us_last_price_finds_the_listing_venue_and_caches_it():
     client = FakeOverseasClient({("JPM", "NYS"): 251.37})
-    assert _load_us_last_price("JPM", client=client) == pytest.approx(251.37)
+    assert _load_us_last_price("JPM", client=client, clock=lambda: US_NOW) == pytest.approx(251.37)
     assert client.calls == [("JPM", "NAS"), ("JPM", "NYS")]
     client.calls.clear()
-    assert _load_us_last_price("JPM", client=client) == pytest.approx(251.37)
+    assert _load_us_last_price("JPM", client=client, clock=lambda: US_NOW) == pytest.approx(251.37)
     assert client.calls == [("JPM", "NYS")]
 
 
 def test_us_last_price_rejects_missing_or_invalid_quotes():
-    assert _load_us_last_price("ZZZZ", client=FakeOverseasClient({})) is None
-    assert _load_us_last_price("005930", client=FakeOverseasClient({})) is None
+    assert _load_us_last_price("ZZZZ", client=FakeOverseasClient({}), clock=lambda: US_NOW) is None
+    assert _load_us_last_price("005930", client=FakeOverseasClient({}), clock=lambda: US_NOW) is None
 
     class Broken:
-        def overseas_price(self, symbol, *, exchange):
+        def overseas_time_itemchartprice(self, symbol, *, exchange, nmin, include_previous):
             raise RuntimeError("timeout")
 
-    assert _load_us_last_price("AAPL", client=Broken()) is None
+    assert _load_us_last_price("AAPL", client=Broken(), clock=lambda: US_NOW) is None
+
+
+@pytest.mark.parametrize("kwargs", [
+    {"bar_time": "094500"},        # stale minute bar
+    {"bar_time": "100100"},        # future bar
+    {"bar_date": "20261130"},      # yesterday's bar
+])
+def test_us_undated_or_stale_quote_cannot_fill(kwargs):
+    # The overseas current-price call has no trade clock, so a price from an old
+    # session could fill a shadow entry. Only a dated, current, in-session bar counts.
+    client = FakeOverseasClient({("AAPL", "NAS"): 190.5}, **kwargs)
+    assert _load_us_last_price("AAPL", client=client, clock=lambda: US_NOW) is None
+
+
+def test_us_last_price_outside_the_regular_session_is_refused():
+    after_close = datetime(2026, 12, 1, 17, 0, tzinfo=ZoneInfo("America/New_York"))
+    client = FakeOverseasClient({("AAPL", "NAS"): 190.5}, bar_time="165900")
+    assert _load_us_last_price("AAPL", client=client, clock=lambda: after_close) is None
 
 
 def test_default_quote_loader_routes_us_to_overseas_price(monkeypatch):

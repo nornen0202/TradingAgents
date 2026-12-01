@@ -725,8 +725,13 @@ def _compute_returns(
         values["missed_upside_20d"] = round(max(0.0, float(values["max_favorable_excursion_20d"])), 6)
     return_5d = values.get("return_5d")
     values["benchmark_key"] = BENCHMARK_KEY if benchmark_series else None
+    start_date = series[start_index][0]
     for horizon in (5, 20, 60):
-        benchmark_return = _benchmark_return(benchmark_series, created_date=created_date, horizon=horizon)
+        # The benchmark is measured over the very same dates as the action. A missing day in
+        # one series must not shift that series' horizon onto a different end date.
+        end_index = start_index + horizon
+        end_date = series[end_index][0] if end_index < len(series) else None
+        benchmark_return = _benchmark_return(benchmark_series, start_date=start_date, end_date=end_date)
         values[f"benchmark_return_{horizon}d"] = benchmark_return
         action_return = values.get(f"return_{horizon}d")
         if action_return is not None and benchmark_return is not None:
@@ -744,19 +749,15 @@ def _start_index_for_date(series: list[tuple[str, float]], created_date: str) ->
     return None
 
 
-def _benchmark_return(series: list[tuple[str, float]] | None, *, created_date: str, horizon: int) -> float | None:
-    if not series:
+def _benchmark_return(series: list[tuple[str, float]] | None, *, start_date: str | None, end_date: str | None) -> float | None:
+    """Benchmark return between two exact session dates, or None when either date is missing."""
+    if not series or not start_date or not end_date:
         return None
-    start_index = _start_index_for_date(series, created_date)
-    if start_index is None:
+    closes = dict(series)
+    base, end = closes.get(start_date), closes.get(end_date)
+    if base is None or end is None or base <= 0:
         return None
-    base = series[start_index][1]
-    if base <= 0:
-        return None
-    target_index = start_index + int(horizon)
-    if target_index >= len(series):
-        return None
-    return round((series[target_index][1] - base) / base, 6)
+    return round((end - base) / base, 6)
 
 
 def _normalize_price_history(payload: Mapping[str, Any], *, asof_date: str | None = None) -> dict[str, list[tuple[str, float]]]:
