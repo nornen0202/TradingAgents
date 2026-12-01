@@ -120,7 +120,9 @@ def _bench_return(bars: Mapping[date, Bar], days: list[date]) -> tuple[float | N
     if len(priced) < 2:
         return None, []
     base = priced[0].open
-    curve = [bar.close / base for bar in priced]
+    # The curve starts at the first open (1.0): a first-day loss is a drawdown from
+    # the capital the strategy started with, not from that day's close.
+    curve = [1.0] + [bar.close / base for bar in priced]
     return (priced[-1].close / base - 1.0) * 100.0, curve
 
 
@@ -255,7 +257,7 @@ def replay_autotrader(
         "initial_capital": capital,
         "final_equity": round(final, 4),
         "total_return_pct": round((final / capital - 1.0) * 100.0, 3),
-        "max_drawdown_pct": round(_max_drawdown(v for _, v in equity), 3),
+        "max_drawdown_pct": round(_max_drawdown([capital, *(v for _, v in equity)]), 3),
         "benchmark": {"ticker": bench_ticker,
                       "total_return_pct": None if bench_return is None else round(bench_return, 3),
                       "max_drawdown_pct": round(_max_drawdown(bench_curve), 3) if bench_curve else None},

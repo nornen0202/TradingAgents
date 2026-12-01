@@ -16,6 +16,7 @@ from __future__ import annotations
 
 from dataclasses import asdict, dataclass, field, fields
 import json
+import math
 from pathlib import Path
 from typing import Any, Mapping
 
@@ -29,7 +30,7 @@ class PromotionCriteria:
     min_trade_nav_pct: float = 1.0  # a closed trade counts only if it used at least this share of capital
     min_excess_return_pct: float = 0.0  # lane return minus ETF return, both net of costs
     require_drawdown_not_worse: bool = True
-    require_forward_record: bool = True  # replays inform, only a forward record promotes
+    require_forward_record: bool = True  # kept for old criteria files; replays can never promote, with or without it
     # Investor decisions, deliberately empty by default.
     satellite_steps_pct: tuple[float, ...] = ()
     core_account: str = ""
@@ -87,6 +88,17 @@ def lane_record_from_replay(summary: Mapping[str, Any], *, name: str | None = No
     )
 
 
+def _distinct_sessions(curve: Any) -> int:
+    """Trading days in a forward curve: one per dated row, never one per row.
+
+    Repeated dates must not inflate the 63-session requirement, and rows with no
+    date cannot be counted as evidence of a trading day at all.
+    """
+    days = {str(row.get("session_date") or "").strip() for row in curve if isinstance(row, Mapping)}
+    days.discard("")
+    return len(days)
+
+
 def lane_record_from_metrics(
     metrics: Mapping[str, Any],
     *,
@@ -101,7 +113,7 @@ def lane_record_from_metrics(
     return LaneRecord(
         name=name,
         evidence="forward",
-        sessions=len(metrics.get("equity_curve") or []),
+        sessions=_distinct_sessions(metrics.get("equity_curve") or []),
         initial_capital=float(metrics.get("initial_capital") or 0.0),
         total_return_pct=float(metrics.get("season_return_pct") or 0.0),
         max_drawdown_pct=float(metrics.get("max_drawdown_pct") or 0.0),
@@ -128,7 +140,13 @@ def evaluate_satellite_promotion(
     sized_trades = sum(1 for n in record.trade_notionals if n >= floor)
     excess = None if record.benchmark_return_pct is None else round(record.total_return_pct - record.benchmark_return_pct, 3)
 
-    if criteria.require_forward_record and record.evidence != "forward":
+    measured = (record.initial_capital, record.total_return_pct, record.max_drawdown_pct,
+                *(v for v in (record.benchmark_return_pct, record.benchmark_max_drawdown_pct) if v is not None))
+    if not all(isinstance(v, (int, float)) and math.isfinite(v) for v in measured):
+        block("NON_FINITE_METRICS", "수익률·낙폭·자본에 유한하지 않은 값이 있어 비교할 수 없습니다.")
+    # A replay is never real-money evidence, whatever the criteria file says:
+    # ``require_forward_record`` is still accepted in criteria files but cannot waive this.
+    if record.evidence != "forward":
         block("REPLAY_EVIDENCE_ONLY", "재현 백테스트 결과입니다. 실계좌 전환은 날짜가 기록된 전진(shadow) 기록으로만 판단합니다.")
     if record.sessions < criteria.min_sessions:
         block("TOO_FEW_SESSIONS", f"기록 {record.sessions}거래일 < 필요 {criteria.min_sessions}거래일")
