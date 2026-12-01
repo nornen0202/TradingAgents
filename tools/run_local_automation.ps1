@@ -19,8 +19,14 @@ $launcherErrorType = 'LocalRuntimeUnavailable'
 
 # Resolve under the existing repository mutex. Four minute workers share this
 # receipt so redundant remote fetches cannot delay a fresh observation past TTL.
+# Only these commands may continue from the last verified revision when the
+# remote cannot be reached: monitoring, risk management and the read-only viewer.
+# Everything else, including every order-producing lane, still fails closed.
+$script:LocalAutomationSourceStale = $null
 function Resolve-LocalAutomationSourceRevision {
-    param([string] $StateRoot)
+    param([string] $StateRoot, [string] $Command = '')
+    $staleSourceCommands = @('health', 'autotrader', 'review')
+    $script:LocalAutomationSourceStale = $null
     $receiptPath = Join-Path $StateRoot 'source-fetch.json'
     $cached = $false
     $now = [DateTimeOffset]::UtcNow
@@ -34,8 +40,40 @@ function Resolve-LocalAutomationSourceRevision {
         } catch { $cached = $false }
     }
     if (-not $cached) {
-        & git fetch fork main --quiet
-        if ($LASTEXITCODE -ne 0) { throw 'Could not refresh fork/main.' }
+        $fetchFailed = $false
+        $savedSpeedLimit = $env:GIT_HTTP_LOW_SPEED_LIMIT
+        $savedSpeedTime = $env:GIT_HTTP_LOW_SPEED_TIME
+        try {
+            # A stalled remote must not hold the repository mutex for the whole
+            # task window: give up when the transfer stays below 1 kB/s for 30 s.
+            $env:GIT_HTTP_LOW_SPEED_LIMIT = '1000'
+            $env:GIT_HTTP_LOW_SPEED_TIME = '30'
+            & git fetch fork main --quiet
+            if ($LASTEXITCODE -ne 0) { $fetchFailed = $true }
+        } catch { $fetchFailed = $true } finally {
+            $env:GIT_HTTP_LOW_SPEED_LIMIT = $savedSpeedLimit
+            $env:GIT_HTTP_LOW_SPEED_TIME = $savedSpeedTime
+        }
+        if ($fetchFailed) {
+            # The remote is unreachable. Monitoring may continue from the last
+            # revision this launcher fetched AND exported (its snapshot is
+            # marked ready); anything else is the original fail-closed error.
+            $verified = $null
+            if ($Command -in $staleSourceCommands -and (Test-Path -LiteralPath $receiptPath)) {
+                try {
+                    $previous = Get-Content -LiteralPath $receiptPath -Raw | ConvertFrom-Json
+                    $candidate = [string]$previous.revision
+                    $since = [DateTimeOffset]::Parse([string]$previous.checked_at).ToString('o')
+                    if ($candidate -match '^[0-9a-f]{40}$' -and
+                        (Test-Path -LiteralPath (Join-Path $StateRoot "source\$candidate\.source-ready"))) {
+                        $verified = @{ revision = $candidate; since = $since }
+                    }
+                } catch { $verified = $null }
+            }
+            if (-not $verified) { throw 'Could not refresh fork/main.' }
+            $script:LocalAutomationSourceStale = $verified
+            return $verified.revision
+        }
         $head = (& git rev-parse fork/main).Trim()
         if ($LASTEXITCODE -ne 0 -or $head -notmatch '^[0-9a-f]{40}$') { throw 'Invalid source revision.' }
         @{ revision = $head; checked_at = [DateTimeOffset]::UtcNow.ToString('o') } |
@@ -66,7 +104,7 @@ try {
     try {
         try { $fetchOwned = $fetchMutex.WaitOne(60000) } catch [Threading.AbandonedMutexException] { $fetchOwned = $true }
         if (-not $fetchOwned) { throw "Source refresh is still active." }
-        $revision = Resolve-LocalAutomationSourceRevision -StateRoot $stateRoot
+        $revision = Resolve-LocalAutomationSourceRevision -StateRoot $stateRoot -Command $Command
     } finally {
         if ($fetchOwned) { $fetchMutex.ReleaseMutex() }
         $fetchMutex.Dispose()
@@ -122,6 +160,12 @@ try {
     $launcherErrorType = 'WorkerPreparationFailed'
     $env:PYTHONUTF8 = "1"
     $env:TRADINGAGENTS_SOURCE_SHA = $revision
+    # Never inherit a stale marker: it is set only when this run is on the last
+    # verified revision after a failed fetch, and new entries stay blocked then.
+    Remove-Item Env:TRADINGAGENTS_SOURCE_STALE_SINCE -ErrorAction SilentlyContinue
+    if ($script:LocalAutomationSourceStale) {
+        $env:TRADINGAGENTS_SOURCE_STALE_SINCE = [string]$script:LocalAutomationSourceStale.since
+    }
     $env:TRADINGAGENTS_API_KEYS_PATH = Join-Path $RepositoryRoot "config\api_keys.json"
     $env:TRADINGAGENTS_PRISM_TELEGRAM_ARCHIVE_DIR = Join-Path (Split-Path -Parent $ArchiveRoot) 'prism-telegram-archive'
     $env:TRADINGAGENTS_YOUTUBE_ARCHIVE_DIR = Join-Path $ArchiveRoot "youtube-archive"

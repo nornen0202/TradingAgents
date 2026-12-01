@@ -583,9 +583,49 @@ def preflight(config_path):
     os.environ["TRADINGAGENTS_CODEX_PREFLIGHT_OK"] = "1"
 
 
-def archive_fingerprint(archive):
+_FINGERPRINT_INDEX = "archive-fingerprint-index.json"
+# A file rewritten within the same clock tick keeps its size and mtime. Only
+# trust a cached digest once the file has been quiet for longer than that.
+_FINGERPRINT_QUIET_NS = 2_000_000_000
+
+
+def _fingerprint_index_path(state=None):
+    root = state or os.getenv("TRADINGAGENTS_SCHEDULED_CONSUMER_STATE_ROOT")
+    return Path(root) / _FINGERPRINT_INDEX if root else None
+
+
+def _file_digest(path, index, seen, *, now_ns):
+    """SHA-256 of one outbox file, re-reading it only when its stat changed."""
+    key = str(path)
+    info = path.stat()
+    cached = index.get(key)
+    if (isinstance(cached, list) and len(cached) == 3 and cached[0] == info.st_size
+            and cached[1] == info.st_mtime_ns and isinstance(cached[2], str)):
+        seen[key] = cached
+        return cached[2]
+    value = hashlib.sha256(path.read_bytes()).hexdigest()
+    if now_ns - info.st_mtime_ns > _FINGERPRINT_QUIET_NS:
+        seen[key] = [info.st_size, info.st_mtime_ns, value]
+    return value
+
+
+def archive_fingerprint(archive, state=None):
+    """Content fingerprint of the durable outbox.
+
+    Per-file digests are cached by (size, mtime) under the local state
+    directory, so an unchanged archive costs directory listings and stats
+    instead of re-reading every historical manifest from a slow disk.
+    """
     from tradingagents.scheduled.strategy_research_prices import price_epoch
 
+    index_path = _fingerprint_index_path(state)
+    try:
+        index = read_json(index_path, {}) if index_path is not None else {}
+    except (OSError, ValueError):
+        index = {}
+    index = index if isinstance(index, dict) else {}
+    seen: dict = {}
+    now_ns = time.time_ns()
     digest = hashlib.sha256()
     digest.update(json.dumps(price_epoch(datetime.now(timezone.utc))).encode())
     # Finished manifests and final Work publications are the durable outbox.
@@ -612,9 +652,14 @@ def archive_fingerprint(archive):
                 overlay_hours[match.group(2)] = max(overlay_hours.get(match.group(2), ""), match.group(1))
                 continue
             digest.update(f"{label}:{path.relative_to(root).as_posix()}".encode())
-            digest.update(path.read_bytes())
+            digest.update(_file_digest(path, index, seen, now_ns=now_ns).encode())
         for market, hour in sorted(overlay_hours.items()):
             digest.update(f"{label}:freshness-overlay:{market}:{hour}".encode())
+    if index_path is not None and seen != index:
+        try:
+            atomic_write_json(index_path, seen)
+        except OSError:
+            pass  # The cache is an optimization; the fingerprint is already computed.
     return digest.hexdigest()
 
 
@@ -817,7 +862,10 @@ def publish(archive, state, runtime_dir, *, rebuild=False, publication_locked=Fa
         if reports_only:
             refresh_report_history(archive, state, receipt)
         else:
-            build_site(archive, site, config.site)
+            # Every Work and mobile page reads the generation bound above, never
+            # a later ``latest.json``.
+            build_site(archive, site, config.site,
+                       pinned_work_reports={item["surface"]: item["report_sha256"] for item in bindings})
             from tradingagents.execution.prism_autotrader import load_autotrader_policy
             from tradingagents.execution.public_autotrader_dashboard import build_public_autotrader_dashboard
 
@@ -1057,6 +1105,14 @@ def main():
                 "enabled": policy.enabled,
                 "live_orders_confirmed": policy.live_orders_confirmed,
             }))
+            return 0
+        from tradingagents.execution.prism_autotrader import _stale_source_since
+        if _stale_source_since() and policy.mode != "shadow":
+            # Broker-facing lanes never run from a revision that could not be
+            # re-verified. Health reports the stale revision; the shadow ledger
+            # keeps managing its risk exits but opens no new entries.
+            print(json.dumps({"status": "SOURCE_REVISION_STALE_NOT_RUN", "mode": policy.mode,
+                              "stale_since": _stale_source_since()}))
             return 0
         try:
             result = run_autotrader_tick(args.archive_dir, args.state_dir / "autotrader")

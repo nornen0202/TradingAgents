@@ -39,6 +39,10 @@ def diagnose_source(source, now, *, include_proposals=True):
         for reason in quality.get("blocking_reasons", []):
             if isinstance(reason, str) and re.fullmatch(r"[A-Za-z0-9_:.-]{1,100}", reason):
                 reasons[reason] += 1
+    ages = sorted((now - clock).total_seconds() for clock in observation_times)
+    data_age = ({"newest": round(ages[0], 1), "p50": round(ages[len(ages) // 2], 1),
+                 "p95": round(ages[min(len(ages) - 1, int(len(ages) * 0.95))], 1),
+                 "oldest": round(ages[-1], 1)} if ages else None)
     blockers = []
     if generated is None or not 0 <= (now - generated).total_seconds() < 600:
         blockers.append("SOURCE_EXECUTION_EXPIRED")
@@ -52,5 +56,7 @@ def diagnose_source(source, now, *, include_proposals=True):
             "execution_ready_rows": ready, "allocated_orders": len(proposals) if proposals is not None else None,
             "generated_at": generated.isoformat() if generated and generated <= now else None,
             "newest_market_data_at": max(observation_times).isoformat() if observation_times else None,
+            "market_data_age_seconds": data_age,
+            "fresh_coverage": round(fresh / len(rows), 3) if rows else None,
             "newest_snapshot_received_at": max(receipt_times).isoformat() if receipt_times else None,
             "reason_counts": dict(sorted(reasons.items()))}

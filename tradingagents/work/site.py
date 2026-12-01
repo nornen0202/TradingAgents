@@ -8,7 +8,7 @@ import json
 import shutil
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import Any
+from typing import Any, Mapping
 
 from tradingagents.dataflows.market_policy import aware_datetime
 
@@ -29,6 +29,7 @@ def build_work_site(
     site_dir: Path,
     archive_dir: Path,
     public_base_url: str = "",
+    pinned_work_reports: Mapping[str, str] | None = None,
 ) -> dict[str, Any]:
     root = Path(site_dir) / "work" / "v1"
     if root.exists():
@@ -107,6 +108,7 @@ def build_work_site(
             archive_dir=Path(archive_dir),
             surface=surface,
             url_prefix=prefix,
+            pinned_work_reports=pinned_work_reports,
         )
         if report_status:
             status["integrated_report"] = report_status
@@ -125,9 +127,22 @@ def _publish_latest_report(
     archive_dir: Path,
     surface: str,
     url_prefix: str,
+    pinned_work_reports: Mapping[str, str] | None = None,
 ) -> dict[str, Any]:
-    latest_source = archive_dir / "work-reports" / surface / "latest.json"
+    if pinned_work_reports is not None:
+        # Read the one generation this publication verified at its start. Never
+        # re-resolve ``latest.json``: a report published later belongs to the
+        # next publication cycle.
+        pinned_sha = str(pinned_work_reports.get(surface) or "").strip().lower()
+        if not pinned_sha:
+            return {}
+        latest_source = archive_dir / "work-reports" / surface / "events" / f"{pinned_sha}.json"
+    else:
+        pinned_sha = ""
+        latest_source = archive_dir / "work-reports" / surface / "latest.json"
     if not latest_source.is_file():
+        if pinned_sha:
+            raise ValueError(f"Pinned Work report event is missing: {surface}")
         return {}
     try:
         latest_bytes = latest_source.read_bytes()
@@ -143,6 +158,8 @@ def _publish_latest_report(
     if published_at is None or published_at > datetime.now(timezone.utc):
         raise ValueError(f"Latest Work report publication time is invalid or in the future: {surface}")
     report_sha = str(report["report_sha256"])
+    if pinned_sha and report_sha.lower() != pinned_sha:
+        raise ValueError(f"Pinned Work report event does not match its binding: {surface}")
     content_source = archive_dir / "work-reports" / surface / "events" / f"{report_sha}.json"
     if not content_source.is_file() or content_source.read_bytes() != latest_bytes:
         raise ValueError(f"Latest Work report is not backed by its content-addressed event: {surface}")

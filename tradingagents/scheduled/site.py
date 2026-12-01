@@ -13,7 +13,7 @@ import time
 import warnings
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import Any
+from typing import Any, Mapping
 
 from .config import SiteSettings
 from .research_artifact_refs import ResearchArtifactStore
@@ -42,7 +42,15 @@ _MARKDOWN = (
 
 
 def build_site(archive_dir: Path, site_dir: Path, settings: SiteSettings, *,
-               strategy_as_of: datetime | None = None) -> list[dict[str, Any]]:
+               strategy_as_of: datetime | None = None,
+               pinned_work_reports: Mapping[str, str] | None = None) -> list[dict[str, Any]]:
+    """Build the whole site.
+
+    ``pinned_work_reports`` maps a Work surface to the content-addressed report
+    event every Work and mobile page must use. Without it each builder reads the
+    mutable ``latest.json`` at its own moment; with it a report published while a
+    long build runs is left for the next publication cycle.
+    """
     build_started = time.monotonic()
     archive_dir = Path(archive_dir)
     site_dir = Path(site_dir)
@@ -103,6 +111,7 @@ def build_site(archive_dir: Path, site_dir: Path, settings: SiteSettings, *,
         site_dir=site_dir,
         archive_dir=archive_dir,
         public_base_url=getattr(settings, "public_base_url", ""),
+        pinned_work_reports=pinned_work_reports,
     )
     from tradingagents.scheduled.mobile_site import build_mobile_site
 
@@ -113,6 +122,7 @@ def build_site(archive_dir: Path, site_dir: Path, settings: SiteSettings, *,
         refresh_research_prices=refresh_research_prices,
         as_of=strategy_as_of,
         previous_closes=previous_closes,
+        pinned_work_reports=pinned_work_reports,
     )
     from tradingagents.scheduled.ai_context import build_ai_context
 

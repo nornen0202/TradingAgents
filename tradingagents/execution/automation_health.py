@@ -136,7 +136,7 @@ def _stale_refresh_arrivals(state_dir: Path, market: str, now: datetime) -> dict
     if len(rows) < 3:
         return None
     ages = [row.get("market_data_age_at_finish_seconds") for row in rows]
-    stale = sum(1 for age in ages if not isinstance(age, (int, float)) or age > REFRESH_MAX_AGE_SECONDS)
+    stale = sum(1 for age in ages if not isinstance(age, (int, float)) or age >= REFRESH_MAX_AGE_SECONDS)
     if stale * 2 < len(rows):
         return None
     elapsed = sorted(float(row.get("elapsed_seconds") or 0.0) for row in rows)
@@ -233,6 +233,15 @@ def evaluate_health(
                 issues.append(_issue(f"AUTOTRADER_BLOCKED:{market}", "warning",
                                      f"{market} 자동매매 차단 사유: {', '.join(map(str, other))}",
                                      market=market, blockers=other))
+
+    stale_since = os.getenv("TRADINGAGENTS_SOURCE_STALE_SINCE", "").strip()
+    if stale_since:
+        revision = os.getenv("TRADINGAGENTS_SOURCE_SHA", "").strip()[:8] or "알 수 없음"
+        issues.append(_issue(
+            "SOURCE_REVISION_STALE", "warning",
+            f"최신 코드를 가져오지 못해 마지막으로 검증된 버전({revision})으로 점검·위험 관리를 계속합니다. "
+            f"신규 매수는 이 상태에서 열지 않습니다(마지막 확인 {stale_since}).",
+            source_revision=revision, stale_since=stale_since))
 
     mode = str(policy.get("mode") or "shadow")
     if policy.get("enabled") is True and not halt.exists() and policy.get("kill_switch") is not True:
