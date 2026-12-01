@@ -1106,6 +1106,14 @@ def main():
                 "live_orders_confirmed": policy.live_orders_confirmed,
             }))
             return 0
+        from tradingagents.execution.prism_autotrader import _stale_source_since
+        if _stale_source_since() and policy.mode != "shadow":
+            # Broker-facing lanes never run from a revision that could not be
+            # re-verified. Health reports the stale revision; the shadow ledger
+            # keeps managing its risk exits but opens no new entries.
+            print(json.dumps({"status": "SOURCE_REVISION_STALE_NOT_RUN", "mode": policy.mode,
+                              "stale_since": _stale_source_since()}))
+            return 0
         try:
             result = run_autotrader_tick(args.archive_dir, args.state_dir / "autotrader")
             # Publish in every enabled mode: a halted lane must show why it is

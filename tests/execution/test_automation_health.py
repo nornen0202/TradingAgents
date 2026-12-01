@@ -199,3 +199,16 @@ def test_refreshes_landing_with_expired_quotes_raise_a_warning(tmp_path):
     old = [dict(row, finished_at=(NOW - timedelta(hours=2)).isoformat()) for row in slow]
     _history(state, old)
     assert "EXECUTION_DATA_STALE_ON_ARRIVAL:KR" not in _keys(evaluate_health(archive, state, now=NOW, session_resolver=_open_kr))
+
+
+def test_health_reports_a_stale_source_revision_without_blocking_itself(tmp_path, monkeypatch):
+    # R12: when the launcher cannot fetch, health still runs from the last verified revision.
+    archive, state = tmp_path / "archive", tmp_path / "state"
+    _policy(state, season_started_at=NOW.isoformat())
+    monkeypatch.setenv("TRADINGAGENTS_SOURCE_SHA", "a" * 40)
+    monkeypatch.setenv("TRADINGAGENTS_SOURCE_STALE_SINCE", "2026-12-01T00:00:00+00:00")
+    result = evaluate_health(archive, state, now=NOW, session_resolver=_open_kr)
+    issue = next(i for i in result["issues"] if i["key"] == "SOURCE_REVISION_STALE")
+    assert issue["severity"] == "warning" and issue["source_revision"] == "a" * 8
+    monkeypatch.delenv("TRADINGAGENTS_SOURCE_STALE_SINCE")
+    assert "SOURCE_REVISION_STALE" not in _keys(evaluate_health(archive, state, now=NOW, session_resolver=_open_kr))

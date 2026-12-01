@@ -66,12 +66,12 @@ R19는 운영 shadow의 진입 정책이 실제 레짐에 따라 달라지는 **
 - KR 연속 조회 헤더를 enum으로 검증해 알 수 없는 값이면 오류로 처리해 주문 POST를 막습니다(US와 동일, `test_kr_unknown_pagination_blocks_order_post`).
 - 취소는 NOT_SENT / REJECTED / UNKNOWN / ACK를 구분합니다. 명백한 미전송(NOT_SENT)만 다음 틱에 최신 잔량을 다시 조회한 뒤 같은 취소 ID로 다시 보내고, UNKNOWN·REJECTED·ACK는 다시 보내지 않습니다. 취소가 실패하면 틱 결과에 `ORDER_CANCEL_NOT_SENT/REJECTED/UNKNOWN`이 남습니다(`test_cancel_not_sent_can_recover_without_retrying_unknown`, `test_cancel_with_unknown_outcome_is_never_resent`). 틱 수준의 `ORDER_CANCEL_*` 표시는 전용 회귀 테스트가 아직 없습니다.
 
-### WP-D — 시세 생산·게시·운영(R09~R12), 1개월
+### WP-D — 시세 생산·게시·운영(R09~R12) · 부분 구현
 
-- 주문에 필요한 계좌·시세·대사 증거를 같은 세대 snapshot으로 먼저 원자 저장하고 보고서·archive 후처리는 분리합니다. 120초 신선도 제한은 늘리지 않습니다. 완료 시점에 종목별 age로 소비 가능 여부를 다시 판정합니다.
-- 게시 빌드 입력을 시작 시점의 immutable 세대로 고정해 Work와 mobile이 같은 보고서를 읽게 합니다(R10).
-- G:(느린 USB 디스크) 부하의 구조적 원인인 전체 manifest 재읽기를 변경 journal/index 기반 증분 게시로 바꿉니다(R11). 합성 3,100개 입력에서 read 호출 수를 계수하는 테스트로 검증합니다.
-- Git fetch 장애와 거래 감시를 분리해 health·위험 관리가 마지막으로 검증된 revision에서 계속 돌게 합니다. 신규 매수 허용 revision 정책은 소유자가 정합니다(R12). 예약 작업·`enabled.json` 변경이 필요하면 PC 안전 규칙대로 사용자 승인을 받습니다.
+- **R09 (구현: 측정·판정)**: 갱신 영수증이 완료 시점의 나이로 증거를 다시 판정합니다. source 진단에 newest/p50/p95/oldest 나이와 fresh coverage가 추가됐고, 영수증·history에 `oldest_market_data_age_at_finish_seconds`, `fresh_rows_at_finish`, `evidence_usable_at_finish`가 남습니다. health의 `>120`을 소비자(`<120`만 유효)와 같은 `>=120`으로 맞췄습니다. 120초 제한은 늘리지 않았습니다. **남은 것**: `execute_scheduled_run`에서 주문 증거 확정과 보고서·archive 후처리를 분리하는 구조 변경. 운영 `execution-refresh/*-history.jsonl`의 소요 시간 분포를 확인한 뒤 설계합니다(이 세션은 운영 로그를 읽을 수 없음).
+- **R10 (구현)**: 게시 시작 시점에 검증한 Work 보고서 event를 `build_site(pinned_work_reports=...)`로 Work·mobile 빌더에 주입합니다. 두 빌더 모두 가변 `latest.json` 대신 그 content-addressed event를 읽고, 빌드 중 새로 발행된 보고서는 다음 게시 주기로 넘깁니다(`tests/scheduled/test_pinned_work_report_build.py`).
+- **R11 (부분 구현)**: `archive_fingerprint`가 파일별 해시를 (크기, mtime) 기준으로 로컬 state에 캐시해, 변경 없는 게시 판단에서 과거 manifest를 다시 읽지 않습니다(3,100개 합성 입력에서 읽기 0회, 변경 1건이면 1회). 최근 2초 안에 바뀐 파일은 캐시하지 않고, 캐시가 깨져도 같은 값으로 복구됩니다. 배포 직후 fingerprint 값이 한 번 바뀌어 일반 재빌드가 1회 일어납니다. **남은 것**: `build_site`의 전체 재생성·manifest 전체 파싱을 콘텐츠 hash별 증분 출력으로 바꾸는 작업(공개 사이트 정합성 위험이 커서 별도 PR·실측 후 진행).
+- **R12 (구현: 런처·소비자)**: `git fetch`가 실패하면 `health`·`autotrader`·`review`만 마지막으로 가져와 snapshot까지 만든 revision으로 계속 실행하고 `TRADINGAGENTS_SOURCE_STALE_SINCE`를 설정합니다. 그 상태에서 shadow 원장은 위험 청산을 계속하되 신규 진입을 열지 않고(`SOURCE_REVISION_STALE_NEW_ENTRIES_BLOCKED`), kis_vts 등 broker 레인은 실행하지 않으며, 주문을 만드는 나머지 명령은 기존처럼 실패합니다. health는 `SOURCE_REVISION_STALE` 경고를 냅니다. fetch는 저속 30초 제한을 둡니다. **소유자 결정(4번)** 전까지 신규 진입은 항상 차단입니다. **적용 조건**: 런처 스크립트는 사용자 PC의 설치본이므로, 이 변경은 PC 쪽 `tools/run_local_automation.ps1`이 갱신될 때부터 효력이 있습니다(예약 작업·`enabled.json`은 건드리지 않았습니다).
 
 ### WP-E — 시점 무결성(R08, R14) · 구현 완료
 

@@ -1283,6 +1283,13 @@ class PrismAutoTrader:
             daily_loss_hit = nav_now > 0 and (today_realized / nav_now * 100.0) <= -self.policy.max_daily_loss_pct
             if daily_loss_hit:
                 blockers.append("DAILY_LOSS_CIRCUIT_BREAKER")
+            # The launcher could not refresh the code revision and is running the
+            # last verified one. Risk management and exits continue; new entries
+            # are never opened from a revision nobody could re-verify.
+            stale_since = _stale_source_since()
+            if stale_since:
+                blockers.append("SOURCE_REVISION_STALE_NEW_ENTRIES_BLOCKED")
+            entries_blocked = daily_loss_hit or bool(stale_since)
 
             unknown_count = int(
                 conn.execute(
@@ -1305,7 +1312,7 @@ class PrismAutoTrader:
                 key = reason.split(":", 1)[0] if not reason.startswith(("rules:", "veto:")) else ":".join(reason.split(":")[:2])
                 entry_skips[key] = entry_skips.get(key, 0) + 1
 
-            if safe and not daily_loss_hit and unknown_count == 0 and candidate_list and source_run_id:
+            if safe and not entries_blocked and unknown_count == 0 and candidate_list and source_run_id:
                 for cand in candidate_list:
                     if not isinstance(cand, Mapping):
                         continue
@@ -1425,7 +1432,7 @@ class PrismAutoTrader:
             )
 
             # Execute queued entries if regular session is open!
-            if is_open and safe and not daily_loss_hit and unknown_count == 0:
+            if is_open and safe and not entries_blocked and unknown_count == 0:
                 queued_rows = [dict(r) for r in conn.execute(
                     "SELECT * FROM autotrader_pending_entries WHERE market=? AND mode=? AND status='QUEUED' "
                     "ORDER BY buy_score DESC, created_at ASC",
@@ -1578,6 +1585,7 @@ class PrismAutoTrader:
             "market": market,
             "mode": self.policy.mode,
             "source_revision": os.getenv("TRADINGAGENTS_SOURCE_SHA"),
+            "source_revision_stale_since": _stale_source_since(),
             "live_orders_enabled": False,
             "checked_at": now.isoformat(),
             "session_open": is_open,
@@ -1612,6 +1620,12 @@ class PrismAutoTrader:
         }
         atomic_write_json(self.archive_dir / "paper" / "autotrader-status.json", summary)
         return summary
+
+
+def _stale_source_since() -> str | None:
+    """Set by the launcher when it runs the last verified revision after a failed fetch."""
+    value = os.getenv("TRADINGAGENTS_SOURCE_STALE_SINCE", "").strip()
+    return value or None
 
 
 def load_autotrader_policy(state_dir: Path) -> AutotraderPolicy:

@@ -198,3 +198,71 @@ def test_forward_sessions_count_distinct_dates_not_rows():
                                        "max_drawdown_pct": 0.0}, benchmark_ticker="069500",
                                       benchmark_return_pct=0.0, benchmark_max_drawdown_pct=-1.0)
     assert record.sessions == 1
+
+
+# --- R12: a stale code revision never opens new entries, but never blocks exits ----------------------
+
+def test_stale_source_revision_blocks_new_entries_but_not_exits(tmp_path, monkeypatch):
+    run = tmp_path / "archive" / "runs" / "2026" / "20261201T000000_kr_full"
+    atomic_write_json(run / "run.json", {"run_id": run.name, "status": "success", "settings": {"market": "KR"},
+                                         "finished_at": (NOW - timedelta(minutes=30)).isoformat()})
+    atomic_write_json(run / "portfolio-private" / "portfolio_candidates.json", {
+        "batch_metrics": {"market_regime": "constructive"},
+        "candidates": [{"canonical_ticker": "222222.KS", "stance": "BULLISH", "suggested_action_now": "STARTER_NOW",
+                        "confidence": 0.9, "thesis_strength": 0.9, "setup_quality": "COMPELLING",
+                        "data_health": {"last_price": 101.0, "currency": "KRW"},
+                        "structured_decision": {"execution_levels": {"levels": [
+                            {"level_type": "SUPPORT", "price": 95.0}, {"level_type": "TAKE_PROFIT", "price": 120.0}]}}}],
+    })
+    monkeypatch.setenv("TRADINGAGENTS_SOURCE_STALE_SINCE", "2026-12-01T01:00:00+00:00")
+    trader, clock, db = _trader(tmp_path, NOW, 94.0)
+    with sqlite3.connect(db) as conn:
+        conn.execute(
+            "INSERT INTO autotrader_positions (market, ticker, display_name, sector, mode, quantity, buy_price, current_price, "
+            "peak_price, stop_loss, target_price, opened_at, updated_at) VALUES "
+            "('KR','111111.KS','x','','shadow',10,100.0,100.0,100.0,95.0,120.0,?,?)",
+            ((NOW - timedelta(days=1)).isoformat(), (NOW - timedelta(days=1)).isoformat()),
+        )
+    clock["now"] = NOW + timedelta(minutes=5)
+    receipt = trader.tick_market("KR")
+    assert "SOURCE_REVISION_STALE_NEW_ENTRIES_BLOCKED" in receipt["blockers"]
+    assert receipt["source_revision_stale_since"] == "2026-12-01T01:00:00+00:00"
+    assert receipt["entries_queued"] == [] and receipt["entries_executed"] == []
+    assert [e["ticker"] for e in receipt["exits_executed"]] == ["111111.KS"]  # risk exit still runs
+    with sqlite3.connect(db) as conn:
+        assert conn.execute("SELECT COUNT(*) FROM autotrader_pending_entries").fetchone()[0] == 0
+
+    # Same state once the launcher is on a freshly verified revision: the entry is queued again.
+    monkeypatch.delenv("TRADINGAGENTS_SOURCE_STALE_SINCE")
+    clock["now"] = NOW + timedelta(minutes=10)
+    receipt = trader.tick_market("KR")
+    assert "SOURCE_REVISION_STALE_NEW_ENTRIES_BLOCKED" not in receipt["blockers"]
+    assert receipt["source_revision_stale_since"] is None
+    assert receipt["entries_queued"] == ["222222.KS"] or receipt["entries_executed"]
+
+
+@pytest.mark.parametrize("mode, ticks", [("kis_vts", False), ("shadow", True)])
+def test_stale_source_never_runs_a_broker_facing_lane(tmp_path, monkeypatch, capsys, mode, ticks):
+    import os
+    import sys
+    from tradingagents import local_automation as local
+    from tradingagents.execution import prism_autotrader
+
+    # main() exports several process-wide settings; keep them out of other tests.
+    monkeypatch.setattr(os, "environ", os.environ.copy())
+    state, archive = tmp_path / "state", tmp_path / "archive"
+    atomic_write_json(state / "autotrader" / "enabled.json", {"mode": mode, "enabled": True})
+    calls = []
+    monkeypatch.setattr(prism_autotrader, "run_autotrader_tick",
+                        lambda *a, **k: calls.append(mode) or {"status": "TICKED", "mode": mode})
+    monkeypatch.setattr("tradingagents.execution.autotrader_dashboard.publish_autotrader_dashboard",
+                        lambda *a, **k: None)
+    monkeypatch.setenv("TRADINGAGENTS_SOURCE_STALE_SINCE", "2026-12-01T01:00:00+00:00")
+    monkeypatch.setattr(sys, "argv", ["local_automation", "autotrader", "--archive-dir", str(archive),
+                                      "--state-dir", str(state), "--runtime-dir", str(tmp_path / "rt")])
+    assert local.main() == 0
+    out = json.loads(capsys.readouterr().out.strip().splitlines()[-1])
+    assert bool(calls) is ticks
+    assert (out["status"] == "TICKED") is ticks
+    if not ticks:
+        assert out["status"] == "SOURCE_REVISION_STALE_NOT_RUN"

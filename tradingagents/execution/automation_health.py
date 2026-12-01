@@ -234,6 +234,15 @@ def evaluate_health(
                                      f"{market} 자동매매 차단 사유: {', '.join(map(str, other))}",
                                      market=market, blockers=other))
 
+    stale_since = os.getenv("TRADINGAGENTS_SOURCE_STALE_SINCE", "").strip()
+    if stale_since:
+        revision = os.getenv("TRADINGAGENTS_SOURCE_SHA", "").strip()[:8] or "알 수 없음"
+        issues.append(_issue(
+            "SOURCE_REVISION_STALE", "warning",
+            f"최신 코드를 가져오지 못해 마지막으로 검증된 버전({revision})으로 점검·위험 관리를 계속합니다. "
+            f"신규 매수는 이 상태에서 열지 않습니다(마지막 확인 {stale_since}).",
+            source_revision=revision, stale_since=stale_since))
+
     mode = str(policy.get("mode") or "shadow")
     if policy.get("enabled") is True and not halt.exists() and policy.get("kill_switch") is not True:
         db_path = archive_dir / "paper" / "autotrader.sqlite"

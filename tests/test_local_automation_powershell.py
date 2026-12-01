@@ -239,3 +239,49 @@ def test_launcher_uses_snapshot_collector_for_native_stderr(tmp_path, log_blocke
         assert "STARTED:True" in result.stdout
         assert worker_log.read_text(encoding="utf-8").splitlines() == ["output", "warning"]
         assert not list(tmp_path.glob("fixture-launcher-*.log"))
+
+
+@pytest.mark.skipif(not shutil.which("powershell.exe"), reason="Windows PowerShell required")
+@pytest.mark.parametrize("command,snapshot,expected", [
+    ("health", True, "stale"), ("autotrader", True, "stale"), ("review", True, "stale"),
+    ("health", False, "failed"), ("publish", True, "failed"), ("research-kis", True, "failed"),
+    ("paper", True, "failed"), ("", True, "failed")])
+def test_health_runs_from_verified_revision_when_fetch_fails(tmp_path, command, snapshot, expected):
+    wrapper = (Path(__file__).parents[1] / "tools/run_local_automation.ps1").read_text()
+    function = wrapper.split("# Never change the user's checkout", 1)[0].split("function Resolve-LocalAutomationSourceRevision", 1)[1]
+    function = "function Resolve-LocalAutomationSourceRevision" + function
+    root = "'" + str(tmp_path).replace("'", "''") + "'"
+    probe = tmp_path / "probe.ps1"
+    probe.write_text("$ErrorActionPreference='Stop'\n" + function
+                     + f"\n$root={root}\n$command='{command}'\n$snapshot={'$true' if snapshot else '$false'}\n" + r'''
+$fixtureHead='a'*40
+function git {
+    $global:LASTEXITCODE=0
+    if ($args[0] -eq 'fetch') { $global:LASTEXITCODE=1; return }
+    return $fixtureHead
+}
+$receipt=Join-Path $root 'source-fetch.json'
+@{revision=$fixtureHead;checked_at=[DateTimeOffset]::UtcNow.AddMinutes(-30).ToString('o')} |
+    ConvertTo-Json | Set-Content -LiteralPath $receipt
+if ($snapshot) {
+    $dir=Join-Path $root ('source\' + $fixtureHead)
+    New-Item -ItemType Directory -Force -Path $dir | Out-Null
+    Set-Content -LiteralPath (Join-Path $dir '.source-ready') -Value $fixtureHead
+}
+$failed=$false
+$resolved=$null
+try { $resolved=Resolve-LocalAutomationSourceRevision -StateRoot $root -Command $command } catch { $failed=$true }
+$since=$null
+if ($script:LocalAutomationSourceStale) { $since=$script:LocalAutomationSourceStale.since }
+@{failed=$failed;resolved=$resolved;stale=[bool]$script:LocalAutomationSourceStale;since=$since} | ConvertTo-Json -Compress
+''')
+    result = subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-File", str(probe)],
+                            capture_output=True, text=True, timeout=15)
+    assert result.returncode == 0, result.stderr
+    row = json.loads(result.stdout)
+    assert row["failed"] is (expected == "failed")
+    assert row["stale"] is (expected == "stale")
+    if expected == "stale":
+        # The unverified fetch failure is reported, and it is never an invented newer revision.
+        assert row["resolved"] == "a" * 40
+        assert row["since"]
