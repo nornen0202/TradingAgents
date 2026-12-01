@@ -329,3 +329,56 @@ def test_newer_report_supersedes_the_queued_plan_and_quote_misses_are_reported(t
     with sqlite3.connect(db) as conn:
         rows = conn.execute("SELECT reference_price, status FROM autotrader_pending_entries ORDER BY created_at").fetchall()
     assert rows == [(276000.0, "SUPERSEDED"), (253000.0, "QUEUED")]
+
+
+def _queue(conn, intent, ticker, run, created, stop=98.0, target=110.0):
+    conn.execute(
+        "INSERT INTO autotrader_pending_entries (intent_id, market, ticker, display_name, sector, mode, reference_price, "
+        "max_entry_price, stop_loss, target_price, slot_fraction, buy_score, regime, source_run_id, status, created_at, "
+        "expires_at, updated_at) VALUES (?,'KR',?,?,'','shadow',100.0,103.0,?,?,1.0,8.0,'constructive',?,'QUEUED',?,?,?)",
+        (intent, ticker, ticker, stop, target, run, created.isoformat(), (created + timedelta(hours=20)).isoformat(),
+         created.isoformat()),
+    )
+
+
+def test_only_the_newest_queued_plan_per_ticker_fills(tmp_path):
+    # 033780 had plans from 09:00 and 09:18; the 09:00 one filled and the newer
+    # one was skipped as already held, so the newer stop was never used.
+    now = datetime(2026, 12, 1, 10, 31, tzinfo=ZoneInfo("Asia/Seoul"))
+    trader = PrismAutoTrader(
+        tmp_path / "archive", tmp_path / "state", policy=AutotraderPolicy(mode="shadow", enabled=True),
+        clock=lambda: now, session_resolver=lambda market, now_local: {"is_open": True, "phase": "regular"},
+        quote_loader=lambda market, ticker, now: 100.0,
+    )
+    db = tmp_path / "archive" / "paper" / "autotrader.sqlite"
+    with sqlite3.connect(db) as conn:
+        _queue(conn, "old", "033780.KS", "r0900", now - timedelta(minutes=91), stop=96.0)
+        _queue(conn, "new", "033780.KS", "r0918", now - timedelta(minutes=73), stop=97.0)
+    trader.tick_market("KR")
+    with sqlite3.connect(db) as conn:
+        status = dict(conn.execute("SELECT intent_id, status FROM autotrader_pending_entries").fetchall())
+        stop = conn.execute("SELECT stop_loss FROM autotrader_positions WHERE ticker='033780.KS'").fetchone()[0]
+    assert status == {"old": "SUPERSEDED", "new": "EXECUTED"}
+    assert stop == 97.0
+
+
+def test_latest_report_rejecting_a_name_cancels_its_older_plan(tmp_path):
+    now = datetime(2026, 12, 1, 10, 31, tzinfo=ZoneInfo("Asia/Seoul"))
+    _kr_run(tmp_path, "20261201T011800_kr_full", "2026-12-01T01:20:00+00:00", 253000.0)
+    payload = tmp_path / "archive" / "runs" / "2026" / "20261201T011800_kr_full" / "portfolio-private" / "portfolio_candidates.json"
+    import json
+    data = json.loads(payload.read_text(encoding="utf-8"))
+    data["candidates"][0]["stance"] = "BEARISH"
+    payload.write_text(json.dumps(data), encoding="utf-8")
+    trader = PrismAutoTrader(
+        tmp_path / "archive", tmp_path / "state", policy=AutotraderPolicy(mode="shadow", enabled=True),
+        clock=lambda: now, session_resolver=lambda market, now_local: {"is_open": False, "phase": "closed"},
+    )
+    db = tmp_path / "archive" / "paper" / "autotrader.sqlite"
+    with sqlite3.connect(db) as conn:
+        _queue(conn, "a", "180640.KS", "yesterday", now - timedelta(hours=12))
+        _queue(conn, "b", "028050.KS", "yesterday", now - timedelta(hours=12))  # absent from the latest report
+    trader.tick_market("KR")
+    with sqlite3.connect(db) as conn:
+        status = dict(conn.execute("SELECT intent_id, status FROM autotrader_pending_entries").fetchall())
+    assert status == {"a": "CANCELLED_SIGNAL_CHANGED", "b": "QUEUED"}
