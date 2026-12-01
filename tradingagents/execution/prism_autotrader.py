@@ -595,23 +595,33 @@ def _load_us_last_price(ticker: str, client: Any | None = None) -> float | None:
     return None
 
 
-def _default_quote_loader(market: str, ticker: str, now: datetime) -> float | None:
-    """Live last price for the shadow lane.
+def _load_kr_last_price(ticker: str, client: Any | None = None, clock: Callable[[], datetime] | None = None) -> float | None:
+    """Dated KIS price for a KR listing: the last completed one-minute close.
 
-    KR uses the domestic quote provider. US previously went through the same
-    domestic-only provider, which always raised for US symbols, so the US
-    shadow lane could never mark positions or fill entries.
+    The research quote provider reads FHKST01010100, which carries no trade
+    date or clock, so it rejected every KR quote and the shadow lane could never
+    fill a KR entry. This uses the same dated minute bar plus order-book clock
+    check as the paper lane, so an old or future price is still refused.
     """
+    from tradingagents.execution.paper_quotes import ReadOnlyPaperQuotes
+
+    symbol = str(ticker or "").strip().upper().split(":")[-1]
+    try:
+        quotes, _blockers = ReadOnlyPaperQuotes(client=client, clock=clock).fetch([symbol], market="kr")
+    except Exception:
+        return None
+    price = _num((quotes.get(symbol) or {}).get("price_krw"))
+    return float(price) if price is not None and price > 0 else None
+
+
+def _default_quote_loader(market: str, ticker: str, now: datetime) -> float | None:
+    """Live last price for the shadow lane, or None when KIS has no usable quote."""
     try:
         if str(market).upper() == "US":
             return _load_us_last_price(ticker)
-        from tradingagents.dataflows.intraday.kis_quotes import KISQuoteProvider
-        snap = KISQuoteProvider().fetch(ticker)
-        if snap and snap.last_price and snap.last_price > 0:
-            return float(snap.last_price)
+        return _load_kr_last_price(ticker)
     except Exception:
         return None
-    return None
 
 
 def _default_telegram_sender() -> Callable[[str], bool] | None:
@@ -813,6 +823,7 @@ class PrismAutoTrader:
         exits_executed: list[dict[str, Any]] = []
         entries_executed: list[dict[str, Any]] = []
         entries_queued: list[str] = []
+        quote_misses: list[str] = []
 
         run_dir, manifest = self._latest_market_run(market, now)
         candidates_payload: dict[str, Any] = {}
@@ -852,6 +863,8 @@ class PrismAutoTrader:
             for pos in positions:
                 ticker = pos["ticker"]
                 live_price = self.quote_loader(market, ticker, now) if is_open else None
+                if is_open and (live_price is None or live_price <= 0):
+                    quote_misses.append(ticker)
                 if live_price is not None and live_price > 0:
                     peak_price = max(float(pos["peak_price"]), live_price)
                     peak_ret = (peak_price - float(pos["buy_price"])) / float(pos["buy_price"]) * 100.0
@@ -1026,6 +1039,13 @@ class PrismAutoTrader:
                     ).fetchone()
                     if existing_pending is not None:
                         continue
+                    # A newer report replaces the older plan for the same name, so a
+                    # stale reference price or stop can no longer be filled.
+                    conn.execute(
+                        "UPDATE autotrader_pending_entries SET status='SUPERSEDED', updated_at=? "
+                        "WHERE market=? AND mode=? AND ticker=? AND status='QUEUED'",
+                        (now.isoformat(), market, self.policy.mode, ticker),
+                    )
                     max_entry = round(ref_price * (1.0 + self.policy.buy_max_premium_pct / 100.0), 4)
                     expires = (now + timedelta(hours=self.policy.session_entry_ttl_hours)).isoformat()
                     conn.execute(
@@ -1065,6 +1085,7 @@ class PrismAutoTrader:
                         continue
                     live_price = self.quote_loader(market, ticker, now)
                     if live_price is None or live_price <= 0:
+                        quote_misses.append(ticker)
                         continue
                     if live_price > float(item["max_entry_price"]) or live_price <= float(item["stop_loss"]):
                         conn.execute(
@@ -1200,6 +1221,7 @@ class PrismAutoTrader:
             "entries_queued": entries_queued,
             "entries_executed": entries_executed,
             "exits_executed": exits_executed,
+            "quote_misses": sorted(set(quote_misses)),
             "metrics": metrics,
             "promotion_gate": promotion,
         }
