@@ -1,11 +1,16 @@
-"""Does the LLM add value? Replay the same archived reports through several entry lanes.
+"""Entry-policy comparison on the *same LLM report candidates*.
 
-Each lane is the real shadow autotrader with one policy switch:
+Each lane is the real shadow autotrader with one policy switch, the entry policy:
 
 * ``llm_gate`` - today's behaviour: buy only bullish, actionable LLM calls that pass the PRISM gate.
-* ``rules_only`` - same candidate universe, a plain trend rule decides; LLM output is ignored.
+* ``rules_only`` - same LLM-produced candidate list, a plain trend rule decides the entry. It is
+  NOT an LLM-free control: the candidate universe, the stop/target levels, the risk-action exits
+  for held names and the conditional entry ceilings still come from the LLM report.
 * ``rules_llm_veto`` - the trend rule decides, but an explicit LLM objection (bearish stance,
   exit/reduce risk action) blocks the entry.
+
+A pure rules control (population, stop, target, sizing and exit independent of every LLM field) is
+a separate experiment that this module does not run; do not read ``rules_only`` as one.
 
 The index ETF (KODEX 200 / SPY) is the fourth line. The report answers two questions:
 which lanes beat the ETF net of costs, and whether the LLM lanes beat the rules-only lane.
@@ -25,6 +30,7 @@ from .prism_autotrader import ENTRY_MODES, AutotraderPolicy
 from .satellite_promotion import PromotionCriteria, evaluate_satellite_promotion, lane_record_from_replay
 
 COMPARISON_SCHEMA = "tradingagents.lane-comparison/v1"
+ENTRY_POLICY_DEFINITION = "SAME_LLM_REPORT_CANDIDATES_ENTRY_POLICY_COMPARISON"
 LANE_LABELS = {
     "llm_gate": "LLM 게이트(현재 방식)",
     "rules_only": "규칙만",
@@ -78,8 +84,11 @@ def compare_lanes(
         "period": first["period"],
         "source_runs": first["source_runs"],
         "benchmark": first["benchmark"],
+        "definition": ENTRY_POLICY_DEFINITION,
+        "experiment_manifest": first.get("experiment_manifest"),
         "lanes": {lane: {
             "label": LANE_LABELS[lane],
+            "policy_sha256": (r["summary"].get("experiment_manifest") or {}).get("policy_sha256"),
             "total_return_pct": r["summary"]["total_return_pct"],
             "max_drawdown_pct": r["summary"]["max_drawdown_pct"],
             "closed_trades": r["summary"]["closed_trades"],
@@ -94,7 +103,9 @@ def compare_lanes(
             "trades": r["summary"]["trades"],
         } for lane, r in results.items()},
         "assumptions": first["assumptions"] + [
-            "세 레인은 같은 보고서·같은 후보·같은 비용을 씁니다. 다른 것은 진입을 누가 결정하느냐뿐입니다.",
+            "세 레인은 같은 LLM 보고서 후보·같은 비용을 씁니다. 비교 대상은 진입 정책이며, 손절·목표·보유 청산의 일부는 모든 레인에서 LLM 보고서 값을 씁니다.",
+            "'규칙만' 레인은 LLM이 전혀 없는 대조군이 아닙니다. 순수 규칙 대조군은 별도 실험이 필요합니다.",
+            "관측 거래일·청산 건수는 독립 표본 수가 아니며, 신뢰구간 없이 우열을 단정하지 않습니다.",
             "규칙 레인의 추세 판단은 매매일 전날까지의 일봉만 사용합니다.",
             "재현 결과는 참고용입니다. 실계좌 전환 관문은 전진(shadow) 기록으로만 통과할 수 있습니다.",
         ],
@@ -108,7 +119,10 @@ def write_comparison_report(comparison: Mapping[str, Any], out_dir: Path) -> dic
     json_path = out_dir / f"{stem}.json"
     atomic_write_json(json_path, dict(comparison))
     bench = comparison["benchmark"]
-    bench_text = ("가격 없음" if bench["total_return_pct"] is None
+    missing_endpoint = (bench.get("coverage") or {}).get("missing_endpoint")
+    bench_text = (("비교 불가: 요청 구간 " + {"start": "시작", "end": "종료"}.get(missing_endpoint, "양끝") + "일 가격이 없음")
+                  if bench["total_return_pct"] is None and missing_endpoint
+                  else "가격 없음" if bench["total_return_pct"] is None
                   else f"{bench['total_return_pct']:+.2f}% (최대 낙폭 {bench['max_drawdown_pct']:.2f}%)")
 
     def pct(value: Any) -> str:

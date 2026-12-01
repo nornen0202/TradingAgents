@@ -110,3 +110,71 @@ def test_stopped_name_is_not_bought_back_at_the_same_mid_low(tmp_path):
     reentry = summary["open_positions"][0]
     assert not reentry["opened_at"].endswith("12:15:00+09:00")
     assert reentry["buy_price"] == pytest.approx(9_000 * 1.0005)
+
+
+# --- R15: the figures a reader sees must mean what they say -------------------------------------------
+
+def _flat_bars(price):
+    return {d: Bar(price, price + 5, price - 5, price) for d in DAYS}
+
+
+def test_flat_realized_pnl_days_are_not_exposure(archive):
+    winner = {DAYS[0]: Bar(10_050, 10_300, 10_000, 10_200), DAYS[1]: Bar(10_300, 12_000, 10_250, 11_900),
+              DAYS[2]: Bar(11_900, 12_100, 11_800, 12_000), DAYS[3]: Bar(12_000, 12_100, 11_900, 12_000)}
+    bench = {d: Bar(100, 101, 99, 100) for d in DAYS}
+    summary = replay_autotrader(archive, "KR", DAYS[0], DAYS[-1], sessions=SESSIONS,
+                                bars_loader=_loader({"111111": winner, "222222": winner, "069500": bench}),
+                                policy=AutotraderPolicy(default_stop_loss_pct=5.0, default_target_profit_pct=12.0))
+    curve = [row["equity"] for row in summary["equity_curve"]]
+    # Both names are sold at the day-2 close; the three sessions after that are flat but still
+    # differ from the starting capital because of realised P&L, and are not exposure.
+    assert summary["closed_trades"] == 2 and not summary["open_positions"]
+    assert all(value != summary["initial_capital"] for value in curve)
+    assert summary["sessions_with_exposure"] == 1
+
+
+def test_cost_breakdown_includes_open_positions(archive):
+    steady = {d: Bar(10_000, 10_050, 9_990, 10_020) for d in DAYS}
+    bench = {d: Bar(100, 101, 99, 100) for d in DAYS}
+    policy = AutotraderPolicy(default_stop_loss_pct=30.0, default_target_profit_pct=80.0)
+    summary = replay_autotrader(archive, "KR", DAYS[0], DAYS[-1], sessions=SESSIONS,
+                                bars_loader=_loader({"111111": steady, "222222": steady, "069500": bench}),
+                                policy=policy)
+    assert summary["closed_trades"] == 0 and summary["open_positions"]
+    open_fees = sum(p["buy_price"] * p["quantity"] * policy.fee_bps / 10_000 for p in summary["open_positions"])
+    assert open_fees > 0
+    assert summary["costs_breakdown"]["open_positions_buy_fees"] == pytest.approx(open_fees, abs=1e-3)
+    assert summary["costs_paid"] == pytest.approx(open_fees, abs=1e-3)
+    assert summary["sessions_with_exposure"] >= len(DAYS) - 1
+
+
+@pytest.mark.parametrize("missing, endpoint", [(DAYS[0], "start"), (DAYS[-1], "end")])
+def test_benchmark_missing_endpoint_invalidates_comparison(archive, missing, endpoint):
+    stock = _flat_bars(10_000)
+    bench = {d: Bar(100, 101, 99, 100 + i) for i, d in enumerate(DAYS) if d != missing}
+    summary = replay_autotrader(archive, "KR", DAYS[0], DAYS[-1], sessions=SESSIONS,
+                                bars_loader=_loader({"111111": stock, "222222": stock, "069500": bench}))
+    assert summary["benchmark"]["total_return_pct"] is None
+    assert summary["benchmark"]["comparable"] is False
+    assert summary["benchmark"]["coverage"]["missing_endpoint"] == endpoint
+    assert summary["benchmark"]["coverage"]["priced_sessions"] == len(DAYS) - 1
+
+
+def test_experiment_manifest_reproduces_identical_inputs(archive):
+    stock = _flat_bars(10_000)
+    bench = {d: Bar(100, 101, 99, 100 + i) for i, d in enumerate(DAYS)}
+    kwargs = dict(sessions=SESSIONS, bars_loader=_loader({"111111": stock, "222222": stock, "069500": bench}))
+    first = replay_autotrader(archive, "KR", DAYS[0], DAYS[-1], **kwargs)
+    second = replay_autotrader(archive, "KR", DAYS[0], DAYS[-1], **kwargs)
+    assert first["experiment_manifest"] == second["experiment_manifest"]
+    manifest = first["experiment_manifest"]
+    assert len(manifest["policy_sha256"]) == 64 and len(manifest["benchmark_price_sha256"]) == 64
+    assert manifest["runs"] and all(len(run["candidates_sha256"]) == 64 for run in manifest["runs"])
+    assert set(manifest["price_inputs"]) >= {"111111", "222222"}
+    assert first["evidence_class"] == "DAILY_BAR_APPROXIMATION_RESEARCH_ONLY"
+    # Changing any input changes the manifest, so the same label cannot hide different data.
+    changed = replay_autotrader(archive, "KR", DAYS[0], DAYS[-1], sessions=SESSIONS, bars_loader=_loader(
+        {"111111": _flat_bars(10_100), "222222": stock, "069500": bench}))
+    assert changed["experiment_manifest"]["price_inputs"]["111111"] != manifest["price_inputs"]["111111"]
+    other_policy = replay_autotrader(archive, "KR", DAYS[0], DAYS[-1], policy=AutotraderPolicy(max_slots=3, max_same_sector=2), **kwargs)
+    assert other_policy["experiment_manifest"]["policy_sha256"] != manifest["policy_sha256"]
