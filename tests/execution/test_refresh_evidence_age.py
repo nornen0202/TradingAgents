@@ -21,10 +21,10 @@ def _row(at, ticker):
 def _run_with_ages(root, name, finished, ages):
     run = observation_source(root, finished, name=name)
     bundle_path = run / "decision_bundle_v2.json"
-    bundle = json.loads(bundle_path.read_text())
+    bundle = json.loads(bundle_path.read_text(encoding="utf-8"))
     bundle["generated_at"] = finished.isoformat()
     bundle["strategy_table"] = [_row(finished - timedelta(seconds=age), f"T{i}.KS") for i, age in enumerate(ages)]
-    bundle_path.write_text(json.dumps(bundle))
+    bundle_path.write_text(json.dumps(bundle), encoding="utf-8")
     return run
 
 

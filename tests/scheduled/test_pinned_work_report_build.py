@@ -17,7 +17,7 @@ def _two_reports(archive: Path):
     new = _write_valid_work_report(archive, market="kr", event_id="kr:new", source_sha256="source-new",
                                    source_run_id="run-kr", tickers=["SECRET.HOLD", "PUBLIC"])
     # latest.json now points at the newer report; the older event is still on disk.
-    assert json.loads((archive / "work-reports/kr/latest.json").read_text())["event_id"] == "kr:new"
+    assert json.loads((archive / "work-reports/kr/latest.json").read_text(encoding="utf-8"))["event_id"] == "kr:new"
     return old, new
 
 
