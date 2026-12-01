@@ -550,3 +550,46 @@ def test_us_actual_response_parts_use_native_evidence_without_supplement(monkeyp
         assert "halt_status" not in snapshot.missing_reason
     else:
         assert "halt_status" in snapshot.missing_reason
+
+
+class _ClockBarsClient(RealisticDomesticTapeKisClient):
+    def __init__(self, bars):
+        self._bars = bars
+
+    def domestic_time_itemchartprice(self, code, *, input_hour, include_past_data):
+        return {"output2": self._bars}
+
+
+def _kr_snapshot_with_bars(bars):
+    return KISMicrostructureProvider(client=_ClockBarsClient(bars)).fetch(
+        "005930.KS",
+        market_timezone="Asia/Seoul",
+        checkpoint_id="14:35",
+    )
+
+
+def test_microstructure_missing_bar_clock_never_becomes_realtime():
+    from tradingagents.dataflows.intraday.microstructure import _bar_asof_strict
+
+    today = date.today().strftime("%Y%m%d")
+    healthy = _kr_snapshot_with_bars(
+        [{"stck_bsop_date": today, "stck_cntg_hour": "100000", "stck_prpr": "105", "cntg_vol": "500"}]
+    )
+    assert healthy.execution_data_quality != DELAYED_ANALYSIS_ONLY
+
+    broken_bars = {
+        "empty": [],
+        "no_date": [{"stck_cntg_hour": "100000", "stck_prpr": "105", "cntg_vol": "500"}],
+        "no_time": [{"stck_bsop_date": today, "stck_prpr": "105", "cntg_vol": "500"}],
+        "bad_time": [{"stck_bsop_date": today, "stck_cntg_hour": "999999", "stck_prpr": "105", "cntg_vol": "500"}],
+    }
+    for name, bars in broken_bars.items():
+        snapshot = _kr_snapshot_with_bars(bars)
+        assert snapshot.execution_data_quality == DELAYED_ANALYSIS_ONLY, name
+        assert _bar_asof_strict(bars, timezone_name="Asia/Seoul") is None, name
+
+    # A bar that carries its own clock keeps it, whatever "now" is.
+    stamp = _bar_asof_strict(
+        [{"stck_bsop_date": "20250102", "stck_cntg_hour": "091500"}], timezone_name="Asia/Seoul"
+    )
+    assert stamp is not None and stamp.strftime("%Y-%m-%d %H:%M:%S") == "2025-01-02 09:15:00"

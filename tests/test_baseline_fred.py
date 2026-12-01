@@ -5,6 +5,7 @@ All API access is mocked, so these run without a network connection or a key.
 """
 import copy
 import unittest
+from datetime import date, timedelta
 from unittest import mock
 
 
@@ -121,7 +122,7 @@ class FredFormattingTests(unittest.TestCase):
         # Build > MAX_ROWS observations deterministically.
         obs = {
             "observations": [
-                {"date": f"2025-01-{(i % 28) + 1:02d}", "value": str(i)}
+                {"date": (date(2025, 1, 1) + timedelta(days=i)).isoformat(), "value": str(i)}
                 for i in range(fred.MAX_ROWS + 10)
             ]
         }
@@ -187,6 +188,34 @@ class FredFormattingTests(unittest.TestCase):
             self.assertEqual(captured[path]["realtime_end"], "2026-08-31", path)
         # the observation window still tracks curr_date, not the clamped vintage
         self.assertEqual(captured["series/observations"]["observation_end"], "2026-09-01")
+
+
+class FredResponseValidationTests(unittest.TestCase):
+    def test_fred_filters_out_of_window_missing_and_invalid_dates(self):
+        obs = {"observations": [
+            {"date": "2025-09-01", "value": "4.4"},      # in window
+            {"date": "2025-07-15", "value": "4.3"},      # in window, returned out of order
+            {"date": "2025-06-01", "value": "4.1"},      # before the window start (2025-07-02)
+            {"date": "2025-10-01", "value": "9.9"},      # after the as-of date: future data
+            {"date": "2025-08-01", "value": "."},        # missing, expected
+            {"date": "not-a-date", "value": "5.0"},      # malformed date
+            {"date": "2025-08-15", "value": "nan"},      # non-finite value
+            {"date": "2025-08-20", "value": "abc"},      # unparsable value
+            {"date": "2025-09-01", "value": "4.5"},      # duplicate date: last row wins
+        ]}
+        with mock.patch.object(fred, "_request", side_effect=_request_stub(obs=obs)):
+            out = fred.get_macro_data("unemployment", "2025-09-30", 90)
+        rows = [line for line in out.splitlines() if line.startswith("| 2025")]
+        self.assertEqual(rows, ["| 2025-07-15 | 4.3 |", "| 2025-09-01 | 4.5 |"])
+        self.assertIn("**Latest:** 4.5 (2025-09-01)", out)
+        self.assertNotIn("9.9", out)
+        self.assertIn("ignored", out)
+
+    def test_nothing_valid_in_the_window_reports_no_observations(self):
+        obs = {"observations": [{"date": "2026-01-01", "value": "1.0"}]}
+        with mock.patch.object(fred, "_request", side_effect=_request_stub(obs=obs)):
+            out = fred.get_macro_data("unemployment", "2025-09-30", 90)
+        self.assertIn("No observations", out)
 
 
 class FredRoutingTests(unittest.TestCase):
