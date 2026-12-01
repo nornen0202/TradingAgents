@@ -213,3 +213,26 @@ def test_fill_keeps_the_stop_at_least_the_minimum_distance_below_the_fill(tmp_pa
     with sqlite3.connect(tmp_path / "archive" / "paper" / "autotrader.sqlite") as conn:
         stop, buy = conn.execute("SELECT stop_loss, buy_price FROM autotrader_positions WHERE ticker='KO'").fetchone()
     assert (buy - stop) / buy >= 0.0199
+
+
+@pytest.mark.parametrize("target,expected", [(100.73, "CANCELLED_REWARD_RISK"), (103.5, "CANCELLED_REWARD_RISK"), (110.0, "EXECUTED")])
+def test_queued_entry_is_rechecked_for_reward_risk_at_the_fill(tmp_path, target, expected):
+    now = datetime(2026, 12, 1, 10, 0, tzinfo=ZoneInfo("America/New_York"))
+    policy = AutotraderPolicy(mode="shadow", enabled=True)
+    trader = PrismAutoTrader(
+        tmp_path / "archive", tmp_path / "state", policy=policy, clock=lambda: now,
+        session_resolver=lambda market, now_local: {"is_open": True, "phase": "regular"},
+        quote_loader=lambda market, ticker, now: 100.76,
+    )
+    db = tmp_path / "archive" / "paper" / "autotrader.sqlite"
+    with sqlite3.connect(db) as conn:
+        conn.execute(
+            "INSERT INTO autotrader_pending_entries (intent_id, market, ticker, display_name, sector, mode, reference_price, "
+            "max_entry_price, stop_loss, target_price, slot_fraction, buy_score, regime, source_run_id, status, created_at, "
+            "expires_at, updated_at) VALUES ('i1','US','SGOV','SGOV','','shadow',100.7,103.0,98.0,?,1.0,8.0,'constructive',"
+            "'r1','QUEUED',?,?,?)",
+            (target, now.isoformat(), (now + timedelta(hours=10)).isoformat(), now.isoformat()),
+        )
+    trader.tick_market("US")
+    with sqlite3.connect(db) as conn:
+        assert conn.execute("SELECT status FROM autotrader_pending_entries WHERE intent_id='i1'").fetchone()[0] == expected
