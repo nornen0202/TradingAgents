@@ -382,3 +382,51 @@ def test_latest_report_rejecting_a_name_cancels_its_older_plan(tmp_path):
     with sqlite3.connect(db) as conn:
         status = dict(conn.execute("SELECT intent_id, status FROM autotrader_pending_entries").fetchall())
     assert status == {"a": "CANCELLED_SIGNAL_CHANGED", "b": "QUEUED"}
+
+
+# 058470.KQ on 2026-12-01: a triggered-only pullback plan whose highest
+# "resistance" was a falling 200-day average 58% above the price.
+_058470 = {
+    "canonical_ticker": "058470.KQ", "stance": "BULLISH", "suggested_action_now": "WAIT",
+    "suggested_action_if_triggered": "STARTER_IF_TRIGGERED", "confidence": 0.9, "thesis_strength": 0.9,
+    "setup_quality": "COMPELLING",
+    "structured_decision": {"execution_levels": {"levels": [
+        {"level_type": "PULLBACK", "low": 48500, "high": 48900},
+        {"level_type": "BREAKOUT", "price": 52600},
+        {"level_type": "SUPPORT", "price": 50880},
+        {"level_type": "INVALIDATION", "price": 46700},
+        {"level_type": "RESISTANCE", "low": 53900, "high": 54700},
+        {"level_type": "RESISTANCE", "price": 62569},
+        {"level_type": "RESISTANCE", "price": 84855.25},
+    ]}},
+}
+
+
+def test_target_is_the_first_take_profit_or_resistance_not_the_highest():
+    from tradingagents.execution.prism_autotrader import _derive_stop_and_target
+
+    _, target = _derive_stop_and_target(_058470, current_price=53126.55, default_stop_pct=5.0,
+                                        default_target_pct=12.0, min_stop_pct=2.0)
+    assert target == 53900
+    with_tp = {"structured_decision": {"execution_levels": {"levels": [
+        {"level_type": "RESISTANCE", "price": 105.0}, {"level_type": "TAKE_PROFIT", "price": 112.0},
+        {"level_type": "TAKE_PROFIT", "price": 120.0}]}}}
+    _, target = _derive_stop_and_target(with_tp, current_price=100.0, default_stop_pct=5.0,
+                                        default_target_pct=12.0, min_stop_pct=2.0)
+    assert target == 112.0
+
+
+def test_triggered_only_pullback_plan_is_not_bought_above_its_zone():
+    from tradingagents.execution.prism_autotrader import evaluate_prism_buy_gate
+
+    above = evaluate_prism_buy_gate(_058470, current_price=53126.55, regime="constructive", slots_used=0)
+    assert not above.allowed and "entry_trigger_not_met:pullback" in above.reasons
+    inside = evaluate_prism_buy_gate(_058470, current_price=48800, regime="constructive", slots_used=0)
+    assert "entry_trigger_not_met:pullback" not in inside.reasons
+    buy_now = dict(_058470, suggested_action_now="STARTER_NOW")
+    assert not any(r.startswith("entry_trigger") for r in
+                   evaluate_prism_buy_gate(buy_now, current_price=53126.55, regime="constructive", slots_used=0).reasons)
+    breakout_only = dict(_058470, structured_decision={"execution_levels": {"levels": [
+        {"level_type": "BREAKOUT", "price": 52600}, {"level_type": "TAKE_PROFIT", "price": 60000}]}})
+    assert "entry_trigger_not_met:breakout" in evaluate_prism_buy_gate(
+        breakout_only, current_price=52000, regime="constructive", slots_used=0).reasons
