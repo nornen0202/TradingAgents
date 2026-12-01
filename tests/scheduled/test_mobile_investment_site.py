@@ -1140,3 +1140,64 @@ def test_trade_plan_retains_verified_source_failure_reason_in_public_payload(tmp
         assert plan['account_asof'] is None
         assert '일부 종목 분석이 실패' in held['reasons'][0]
         assert all('미체결' not in text for text in held['reasons'])
+
+
+def test_public_strategy_excludes_capital_and_cash_ledgers(tmp_path, monkeypatch):
+    """The strategy JSON is public plaintext: account totals must not ride along with the actions."""
+    import tradingagents.scheduled.mobile_site as mobile
+
+    nav, cash = 123_456_789, 4_321_000
+
+    def sources(archive, payload, **kwargs):
+        return {
+            'status': 'EXACT_RUN_ACCOUNT', 'fx_status': 'BROKER_REFERENCE_RATE',
+            'account_snapshot': {
+                'account_id': 'ACCOUNT-INPUT-MUST-STAY-LOCAL', 'account_value_krw': nav,
+                'as_of': '2026-07-16T09:00:00+09:00', 'snapshot_health': 'VALID',
+                'available_cash_krw': cash, 'buying_power_krw': cash,
+                'constraints': {'min_cash_buffer_krw': 0}, 'pending_orders': [],
+                'positions': [{'canonical_ticker': 'SECRET.HOLD', 'quantity': 3.5, 'available_qty': 2.5}],
+            },
+            'fx_krw_per_usd': 1400, 'fx_asof': '2026-07-16T09:00:00+09:00',
+        }
+
+    def packet(market, **kwargs):
+        result = _packet(market, public=kwargs.get('public', False))
+        if not kwargs.get('public', False):
+            action = result['body']['current']['private_portfolio_overlay']['actions'][0]
+            action['risk_action_level'] = {'level_type': 'SUPPORT', 'price': 100}
+        return result
+
+    monkeypatch.setattr(mobile, 'build_surface_packet', packet)
+    monkeypatch.setattr(mobile, 'load_trade_plan_sources', sources)
+    build_mobile_site(site_dir=tmp_path / 'site', archive_dir=tmp_path / 'archive')
+    raw = (tmp_path / 'site/mobile/strategy.json').read_text(encoding='utf-8')
+    strategy = json.loads(raw)
+
+    def keys(value):
+        if isinstance(value, dict):
+            for key, item in value.items():
+                yield str(key)
+                yield from keys(item)
+        elif isinstance(value, list):
+            for item in value:
+                yield from keys(item)
+
+    assert not set(keys(strategy)) & mobile._ACCOUNT_TOTAL_KEYS
+    assert str(nav) not in raw and str(cash) not in raw
+    plan = strategy['markets']['kr']['trade_plan']
+    assert any(row['ticker'] == 'SECRET.HOLD' and row['quantity'] == 2 for row in plan['rows'])
+    assert plan['capital_policy']
+
+
+def test_strategy_payload_guard_rejects_account_totals_and_strips_ledger_amounts():
+    import pytest
+    import tradingagents.scheduled.mobile_site as mobile
+
+    ledger = {'initial_cash_krw': 5, 'nav_krw': 9, 'after_buys_cash_krw': 4, 'turnover_ratio': .2,
+              'order_count': 2, 'buy_total_krw': 7, 'tax_basis': 'KR'}
+    cleaned = mobile._strip_strategy_identifiers({'cash_ledger': ledger, 'summary': {'new_buy_budget_krw': 3}})
+    assert cleaned == {'cash_ledger': {'order_count': 2, 'buy_total_krw': 7, 'tax_basis': 'KR'}, 'summary': {}}
+    for key in ('account_value_krw', 'available_cash_krw', 'buying_power_krw', 'cash_shortfall_krw'):
+        with pytest.raises(ValueError):
+            mobile.assert_strategy_payload_safe({'trade_plan': {'capital_context': {key: 1}}})

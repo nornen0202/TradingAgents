@@ -147,6 +147,29 @@ _FORBIDDEN_PUBLIC_KEYS = {
     "avg_price",
 }
 
+_ACCOUNT_TOTAL_KEYS = frozenset({
+    "account_value_krw",
+    "available_cash_krw",
+    "buying_power_krw",
+    "previous_cash_buffer_krw",
+    "min_cash_buffer_krw",
+    "new_buy_budget_krw",
+    "cash_buffer_shortfall_krw",
+    "cash_shortfall_krw",
+    "allocation_shortfall_krw",
+    "allocation_excess_krw",
+    "nav_krw",
+    "initial_cash_krw",
+    "after_sales_cash_krw",
+    "after_buys_cash_krw",
+    "reserve_krw",
+    "reserve_surplus_krw",
+    "extra_cash_margin_krw",
+    "turnover_ratio",
+    "settled_cash_krw",
+    "total_equity_krw",
+})
+
 _FORBIDDEN_STRATEGY_IDENTIFIER_KEYS = {
     "account_id",
     "account_name",
@@ -173,6 +196,10 @@ _FORBIDDEN_STRATEGY_IDENTIFIER_KEYS = {
     "token",
     "user_id",
     "username",
+    # The strategy payload is public plaintext. Order-level sizes stay (that is the
+    # investment action) but the account's own totals and the budgets derived from
+    # them do not: a visitor can read the JSON even where the page does not show it.
+    *sorted(_ACCOUNT_TOTAL_KEYS),
 }
 
 _INVESTOR_ROW_STATES = {
@@ -2527,7 +2554,7 @@ const groups = ['TOP', 'HOLDING', 'WATCHLIST', 'NEW_CANDIDATE', 'ALL'];
       + (reasons ? '<p>' + esc(reasons) + '</p>' : '')
       + ('new_buy_budget_krw' in cash ? '<p>신규 매수 예산 ' + esc(planMoney(cash.new_buy_budget_krw, 'KRW')) + ' · 최소 보유 현금 ' + esc(planMoney(cash.min_cash_buffer_krw, 'KRW')) + ' · 주문가능금액 ' + esc(planMoney(cash.buying_power_krw, 'KRW')) + '</p>' : '')
       + ('available_cash_krw' in cash ? '<p>가용 현금 ' + esc(planMoney(cash.available_cash_krw, 'KRW')) + ' · 최소 현금 기준까지 부족 ' + esc(planMoney(cash.cash_buffer_shortfall_krw, 'KRW')) + '</p>' : '')
-      + (plan.capital_policy ? '<p>균형 전략 · 현금 기준 순자산의 ' + esc(fmt(plan.capital_policy.cash_reserve_nav_ratio * 100)) + '% (최소 ' + esc(planMoney(plan.capital_policy.cash_reserve_floor_krw, 'KRW')) + ') · 순자산 ' + esc(planMoney(cash.account_value_krw, 'KRW')) + ' · 원분석 현금 기준 ' + esc(planMoney(cash.previous_cash_buffer_krw, 'KRW')) + '</p><p>위험 축소는 목표 감축량을 정수 단위로 올림합니다. 익절·자금 이동은 가까운 정수와 핵심 보유 기준을 적용합니다. 조건 확인 후 매도하고, 체결·정산 확인 후 매수 예산을 다시 계산합니다.</p><p>정책 적용 ' + esc(dateTime(plan.capital_policy.effective_at)) + ' · 자료 기준 계좌와 별도 · <a href="https://github.com/nornen0202/TradingAgents/blob/main/Docs/balanced_capital_policy_ko.md">현금·수량 검증 근거</a></p>' : '')
+      + (plan.capital_policy ? '<p>균형 전략 · 현금 기준 순자산의 ' + esc(fmt(plan.capital_policy.cash_reserve_nav_ratio * 100)) + '% (최소 ' + esc(planMoney(plan.capital_policy.cash_reserve_floor_krw, 'KRW')) + ')' + ('account_value_krw' in cash ? ' · 순자산 ' + esc(planMoney(cash.account_value_krw, 'KRW')) + ' · 원분석 현금 기준 ' + esc(planMoney(cash.previous_cash_buffer_krw, 'KRW')) : ' · 계좌 금액은 공개 페이지에 싣지 않습니다') + '</p><p>위험 축소는 목표 감축량을 정수 단위로 올림합니다. 익절·자금 이동은 가까운 정수와 핵심 보유 기준을 적용합니다. 조건 확인 후 매도하고, 체결·정산 확인 후 매수 예산을 다시 계산합니다.</p><p>정책 적용 ' + esc(dateTime(plan.capital_policy.effective_at)) + ' · 자료 기준 계좌와 별도 · <a href="https://github.com/nornen0202/TradingAgents/blob/main/Docs/balanced_capital_policy_ko.md">현금·수량 검증 근거</a></p>' : '')
       + (plan.market === 'US' ? '<p>수량 환산 기준 USD/KRW ' + (Number.isFinite(numeric(plan.fx_krw_per_usd)) ? esc(fmt(plan.fx_krw_per_usd)) + ' · ' + esc(dateTime(plan.fx_asof)) : '확인 필요') + ' · 실제 환전 체결 호가와 구별</p>' : '') + '</div>';
   }
   function fundedRebalance(item) {
@@ -2537,10 +2564,11 @@ const groups = ['TOP', 'HOLDING', 'WATCHLIST', 'NEW_CANDIDATE', 'ALL'];
     if (plan.cash_ledger) {
       const c = plan.cash_ledger;
       body += '<p class="readiness-note"><strong>현재 주문과 별도인 교체 검토안 · 매수 논지 재심사 필요</strong></p>'
-        + '<p>기존 현금 ' + esc(planMoney(c.initial_cash_krw, 'KRW')) + ' → 매도·비용·세금 충당 후 ' + esc(planMoney(c.after_sales_cash_krw, 'KRW'))
+        + ('initial_cash_krw' in c ? '<p>기존 현금 ' + esc(planMoney(c.initial_cash_krw, 'KRW')) + ' → 매도·비용·세금 충당 후 ' + esc(planMoney(c.after_sales_cash_krw, 'KRW'))
         + ' → 매수 후 ' + esc(planMoney(c.after_buys_cash_krw, 'KRW')) + '</p>'
         + '<p>최소 현금 ' + esc(planMoney(c.reserve_krw, 'KRW')) + ' · 기준 초과 여유 ' + esc(planMoney(c.reserve_surplus_krw, 'KRW'))
         + ' · 총 ' + esc(c.order_count) + '건 · 회전율 ' + esc(fmt(c.turnover_ratio * 100)) + '%</p>'
+        : '<p>총 ' + esc(c.order_count) + '건 · 계좌 현금 잔액은 공개 페이지에 싣지 않습니다</p>')
         + '<p>매도 수수료·거래세 ' + esc(planMoney(c.sell_fees_and_levy_krw, 'KRW')) + ' · 양도세 충당금 ' + esc(planMoney(c.capital_tax_reserve_krw, 'KRW'))
         + ' · 매수 비용·체결 여유 포함 ' + esc(planMoney(c.buy_total_krw, 'KRW')) + ' · 환전 비용 0원(같은 통화 재사용)</p>'
         + (plan.market === 'US' ? '<p>양도세 충당금은 매도액 22%를 남기는 보수적 상한이며 예상 실제 세액이 아닙니다. 세무원가·공제 확인 후 재계산합니다.</p>' : '')
@@ -2582,7 +2610,7 @@ const groups = ['TOP', 'HOLDING', 'WATCHLIST', 'NEW_CANDIDATE', 'ALL'];
       const revision = plan.quantity_revision;
       return '<strong class="plan-value">' + (valid ? esc(fmt(qty)) + '주' : '산출 보류') + '</strong><small>' + esc(valid && qty === 0 ? zeroPlanReasons[plan.zero_reason_code] || plan.status_label || '추가 거래 없음' : '입력 계좌 기준 검토 수량') + '</small>'
         + (revision && revision.revised_quantity > 0 ? '<small>원목표 ' + esc(Number(revision.target_shares).toFixed(3)) + '주 → ' + esc(fmt(revision.revised_quantity)) + '주 · 보유 ' + esc((revision.holding_fraction * 100).toFixed(1)) + '% 감축' + (revision.full_exit ? ' · 전량 매도' : '') + '</small><small>' + (revision.risk_reduction ? '위험 축소 최소 단위' : '익절·조정 정수 배분') + ' · 조건 확인 후 검토</small>' : '')
-        + (lot ? '<details class="plan-lot-review"><summary>최소 단위 1주 비교</summary><small>보유량의 ' + esc((Number(lot.holding_fraction) * 100).toFixed(1)) + '% · 거래대금 ' + esc(planMoney(lot.gross_amount, lot.currency)) + '</small><small>배정액 초과 ' + esc(planMoney(lot.allocation_excess_krw, 'KRW')) + (lot.below_min_trade ? ' · 최소 거래금액 미달' : '') + '</small><small>별도 감축 결정 필요 · 주문 수량에 포함되지 않음</small></details>' : '');
+        + (lot ? '<details class="plan-lot-review"><summary>최소 단위 1주 비교</summary><small>보유량의 ' + esc((Number(lot.holding_fraction) * 100).toFixed(1)) + '% · 거래대금 ' + esc(planMoney(lot.gross_amount, lot.currency)) + '</small><small>' + ('allocation_excess_krw' in lot ? '배정액 초과 ' + esc(planMoney(lot.allocation_excess_krw, 'KRW')) : '') + (lot.below_min_trade ? ' · 최소 거래금액 미달' : '') + '</small><small>별도 감축 결정 필요 · 주문 수량에 포함되지 않음</small></details>' : '');
     });
     const rotation = item.funded_rebalance || {};
     const rotationLeg = [...(rotation.sell_legs || []), ...(rotation.buy_legs || [])].find((leg) => tickerKeys(leg.ticker).some((key) => tickerKeys(ticker).includes(key)));
@@ -2596,7 +2624,7 @@ const groups = ['TOP', 'HOLDING', 'WATCHLIST', 'NEW_CANDIDATE', 'ALL'];
       const costKnown = Number.isFinite(numeric(plan.estimated_net_cash));
       const label = !costKnown && Number.isFinite(numeric(amount)) ? '거래대금 · 비용 미확정' : plan.action === 'SELL' ? '상단 기준 예상 수령액' : plan.action === 'BUY' ? '상단 기준 예상 지출' : '추가 거래 금액';
       const funding = plan.one_share_funding;
-      return '<strong class="plan-value">' + esc(planMoney(Number.isFinite(numeric(amount)) ? Math.abs(Number(amount)) : null, plan.currency)) + '</strong><small>' + esc(label) + (Number.isFinite(fee) ? ' · 수수료·거래세 ' + esc(planMoney(fee, plan.currency)) : '') + '</small>' + (funding && plan.quantity === 0 ? '<small>1주 필요자금 ' + esc(planMoney(funding.required_krw, 'KRW')) + '</small><small>매수 예산 부족 ' + esc(planMoney(funding.cash_shortfall_krw, 'KRW')) + ' · 배정 부족 ' + esc(planMoney(funding.allocation_shortfall_krw, 'KRW')) + '</small>' : '');
+      return '<strong class="plan-value">' + esc(planMoney(Number.isFinite(numeric(amount)) ? Math.abs(Number(amount)) : null, plan.currency)) + '</strong><small>' + esc(label) + (Number.isFinite(fee) ? ' · 수수료·거래세 ' + esc(planMoney(fee, plan.currency)) : '') + '</small>' + (funding && plan.quantity === 0 ? '<small>1주 필요자금 ' + esc(planMoney(funding.required_krw, 'KRW')) + '</small>' + ('cash_shortfall_krw' in funding ? '<small>매수 예산 부족 ' + esc(planMoney(funding.cash_shortfall_krw, 'KRW')) + ' · 배정 부족 ' + esc(planMoney(funding.allocation_shortfall_krw, 'KRW')) + '</small>' : '') : '');
     });
     const checks = research?.price_checks || [];
     const thesis = research?.thesis || {};
