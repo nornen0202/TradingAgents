@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>YouTube 투자자용 검증 리포트 - [#긴급시황]  주가 급등한 주식, 이제 비중을 조금 줄여야 할까? 이번 주 조정이 오히려 더 큰 상승장의 기회인 이유! ㅣ김태성 본부장</title>
+  <style>
+:root {
+  color-scheme: light;
+  --bg: #f7f8fb;
+  --panel: #ffffff;
+  --text: #172033;
+  --muted: #667085;
+  --line: #d9dee8;
+  --accent: #0f766e;
+  --accent-2: #2563eb;
+  --warn: #b45309;
+  --bad: #b42318;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+main { width: min(1120px, calc(100% - 32px)); margin: 0 auto; padding: 32px 0 56px; }
+a { color: var(--accent-2); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.hero { padding: 28px 0 22px; border-bottom: 1px solid var(--line); margin-bottom: 28px; }
+.hero.compact { padding-top: 12px; }
+.hero h1 { margin: 0; font-size: clamp(28px, 4vw, 44px); line-height: 1.15; letter-spacing: 0; }
+.hero p { max-width: 760px; color: var(--muted); margin: 12px 0 0; }
+.eyebrow { color: var(--accent); font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0; margin: 0 0 8px; }
+section { margin: 28px 0; }
+h2, h3, h4, h5 { letter-spacing: 0; line-height: 1.25; }
+.synthesis-callout { padding: clamp(20px, 4vw, 34px); border: 1px solid #6ee7d8; border-radius: 18px; background: linear-gradient(135deg, #ecfdf9 0%, #eff6ff 100%); box-shadow: 0 18px 44px rgba(15, 118, 110, .12); }
+.synthesis-callout.unavailable { border-color: var(--line); background: var(--panel); box-shadow: none; }
+.synthesis-callout h2 { margin: 0; font-size: clamp(24px, 3.2vw, 36px); }
+.synthesis-callout .lead { max-width: 900px; font-size: 17px; color: #334155; }
+.cta-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.primary-link, .secondary-link { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 16px; border-radius: 999px; font-weight: 800; }
+.primary-link { color: white; background: var(--accent); }
+.secondary-link { color: var(--accent-2); border: 1px solid #93c5fd; background: white; }
+.primary-link:hover, .secondary-link:hover { text-decoration: none; filter: brightness(.97); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.card, .run { display: flex; flex-direction: column; gap: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; color: var(--text); min-height: 128px; }
+.run { padding: 16px; }
+.card:hover, .run:hover { border-color: var(--accent-2); text-decoration: none; }
+.thumb { display: flex; align-items: center; justify-content: center; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; background: #e9edf5; border-radius: 8px 8px 0 0; color: var(--muted); font-size: 13px; font-weight: 700; }
+.thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.thumb-empty span { padding: 0 14px; text-align: center; }
+.card-body { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px 16px; }
+.card strong { line-height: 1.35; }
+.source-line { color: #3f4a5f; font-weight: 600; }
+.runs { display: grid; gap: 10px; }
+.badge { display: inline-flex; width: fit-content; border-radius: 999px; padding: 2px 9px; background: #e6f4f1; color: var(--accent); font-size: 12px; font-weight: 700; }
+.status-contradicted, .status-llm_failed { background: #fee4e2; color: var(--bad); }
+.status-unverified, .status-stale { background: #fff4d6; color: var(--warn); }
+small, .muted { color: var(--muted); }
+.topnav { display: flex; gap: 14px; margin-bottom: 16px; font-size: 14px; }
+.stats { display: flex; flex-wrap: wrap; gap: 10px; }
+.stats span { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; }
+.report { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: min(5vw, 36px); }
+.report-head { border-bottom: 1px solid var(--line); margin-bottom: 24px; padding-bottom: 20px; }
+.report-head h1 { margin: 0; font-size: clamp(24px, 3.5vw, 38px); line-height: 1.2; }
+.meta { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
+.scope-note { padding: 12px 14px; border-left: 4px solid var(--warn); border-radius: 6px; background: #fff7ed; color: #7c2d12; }
+.synthesis-report h2 { margin-top: 34px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.synthesis-report h3 { margin: 24px 0 8px; color: #0f4c5c; }
+.synthesis-report p, .synthesis-report li { overflow-wrap: anywhere; }
+pre { overflow: auto; background: #111827; color: #f9fafb; border-radius: 8px; padding: 14px; }
+code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+details { margin-top: 28px; border-top: 1px solid var(--line); padding-top: 18px; }
+@media (max-width: 640px) {
+  main { width: min(100% - 20px, 1120px); padding-top: 18px; }
+  .report { padding: 18px; }
+  .synthesis-callout { border-radius: 14px; padding: 18px; }
+  .cta-row a { width: 100%; }
+  .mobile-report { border-radius: 12px; }
+}
+</style>
+</head>
+<body>
+  <main>
+<nav class="topnav"><a href="index.html">실행 목록</a><a href="../../index.html">YouTube 홈</a></nav>
+<article class="report">
+  <header class="report-head">
+    <p class="eyebrow">youtube_20261202_065215</p>
+    <h1>[#긴급시황]  주가 급등한 주식, 이제 비중을 조금 줄여야 할까? 이번 주 조정이 오히려 더 큰 상승장의 기회인 이유! ㅣ김태성 본부장</h1>
+    <div class="meta">
+      <span class="badge status-asr_uncertain">asr_uncertain</span>
+      <a href="https://www.youtube.com/watch?v=bI5C9ODo6dw">원본 영상</a>
+    </div>
+  </header>
+  <h2>12월 국내 증시: 조정이 다음 상승의 발판이 되려면</h2>
+<p><a href="https://www.youtube.com/watch?v=bI5C9ODo6dw">815Money talk 영상</a> · 2026년 12월 1일 공개 · 증거 수집 기준: 12월 2일 07:25 KST</p>
+<p><strong>핵심 판단:</strong> 영상은 11월 말 급반등 이후의 얕은 조정을 12월 추가 상승의 발판으로 봤다. 이 논리가 성립하려면 반등 출발점이 유지되고, 조정 때보다 반등 때 거래가 늘면서 지수가 저항선을 종가로 넘어야 한다. 제공 자료로는 출발점인 11월 말 국내 지수 반등과 거래량부터 확인되지 않았다. 12월 랠리는 확인된 흐름이 아니라 조건부 시나리오다.</p>
+<h3>영상 주장과 확인된 사실·근거</h3>
+<p>| 쟁점 | 영상 주장 | 확인된 사실·근거 |</p>
+<p>|---|---|---|</p>
+<p>| 국내 지수·12월 시나리오 (<a href="https://www.youtube.com/watch?v=bI5C9ODo6dw&amp;t=5s">00:05</a>, <a href="https://www.youtube.com/watch?v=bI5C9ODo6dw&amp;t=846s">14:06</a>) | 11월 27·30일 반등과 월말 거래량 증가로 지수가 20일선에 빠르게 접근했고, 코스닥은 출연자의 목표치인 730을 넘었다는 설명이다. 12월 1일 장중 되밀림을 급락의 시작보다는 저항선 부근의 조정으로 봤다. 11월 24~26일 매수분 중 수익이 난 포지션의 10~20%, 많게는 20~30%를 줄였다가 12월 2~3일 조정 시 분할 재매수하는 방안은 출연자의 전략 제안이다. | 코스피 조회 스냅샷에는 5,284.58이 표시됐지만 촬영 시점 체결값이나 반등 경로를 확인할 수 없다. 코스닥 730 돌파, 거래량 증가, 20·60일선, 장중 되밀림은 미확인이다. 730은 20일선 수치가 아니며, 장 초반 대비 개별 종목의 2~3% 차이도 실측이 아닌 출연자 추정이다. |</p>
+<p>| 투자자 수급 (<a href="https://www.youtube.com/watch?v=bI5C9ODo6dw&amp;t=426s">07:06</a>) | 기관→개인→외국인 순으로 매수세가 유입됐고, 증시안정펀드 기대가 영향을 줬다는 해석이다. 금융투자 매도는 레버리지 관련 차익 실현일 가능성을 제기했다. | 거래장소별 시간대 순매수와 프로그램 거래가 없어 유입 순서는 미확인이다. 수급 집계가 확보돼도 주문 동기나 새 악재의 부재를 입증하지는 못한다. |</p>
+<p>| 엔비디아·미국 정책 일정 (<a href="https://www.youtube.com/watch?v=bI5C9ODo6dw&amp;t=5s">00:05</a>, <a href="https://www.youtube.com/watch?v=bI5C9ODo6dw&amp;t=426s">07:06</a>) | 12월 1일 저녁 젠슨 황 비공개 청문회, 2일 엔비디아 변호인단 인터뷰, 3일 젠슨 황 공개 청문회, 4일 러트닉 장관 인터뷰를 거론했다. 민주당의 정책 견제와 한국 반도체주의 수·목요일 변동성은 출연자의 전망이다. | 네 일정 모두 공식 주최자·행사 유형·현지 시각·공개 범위·개최 여부가 미확인이다. <a href="https://finance.yahoo.com/markets/stocks/articles/most-asian-stocks-rise-traders-021234556.html">AFP의 기술주 반등 기사</a>는 일정 근거가 아니다. NVDA 가격 스냅샷도 이를 확인해 주지 않으며, 뉴스·공시 조회는 정상 완료되지 않았다. 비공개 일정은 자료가 없다고 불발로 판단할 수 없다. |</p>
+<p>| 국내 개별주 (<a href="https://www.youtube.com/watch?v=bI5C9ODo6dw&amp;t=5s">00:05</a>, <a href="https://www.youtube.com/watch?v=bI5C9ODo6dw&amp;t=426s">07:06</a>) | SK하이닉스 자사주 매입 ‘두 배’ 이슈가 장 초반 강세를 뒷받침했고, 이후 동종주보다 덜 밀릴 수 있다고 봤다. 삼성전자는 장 초반 상승, 삼성SDI는 장중 50만 원 도달을 언급했다. | SK하이닉스의 확대 결정과 비교 기준, 동종주 대비 움직임은 미확인이다. 삼성전자 관찰 시점의 상승과 삼성SDI 50만 원 실제 체결도 미확인이다. 삼성SDI의 지수 영향이 작았다는 평가는 당시 지수 비중과 수익률이 있어야 검증할 수 있다. |</p>
+<p>| 증시안정펀드 (<a href="https://www.youtube.com/watch?v=bI5C9ODo6dw&amp;t=426s">07:06</a>, <a href="https://www.youtube.com/watch?v=bI5C9ODo6dw&amp;t=846s">14:06</a>) | 2020년 3월 합의 규모 10조 원, 출자 주체별 2조 원·총 20조 원 한도를 거론했다. 캐피털콜 이후 출자와 집행에 각각 며칠이 걸릴 수 있고, 이번 주 실제 가동되면 조정을 완충할 수 있다고 봤다. | 공식 규모·한도와 이번 주 가동·집행은 미확인이다. <strong>확인된 것은 산술뿐이다.</strong> 10조 원이 각각 1%와 0.25%라면 시가총액은 1,000조 원과 4,000조 원으로 역산되며, 후자의 1%는 40조 원이다. 실제 시가총액과 시장 범위, 0.25의 단위는 확인되지 않았다. 40조 원은 검증된 필요액이나 조성 계획이 아니다. |</p>
+<p>| 로봇주 (<a href="https://www.youtube.com/watch?v=bI5C9ODo6dw&amp;t=426s">07:06</a>) | 주초에는 비중 축소를 선호했고, 특정 행사 이후 주 후반에 되밀리는 경우를 별도 시나리오로 봤다. | 자동자막에 ‘GTC’로 표기된 행사의 정식 명칭·주최자·개최일과 대상 종목은 미확인이다. 엔비디아 행사나 확정된 로봇주 촉매로 볼 근거가 없다. |</p>
+<h3>상승 논리와 무효화 조건</h3>
+<p>상승 논리는 <strong>얕은 조정 → 저점 유지와 매도 압력 완화 → 거래량을 동반한 저항선 돌파</strong> 순서다. 출연자가 기대한 대로 횡보 중 상단 이동평균선이 내려오더라도, 그 자체는 매수세 회복의 증거가 아니다. 지수가 전고점·박스권 상단 또는 해당 이동평균선을 종가로 넘고, 다음 거래일에도 돌파 구간을 유지하는지가 더 중요하다.</p>
+<p>반대로 거래량과 기관 순매도가 함께 늘면서 지수가 반등 출발 저점을 종가로 이탈하거나, 저항선 돌파 뒤 곧바로 박스권 안으로 되돌아오면 ‘완만한 조정 후 재상승’ 해석은 약해진다. 개별 종목의 두 자릿수 하락은 지수의 얕은 조정과 구분해 종목 고유 악재를 따로 살펴야 한다. 조정 없이 바로 상승하면 강세 가능성과 별개로 영상이 예상한 경로는 빗나간다. 펀드 집행이 확인되지 않거나 실제 미국 정책 발표가 예상과 다르면 해당 수급·이벤트 가정도 다시 평가해야 한다.</p>
+<h3>가까운 시일에 확인할 항목</h3>
+<ul>
+<li><strong>12월 2~3일 국내장과 주 후반:</strong> KRX 시계열로 11월 27·30일 수익률과 12월 1일 장중 고점 대비 낙폭부터 대조한다. 코스닥 730은 장중 상회와 종가 안착을 구분하고, 종가 기준 20·60거래일 이동평균을 재산출한다. 거래량·거래대금은 직전 20거래일 중앙값과 비교하고, 시장·거래장소별 기관·금융투자·외국인 순매수 전환 시각과 프로그램 거래를 함께 본다.</li>
+<li><strong>12월 1~4일로 언급된 미국 일정:</strong> 의회·상무부·주최 측 기록에서 예정·변경·실제 개최를 구분하고 현지 시각을 KST로 환산한다. 공개 발언의 최초 공개 시각과 국내 반도체주의 지수 대비 움직임을 대조하되, 동시간대 다른 뉴스도 함께 본다.</li>
+<li><strong>공시와 거래 기록:</strong> SK하이닉스의 현행·직전 공시에서 직접 취득·신탁·소각을 구분하고 같은 기간의 금액·주식 수를 비교한다. 삼성전자와 삼성SDI는 영상 화면에서 종목·관찰 시각을 특정한 뒤 같은 거래 세션의 실제 체결을 대조한다. 증시안정펀드는 약정·캐피털콜 통지·납입·실제 집행의 날짜와 금액을 각각 확인한다.</li>
+<li><strong>원음과 사후 성과:</strong> 로봇주 행사명은 원음·화면에서 먼저 식별한 뒤 주최 측 일정과 맞춰 본다. 12월 조정, 돌파 유지, 월간 성과는 해당 거래기간이 지난 뒤 구분해 평가한다. 공급 자료에는 12월 2일 이후 국내 시세가 없다.</li>
+</ul>
+<h3>검증 범위와 데이터 품질</h3>
+<p>자동 한국어 자막 444개가 영상 전체 18분 38초를 포괄했고, <code>transcript_quality</code>는 <code>good</code>(1.0)이었다. 이는 자막의 전반적 품질 지표이지 숫자·고유명사의 정확성을 보증하지 않는다. 링크 시각은 정확한 발화 시점이 아닌 자막 청크 시작점이다. 주장별 <code>asr_confidence</code>는 국내 지수 0.91, 미국 일정 0.83, SK하이닉스 0.82, 펀드 비율 0.76, 로봇주 행사 0.55였다. 검증 단계의 <code>source_confidence</code>는 9개 주장 모두 0.0으로, 직접 뒷받침하는 외부 증거가 없다는 뜻이지 주장이 거짓이라는 뜻은 아니다.</p>
+<p>기사 4건은 제목과 페이지 탐색 문구 위주였다. <a href="https://finance.yahoo.com/markets/stocks/articles/us-equity-indexes-rise-communication-221403740.html">MT Newswires의 미국 지수 기사</a>와 <a href="https://finance.yahoo.com/markets/stocks/articles/stock-market-today-dec-1-220102521.html">Motley Fool의 월가 12월 랠리 기사</a>도 국내 지수·거래량의 검증 근거가 아니다. 코스피·NVDA의 단일 스냅샷은 시계열을 대체하지 못하며, 코스피 52주 최저값 0.0은 검증에서 제외했다. 블룸버그·모닝스타 원문과 비공개 회의 내용, 출자·집행 기록, 주문 동기 및 실제 매매 기록은 공급되지 않았다. 해당 자료에 의존하는 주장은 <strong>미검증·수동 확인 필요</strong>다.</p>
+  <details>
+    <summary>공개 요약 JSON</summary>
+    <pre>{
+  &quot;version&quot;: 4,
+  &quot;video_id&quot;: &quot;bI5C9ODo6dw&quot;,
+  &quot;title&quot;: &quot;[#긴급시황]  주가 급등한 주식, 이제 비중을 조금 줄여야 할까? 이번 주 조정이 오히려 더 큰 상승장의 기회인 이유! ㅣ김태성 본부장&quot;,
+  &quot;url&quot;: &quot;https://www.youtube.com/watch?v=bI5C9ODo6dw&quot;,
+  &quot;channel&quot;: &quot;815Money talk&quot;,
+  &quot;channel_id&quot;: &quot;UCCG6BEYjfQMGzypJw2EJCDQ&quot;,
+  &quot;source_url&quot;: &quot;https://www.youtube.com/@815moneytalk/videos&quot;,
+  &quot;thumbnail_url&quot;: &quot;https://i.ytimg.com/vi/bI5C9ODo6dw/maxresdefault.jpg&quot;,
+  &quot;published_at&quot;: &quot;2026-12-01T05:30:05+00:00&quot;,
+  &quot;status&quot;: &quot;asr_uncertain&quot;,
+  &quot;strategy_source_tier&quot;: &quot;STANDARD&quot;,
+  &quot;strategy_evidence_weight&quot;: &quot;STANDARD&quot;,
+  &quot;strategy_validation_policy&quot;: &quot;STANDARD_REVIEW&quot;,
+  &quot;transcript_status&quot;: &quot;available&quot;,
+  &quot;transcript_source&quot;: &quot;automatic&quot;,
+  &quot;transcript_chars&quot;: 8446,
+  &quot;transcript_quality&quot;: {
+    &quot;status&quot;: &quot;good&quot;,
+    &quot;score&quot;: 1.0,
+    &quot;warnings&quot;: [],
+    &quot;source&quot;: &quot;automatic&quot;,
+    &quot;language&quot;: &quot;Korean (Original)&quot;,
+    &quot;model_or_format&quot;: &quot;json3&quot;,
+    &quot;chars&quot;: 8446,
+    &quot;segments&quot;: 444,
+    &quot;duration_seconds&quot;: 1118,
+    &quot;repeated_ngram_ratio&quot;: 0.0
+  },
+  &quot;generated_at&quot;: &quot;2026-12-02T06:52:15.806909+09:00&quot;,
+  &quot;llm_status&quot;: &quot;success&quot;,
+  &quot;research_status&quot;: &quot;success&quot;,
+  &quot;claim_verification_status&quot;: &quot;success&quot;,
+  &quot;research_pipeline_version&quot;: 4,
+  &quot;evidence_count&quot;: 4,
+  &quot;claim_status_summary&quot;: {
+    &quot;unverified&quot;: 8,
+    &quot;asr_uncertain&quot;: 1
+  },
+  &quot;claims&quot;: [
+    {
+      &quot;claim_id&quot;: &quot;C1&quot;,
+      &quot;claim_text&quot;: &quot;11월 27일과 30일에 강한 반등이 나왔고 월말 상승에 큰 거래량이 동반됐다. 지수는 20일선에 예상보다 빨리 닿았고 코스닥은 출연자의 목표인 730포인트를 돌파했다. 12월 1일에는 장중 되밀림이 나타났다고 말했다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.99,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:00:05&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.91,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;11월 27일·30일 반등, 20일선 접촉, 코스닥 730포인트 돌파, 12월 1일 장중 되밀림&quot;,
+        &quot;observed&quot;: &quot;코스피 스냅샷 5,284.58만 표시됨. 해당 구간의 코스닥 수준, 20일선, 거래량, 장중 흐름은 확인 불가.&quot;
+      },
+      &quot;investor_implication&quot;: &quot;코스닥 730 돌파나 20일선 저항을 확인된 매매 신호로 인용하지 않는다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C2&quot;,
+      &quot;claim_text&quot;: &quot;기관·개인·외국인 순으로 매수세가 들어왔으며 증시안정펀드 기대가 작용했다고 출연자는 해석했다. 방송일 약세는 새 악재보다 차익 실현으로, 금융투자 매도는 레버리지 관련 차익 실현일 가능성으로 봤다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.99,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:07:06&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.84,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;매수 유입 순서: 기관 → 개인 → 외국인. 순매수 금액은 제시되지 않음.&quot;,
+        &quot;observed&quot;: &quot;투자자별 시간대 순매수 금액과 전환 시점 미제공.&quot;
+      },
+      &quot;investor_implication&quot;: &quot;기관 매수를 확인된 지지 요인으로 제시하지 말고, 차익 실현과 레버리지 설명은 출연자의 가설로 인용한다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C3&quot;,
+      &quot;claim_text&quot;: &quot;방송은 12월 1일 저녁 젠슨 황 비공개 청문회, 2일 엔비디아 변호인단 인터뷰, 3일 젠슨 황 공개 청문회, 4일 러트닉 장관 인터뷰를 언급했다. 민주당의 정책 견제와 국내 반도체주의 수·목요일 변동성은 출연자의 전망이다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.99,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:00:05&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.83,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;12월 1일 저녁·2일·3일·4일 일정, 한국장 수·목요일 영향 가능성&quot;,
+        &quot;observed&quot;: &quot;공식 날짜·현지 시각·시간대·공개 범위·개최 기록 미제공.&quot;
+      },
+      &quot;investor_implication&quot;: &quot;공식 확인 전에는 네 일정을 확정 이벤트로 제시하지 않고, 국내 반도체주 반응도 조건부 전망으로 구분한다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C4&quot;,
+      &quot;claim_text&quot;: &quot;SK하이닉스 자사주 매입이 두 배로 늘어난다는 이슈가 장 초반 강세를 뒷받침했고, 20일선에 닿은 뒤 다른 반도체주보다 덜 밀릴 수 있다고 출연자는 봤다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.99,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:07:06&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.82,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;자사주 매입 2배, 20일선 접촉&quot;,
+        &quot;observed&quot;: &quot;현행·직전 계획의 금액·주식 수·취득 기간과 주가 시계열 미제공.&quot;
+      },
+      &quot;investor_implication&quot;: &quot;자사주 매입 두 배 확대나 상대적 주가 방어를 확인된 투자 근거로 제시하지 않는다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C5&quot;,
+      &quot;claim_text&quot;: &quot;삼성전자는 장 초반 상승 중이었고 삼성SDI는 장중 50만 원에 도달했다고 방송은 전했다. 삼성SDI의 지수 영향이 작다는 것은 출연자의 판단이다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.99,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:00:05&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.85,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;삼성전자 장 초반 상승, 삼성SDI 장중 500,000원&quot;,
+        &quot;observed&quot;: &quot;전일 종가·관찰 시점 체결가·당일 고가·지수 기여도 자료 미제공.&quot;
+      },
+      &quot;investor_implication&quot;: &quot;장 초반 상승, 50만 원 체결, 지수 영향이 작았다는 판단을 각각 분리해 확인한다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C6&quot;,
+      &quot;claim_text&quot;: &quot;출연자는 증시안정펀드의 2020년 3월 합의 규모가 10조 원이고 출자 주체별 2조 원·총 20조 원 한도가 있으며, 캐피털콜에 따른 출자와 집행에 각각 며칠이 걸릴 수 있다고 설명했다. 방송 주간 가동은 조건부 전망이었다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.99,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:07:06&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.84,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;2020년 3월 10조 원, 출자 주체별 2조 원, 총 20조 원, 출자·집행 각각 며칠&quot;,
+        &quot;observed&quot;: &quot;공식 합의·약정·한도 자료와 단계별 시점 및 금액 미제공.&quot;
+      },
+      &quot;investor_implication&quot;: &quot;거론된 한도 전체가 즉시 매수에 투입될 자금이라고 보거나 방송 주간 가동을 전제하지 않는다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C7&quot;,
+      &quot;claim_text&quot;: &quot;출연자는 10조 원이 2020년 3월 전체 시장의 약 1%였으나 2026년에는 약 0.25%이며, 1%에 해당하려면 약 40조 원이 필요하다고 계산했다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.99,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:07:06&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.76,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;10조 원 = 2020년 약 1%, 2026년 약 0.25%; 2026년 1%는 약 40조 원&quot;,
+        &quot;observed&quot;: &quot;역산 분모 1,000조 원·4,000조 원은 계산값이다. 실제 시가총액과 펀드 규모는 미확인.&quot;
+      },
+      &quot;investor_implication&quot;: &quot;40조 원은 가정한 시가총액의 1%를 계산한 값이지, 시장 안정에 필요한 것으로 검증된 금액이나 실제 조성 계획이 아니다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C8&quot;,
+      &quot;claim_text&quot;: &quot;출연자는 로봇주의 주초 신규 매수보다 일부 축소를 선호했고, 자막상 ‘GTC’ 일정 이후 주 후반에 되밀리면 재매수를 검토하겠다고 말했다.&quot;,
+      &quot;status&quot;: &quot;asr_uncertain&quot;,
+      &quot;confidence&quot;: 0.98,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:07:06&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.55,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;주 후반 되밀림 시 재매수 검토. 구체 날짜나 비율은 제시되지 않음.&quot;,
+        &quot;observed&quot;: &quot;행사 날짜와 대상 종목의 가격 자료 미제공.&quot;
+      },
+      &quot;investor_implication&quot;: &quot;‘GTC’를 엔비디아 행사나 확정된 로봇주 촉매로 제시하지 않고, 비중 조절은 출연자의 조건부 의견으로만 전달한다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C9&quot;,
+      &quot;claim_text&quot;: &quot;출연자는 11월 24~26일 저점권에서 산 종목 중 수익이 난 포지션을 10~20%, 많게는 20~30% 줄이고 수·목요일 조정 때 분할 재매수하자고 제안했다. 급락보다 저항선 부근의 완만한 조정을 기본 시나리오로 봤고, 횡보 뒤 거래량을 동반한 이동평균선 돌파가 12월 랠리에 유리할 수 있다고 말했다. 장 초반 대비 개별 종목의 2~3% 차이는 추정이다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.99,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:00:05&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.88,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;11월 24~26일 매수 구간, 10~20% 또는 많게는 20~30% 축소, 수·목요일 재매수 조건, 2~3% 장중 차이 추정&quot;,
+        &quot;observed&quot;: &quot;매매 기록·분봉·20일선 및 60일선 산출 자료·사후 시계열 미제공. 12월 월간 성과는 수집 시점에 미확정.&quot;
+      },
+      &quot;investor_implication&quot;: &quot;출연자의 조건부 시나리오로 제시하고, 실현된 수익이나 검증된 전략으로 표현하지 않는다.&quot;
+    }
+  ],
+  &quot;entities&quot;: [
+    {
+      &quot;ticker&quot;: &quot;^KS11&quot;,
+      &quot;name&quot;: &quot;코스피·코스닥 및 국내 주식 수급&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;claims&quot;: [
+        &quot;출연자는 장중 약세를 새 악재보다는 11월 말 거래량을 동반한 급반등 뒤 차익 실현으로 해석했다. 금융투자 매도는 레버리지 관련 차익 물량일 가능성을 제기했다.&quot;,
+        &quot;증시안정펀드 가동 기대 속에 기관, 개인, 외국인 순으로 매수세가 들어왔다고 해석했다. 개인·외국인이 일부 이탈하더라도 기관 매도가 크지 않으면 지지 수급이 남을 수 있다고 봤다.&quot;
+      ],
+      &quot;numeric_claims&quot;: [
+        &quot;저점 매수 후 수익이 난 종목은 전량이 아니라 10~20%, 많게는 20~30%를 줄인 뒤 수·목요일 조정 시 분할 재매수하자는 제안이다. 이전 매수 구간으로 11월 24~26일을 언급했다.&quot;,
+        &quot;반등이 20일 이동평균선 저항에 예상보다 빨리 닿았고, 코스닥은 출연자가 제시한 730포인트를 빠르게 돌파해 과열됐다고 말했다.&quot;
+      ],
+      &quot;verification_notes&quot;: [
+        &quot;공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다.&quot;
+      ],
+      &quot;market_snapshot&quot;: {
+        &quot;ticker&quot;: &quot;^KS11&quot;,
+        &quot;as_of&quot;: &quot;2026-12-01T22:24:12.311265+00:00&quot;,
+        &quot;current_price&quot;: 5284.58,
+        &quot;market_cap&quot;: null,
+        &quot;forward_pe&quot;: null,
+        &quot;trailing_pe&quot;: null,
+        &quot;fifty_two_week_high&quot;: 9385.59,
+        &quot;fifty_two_week_low&quot;: 0.0,
+        &quot;average_target_price&quot;: null,
+        &quot;source&quot;: &quot;yfinance&quot;,
+        &quot;status&quot;: &quot;verified&quot;
+      },
+      &quot;external_context_status&quot;: &quot;verified&quot;
+    },
+    {
+      &quot;ticker&quot;: &quot;NVDA&quot;,
+      &quot;name&quot;: &quot;엔비디아&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;claims&quot;: [
+        &quot;젠슨 황 관련 청문회와 엔비디아 변호인단·러트닉 장관의 인터뷰가 국내 증시의 변동성 요인이 될 수 있다고 봤다.&quot;
+      ],
+      &quot;numeric_claims&quot;: [],
+      &quot;verification_notes&quot;: [
+        &quot;공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다.&quot;
+      ],
+      &quot;market_snapshot&quot;: {
+        &quot;ticker&quot;: &quot;NVDA&quot;,
+        &quot;as_of&quot;: &quot;2026-12-01T22:24:12.933992+00:00&quot;,
+        &quot;current_price&quot;: 156.6699981689453,
+        &quot;market_cap&quot;: 3783110445785.5225,
+        &quot;forward_pe&quot;: 9.434951,
+        &quot;trailing_pe&quot;: 16.82814,
+        &quot;fifty_two_week_high&quot;: 243.37,
+        &quot;fifty_two_week_low&quot;: 124.5,
+        &quot;average_target_price&quot;: 239.10759,
+        &quot;source&quot;: &quot;yfinance&quot;,
+        &quot;status&quot;: &quot;verified&quot;
+      },
+      &quot;external_context_status&quot;: &quot;verified&quot;
+    }
+  ],
+  &quot;evidence&quot;: [
+    {
+      &quot;evidence_id&quot;: &quot;E1&quot;,
+      &quot;claim_id&quot;: &quot;C1&quot;,
+      &quot;title&quot;: &quot;Update: US Equity Indexes Rise as Communication Services, Technology Boost AI Trade; Treasury Yields Surge With Crude Oil&quot;,
+      &quot;source_url&quot;: &quot;https://finance.yahoo.com/markets/stocks/articles/us-equity-indexes-rise-communication-221403740.html&quot;,
+      &quot;publisher&quot;: &quot;MT Newswires&quot;,
+      &quot;published_at&quot;: &quot;2026-12-01T22:14:03+00:00&quot;,
+      &quot;source_tier&quot;: &quot;market_or_news&quot;,
+      &quot;excerpt&quot;: &quot;Update: US Equity Indexes Rise as Communication Services, Technology Boost AI Trade; Treasury Yields Surge With Crude Oil Oops, something went wrong Skip to navigation Skip to main content Skip to right column Home News Finance Sports More News US Politics...&quot;
+    },
+    {
+      &quot;evidence_id&quot;: &quot;E2&quot;,
+      &quot;claim_id&quot;: &quot;C1&quot;,
+      &quot;title&quot;: &quot;Dow Jones Futures: Market Clears Key Level As Nvidia, Bloom Energy Lead AI Rebound&quot;,
+      &quot;source_url&quot;: &quot;https://finance.yahoo.com/m/df13f027-81bb-32fa-b436-f6b13b69925c/dow-jones-futures%3A-market.html&quot;,
+      &quot;publisher&quot;: &quot;Investor&#x27;s Business Daily&quot;,
+      &quot;published_at&quot;: &quot;2026-12-01T22:13:12+00:00&quot;,
+      &quot;source_tier&quot;: &quot;market_or_news&quot;,
+      &quot;excerpt&quot;: &quot;Dow Jones Futures: Market Clears Key Level As Nvidia, Bloom Energy Lead AI Rebound Oops, something went wrong Skip to navigation Skip to main content Skip to right column Home News Finance Sports More News US Politics World Tech Science Originals 2026 Elect...&quot;
+    },
+    {
+      &quot;evidence_id&quot;: &quot;E4&quot;,
+      &quot;claim_id&quot;: &quot;C3&quot;,
+      &quot;title&quot;: &quot;Stocks climb as post-Nvidia tech rebound holds&quot;,
+      &quot;source_url&quot;: &quot;https://finance.yahoo.com/markets/stocks/articles/most-asian-stocks-rise-traders-021234556.html&quot;,
+      &quot;publisher&quot;: &quot;AFP&quot;,
+      &quot;published_at&quot;: &quot;2026-12-01T21:24:32+00:00&quot;,
+      &quot;source_tier&quot;: &quot;market_or_news&quot;,
+      &quot;excerpt&quot;: &quot;Stocks climb as post-Nvidia tech rebound holds Oops, something went wrong Skip to navigation Skip to main content Skip to right column Home News Finance Sports More News US Politics World Tech Science Originals 2026 Elections Weather Newsletters Finance My...&quot;
+    }
+  ],
+  &quot;source_policy&quot;: {
+    &quot;raw_transcript_published&quot;: false,
+    &quot;raw_transcript_in_evidence&quot;: false,
+    &quot;research_pipeline_version&quot;: 4,
+    &quot;closed_source_claims&quot;: &quot;unverified_external_source&quot;,
+    &quot;auto_caption_warning&quot;: true,
+    &quot;local_asr_warning&quot;: false
+  }
+}</pre>
+  </details>
+</article>
+</main>
+  <style>
+.reader-contents { margin: 16px 0; padding: 12px 16px; border: 1px solid var(--line, #64748b); border-radius: 12px; }
+.reader-contents > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 750; }
+.reader-contents nav { display: grid; gap: 4px; max-height: 45vh; overflow: auto; margin: 8px 0; }
+.reader-contents a { display: block; min-height: 44px; padding: 10px; border-radius: 6px; color: inherit; overflow-wrap: anywhere; }
+.reader-contents a:hover { background: #80808020; }
+.reader-contents .reader-subsection { padding-inline-start: 24px; font-size: .92em; }
+.reader-prose, .report { overflow-wrap: anywhere; line-height: 1.8; }
+.reader-prose p, .reader-prose li { max-width: 85ch; }
+.reader-prose h2, .reader-prose h3, .reader-prose h4, [data-reader-heading] { scroll-margin-top: 100px; line-height: 1.45; }
+.reader-prose h2 { margin-top: 1.8em; padding-bottom: 8px; border-bottom: 1px solid var(--line, #64748b); }
+.reader-prose h3 { margin-top: 1.5em; }
+.reader-prose li { margin: .5em 0; }
+.reader-prose pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.reader-prose blockquote { margin: 16px 0; padding: 4px 16px; border-left: 3px solid var(--accent, #64748b); }
+.reader-table { overflow: auto; max-width: 100%; margin: 16px 0; border: 1px solid var(--line, #64748b); border-radius: 10px; }
+.reader-table table { border-collapse: collapse; width: 100%; margin: 0; font-size: .92rem; }
+.reader-table th, .reader-table td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line, #64748b); min-width: 110px; max-width: 400px; overflow-wrap: anywhere; white-space: normal; }
+.reader-table th { background: #80808018; }
+.reader-table tr:nth-child(even) { background: #80808008; }
+.reader-search { display: grid; gap: 8px; margin: 16px 0; }
+.reader-search label { font-weight: 700; }
+.reader-search input { box-sizing: border-box; width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid var(--line, #64748b); border-radius: 10px; background: var(--panel, #fff); color: var(--text, #132238); font: inherit; }
+.reader-search p { margin: 0; font-size: .86rem; }
+.reader-back { position: fixed; bottom: max(14px, env(safe-area-inset-bottom)); right: 14px; z-index: 30; min-height: 44px; border: 1px solid #778899; border-radius: 99px; padding: 10px 16px; background: #18344a; color: #fff; font: 700 14px system-ui; cursor: pointer; box-shadow: 0 3px 12px #0003; }
+[data-reader-source] { margin-top: 20px; }
+[data-reader-source] > summary { min-height: 44px; cursor: pointer; }
+[data-reader-source] pre { font-size: .85rem; }
+[data-reader-source] pre, .reader-prose { min-width: 0; }
+.reader-contents :focus-visible, .reader-search :focus-visible, .reader-back:focus-visible, .reader-table:focus-visible { outline: 3px solid var(--accent, #008c95); outline-offset: 3px; }
+.reader-search + .grid > [hidden] { display: none !important; }
+@media (max-width: 600px) { .reader-prose { font-size: 1rem; } .reader-contents { padding: 8px 12px; } }
+@media print { .reader-back, .reader-search, .reader-contents, [data-reader-source] { display: none !important; } .reader-table { overflow: visible; } .reader-prose { color: #000; background: #fff; } }
+</style><script>
+(() => {
+  'use strict';
+  let serial = 0;
+  const rendered = new WeakMap();
+  const node = (tag, text) => { const el = document.createElement(tag); if (text != null) el.textContent = text; return el; };
+  function inline(parent, text) {
+    const pattern = /(`[^`]+`|\*\*[^*]+\*\*|\[[^\]]+\]\(https?:\/\/[^\s)]+\))/g;
+    let start = 0;
+    for (const match of String(text).matchAll(pattern)) {
+      parent.append(document.createTextNode(text.slice(start, match.index)));
+      const value = match[0];
+      if (value.startsWith('`')) parent.append(node('code', value.slice(1, -1)));
+      else if (value.startsWith('**')) parent.append(node('strong', value.slice(2, -2)));
+      else {
+        const link = value.match(/^\[([^\]]+)\]\((.+)\)$/);
+        const a = node('a', link[1]); a.href = link[2]; a.rel = 'noopener noreferrer'; parent.append(a);
+      }
+      start = match.index + value.length;
+    }
+    parent.append(document.createTextNode(text.slice(start)));
+  }
+  const cells = line => line.trim().replace(/^\|/, '').replace(/\|$/, '').split(/(?<!\\)\|/).map(v => v.trim().replace(/\\\|/g, '|'));
+  function markdown(source) {
+    const article = node('article'); article.className = 'reader-prose';
+    const lines = source.split(/\r?\n/); let list = null;
+    for (let i = 0; i < lines.length; i += 1) {
+      const line = lines[i], value = line.trim();
+      if (!value) { list = null; continue; }
+      if (/^```/.test(value)) {
+        const code = []; i += 1;
+        while (i < lines.length && !/^```/.test(lines[i].trim())) code.push(lines[i++]);
+        const pre = node('pre'); pre.append(node('code', code.join('\n'))); article.append(pre); list = null; continue;
+      }
+      if (i + 1 < lines.length && value.includes('|') && cells(lines[i + 1]).every(v => /^:?-{3,}:?$/.test(v))) {
+        const table = node('table'), head = node('thead'), body = node('tbody');
+        const row = (values, tag) => { const tr = node('tr'); values.forEach(v => { const cell = node(tag); if (tag === 'th') cell.scope = 'col'; inline(cell, v); tr.append(cell); }); return tr; };
+        head.append(row(cells(line), 'th')); i += 2;
+        while (i < lines.length && lines[i].trim() && lines[i].includes('|')) body.append(row(cells(lines[i++]), 'td'));
+        i -= 1; table.append(head, body); article.append(table); list = null; continue;
+      }
+      const heading = value.match(/^(#{1,6})\s+(.+)$/);
+      if (heading) { const h = node('h' + Math.min(4, heading[1].length + 1)); inline(h, heading[2]); article.append(h); list = null; continue; }
+      const bullet = value.match(/^(?:[-*+] |\d+\. )(.+)$/);
+      if (bullet) {
+        const tag = /^\d/.test(value) ? 'ol' : 'ul';
+        if (!list || list.tagName.toLowerCase() !== tag) { list = node(tag); if (tag === 'ol') list.start = parseInt(value, 10); article.append(list); }
+        const li = node('li'); inline(li, bullet[1]); list.append(li); continue;
+      }
+      list = null;
+      if (/^(---+|\*\*\*+)$/.test(value)) { article.append(node('hr')); continue; }
+      const p = node(value.startsWith('> ') ? 'blockquote' : 'p'); inline(p, value.startsWith('> ') ? value.slice(2) : line); article.append(p);
+    }
+    return article;
+  }
+  function contents(root) {
+    root.querySelectorAll(':scope > .reader-contents').forEach(el => el.remove());
+    const headings = [...root.querySelectorAll('h2,h3,h4')].filter(h => !h.closest('.card,.run-card,.reader-contents,[data-reader-source],[hidden]'));
+    if (headings.length < 2) return;
+    const details = node('details'); details.className = 'reader-contents';
+    details.append(node('summary', '이 리포트 목차 · ' + headings.length + '개 항목'));
+    const nav = node('nav'); nav.setAttribute('aria-label', '리포트 목차');
+    headings.forEach(h => {
+      if (!h.id) h.id = 'reader-section-' + (++serial);
+      h.dataset.readerHeading = ''; h.tabIndex = -1;
+      const a = node('a', h.textContent); a.href = '#' + h.id;
+      if (h.tagName !== 'H2') a.className = 'reader-subsection';
+      a.addEventListener('click', event => {
+        event.preventDefault();
+        for (let ancestor = h.parentElement; ancestor; ancestor = ancestor.parentElement) if (ancestor.tagName === 'DETAILS') ancestor.open = true;
+        h.scrollIntoView({block: 'start'}); h.focus({preventScroll: true});
+      }); nav.append(a);
+    });
+    details.append(nav); root.prepend(details);
+  }
+  function enhance(root) {
+    if (!root) return;
+    root.querySelectorAll('pre[data-report-markdown]').forEach(pre => {
+      const previous = rendered.get(pre);
+      if (previous && previous.source === pre.textContent) return;
+      const article = markdown(pre.textContent);
+      if (previous) previous.article.replaceWith(article);
+      else {
+        const details = node('details'); details.dataset.readerSource = '';
+        details.append(node('summary', 'Markdown 원문 보기'));
+        pre.before(article, details); details.append(pre);
+      }
+      rendered.set(pre, {source: pre.textContent, article});
+    });
+    root.querySelectorAll('table').forEach(table => {
+      if (table.closest('.reader-table,.account-table-wrap,.summary-scroll')) return;
+      const wrap = node('div'); wrap.className = 'reader-table'; wrap.tabIndex = 0;
+      wrap.setAttribute('role', 'region'); wrap.setAttribute('aria-label', '리포트 표 · 가로로 스크롤하여 전체 보기');
+      table.before(wrap); wrap.append(table);
+    });
+    root.querySelectorAll('.grid').forEach(grid => {
+      const cards = [...grid.querySelectorAll(':scope > a.card')];
+      if (cards.length < 2 || grid.dataset.readerSearch) return;
+      grid.dataset.readerSearch = 'true';
+      const box = node('div'); box.className = 'reader-search';
+      const input = node('input'); input.type = 'search'; input.placeholder = '제목 · 종목 · 채널 · 키워드'; input.id = 'report-search-' + (++serial);
+      const label = node('label', '리포트 찾기'); label.htmlFor = input.id;
+      const status = node('p'); status.setAttribute('role', 'status'); status.setAttribute('aria-live', 'polite');
+      const update = () => {
+        const terms = input.value.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean); let count = 0;
+        cards.forEach(card => { card.hidden = !terms.every(t => card.textContent.toLocaleLowerCase().includes(t)); if (!card.hidden) count += 1; });
+        status.textContent = cards.length + '개 중 ' + count + '개 표시' + (count ? '' : ' · 검색어를 지우거나 다른 키워드를 입력하세요.');
+      };
+      input.addEventListener('input', update); box.append(label, input, status); grid.before(box); update();
+    });
+    contents(root);
+  }
+  window.TradingAgentsReader = {enhance};
+  const main = document.querySelector('main');
+  if (main && !main.hasAttribute('data-reader-dynamic')) enhance(main);
+  if (main) {
+    const top = node('button', '↑ 맨 위'); top.type = 'button'; top.className = 'reader-back'; top.setAttribute('aria-label', '리포트 맨 위로 이동');
+    top.addEventListener('click', () => { const target = document.querySelector('h1') || main; target.tabIndex = -1; target.scrollIntoView({block: 'start'}); target.focus({preventScroll: true}); });
+    document.body.append(top);
+  }
+})();
+</script>
+</body>
+</html>

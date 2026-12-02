@@ -1,0 +1,648 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>YouTube 투자자용 검증 리포트 - 테슬라 FSD로 &#x27;피지컬 AI&#x27; 시대 시작된다?...12월 증시 반등 조건은? | 정우창 NH투자증권 압구정WMC 부장 [아침N투자]</title>
+  <style>
+:root {
+  color-scheme: light;
+  --bg: #f7f8fb;
+  --panel: #ffffff;
+  --text: #172033;
+  --muted: #667085;
+  --line: #d9dee8;
+  --accent: #0f766e;
+  --accent-2: #2563eb;
+  --warn: #b45309;
+  --bad: #b42318;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+main { width: min(1120px, calc(100% - 32px)); margin: 0 auto; padding: 32px 0 56px; }
+a { color: var(--accent-2); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.hero { padding: 28px 0 22px; border-bottom: 1px solid var(--line); margin-bottom: 28px; }
+.hero.compact { padding-top: 12px; }
+.hero h1 { margin: 0; font-size: clamp(28px, 4vw, 44px); line-height: 1.15; letter-spacing: 0; }
+.hero p { max-width: 760px; color: var(--muted); margin: 12px 0 0; }
+.eyebrow { color: var(--accent); font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0; margin: 0 0 8px; }
+section { margin: 28px 0; }
+h2, h3, h4, h5 { letter-spacing: 0; line-height: 1.25; }
+.synthesis-callout { padding: clamp(20px, 4vw, 34px); border: 1px solid #6ee7d8; border-radius: 18px; background: linear-gradient(135deg, #ecfdf9 0%, #eff6ff 100%); box-shadow: 0 18px 44px rgba(15, 118, 110, .12); }
+.synthesis-callout.unavailable { border-color: var(--line); background: var(--panel); box-shadow: none; }
+.synthesis-callout h2 { margin: 0; font-size: clamp(24px, 3.2vw, 36px); }
+.synthesis-callout .lead { max-width: 900px; font-size: 17px; color: #334155; }
+.cta-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.primary-link, .secondary-link { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 16px; border-radius: 999px; font-weight: 800; }
+.primary-link { color: white; background: var(--accent); }
+.secondary-link { color: var(--accent-2); border: 1px solid #93c5fd; background: white; }
+.primary-link:hover, .secondary-link:hover { text-decoration: none; filter: brightness(.97); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.card, .run { display: flex; flex-direction: column; gap: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; color: var(--text); min-height: 128px; }
+.run { padding: 16px; }
+.card:hover, .run:hover { border-color: var(--accent-2); text-decoration: none; }
+.thumb { display: flex; align-items: center; justify-content: center; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; background: #e9edf5; border-radius: 8px 8px 0 0; color: var(--muted); font-size: 13px; font-weight: 700; }
+.thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.thumb-empty span { padding: 0 14px; text-align: center; }
+.card-body { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px 16px; }
+.card strong { line-height: 1.35; }
+.source-line { color: #3f4a5f; font-weight: 600; }
+.runs { display: grid; gap: 10px; }
+.badge { display: inline-flex; width: fit-content; border-radius: 999px; padding: 2px 9px; background: #e6f4f1; color: var(--accent); font-size: 12px; font-weight: 700; }
+.status-contradicted, .status-llm_failed { background: #fee4e2; color: var(--bad); }
+.status-unverified, .status-stale { background: #fff4d6; color: var(--warn); }
+small, .muted { color: var(--muted); }
+.topnav { display: flex; gap: 14px; margin-bottom: 16px; font-size: 14px; }
+.stats { display: flex; flex-wrap: wrap; gap: 10px; }
+.stats span { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; }
+.report { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: min(5vw, 36px); }
+.report-head { border-bottom: 1px solid var(--line); margin-bottom: 24px; padding-bottom: 20px; }
+.report-head h1 { margin: 0; font-size: clamp(24px, 3.5vw, 38px); line-height: 1.2; }
+.meta { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
+.scope-note { padding: 12px 14px; border-left: 4px solid var(--warn); border-radius: 6px; background: #fff7ed; color: #7c2d12; }
+.synthesis-report h2 { margin-top: 34px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.synthesis-report h3 { margin: 24px 0 8px; color: #0f4c5c; }
+.synthesis-report p, .synthesis-report li { overflow-wrap: anywhere; }
+pre { overflow: auto; background: #111827; color: #f9fafb; border-radius: 8px; padding: 14px; }
+code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+details { margin-top: 28px; border-top: 1px solid var(--line); padding-top: 18px; }
+@media (max-width: 640px) {
+  main { width: min(100% - 20px, 1120px); padding-top: 18px; }
+  .report { padding: 18px; }
+  .synthesis-callout { border-radius: 14px; padding: 18px; }
+  .cta-row a { width: 100%; }
+  .mobile-report { border-radius: 12px; }
+}
+</style>
+</head>
+<body>
+  <main>
+<nav class="topnav"><a href="index.html">실행 목록</a><a href="../../index.html">YouTube 홈</a></nav>
+<article class="report">
+  <header class="report-head">
+    <p class="eyebrow">youtube_20261202_065215</p>
+    <h1>테슬라 FSD로 &#x27;피지컬 AI&#x27; 시대 시작된다?...12월 증시 반등 조건은? | 정우창 NH투자증권 압구정WMC 부장 [아침N투자]</h1>
+    <div class="meta">
+      <span class="badge status-asr_uncertain">asr_uncertain</span>
+      <a href="https://www.youtube.com/watch?v=UUlHCHlNiL4">원본 영상</a>
+    </div>
+  </header>
+  <h2>테슬라 FSD 수익화와 12월 증시 반등: 무엇을 확인해야 하나</h2>
+<p><a href="https://www.youtube.com/watch?v=UUlHCHlNiL4">삼프로TV 3PROTV 방송｜정우창 NH투자증권 압구정WMC 부장</a> · 2026년 12월 1일 공개</p>
+<p><strong>핵심 판단:</strong> 12월 반등은 물가 둔화가 추가 금리 인상 기대를 낮추고, 외국인 매수가 일부 대형주를 넘어 확산될 때 설득력이 높아진다. 테슬라의 피지컬 AI 가설은 합병설보다 <strong>FSD 유료 전환·유지와 로보택시의 반복 가능한 유료 운행</strong>으로 판단하는 편이 타당하다. 다만 제공 자료에서 영상의 12개 핵심 주장을 직접 지지하거나 반박한 증거는 없었다. 9개는 미검증, 3개는 자동자막 해석부터 재확인이 필요하다. 미검증은 반증을 뜻하지 않는다.</p>
+<h3>1. 12월 반등: 금리 기대와 국내 수급은 따로 확인</h3>
+<h4>영상 주장</h4>
+<ul>
+<li><strong>국내 시황·수급</strong> — <a href="https://www.youtube.com/watch?v=UUlHCHlNiL4&amp;t=0s">00:00:00</a>, <a href="https://www.youtube.com/watch?v=UUlHCHlNiL4&amp;t=394s">00:06:34</a>, <a href="https://www.youtube.com/watch?v=UUlHCHlNiL4&amp;t=1745s">00:29:05</a>, <a href="https://www.youtube.com/watch?v=UUlHCHlNiL4&amp;t=3022s">00:50:22</a>: 코스피가 장중 5,300선을 회복하고 코스닥이 하락 전환 후 반등했다고 설명했다. 외국인 매수, 증시안정펀드로 추정되는 정책, SK하이닉스 자사주 매입 확대, 2027년 1월 삼성전자 매입 가능성을 반등 요인으로 봤다.</li>
+<li><strong>미국 물가·금리·AI</strong> — <a href="https://www.youtube.com/watch?v=UUlHCHlNiL4&amp;t=394s">00:06:34</a>: 유가 하락과 관세 기저효과로 물가 압력이 낮아지고 추가 인상 기대가 약해지면 주식과 AI 데이터센터 채권 조달에 우호적일 수 있다는 논리다. 방송은 12월 9일 연준 결정과 10일 CPI를 언급했다. 50bp 인상은 논의된 시나리오이지 결정이 아니다. 미국 숏커버링과 AI 업종의 불확실성 완화도 수급 개선 요인으로 제시했다.</li>
+</ul>
+<h4>확인된 사실·근거와 반론</h4>
+<ul>
+<li><strong>국내 장중 시황(C1):</strong> 수집된 yfinance <code>^KS11</code> 조회값은 <strong>5,284.58</strong>이다(12월 1일 22:46 UTC 조회). 실제 체결 시각이 없어 방송 중 5,300선 회복을 확인하거나 반박할 수 없으며, 종가로도 단정할 수 없다. 방송의 개인 NXT 순매수 4,792억 원과 양 시장 합산 약 4,400억 원, 전일 외국인 순매수 약 3조 원 또는 약 1.5조 원은 동일 시각·시장 범위의 KRX·NXT 자료가 필요하다. 종목별 등락과 전일 사이드카도 미검증이다.</li>
+<li><strong>정책·자사주(C2), 금리·물가(C3):</strong> 정책의 정식 명칭과 집행 자료, 자사주 취득 결정·결과 공시, 연준·BLS 공식 일정은 제공되지 않았다. SK하이닉스의 ‘두 배’가 주식 수인지 금액인지, 반도체 PBR 1배가 어느 기업·기준일을 뜻하는지도 불명확하다. <a href="https://finance.yahoo.com/markets/stocks/articles/stock-market-today-dec-1-220102521.html">미국 증시 반등 기사</a>는 제목만 수집돼 연준 일정이나 물가 둔화의 근거가 되지 않는다. 물가가 둔화하더라도 개별 발행사의 신용 스프레드가 확대되면 조달 여건은 개선되지 않을 수 있다.</li>
+<li><strong>숏커버링(C4), AI 기업(C5):</strong> 마이클 버리의 발언 원문·실제 청산 기록·당시 엔비디아 시세가 없다. 방송에서 언급한 200달러는 조건부 재진입 가격이지 목표주가가 아니며, 13F 옵션 공시만으로 직접 숏이나 청산을 확인할 수 없다. <a href="https://finance.yahoo.com/m/df13f027-81bb-32fa-b436-f6b13b69925c/dow-jones-futures%3A-market.html">Investor’s Business Daily 기사</a> 제목은 엔비디아가 AI주 반등을 이끌었다는 보도에 그친다. 경영진 복귀·조사·청문 결과, 앤트로픽으로 추정되는 기업의 상장·현금·조정 영업흑자·주가 등은 확인하지 못했다. 법인을 확정하기 전에는 해당 수치를 어느 회사에도 귀속할 수 없다.</li>
+</ul>
+<p><strong>가설이 약해지는 조건:</strong> 근원 CPI가 둔화하지 않고 추가 인상 기대가 높아지거나, AI 채권의 신규 발행 스프레드가 확대되면 금리·조달 논리가 약해진다. 국내에서는 외국인 순매수가 며칠 이어지지 않고 상승 종목이 일부 대형주에만 집중되거나, 자사주 매입 기대가 실제 집행으로 이어지지 않으면 장중 반등을 지속적인 수급 개선으로 보기 어렵다.</p>
+<h3>2. 테슬라: 주가 강세보다 유료화와 운행 실적</h3>
+<h4>영상 주장</h4>
+<p><a href="https://www.youtube.com/watch?v=UUlHCHlNiL4&amp;t=2163s">00:36:03</a>, <a href="https://www.youtube.com/watch?v=UUlHCHlNiL4&amp;t=2608s">00:43:28</a>, <a href="https://www.youtube.com/watch?v=UUlHCHlNiL4&amp;t=3022s">00:50:22</a>: 출연자는 스페이스X 합병설보다 FSD 성능 향상이 유료 구독과 차량 구매를 늘리고, 이용 확대가 다시 성능 개선과 소프트웨어 매출로 이어지는 경로에 주목했다. 오스틴 체험을 로보택시 상용화의 초기 신호로 해석했고, 유럽 확대와 일부 지역의 고객용 무감독 FSD를 다음 전환점으로 봤다. 옵티머스로의 기술 전이는 전망이다.</p>
+<h4>확인된 사실·근거와 반론</h4>
+<p>| 검증 항목 | 영상에서 제시한 내용 | 제공 자료로 확인 가능한 범위 |</p>
+<p>|---|---|---|</p>
+<p>| 주가·합병설(C9) | 10월 이후 약 +13%, 나스닥 대비 약 +25%p, 5·20·60·200일 이동평균선 수렴 | <a href="https://finance.yahoo.com/markets/stocks/article/tesla-stock-closes-at-a-5-month-high-fueled-by-spacex-merger-talk-213246037.html">Yahoo Finance 기사 제목</a>에 합병설과 5개월 종가 고점이 등장한다. 같은 기간의 조정 종가와 지수 종류, 기사 본문과 공식 거래 문서가 없어 상대수익률·이동평균·주가 상승 원인·협의 여부를 확인할 수 없다. |</p>
+<p>| FSD 유료화(C10) | v15, 미국 월 약 100달러, 북미 신차 구매자 유료 구독률 2분기 55%·3분기 75% | 공식 가격·릴리스·어닝콜 원문이 없다. 특히 55%·75%는 분모와 무료 체험·일시불 포함 여부가 확인되기 전에는 매출 추정에 쓰기 어렵다. 차량 200만 대·이용률 50%는 가정이며, 국내 중고차 프리미엄은 실거래로 입증된 시장 지표가 아니다. |</p>
+<p>| 오스틴·웨이모(C11) | 9월 사이버캡 보급과 탑승 체험, 웨이모와의 비교 | 전용 차량인지 오스틴 서비스의 통칭인지, 비교 지표와 단위가 무엇인지 불명확하다. 제한 실증, 일반 고객 유료 운행, 안전요원 없는 운행을 구분할 자료도 없다. 체험담은 안전성·보급률·경쟁사 추월의 증거가 아니다. |</p>
+<p>| 유럽·무감독 FSD(C12) | 12월 EU 27개국 투표·인구 기준 65% 요건, 2027년 2분기 일부 지역 고객용 무감독 FSD 가능성 | 공식 안건·적용 규칙·결정문이 없다. 일반적인 EU 의결 규칙을 이 안건에 적용할 수 없으며, 회사 목표·규제 허가·실제 고객 개시는 별개다. 감독형 FSD 승인과 상업 로보택시 허가도 구분해야 한다. |</p>
+<p><strong>가설이 약해지는 조건:</strong> 이용 증가가 무료 체험에 그치거나 유료 유지율과 실제 소프트웨어 매출 개선으로 이어지지 않으면 구독 수익화 가설이 약해진다. 유료 운행이 소규모 실증에 머물거나, 운행당 비용이 규모 확대와 함께 개선되지 않거나, 허가 이후에도 고객용 서비스가 열리지 않는다면 상용화 시점을 앞당겨 볼 근거가 부족하다.</p>
+<h3>3. 반도체·닷컴버블·레버리지: 이익 전망과 투자자 수익률은 다르다</h3>
+<p><strong>영상 주장</strong> — <a href="https://www.youtube.com/watch?v=UUlHCHlNiL4&amp;t=859s">00:14:19</a>~<a href="https://www.youtube.com/watch?v=UUlHCHlNiL4&amp;t=2163s">00:36:03</a>: 출연자는 SK하이닉스 이익 전망이 개선돼도 수급 쏠림으로 주가가 하락할 수 있다고 봤다. 닷컴버블 사례를 들어 큰 조정만으로 상승장 종료를 단정할 수 없지만, 고점 추격·잦은 매매·차입·레버리지는 상승장에서도 손실을 키울 수 있다고 지적했다.</p>
+<p><strong>확인된 사실·근거와 반론</strong></p>
+<ul>
+<li><strong>SK하이닉스(C6):</strong> 방송의 영업이익 전망 ‘약 80조 원→100조 원 초과’는 회계기간과 단위가 불명확하다. 동일 회계기간의 두 시점 컨센서스와 조정주가가 없으며, 실제 실적은 과거 컨센서스를 대체하지 못한다. 전망과 주가가 엇갈렸더라도 그 자체로 수급이 하락 원인이었다고 할 수 없다.</li>
+<li><strong>닷컴버블·펀드(C7):</strong> 나스닥 약 6.7배 상승 후 약 78% 하락, 1999년 약 +150%, 펀드 자금 유입과 고빈도 매매자 손실률은 지수·기간·표본·원자료가 확인되지 않았다. 피터 린치 재임기 펀드 성과와 가입자 손익 분포도 서로 다른 통계다. 이 일화로 현재 AI 시장의 경로를 예측할 수는 없다.</li>
+<li><strong>레버리지(C8):</strong> 기초주식 +3%와 상품 +11~12%는 동시각 가격·장중 추정 순자산가치(iNAV)가 없어 실제 괴리율로 해석할 수 없다. 같은 리셋 구간에서 비용과 상품별 조정을 무시한 <code>-30% × 3 = -90%</code>는 단순 산술 예시다. 여러 날의 누적 성과는 가격 경로와 리셋 구조에 따라 달라지며 기초주가가 전고점을 회복해도 상품 원금 회복은 보장되지 않는다. 해외 3배 상품 종료 사례는 상품 식별자와 공지가 없어 상장폐지·조기상환·거래정지를 구분할 수 없다.</li>
+</ul>
+<h3>4. 투자자가 추적할 체크포인트</h3>
+<p>| 시점 | 관찰 항목 |</p>
+<p>|---|---|</p>
+<p>| 다음 거래일과 이후 수 거래일 | 방송 화면의 거래일·시각을 확정한 뒤 KRX·NXT의 분 단위 시세, 같은 범위의 외국인 순매수, 상승·하락 종목 수, 사이드카 공지를 대조한다. 금융위·기재부의 정책 발표·집행과 DART·KIND의 자사주 취득 결정·실제 취득 결과는 따로 본다. |</p>
+<p>| 12월 미국 지표 발표 전후 | Fed·BLS 공식 일정에서 미국 현지 시각과 한국 시각을 확인한다. 헤드라인·근원 CPI, 에너지 기여도와 유가, 발표 전후 금리선물의 추가 인상 기대, AI 채권의 신규 발행금리·스프레드를 각각 비교한다. |</p>
+<p>| 다음 기업 공시·실적 발표 | 국내 반도체는 동일 회계기간의 이익 전망 변경과 조정주가를 비교한다. 테슬라는 유료 가입자의 분모, 체험 종료 후 유료 전환·유지율, 공개되는 소프트웨어 매출과 차량 인도를 확인한다. 합병설은 당사자 공시와 분리한다. |</p>
+<p>| 오스틴·유럽 규제 및 운영 업데이트 | 차종, 일반 공개 여부, 유료 탑승 건수·운행거리·운행구역·안전요원 유무를 확인한다. 유럽은 공식 안건·결정문·발효일을, 고객용 무감독 FSD는 허가 지역과 실제 개시일을 별도로 기록한다. 웨이모 비교는 같은 기간·지역·정의의 지표로 한정한다. |</p>
+<p>| 레버리지 상품 변동성 확대 시 | 동일 시각의 기초자산·상품가격·iNAV, 일간 리셋과 조기상환 조건, 거래소·발행사의 종료 공지를 대조한다. |</p>
+<h4>검증 한계</h4>
+<ul>
+<li><strong>자막 품질:</strong> <code>transcript_quality</code>는 <code>good</code>(1.0)이지만 수동 자막이 없는 한국어 자동자막 1,422개 세그먼트 기준이다. 타임스탬프는 정확한 발언 시각이 아니라 해당 청크의 시작이다. <code>source_confidence</code>는 영상에서 주장을 추출한 출처 점수이지 외부 사실 확인 점수가 아니며, 0.0은 점수 미제공이다. <code>asr_confidence</code>는 이름·숫자·단위를 얼마나 신뢰할 수 있는지에 대한 추정이다. 예를 들어 출처/ASR 점수는 FSD 수치(00:43:28) <strong>0.87/0.85</strong>, AI 기업명·수치(00:06:34) <strong>0.63/0.45</strong>, SK하이닉스 컨센서스(00:14:19) <strong>0.82/0.55</strong>, 오스틴 비교(00:50:22) <strong>0.87/0.48</strong>이다. 점수가 높은 FSD 수치도 외부 확인은 되지 않았다.</li>
+<li><strong>외부 증거:</strong> 수집된 8건 중 E1~E4는 주제와 맞지 않거나 본문 근거가 없고, E5~E8은 제목만 있다. 수집 상태의 <code>verified</code> 표시는 주장 검증을 뜻하지 않는다. 코스피 스냅샷의 52주 고·저점은 원시계열 대조가 없어 분석에서 제외했다.</li>
+<li><strong>폐쇄형·비공개 자료: 미검증 / 수동 확인 필요.</strong> Bloomberg·Morningstar 원문은 제공되지 않았다. 과거 유료 컨센서스, 버리의 실제 포지션·청산 규모, 펀드 가입자나 익명 고객의 실현 손익, HTS 비교 설정·비공개 주식 거래가격, 미공시 FSD 전환율·중고차 실거래·로보택시 운영 지표는 접근 가능한 원자료와 대조하기 전까지 판단 근거로 삼기 어렵다.</li>
+</ul>
+  <details>
+    <summary>공개 요약 JSON</summary>
+    <pre>{
+  &quot;version&quot;: 4,
+  &quot;video_id&quot;: &quot;UUlHCHlNiL4&quot;,
+  &quot;title&quot;: &quot;테슬라 FSD로 &#x27;피지컬 AI&#x27; 시대 시작된다?...12월 증시 반등 조건은? | 정우창 NH투자증권 압구정WMC 부장 [아침N투자]&quot;,
+  &quot;url&quot;: &quot;https://www.youtube.com/watch?v=UUlHCHlNiL4&quot;,
+  &quot;channel&quot;: &quot;삼프로TV 3PROTV&quot;,
+  &quot;channel_id&quot;: &quot;UChlv4GSd7OQl3js-jkLOnFA&quot;,
+  &quot;source_url&quot;: &quot;https://www.youtube.com/@3protv/videos&quot;,
+  &quot;thumbnail_url&quot;: &quot;https://i.ytimg.com/vi/UUlHCHlNiL4/maxresdefault.jpg&quot;,
+  &quot;published_at&quot;: &quot;2026-12-01T02:38:59+00:00&quot;,
+  &quot;status&quot;: &quot;asr_uncertain&quot;,
+  &quot;strategy_source_tier&quot;: &quot;STANDARD&quot;,
+  &quot;strategy_evidence_weight&quot;: &quot;STANDARD&quot;,
+  &quot;strategy_validation_policy&quot;: &quot;STANDARD_REVIEW&quot;,
+  &quot;transcript_status&quot;: &quot;available&quot;,
+  &quot;transcript_source&quot;: &quot;automatic&quot;,
+  &quot;transcript_chars&quot;: 25521,
+  &quot;transcript_quality&quot;: {
+    &quot;status&quot;: &quot;good&quot;,
+    &quot;score&quot;: 1.0,
+    &quot;warnings&quot;: [],
+    &quot;source&quot;: &quot;automatic&quot;,
+    &quot;language&quot;: &quot;Korean&quot;,
+    &quot;model_or_format&quot;: &quot;json3&quot;,
+    &quot;chars&quot;: 25521,
+    &quot;segments&quot;: 1422,
+    &quot;duration_seconds&quot;: 3438,
+    &quot;repeated_ngram_ratio&quot;: 0.0
+  },
+  &quot;generated_at&quot;: &quot;2026-12-02T06:52:15.806909+09:00&quot;,
+  &quot;llm_status&quot;: &quot;success&quot;,
+  &quot;research_status&quot;: &quot;success&quot;,
+  &quot;claim_verification_status&quot;: &quot;success&quot;,
+  &quot;research_pipeline_version&quot;: 4,
+  &quot;evidence_count&quot;: 8,
+  &quot;claim_status_summary&quot;: {
+    &quot;unverified&quot;: 9,
+    &quot;asr_uncertain&quot;: 3
+  },
+  &quot;claims&quot;: [
+    {
+      &quot;claim_id&quot;: &quot;C1&quot;,
+      &quot;claim_text&quot;: &quot;방송은 코스피 5,300선 회복과 코스닥의 장중 반전, 삼성전자·SK하이닉스 상승, 개인·외국인 순매수 및 전일 사이드카 발동을 언급했다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.98,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:00:00&quot;,
+      &quot;source_confidence&quot;: 0.87,
+      &quot;asr_confidence&quot;: 0.8,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;코스피 5,300선, +1.69%→+1.83%; 코스닥 +0.66%→약 -0.05%→+0.93%; 말미 삼성전자 약 +1%, SK하이닉스 약 +4%; SK하이닉스 초반 128만 원·전일 약 +11%; 개인 NXT +4,792억 원·양 시장 합산 약 +4,400억 원; 전일 외국인 약 +3조 원 또는 +1.5조 원&quot;,
+        &quot;observed&quot;: &quot;yfinance ^KS11 조회값 5,284.58, 조회 시각 2026-12-01 22:46 UTC. 방송과 같은 시각의 시세·수급 및 사이드카 기록은 없음.&quot;
+      },
+      &quot;investor_implication&quot;: &quot;지수의 장중 반등을 확인하더라도 외국인 매수 지속 여부와 종목별 상승 확산은 별도로 봐야 한다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C2&quot;,
+      &quot;claim_text&quot;: &quot;증시안정펀드로 추정되는 정책, SK하이닉스 자사주 매입 두 배 확대, 삼성전자의 이듬해 1월 매입 가능성이 수급 개선 요인으로 제시됐다. 국내 반도체 PBR 1배 발언의 대상은 불명확하다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.97,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:06:34&quot;,
+      &quot;source_confidence&quot;: 0.87,
+      &quot;asr_confidence&quot;: 0.66,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;SK하이닉스 자사주 매입 두 배; 삼성전자 2027년 1월 가능성; PBR 1배&quot;,
+        &quot;observed&quot;: &quot;공식 정책 자료, 취득 결정·결과 공시, PBR 산정 근거 없음.&quot;
+      },
+      &quot;investor_implication&quot;: &quot;정책 기대와 자사주 취득 결정, 실제 매입은 구분해야 한다. 공시나 집행 자료가 나오기 전에는 확정 매수 수요로 보기 어렵다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C3&quot;,
+      &quot;claim_text&quot;: &quot;방송은 2026년 12월 9일 연준 결정, 10일 CPI 발표를 언급했다. 유가 하락과 관세 기저효과가 물가를 낮추고 추가 인상 기대가 약해지면 증시와 AI 데이터센터 채권 조달에 유리할 수 있다는 가설을 제시했다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.98,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:06:34&quot;,
+      &quot;source_confidence&quot;: 0.88,
+      &quot;asr_confidence&quot;: 0.84,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;2026-12-09 연준 결정, 2026-12-10 CPI 발표, 50bp 인상 시나리오&quot;,
+        &quot;observed&quot;: &quot;공식 발표 일정·정책 결정·CPI 결과 및 발행조건 자료 없음.&quot;
+      },
+      &quot;investor_implication&quot;: &quot;12월 반등 가설은 공식 일정과 물가 발표, 금리 기대의 변화로 점검하고, AI 조달 여건은 실제 발행금리와 스프레드로 별도 확인할 필요가 있다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C4&quot;,
+      &quot;claim_text&quot;: &quot;마이클 버리가 숏 포지션을 정리했고 엔비디아가 약 200달러면 다시 숏을 취할 것이라고 말했다는 인용이다. 당시 약 130달러였다는 가격 및 다른 헤지펀드의 숏 청산도 확인 대상이다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.98,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:06:34&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.85,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;재진입 조건 약 200달러; 당시 주가 약 130달러&quot;,
+        &quot;observed&quot;: &quot;발언 원문, 같은 시각의 거래가격, 포지션 청산 기록 없음.&quot;
+      },
+      &quot;investor_implication&quot;: &quot;개인의 미확인 거래가 시장 전반의 숏커버링이나 12월 매수 수요를 뒷받침하지는 않는다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C5&quot;,
+      &quot;claim_text&quot;: &quot;방송은 엔비디아 경영진 복귀와 조사·청문 불확실성, 앤트로픽으로 들리는 기업의 상장·현금·흑자·주가 강세를 AI 투자심리 개선 근거로 들었다.&quot;,
+      &quot;status&quot;: &quot;asr_uncertain&quot;,
+      &quot;confidence&quot;: 0.97,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:06:34&quot;,
+      &quot;source_confidence&quot;: 0.63,
+      &quot;asr_confidence&quot;: 0.45,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;현금 약 300조 원; 1~3분기 누적 조정 영업흑자; 직전 두 거래일 약 +11%, +16%; 종가 신고가&quot;,
+        &quot;observed&quot;: &quot;법인·티커, 상장 기록, 재무자료, 거래소 종가 모두 미확인.&quot;
+      },
+      &quot;investor_implication&quot;: &quot;기업 식별과 공식 공시가 확인되기 전에는 이 수치를 AI 업종 실적이나 국내 반도체주 수혜의 근거로 쓰기 어렵다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C6&quot;,
+      &quot;claim_text&quot;: &quot;SK하이닉스의 4분기 영업이익 컨센서스가 6월 약 80조 원에서 방송 시점 100조 원 초과로 높아졌는데도 주가가 하락했다는 주장이다. 수급 쏠림은 출연자가 제시한 설명이다.&quot;,
+      &quot;status&quot;: &quot;asr_uncertain&quot;,
+      &quot;confidence&quot;: 0.96,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:14:19&quot;,
+      &quot;source_confidence&quot;: 0.82,
+      &quot;asr_confidence&quot;: 0.55,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;6월 약 80조 원→방송 시점 100조 원 초과; 4분기 영업이익 컨센서스로 언급&quot;,
+        &quot;observed&quot;: &quot;동일 회계기간·단위의 과거 컨센서스와 해당 기간 주가 원자료 없음.&quot;
+      },
+      &quot;investor_implication&quot;: &quot;동일 회계기간의 이익 전망과 주가를 먼저 맞춰 봐야 한다. 둘이 엇갈렸더라도 수급 쏠림이 하락 원인인지는 별도 검증이 필요하다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C7&quot;,
+      &quot;claim_text&quot;: &quot;닷컴버블 당시 나스닥 수익률, 미국 주식형 펀드 순유입, 고빈도 매매자의 손실 비율, 피터 린치 펀드 성과 및 가입자 손실 일화가 제시됐다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.98,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:14:19&quot;,
+      &quot;source_confidence&quot;: 0.88,
+      &quot;asr_confidence&quot;: 0.76,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;나스닥 약 6.7배 상승 후 약 -78%, 1999년 약 +150%; 1999년 1분기 펀드 유입 약 100억 달러, 2000년 1분기 약 5배; 고빈도 매매자 약 70% 손실; 린치 13년 평균 약 29%, 가입자 절반 안팎 이상 손실&quot;,
+        &quot;observed&quot;: &quot;지수 원시계열, 펀드 자금흐름, 연구 원문, 가입자별 손익 자료 없음.&quot;
+      },
+      &quot;investor_implication&quot;: &quot;고점 추격이나 잦은 매매에 관한 경고와 별개로, 인용 수치나 일화를 근거로 현재 AI 시장이 닷컴버블과 같은 경로를 밟는다고 볼 수 없다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C8&quot;,
+      &quot;claim_text&quot;: &quot;기초주식 +3%와 국내 레버리지 상품 +11~12%가 장중 사례로 제시됐다. 3배 상품의 손실 예시와 영국 엔비디아 3배 숏·아이온큐로 추정되는 3배 상품의 종료 사례도 언급됐다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.97,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:29:05&quot;,
+      &quot;source_confidence&quot;: 0.88,
+      &quot;asr_confidence&quot;: 0.71,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;기초주식 +3% 대 상품 +11~12%; 3배 상품 -90% 및 기초주식 회복 후 -70% 예시; 해외 사례 장중 +34%, -40%&quot;,
+        &quot;observed&quot;: &quot;동시각 시세·iNAV·상품 약관·종료 공지 없음.&quot;
+      },
+      &quot;investor_implication&quot;: &quot;기초주가가 전고점을 회복한다는 전망만으로 레버리지 상품의 원금 회복을 가정할 수 없다. 리셋 주기, 가격과 iNAV의 차이, 조기상환 조건이 중요하다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C9&quot;,
+      &quot;claim_text&quot;: &quot;테슬라 주가가 10월 이후 약 +13%, 나스닥 대비 약 25%포인트 우위였고 5·20·60·200일 이동평균선이 모였다는 주장이다. 스페이스X 합병설은 확정 거래가 아닌 소문으로, 1년 이상은 출연자의 전망으로 제시됐다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.97,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:43:28&quot;,
+      &quot;source_confidence&quot;: 0.87,
+      &quot;asr_confidence&quot;: 0.74,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;테슬라 약 +13%; 나스닥 대비 약 +25%포인트; 5·20·60·200거래일 이동평균; 합병에 1년 이상 걸릴 수 있다는 전망&quot;,
+        &quot;observed&quot;: &quot;같은 구간의 조정 종가, 이동평균 수치, 공식 거래 문서 없음.&quot;
+      },
+      &quot;investor_implication&quot;: &quot;비교 기간이 확인되기 전에는 상대강도 수치를 인용하기 어렵고, 합병설은 확정 기업 이벤트나 테슬라 자체 사업 실적으로 볼 수 없다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C10&quot;,
+      &quot;claim_text&quot;: &quot;테슬라 FSD v15, 미국 월 약 100달러, 북미 신차 구매자의 유료 구독률 2분기 55%·3분기 75%가 언급됐다. 차량 200만 대·이용률 50%는 가정이며, 국내 중고차 프리미엄은 개별 사례다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.98,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:43:28&quot;,
+      &quot;source_confidence&quot;: 0.87,
+      &quot;asr_confidence&quot;: 0.85,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;FSD v15; 미국 월 약 100달러(방송 환산 약 13만~15만 원); 2분기 55%·3분기 75%; 200만 대·50%는 가정; 국내 중고차 프리미엄 5천만~6천만 원 사례&quot;,
+        &quot;observed&quot;: &quot;공식 가격·릴리스, 분기 실적 및 어닝콜 원문, 비교 가능한 중고차 실거래 없음.&quot;
+      },
+      &quot;investor_implication&quot;: &quot;유료 전환율과 유지율, 실제 소프트웨어 매출이 확인되기 전에는 55%·75%를 매출 추정에 쓰기 어렵다. FSD가 차량 판매를 늘린다는 주장도 별도 검증이 필요하다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C11&quot;,
+      &quot;claim_text&quot;: &quot;오스틴 사이버캡 체험과 9월 보급을 상용화 신호로 해석하고, 웨이모의 약 10년 운영과 비교했다. 추월을 주장한 운영 지표는 불명확하며 한국어 응답과 고령층 이용은 체험담이다.&quot;,
+      &quot;status&quot;: &quot;asr_uncertain&quot;,
+      &quot;confidence&quot;: 0.97,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:50:22&quot;,
+      &quot;source_confidence&quot;: 0.87,
+      &quot;asr_confidence&quot;: 0.48,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;2026년 9월부터 보급, 웨이모 운영 약 10년, 추월 비교 수치·단위 불명확&quot;,
+        &quot;observed&quot;: &quot;차종, 서비스 개시일, 유료 탑승·차량 수·운행거리 등 동등 비교 자료 없음.&quot;
+      },
+      &quot;investor_implication&quot;: &quot;상용화는 공개 유료 탑승, 운행 범위, 안전요원 여부 및 운영 규모로 판단해야 한다. 체험담만으로 경쟁사 추월이나 옵티머스에 대한 기술 전이를 확인할 수 없다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C12&quot;,
+      &quot;claim_text&quot;: &quot;방송은 12월 EU 27개국의 FSD 승인 투표와 인구 기준 65% 찬성 요건을 언급했고, 이듬해 2분기 일부 지역에서 고객용 무감독 FSD가 가능할 수 있다고 전망했다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.98,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:50:22&quot;,
+      &quot;source_confidence&quot;: 0.87,
+      &quot;asr_confidence&quot;: 0.84,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;2026년 12월 EU 27개국 투표·인구 기준 65%; 2027년 2분기 일부 지역 고객용 무감독 FSD 가능성&quot;,
+        &quot;observed&quot;: &quot;공식 안건·적용 의결 규정·승인 및 고객용 개시 자료 없음.&quot;
+      },
+      &quot;investor_implication&quot;: &quot;승인과 실제 개시가 확인되기 전에는 유럽 확대나 무감독 FSD 일정을 확정 매출 시점으로 보기 어렵다.&quot;
+    }
+  ],
+  &quot;entities&quot;: [
+    {
+      &quot;ticker&quot;: &quot;^KS11&quot;,
+      &quot;name&quot;: &quot;코스피·코스닥&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;claims&quot;: [
+        &quot;방송 중 코스피는 5,300선을 회복했고, 코스닥은 장중 하락 전환 후 반등했다. 지수 상승에도 종목별 흐름은 엇갈렸다.&quot;,
+        &quot;출연자는 외국인 매수 회복, 증시안정펀드로 추정되는 정책 수단, 국내 반도체 기업의 자사주 매입, 미국 공매도 포지션 청산을 12월 수급 개선 요인으로 봤다.&quot;
+      ],
+      &quot;numeric_claims&quot;: [
+        &quot;장 초반 코스피 +1.69%, 코스닥 +0.66%; 중반 코스닥 약 -0.05%; 방송 말미 코스피 +1.83%, 코스닥 +0.93%. 모두 장중 수치.&quot;,
+        &quot;방송 말미 삼성전자 약 +1%, SK하이닉스 약 +4%. 초반 SK하이닉스 128만 원, 전일 약 +11%로 언급.&quot;,
+        &quot;개인 NXT 순매수 4,792억 원, 양 시장 합산 약 4,400억 원으로 방송에서 집계.&quot;
+      ],
+      &quot;verification_notes&quot;: [
+        &quot;공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다.&quot;
+      ],
+      &quot;market_snapshot&quot;: {
+        &quot;ticker&quot;: &quot;^KS11&quot;,
+        &quot;as_of&quot;: &quot;2026-12-01T22:46:20.112530+00:00&quot;,
+        &quot;current_price&quot;: 5284.58,
+        &quot;market_cap&quot;: null,
+        &quot;forward_pe&quot;: null,
+        &quot;trailing_pe&quot;: null,
+        &quot;fifty_two_week_high&quot;: 9385.59,
+        &quot;fifty_two_week_low&quot;: 0.0,
+        &quot;average_target_price&quot;: null,
+        &quot;source&quot;: &quot;yfinance&quot;,
+        &quot;status&quot;: &quot;verified&quot;
+      },
+      &quot;external_context_status&quot;: &quot;verified&quot;
+    }
+  ],
+  &quot;evidence&quot;: [
+    {
+      &quot;evidence_id&quot;: &quot;E1&quot;,
+      &quot;claim_id&quot;: &quot;C1&quot;,
+      &quot;title&quot;: &quot;Paper, plastic groups respond to new tariff proposal&quot;,
+      &quot;source_url&quot;: &quot;https://finance.yahoo.com/economy/policy/articles/paper-plastic-groups-respond-tariff-171800866.html&quot;,
+      &quot;publisher&quot;: &quot;Packaging Dive&quot;,
+      &quot;published_at&quot;: &quot;2026-12-01T17:18:00+00:00&quot;,
+      &quot;source_tier&quot;: &quot;market_or_news&quot;,
+      &quot;excerpt&quot;: &quot;Paper, plastic groups respond to new tariff proposal Oops, something went wrong Skip to navigation Skip to main content Skip to right column Home News Finance Sports More News US Politics World Tech Science Originals 2026 Elections Weather Newsletters Finan...&quot;
+    },
+    {
+      &quot;evidence_id&quot;: &quot;E2&quot;,
+      &quot;claim_id&quot;: &quot;C1&quot;,
+      &quot;title&quot;: &quot;BC-Sugar Futures&quot;,
+      &quot;source_url&quot;: &quot;https://finance.yahoo.com/markets/commodities/articles/bc-sugar-futures-150034370.html&quot;,
+      &quot;publisher&quot;: &quot;Associated Press&quot;,
+      &quot;published_at&quot;: &quot;2026-12-01T15:00:34+00:00&quot;,
+      &quot;source_tier&quot;: &quot;market_or_news&quot;,
+      &quot;excerpt&quot;: &quot;BC-Sugar Futures Oops, something went wrong Skip to navigation Skip to main content Skip to right column Home News Finance Sports More News US Politics World Tech Science Originals 2026 Elections Weather Newsletters Finance My portfolio News Markets Researc...&quot;
+    },
+    {
+      &quot;evidence_id&quot;: &quot;E4&quot;,
+      &quot;claim_id&quot;: &quot;C3&quot;,
+      &quot;title&quot;: &quot;Alamos Gold: 3 Key Takeaways for Long-Term Investors&quot;,
+      &quot;source_url&quot;: &quot;https://finance.yahoo.com/markets/stocks/articles/alamos-gold-3-key-takeaways-223040934.html&quot;,
+      &quot;publisher&quot;: &quot;Motley Fool&quot;,
+      &quot;published_at&quot;: &quot;2026-12-01T22:30:40+00:00&quot;,
+      &quot;source_tier&quot;: &quot;market_or_news&quot;,
+      &quot;excerpt&quot;: &quot;Alamos Gold: 3 Key Takeaways for Long-Term Investors Oops, something went wrong Skip to navigation Skip to main content Skip to right column Home News Finance Sports More News US Politics World Tech Science Originals 2026 Elections Weather Newsletters Finan...&quot;
+    },
+    {
+      &quot;evidence_id&quot;: &quot;E5&quot;,
+      &quot;claim_id&quot;: &quot;C3&quot;,
+      &quot;title&quot;: &quot;Stock Market Today, Dec. 1: Stocks Roar Back After a Brutal November. Is Wall Street Setting Up for a December Rally?&quot;,
+      &quot;source_url&quot;: &quot;https://finance.yahoo.com/markets/stocks/articles/stock-market-today-dec-1-220102521.html&quot;,
+      &quot;publisher&quot;: &quot;Motley Fool&quot;,
+      &quot;published_at&quot;: &quot;2026-12-01T22:01:02+00:00&quot;,
+      &quot;source_tier&quot;: &quot;news&quot;,
+      &quot;excerpt&quot;: &quot;&quot;
+    },
+    {
+      &quot;evidence_id&quot;: &quot;E6&quot;,
+      &quot;claim_id&quot;: &quot;C5&quot;,
+      &quot;title&quot;: &quot;Dow Jones Futures: Market Clears Key Level As Nvidia, Bloom Energy Lead AI Rebound&quot;,
+      &quot;source_url&quot;: &quot;https://finance.yahoo.com/m/df13f027-81bb-32fa-b436-f6b13b69925c/dow-jones-futures%3A-market.html&quot;,
+      &quot;publisher&quot;: &quot;Investor&#x27;s Business Daily&quot;,
+      &quot;published_at&quot;: &quot;2026-12-01T22:34:12+00:00&quot;,
+      &quot;source_tier&quot;: &quot;news&quot;,
+      &quot;excerpt&quot;: &quot;&quot;
+    },
+    {
+      &quot;evidence_id&quot;: &quot;E7&quot;,
+      &quot;claim_id&quot;: &quot;C10&quot;,
+      &quot;title&quot;: &quot;Tesla stock closes at a 5-month high, fueled by SpaceX merger talk&quot;,
+      &quot;source_url&quot;: &quot;https://finance.yahoo.com/markets/stocks/article/tesla-stock-closes-at-a-5-month-high-fueled-by-spacex-merger-talk-213246037.html&quot;,
+      &quot;publisher&quot;: &quot;Yahoo Finance&quot;,
+      &quot;published_at&quot;: &quot;2026-12-01T21:10:48+00:00&quot;,
+      &quot;source_tier&quot;: &quot;news&quot;,
+      &quot;excerpt&quot;: &quot;&quot;
+    },
+    {
+      &quot;evidence_id&quot;: &quot;E8&quot;,
+      &quot;claim_id&quot;: &quot;C10&quot;,
+      &quot;title&quot;: &quot;Will Tesla Stock Hit $500 in December? Here Are the Odds.&quot;,
+      &quot;source_url&quot;: &quot;https://finance.yahoo.com/m/873d0f29-87c7-3d8e-a572-83036b0d42bd/will-tesla-stock-hit-%24500-in.html&quot;,
+      &quot;publisher&quot;: &quot;Barrons.com&quot;,
+      &quot;published_at&quot;: &quot;2026-12-01T21:09:00+00:00&quot;,
+      &quot;source_tier&quot;: &quot;news&quot;,
+      &quot;excerpt&quot;: &quot;&quot;
+    }
+  ],
+  &quot;source_policy&quot;: {
+    &quot;raw_transcript_published&quot;: false,
+    &quot;raw_transcript_in_evidence&quot;: false,
+    &quot;research_pipeline_version&quot;: 4,
+    &quot;closed_source_claims&quot;: &quot;unverified_external_source&quot;,
+    &quot;auto_caption_warning&quot;: true,
+    &quot;local_asr_warning&quot;: false
+  }
+}</pre>
+  </details>
+</article>
+</main>
+  <style>
+.reader-contents { margin: 16px 0; padding: 12px 16px; border: 1px solid var(--line, #64748b); border-radius: 12px; }
+.reader-contents > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 750; }
+.reader-contents nav { display: grid; gap: 4px; max-height: 45vh; overflow: auto; margin: 8px 0; }
+.reader-contents a { display: block; min-height: 44px; padding: 10px; border-radius: 6px; color: inherit; overflow-wrap: anywhere; }
+.reader-contents a:hover { background: #80808020; }
+.reader-contents .reader-subsection { padding-inline-start: 24px; font-size: .92em; }
+.reader-prose, .report { overflow-wrap: anywhere; line-height: 1.8; }
+.reader-prose p, .reader-prose li { max-width: 85ch; }
+.reader-prose h2, .reader-prose h3, .reader-prose h4, [data-reader-heading] { scroll-margin-top: 100px; line-height: 1.45; }
+.reader-prose h2 { margin-top: 1.8em; padding-bottom: 8px; border-bottom: 1px solid var(--line, #64748b); }
+.reader-prose h3 { margin-top: 1.5em; }
+.reader-prose li { margin: .5em 0; }
+.reader-prose pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.reader-prose blockquote { margin: 16px 0; padding: 4px 16px; border-left: 3px solid var(--accent, #64748b); }
+.reader-table { overflow: auto; max-width: 100%; margin: 16px 0; border: 1px solid var(--line, #64748b); border-radius: 10px; }
+.reader-table table { border-collapse: collapse; width: 100%; margin: 0; font-size: .92rem; }
+.reader-table th, .reader-table td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line, #64748b); min-width: 110px; max-width: 400px; overflow-wrap: anywhere; white-space: normal; }
+.reader-table th { background: #80808018; }
+.reader-table tr:nth-child(even) { background: #80808008; }
+.reader-search { display: grid; gap: 8px; margin: 16px 0; }
+.reader-search label { font-weight: 700; }
+.reader-search input { box-sizing: border-box; width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid var(--line, #64748b); border-radius: 10px; background: var(--panel, #fff); color: var(--text, #132238); font: inherit; }
+.reader-search p { margin: 0; font-size: .86rem; }
+.reader-back { position: fixed; bottom: max(14px, env(safe-area-inset-bottom)); right: 14px; z-index: 30; min-height: 44px; border: 1px solid #778899; border-radius: 99px; padding: 10px 16px; background: #18344a; color: #fff; font: 700 14px system-ui; cursor: pointer; box-shadow: 0 3px 12px #0003; }
+[data-reader-source] { margin-top: 20px; }
+[data-reader-source] > summary { min-height: 44px; cursor: pointer; }
+[data-reader-source] pre { font-size: .85rem; }
+[data-reader-source] pre, .reader-prose { min-width: 0; }
+.reader-contents :focus-visible, .reader-search :focus-visible, .reader-back:focus-visible, .reader-table:focus-visible { outline: 3px solid var(--accent, #008c95); outline-offset: 3px; }
+.reader-search + .grid > [hidden] { display: none !important; }
+@media (max-width: 600px) { .reader-prose { font-size: 1rem; } .reader-contents { padding: 8px 12px; } }
+@media print { .reader-back, .reader-search, .reader-contents, [data-reader-source] { display: none !important; } .reader-table { overflow: visible; } .reader-prose { color: #000; background: #fff; } }
+</style><script>
+(() => {
+  'use strict';
+  let serial = 0;
+  const rendered = new WeakMap();
+  const node = (tag, text) => { const el = document.createElement(tag); if (text != null) el.textContent = text; return el; };
+  function inline(parent, text) {
+    const pattern = /(`[^`]+`|\*\*[^*]+\*\*|\[[^\]]+\]\(https?:\/\/[^\s)]+\))/g;
+    let start = 0;
+    for (const match of String(text).matchAll(pattern)) {
+      parent.append(document.createTextNode(text.slice(start, match.index)));
+      const value = match[0];
+      if (value.startsWith('`')) parent.append(node('code', value.slice(1, -1)));
+      else if (value.startsWith('**')) parent.append(node('strong', value.slice(2, -2)));
+      else {
+        const link = value.match(/^\[([^\]]+)\]\((.+)\)$/);
+        const a = node('a', link[1]); a.href = link[2]; a.rel = 'noopener noreferrer'; parent.append(a);
+      }
+      start = match.index + value.length;
+    }
+    parent.append(document.createTextNode(text.slice(start)));
+  }
+  const cells = line => line.trim().replace(/^\|/, '').replace(/\|$/, '').split(/(?<!\\)\|/).map(v => v.trim().replace(/\\\|/g, '|'));
+  function markdown(source) {
+    const article = node('article'); article.className = 'reader-prose';
+    const lines = source.split(/\r?\n/); let list = null;
+    for (let i = 0; i < lines.length; i += 1) {
+      const line = lines[i], value = line.trim();
+      if (!value) { list = null; continue; }
+      if (/^```/.test(value)) {
+        const code = []; i += 1;
+        while (i < lines.length && !/^```/.test(lines[i].trim())) code.push(lines[i++]);
+        const pre = node('pre'); pre.append(node('code', code.join('\n'))); article.append(pre); list = null; continue;
+      }
+      if (i + 1 < lines.length && value.includes('|') && cells(lines[i + 1]).every(v => /^:?-{3,}:?$/.test(v))) {
+        const table = node('table'), head = node('thead'), body = node('tbody');
+        const row = (values, tag) => { const tr = node('tr'); values.forEach(v => { const cell = node(tag); if (tag === 'th') cell.scope = 'col'; inline(cell, v); tr.append(cell); }); return tr; };
+        head.append(row(cells(line), 'th')); i += 2;
+        while (i < lines.length && lines[i].trim() && lines[i].includes('|')) body.append(row(cells(lines[i++]), 'td'));
+        i -= 1; table.append(head, body); article.append(table); list = null; continue;
+      }
+      const heading = value.match(/^(#{1,6})\s+(.+)$/);
+      if (heading) { const h = node('h' + Math.min(4, heading[1].length + 1)); inline(h, heading[2]); article.append(h); list = null; continue; }
+      const bullet = value.match(/^(?:[-*+] |\d+\. )(.+)$/);
+      if (bullet) {
+        const tag = /^\d/.test(value) ? 'ol' : 'ul';
+        if (!list || list.tagName.toLowerCase() !== tag) { list = node(tag); if (tag === 'ol') list.start = parseInt(value, 10); article.append(list); }
+        const li = node('li'); inline(li, bullet[1]); list.append(li); continue;
+      }
+      list = null;
+      if (/^(---+|\*\*\*+)$/.test(value)) { article.append(node('hr')); continue; }
+      const p = node(value.startsWith('> ') ? 'blockquote' : 'p'); inline(p, value.startsWith('> ') ? value.slice(2) : line); article.append(p);
+    }
+    return article;
+  }
+  function contents(root) {
+    root.querySelectorAll(':scope > .reader-contents').forEach(el => el.remove());
+    const headings = [...root.querySelectorAll('h2,h3,h4')].filter(h => !h.closest('.card,.run-card,.reader-contents,[data-reader-source],[hidden]'));
+    if (headings.length < 2) return;
+    const details = node('details'); details.className = 'reader-contents';
+    details.append(node('summary', '이 리포트 목차 · ' + headings.length + '개 항목'));
+    const nav = node('nav'); nav.setAttribute('aria-label', '리포트 목차');
+    headings.forEach(h => {
+      if (!h.id) h.id = 'reader-section-' + (++serial);
+      h.dataset.readerHeading = ''; h.tabIndex = -1;
+      const a = node('a', h.textContent); a.href = '#' + h.id;
+      if (h.tagName !== 'H2') a.className = 'reader-subsection';
+      a.addEventListener('click', event => {
+        event.preventDefault();
+        for (let ancestor = h.parentElement; ancestor; ancestor = ancestor.parentElement) if (ancestor.tagName === 'DETAILS') ancestor.open = true;
+        h.scrollIntoView({block: 'start'}); h.focus({preventScroll: true});
+      }); nav.append(a);
+    });
+    details.append(nav); root.prepend(details);
+  }
+  function enhance(root) {
+    if (!root) return;
+    root.querySelectorAll('pre[data-report-markdown]').forEach(pre => {
+      const previous = rendered.get(pre);
+      if (previous && previous.source === pre.textContent) return;
+      const article = markdown(pre.textContent);
+      if (previous) previous.article.replaceWith(article);
+      else {
+        const details = node('details'); details.dataset.readerSource = '';
+        details.append(node('summary', 'Markdown 원문 보기'));
+        pre.before(article, details); details.append(pre);
+      }
+      rendered.set(pre, {source: pre.textContent, article});
+    });
+    root.querySelectorAll('table').forEach(table => {
+      if (table.closest('.reader-table,.account-table-wrap,.summary-scroll')) return;
+      const wrap = node('div'); wrap.className = 'reader-table'; wrap.tabIndex = 0;
+      wrap.setAttribute('role', 'region'); wrap.setAttribute('aria-label', '리포트 표 · 가로로 스크롤하여 전체 보기');
+      table.before(wrap); wrap.append(table);
+    });
+    root.querySelectorAll('.grid').forEach(grid => {
+      const cards = [...grid.querySelectorAll(':scope > a.card')];
+      if (cards.length < 2 || grid.dataset.readerSearch) return;
+      grid.dataset.readerSearch = 'true';
+      const box = node('div'); box.className = 'reader-search';
+      const input = node('input'); input.type = 'search'; input.placeholder = '제목 · 종목 · 채널 · 키워드'; input.id = 'report-search-' + (++serial);
+      const label = node('label', '리포트 찾기'); label.htmlFor = input.id;
+      const status = node('p'); status.setAttribute('role', 'status'); status.setAttribute('aria-live', 'polite');
+      const update = () => {
+        const terms = input.value.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean); let count = 0;
+        cards.forEach(card => { card.hidden = !terms.every(t => card.textContent.toLocaleLowerCase().includes(t)); if (!card.hidden) count += 1; });
+        status.textContent = cards.length + '개 중 ' + count + '개 표시' + (count ? '' : ' · 검색어를 지우거나 다른 키워드를 입력하세요.');
+      };
+      input.addEventListener('input', update); box.append(label, input, status); grid.before(box); update();
+    });
+    contents(root);
+  }
+  window.TradingAgentsReader = {enhance};
+  const main = document.querySelector('main');
+  if (main && !main.hasAttribute('data-reader-dynamic')) enhance(main);
+  if (main) {
+    const top = node('button', '↑ 맨 위'); top.type = 'button'; top.className = 'reader-back'; top.setAttribute('aria-label', '리포트 맨 위로 이동');
+    top.addEventListener('click', () => { const target = document.querySelector('h1') || main; target.tabIndex = -1; target.scrollIntoView({block: 'start'}); target.focus({preventScroll: true}); });
+    document.body.append(top);
+  }
+})();
+</script>
+</body>
+</html>

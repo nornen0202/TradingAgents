@@ -1,0 +1,763 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>YouTube 투자자용 검증 리포트 - 현시점 &#x27;엔비디아&#x27; 근황을 꼭 알아야 하는 이유</title>
+  <style>
+:root {
+  color-scheme: light;
+  --bg: #f7f8fb;
+  --panel: #ffffff;
+  --text: #172033;
+  --muted: #667085;
+  --line: #d9dee8;
+  --accent: #0f766e;
+  --accent-2: #2563eb;
+  --warn: #b45309;
+  --bad: #b42318;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+main { width: min(1120px, calc(100% - 32px)); margin: 0 auto; padding: 32px 0 56px; }
+a { color: var(--accent-2); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.hero { padding: 28px 0 22px; border-bottom: 1px solid var(--line); margin-bottom: 28px; }
+.hero.compact { padding-top: 12px; }
+.hero h1 { margin: 0; font-size: clamp(28px, 4vw, 44px); line-height: 1.15; letter-spacing: 0; }
+.hero p { max-width: 760px; color: var(--muted); margin: 12px 0 0; }
+.eyebrow { color: var(--accent); font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0; margin: 0 0 8px; }
+section { margin: 28px 0; }
+h2, h3, h4, h5 { letter-spacing: 0; line-height: 1.25; }
+.synthesis-callout { padding: clamp(20px, 4vw, 34px); border: 1px solid #6ee7d8; border-radius: 18px; background: linear-gradient(135deg, #ecfdf9 0%, #eff6ff 100%); box-shadow: 0 18px 44px rgba(15, 118, 110, .12); }
+.synthesis-callout.unavailable { border-color: var(--line); background: var(--panel); box-shadow: none; }
+.synthesis-callout h2 { margin: 0; font-size: clamp(24px, 3.2vw, 36px); }
+.synthesis-callout .lead { max-width: 900px; font-size: 17px; color: #334155; }
+.cta-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.primary-link, .secondary-link { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 16px; border-radius: 999px; font-weight: 800; }
+.primary-link { color: white; background: var(--accent); }
+.secondary-link { color: var(--accent-2); border: 1px solid #93c5fd; background: white; }
+.primary-link:hover, .secondary-link:hover { text-decoration: none; filter: brightness(.97); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.card, .run { display: flex; flex-direction: column; gap: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; color: var(--text); min-height: 128px; }
+.run { padding: 16px; }
+.card:hover, .run:hover { border-color: var(--accent-2); text-decoration: none; }
+.thumb { display: flex; align-items: center; justify-content: center; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; background: #e9edf5; border-radius: 8px 8px 0 0; color: var(--muted); font-size: 13px; font-weight: 700; }
+.thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.thumb-empty span { padding: 0 14px; text-align: center; }
+.card-body { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px 16px; }
+.card strong { line-height: 1.35; }
+.source-line { color: #3f4a5f; font-weight: 600; }
+.runs { display: grid; gap: 10px; }
+.badge { display: inline-flex; width: fit-content; border-radius: 999px; padding: 2px 9px; background: #e6f4f1; color: var(--accent); font-size: 12px; font-weight: 700; }
+.status-contradicted, .status-llm_failed { background: #fee4e2; color: var(--bad); }
+.status-unverified, .status-stale { background: #fff4d6; color: var(--warn); }
+small, .muted { color: var(--muted); }
+.topnav { display: flex; gap: 14px; margin-bottom: 16px; font-size: 14px; }
+.stats { display: flex; flex-wrap: wrap; gap: 10px; }
+.stats span { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; }
+.report { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: min(5vw, 36px); }
+.report-head { border-bottom: 1px solid var(--line); margin-bottom: 24px; padding-bottom: 20px; }
+.report-head h1 { margin: 0; font-size: clamp(24px, 3.5vw, 38px); line-height: 1.2; }
+.meta { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
+.scope-note { padding: 12px 14px; border-left: 4px solid var(--warn); border-radius: 6px; background: #fff7ed; color: #7c2d12; }
+.synthesis-report h2 { margin-top: 34px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.synthesis-report h3 { margin: 24px 0 8px; color: #0f4c5c; }
+.synthesis-report p, .synthesis-report li { overflow-wrap: anywhere; }
+pre { overflow: auto; background: #111827; color: #f9fafb; border-radius: 8px; padding: 14px; }
+code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+details { margin-top: 28px; border-top: 1px solid var(--line); padding-top: 18px; }
+@media (max-width: 640px) {
+  main { width: min(100% - 20px, 1120px); padding-top: 18px; }
+  .report { padding: 18px; }
+  .synthesis-callout { border-radius: 14px; padding: 18px; }
+  .cta-row a { width: 100%; }
+  .mobile-report { border-radius: 12px; }
+}
+</style>
+</head>
+<body>
+  <main>
+<nav class="topnav"><a href="index.html">실행 목록</a><a href="../../index.html">YouTube 홈</a></nav>
+<article class="report">
+  <header class="report-head">
+    <p class="eyebrow">youtube_20261202_065215</p>
+    <h1>현시점 &#x27;엔비디아&#x27; 근황을 꼭 알아야 하는 이유</h1>
+    <div class="meta">
+      <span class="badge status-unverified">unverified</span>
+      <a href="https://www.youtube.com/watch?v=80x-9ExzdNI">원본 영상</a>
+    </div>
+  </header>
+  <h2>엔비디아 투자 점검: 수출 허가와 고객 자금조달이 매출로 이어지는가</h2>
+<p>2026년 12월 2일 기준 · 경제사냥꾼 <a href="https://www.youtube.com/watch?v=80x-9ExzdNI">영상</a> (12월 1일 공개)</p>
+<p><strong>핵심 판단: 투자 가설은 점검할 가치가 있지만, 엔비디아의 매출 전망을 바꿀 만한 핵심 주장은 확인되지 않았다.</strong> 영상은 수출 규제가 판매 가능 물량을, GPU 임대료와 차입 조건이 고객의 구매 여력을 좌우한다고 본다. 제공 자료에서 부분적으로 뒷받침된 것은 삼성중공업의 텍사스 부유식 데이터센터 사업 추진뿐이다. 일부 GPU 임대료가 하락했다는 주장도, 월가 매출 전망이 오히려 높아졌다는 주장도 독립적으로 확인되지 않았다.</p>
+<h3>영상 주장과 확인된 근거</h3>
+<p>| 쟁점 | 영상 주장 | 확인된 사실·근거와 한계 |</p>
+<p>|---|---|---|</p>
+<p>| <strong>젠슨 황·신용등급</strong> (<a href="https://www.youtube.com/watch?v=80x-9ExzdNI&amp;t=0s">00:00:00</a>) | 11월 8일 독립 조사 개시, 12일 사임 발표, 23일 이사회 만장일치 복귀 및 수출통제 위원회 신설. 25일 S&amp;P는 하향 검토에 들어갔고 무디스는 기존 등급과 안정적 전망을 유지했다고 설명한다. | <strong>미검증.</strong> 회사 발표·SEC 공시와 평가사 원문이 없다. 발표일과 인사 효력일, 하향 검토와 실제 강등, 무디스의 공식 재확인과 단순 무변동을 각각 구분해야 한다. 직원 대상 사과에 관한 블룸버그 보도와 비공개 이사회 논의은 원문 대조가 필요하다. |</p>
+<p>| <strong>수출 규제·의회</strong> (<a href="https://www.youtube.com/watch?v=80x-9ExzdNI&amp;t=0s">00:00:00</a>, <a href="https://www.youtube.com/watch?v=80x-9ExzdNI&amp;t=321s">00:05:21</a>) | 11월 19일 원격 접근 허가 규칙이 발효됐고 기존 서비스에도 90일 이내 허가 요건이 적용된다고 전한다. 11월 30일 엔비디아가 해외 임대 파트너에 위치 확인 도구를 의무화하고 CEO·이사회 직보 준법책임자 직책을 신설했다고도 설명한다. 적용 GPU는 약 10만 개를 기준으로 언급됐다. | <strong>미검증.</strong> BIS 규칙과 회사 발표 원문이 없어 발효일, 90일 기산점, 대상·예외 및 적용 수량을 확인할 수 없다. 원격 사용과 물리적 수출·재수출은 별도 검토 대상이다. <a href="https://finance.yahoo.com/markets/stocks/live/nvidia-ceo-jensen-huang-testifies-as-companys-gtc-event-kicks-off-in-dc-143529681.html">Yahoo Finance의 의회 증언 기사</a>는 제목만 확인돼 영상 속 면담의 참석자나 성격을 입증하지 못한다. 민감 정보 제공은 의혹이며, 영상의 AI Overwatch Act 18개월 금지 조항도 최종 법률이나 시행 규제로 볼 수 없다. |</p>
+<p>| <strong>GPU 임대시장</strong> (<a href="https://www.youtube.com/watch?v=80x-9ExzdNI&amp;t=321s">00:05:21</a>, <a href="https://www.youtube.com/watch?v=80x-9ExzdNI&amp;t=633s">00:10:33</a>) | 디인포메이션을 인용해 일부 장기 임대료가 2주간 30~40%, 블랙웰 3~5년 계약가가 10월 평균 대비 최대 20%, 별도 주문형 지표가 11월 8~24일 8.8% 하락했다고 전한다. 반면 생산 감축은 없고 일부 지수는 반등했으며, 엔비디아는 B300 출시 이후 임대료가 60% 넘게 올랐다고 설명했다는 주장이다. | <strong>미검증.</strong> 유료 기사, 임대료 시계열, 11월 17일 실적 설명회 자료가 없다. 계약 기간·제품·비교 시점이 서로 달라 숫자를 합산하거나 상쇄할 수 없다. 규제, 차입비용, 전력 부족과 준공 지연이 가격 하락의 원인이었다는 설명도 확인되지 않았다. |</p>
+<p>| <strong>월가 전망·밸류에이션</strong> (<a href="https://www.youtube.com/watch?v=80x-9ExzdNI&amp;t=321s">00:05:21</a>, <a href="https://www.youtube.com/watch?v=80x-9ExzdNI&amp;t=633s">00:10:33</a>) | 증권사 제프리스의 2027년 데이터센터 AI 칩 매출 규제 노출액은 440억~620억 달러, 진 먼스터의 2027년 역년 전체 매출 감소 효과는 2~5%라는 추산을 소개한다. 먼스터의 성장률 전망은 75% 초과, 당시 월가 전망치는 72%였다고 전한다. 번스타인·씨티·모건스탠리의 의견 변화와 11월 하순 매출 컨센서스 상향도 언급한다. | <strong>미검증.</strong> 노출액은 확정 손실이 아니며, 서로 다른 매출 범위와 시나리오를 사용한 추정치를 직접 비교할 수 없다. 증권사 원문과 당시 컨센서스가 없다. 12월 1일 yfinance 조회의 선행 PER 9.43배는 단일 값으로, 5년 최저나 EPS 전망 23% 상향을 입증하지 못한다. EPS의 비교 기간도 불명확하다. |</p>
+<p>| <strong>코어위브·네비우스</strong> (<a href="https://www.youtube.com/watch?v=80x-9ExzdNI&amp;t=321s">00:05:21</a>, <a href="https://www.youtube.com/watch?v=80x-9ExzdNI&amp;t=633s">00:10:33</a>) | 코어위브(CRWV)는 메타 연계 43억 달러 기간대출을 추진했고, 3월에는 메타 계약을 담보로 85억 달러를 조달했다고 전한다. 네비우스(NBIS)·크루소 등이 참여하는 이스라엘 사업은 2030년까지 전체 GPU 20만 개 이상 구축을 목표로 한다는 설명이다. | <strong>미검증.</strong> 대출 보도 원문·신용계약서와 프로젝트 당사자 발표가 없다. 대출 모집·확약·종결은 별개다. 프로젝트 전체 목표도 네비우스 단독 물량, 설치 완료 또는 확정 매출이 아니다. |</p>
+<p>| <strong>삼성중공업(010140)</strong> (<a href="https://www.youtube.com/watch?v=80x-9ExzdNI&amp;t=633s">00:10:33</a>) | 2026년 8월 텍사스 부유식 데이터센터 설계 계약을 맺었고, 본수주는 개발사의 고객 임대 계약에 달렸다고 전한다. | <strong>사업 추진만 부분 지지.</strong> <a href="https://www.the-today.com/news/articleView.html?idxno=94424">12월 2일 투데이온 보도</a>는 댈러스 개발사 무스테리언(Mousterian·M3)과 최대 100MW 규모 사업을 추진한다고 전한다. 8월 계약의 서명일·범위나 고객 임대 계약이 법적 선행조건인지는 확인되지 않았다. <a href="https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261201800196">12월 1일 DART 공시</a>는 제공된 제목과 접수번호만으로 이 프로젝트의 본수주 공시인지 판단할 수 없다. |</p>
+<p>| <strong>주가·지수</strong> (<a href="https://www.youtube.com/watch?v=80x-9ExzdNI&amp;t=0s">00:00:00</a>) | 미국 11월 23일 NVDA·CRWV·NBIS가 각각 31%·22%·20% 넘게 상승했고, QQQ는 11월 25일 대비 약 4% 반등했지만 10월 6일 대비 13% 넘게 낮았다고 설명한다. 코스피는 11월 24일 +6.32%, 25일 −6.16%, 30일 종가 5,221을 제시했고 코스닥 반등도 언급한다. | <strong>등락률 미검증.</strong> 12월 1일 yfinance 조회값은 NVDA 156.67, CRWV 51.03, NBIS 103.64, QQQ 670.01, 코스피 5,284.58이다. 비교일 시세와 코스닥 수치가 없어 영상의 수익률을 입증하거나 반박할 수 없다. 한국과 미국의 현지 거래일을 맞춰도 시간상 인접했다는 이유만으로 인과를 판단할 수 없다. |</p>
+<h3>상승 논리와 무효화 조건</h3>
+<p><strong>상승 논리:</strong> 임대료 하락이 일부 모델·지역·계약에 국한되고, 실제 허가 제약이 제한적이며, 주요 임대업체가 감당 가능한 조건으로 자금을 확보한다면 GPU 발주가 유지될 수 있다. 이 경우 규제는 전체 매출을 역성장시키기보다 성장폭을 줄이는 요인일 수 있다. 다만 특정 모델의 임대료 상승이나 증권사 목표가 조정만으로 이 가설이 입증되지는 않는다.</p>
+<p><strong>반론과 무효화 조건:</strong> 같은 모델·지역·계약 기간으로 비교한 체결가와 가동률이 여러 사업자에서 함께 하락하고, 대출 종결 지연이나 금리·약정 악화가 실제 발주 축소로 이어지면 ‘일부 계약의 가격 조정’이라는 해석은 설득력을 잃는다. 최종 규칙이 예외나 경과조치 없이 주요 고객의 접근·구매를 제한하고 회사가 출하 감소를 확인한다면 ‘규제 영향은 제한적’이라는 가정도 약해진다. 다음 매출 가이던스 중간값이 동일 기간의 발표 직전 컨센서스를 밑돌고 회사가 허가 제한·고객 발주 지연을 원인으로 지목한다면, 영상의 낙관론에 대한 직접적인 반증에 가깝다.</p>
+<h3>가까운 체크포인트</h3>
+<p>| 시점 | 확인할 항목 |</p>
+<p>|---|---|</p>
+<p>| <strong>12월 1일 23:35 한국시간 UBS 행사, 미국 12월 1~3일 의회 일정</strong> | 영상에 제시된 일정이다. UBS 녹취와 위원회 공식 기록으로 실제 개최·출석·발언을 확인한다. 황·팀 테터의 하원 면담과 12월 3일 상원 청문회를 구분하고, 대상 칩·국가·허가 한도를 구체적으로 언급했는지 본다. |</p>
+<p>| <strong>12월 4일 07:00 한국시간 이후</strong> | 보도된 코어위브 대주단 확약 마감은 미확인이다. 회사 공시에서 실제 종결 여부, 최종 조달액, 금리와 가산금리, 만기, 담보·약정을 확인한다. 신규 임대료 하락의 영향은 기존 계약의 고정가격과 갱신 시점, 이자 부담을 함께 봐야 한다. |</p>
+<p>| <strong>12월 10일 새벽 한국시간으로 제시된 FOMC</strong> | 연준 공식 일정과 성명으로 시점·결과를 확인한다. 정책금리 방향과 코어위브가 실제 부담하는 신용 가산금리는 별개다. |</p>
+<p>| <strong>연말 NDAA·1월 3일 이후 새 하원</strong> | 최종 문안에서 18개월 조항의 존치 여부, 대상 칩·국가 및 기산점을 확인한다. 조사 예고와 공식 서한·위원회 조치에 따른 실제 조사 착수도 구분한다. |</p>
+<p>| <strong>다음 엔비디아 실적</strong> (<a href="https://www.youtube.com/watch?v=80x-9ExzdNI&amp;t=945s">15:45</a>) | 발표일은 영상 기준 미공지였으며 제공 자료로 확정할 수 없다. 매출 가이던스 범위와 중간값을 같은 회계기간의 발표 직전 컨센서스와 대조하고, 허가·출하·고객 발주가 각각 얼마나 영향을 미쳤는지 확인한다. |</p>
+<h3>검증 범위와 데이터 품질</h3>
+<p>주장별 판정은 <strong>12건 중 11건 미검증, 1건 부분 지지</strong>다. 검색 결과에 수집 성공 표시가 있어도 본문이 오류·메뉴 위주이거나 비어 있어 핵심 주장의 근거가 되지 못했다. 조회 실패는 사건이나 공시가 없었다는 뜻이 아니다. 시장 수치 역시 12월 1일 단일 조회값이며, 코스피 52주 최저 0.0은 사용하지 않았다. 정규장 일별 시가·종가와 KRX 원시지수로 재계산하고, 특히 11월 30일 CRWV·NBIS 수치는 장전·시가·종가 중 어느 기준인지 먼저 확인해야 한다.</p>
+<p><code>transcript_quality</code>는 1.0(양호)이지만 수동 자막 없이 한국어 자동자막 521개를 사용한 결과다. 타임스탬프는 정확한 발화 시각이 아니라 관련 구간의 시작점이며, 마지막 자막은 영상 길이보다 약 2초 길다. 주장 검증에서 엔비디아 핵심 항목의 <code>asr_confidence</code>는 대체로 0.88이지만 <code>source_confidence</code>는 대부분 0.00이고 의회 항목도 0.05다. 삼성중공업 항목은 각각 0.81과 0.55다. 발화를 식별할 수 있다는 것과 그 내용이 입증됐다는 것은 다르다. 위치 확인 도구명, 주문형 임대 GPU 모델, B300 표기, 무디스 등급 기호, EPS 비교 기간은 원음과 원문 대조가 필요하다.</p>
+<p><strong>미검증·수동 확인 필요:</strong> 제공되지 않은 블룸버그·모닝스타 원문에 의존하는 주장, 디인포메이션 유료 기사, 배포 제한 증권사 리서치, 비공개 조사·면담 및 대주단 확약 자료. 기사 원문을 확보하더라도 보도의 귀속과 실제 계약·조사 결과의 확인은 별개다.</p>
+  <details>
+    <summary>공개 요약 JSON</summary>
+    <pre>{
+  &quot;version&quot;: 4,
+  &quot;video_id&quot;: &quot;80x-9ExzdNI&quot;,
+  &quot;title&quot;: &quot;현시점 &#x27;엔비디아&#x27; 근황을 꼭 알아야 하는 이유&quot;,
+  &quot;url&quot;: &quot;https://www.youtube.com/watch?v=80x-9ExzdNI&quot;,
+  &quot;channel&quot;: &quot;경제사냥꾼&quot;,
+  &quot;channel_id&quot;: &quot;UC7usMJDHmtbs_oegmzQKKMA&quot;,
+  &quot;source_url&quot;: &quot;https://www.youtube.com/@%EA%B2%BD%EC%A0%9C%EC%82%AC%EB%83%A5%EA%BE%BC/videos&quot;,
+  &quot;thumbnail_url&quot;: &quot;https://i.ytimg.com/vi/80x-9ExzdNI/maxresdefault.jpg&quot;,
+  &quot;published_at&quot;: &quot;2026-12-01T05:06:36+00:00&quot;,
+  &quot;status&quot;: &quot;unverified&quot;,
+  &quot;strategy_source_tier&quot;: &quot;STANDARD&quot;,
+  &quot;strategy_evidence_weight&quot;: &quot;STANDARD&quot;,
+  &quot;strategy_validation_policy&quot;: &quot;STANDARD_REVIEW&quot;,
+  &quot;transcript_status&quot;: &quot;available&quot;,
+  &quot;transcript_source&quot;: &quot;automatic&quot;,
+  &quot;transcript_chars&quot;: 10117,
+  &quot;transcript_quality&quot;: {
+    &quot;status&quot;: &quot;good&quot;,
+    &quot;score&quot;: 1.0,
+    &quot;warnings&quot;: [],
+    &quot;source&quot;: &quot;automatic&quot;,
+    &quot;language&quot;: &quot;Korean (Original)&quot;,
+    &quot;model_or_format&quot;: &quot;json3&quot;,
+    &quot;chars&quot;: 10117,
+    &quot;segments&quot;: 521,
+    &quot;duration_seconds&quot;: 998,
+    &quot;repeated_ngram_ratio&quot;: 0.0
+  },
+  &quot;generated_at&quot;: &quot;2026-12-02T06:52:15.806909+09:00&quot;,
+  &quot;llm_status&quot;: &quot;success&quot;,
+  &quot;research_status&quot;: &quot;success&quot;,
+  &quot;claim_verification_status&quot;: &quot;success&quot;,
+  &quot;research_pipeline_version&quot;: 4,
+  &quot;evidence_count&quot;: 7,
+  &quot;claim_status_summary&quot;: {
+    &quot;unverified&quot;: 11,
+    &quot;partially_supported&quot;: 1
+  },
+  &quot;claims&quot;: [
+    {
+      &quot;claim_id&quot;: &quot;C1&quot;,
+      &quot;claim_text&quot;: &quot;엔비디아 이사회가 11월 8일 독립 조사를 개시했고, 젠슨 황이 12일 사임을 발표한 뒤 23일 만장일치로 복귀했다. 조사와 정부 협조는 계속되며 독립 이사로 구성된 국가안보·수출통제 위원회가 신설됐다고 영상은 전한다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.05,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:00:00&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.88,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;11/8 조사 개시, 11/12 사임 발표, 11/23 만장일치 복귀. 발표 22:55 KST, 정규장 개장 35분 전.&quot;,
+        &quot;observed&quot;: &quot;날짜·표결·공표 시각을 확인할 공시나 원보도 없음. 22:55 KST와 개장 35분 전이라는 설명은 시각 계산상 일치하지만 실제 공표 시각은 미확인.&quot;
+      },
+      &quot;investor_implication&quot;: &quot;CEO 교체나 이사회 개편을 지배구조 위험 평가에 반영하기 전에 SEC 공시와 회사 발표에서 실제 결정과 효력일을 확인한다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C2&quot;,
+      &quot;claim_text&quot;: &quot;11월 25일 S&amp;P가 핵심 인물 의존도·이사회 독립성·승계 문제로 엔비디아 신용등급을 하향 검토했고, 무디스는 기존 등급과 안정적 전망을 유지했다고 영상은 전한다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.02,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:00:00&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.88,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;11/25 하향 검토, 지배구조 문제가 남으면 90일 이내 강등 가능, 사업·평판 피해가 확인되지 않으면 한 단계 하향 가능.&quot;,
+        &quot;observed&quot;: &quot;조치일·기한·하향 폭·등급 기호를 확인할 자료 없음.&quot;
+      },
+      &quot;investor_implication&quot;: &quot;하향 검토와 실제 강등을 구분한다. 무디스의 공식 재확인과 종전 등급에 변동이 없었던 경우도 구분한다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C3&quot;,
+      &quot;claim_text&quot;: &quot;미 상무부의 첨단 GPU 원격 접근 허가 규칙이 11월 19일 발효됐고 기존 서비스에도 90일 이내 허가 요건이 적용된다고 영상은 전한다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.02,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:05:21&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.88,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;11/19 발효, 기존 서비스에 발효일부터 90일 이내 허가 요건 적용.&quot;,
+        &quot;observed&quot;: &quot;공표일·발효일·기산점 및 기간 내 요구 조치를 확인할 규칙 원문 없음.&quot;
+      },
+      &quot;investor_implication&quot;: &quot;규제 대상 매출을 산정하기 전에 물리적 수출·재수출과 원격 접근을 나누고 기존 계약에 대한 경과 조항과 예외를 확인한다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C4&quot;,
+      &quot;claim_text&quot;: &quot;11월 30일 엔비디아가 원격 접근 규칙의 전 세계 준수, 해외 GPU 임대 파트너의 위치 확인 도구 의무화, CEO·이사회 직보 준법책임자 신설을 발표했으며, 별도 발표에서 네비우스·크루소 등이 참여하는 이스라엘 GPU 구축 계획을 공개했다고 영상은 전한다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.02,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:05:21&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.88,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;11/30 발표 기준 위치 확인 도구 적용 GPU 10만 개, 2030년까지 이스라엘 프로젝트 전체 GPU 20만 개를 넘는다는 주장.&quot;,
+        &quot;observed&quot;: &quot;집계 원문 없음. 영상 요약의 ‘이상’과 검증 계획의 ‘초과’ 표기가 달라 원문 대조 필요.&quot;
+      },
+      &quot;investor_implication&quot;: &quot;프로젝트 전체 구축 목표를 네비우스 단독 물량, 설치 완료 물량 또는 확정 매출로 해석하지 않는다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C5&quot;,
+      &quot;claim_text&quot;: &quot;영상은 하원 정보위 지도부가 비공개 면담에서 빠졌고 수출 규정 준수와 민감 정보 제공 의혹이 쟁점이었다고 전한다. 하킴 제프리스의 조사·규제 강화 추진 발언과 상원 NDAA의 짐 뱅크스 AI Overwatch Act 조항도 확인 대상이다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.05,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:00:00&quot;,
+      &quot;source_confidence&quot;: 0.05,
+      &quot;asr_confidence&quot;: 0.88,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;최고급 AI 칩 수출 18개월 금지. 미국 현지 12/1 황·12/2 팀 테터 면담, 12/3 상원 청문회, 1/3 새 하원 출범 이후 조사 추진.&quot;,
+        &quot;observed&quot;: &quot;기간의 기산점, 적용 대상, 공식 일정, 실제 참석 및 조사 착수 미확인.&quot;
+      },
+      &quot;investor_implication&quot;: &quot;민감 정보 제공은 확인된 사실이 아니다. 상원안에 조항이 있다는 주장과 최종 법률로 시행된 규제를 구분한다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C6&quot;,
+      &quot;claim_text&quot;: &quot;일부 첨단 GPU 장기 임대료와 별도 주문형 지표가 하락했지만, 생산 감축은 없었고 일부 지수는 반등했으며 엔비디아는 B300 출시 이후 임대료 상승을 언급했다고 영상은 전한다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.02,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:05:21&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.88,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;일부 장기 임대료 2주간 30~40% 하락, 블랙웰 3~5년 계약가 10월 평균 대비 최대 20% 하락, 별도 주문형 지표 11/8~24 8.8% 하락, B300 출시 후 60% 초과 상승.&quot;,
+        &quot;observed&quot;: &quot;수치별 표본·제품·기간·거래 기준을 확인할 자료 없음.&quot;
+      },
+      &quot;investor_implication&quot;: &quot;일부 계약의 가격 하락만으로 AI 수요 붕괴를, 특정 모델의 임대료 상승만으로 시장 전반의 회복을 판단하지 않는다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C7&quot;,
+      &quot;claim_text&quot;: &quot;영상은 제프리스와 진 먼스터의 규제 영향 추정, 번스타인의 평가 조정과 복귀 후 상향, 씨티 목표가 인상, 모건스탠리의 브로드컴 최선호 선정과 NVDA 긍정 의견 유지, 11월 하순 NVDA 매출 컨센서스 상향을 전한다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.03,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:00:00&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.88,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;제프리스 노출액 440억~620억 달러, 먼스터 2027년 역년 매출 2~5% 감소 효과 및 성장률 75% 초과, 월가 성장률 72%, 11/19 기준 EPS 추정치 23% 상향, 선행 PER 5년 최저 수준.&quot;,
+        &quot;observed&quot;: &quot;12/1 yfinance 조회 선행 PER 9.43배만 제공됐다. 5년 시계열, 동일한 선행 EPS 정의 및 과거 컨센서스 자료가 없어 나머지 수치를 대조할 수 없다.&quot;
+      },
+      &quot;investor_implication&quot;: &quot;규제 영향과 밸류에이션 변화를 분리하고, 같은 기간과 집계기관을 기준으로 매출 및 이익 추정치 개정폭을 비교한다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C8&quot;,
+      &quot;claim_text&quot;: &quot;코어위브가 메타 연계 기간대출을 추진했고, 앞서 메타 계약을 담보로 GPU 대출을 조달했으며 고객 계약과 GPU를 바탕으로 차입해 임대료로 상환한다고 영상은 전한다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.02,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:00:00&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.92,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;11/30 보도 메타 연계 43억 달러 기간대출 추진, 3월 85억 달러 GPU 대출 조달, 확약 마감 12/4 07:00 KST.&quot;,
+        &quot;observed&quot;: &quot;금액·담보·마감 시각·조달 종결을 독립 확인할 수 있는 자료 없음.&quot;
+      },
+      &quot;investor_implication&quot;: &quot;대출 모집, 대주단 확약, 실제 종결을 구분한다. 신규 임대료 하락이 기존 상환에 미치는 영향은 계약 가격·갱신 시점·이자와 약정에 따라 달라진다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C9&quot;,
+      &quot;claim_text&quot;: &quot;삼성중공업이 2026년 8월 미국 개발사와 텍사스 부유식 데이터센터 설계 계약을 맺었고, 본수주는 개발사의 고객 임대 계약에 달려 있다고 영상은 전한다.&quot;,
+      &quot;status&quot;: &quot;partially_supported&quot;,
+      &quot;confidence&quot;: 0.55,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:10:33&quot;,
+      &quot;source_confidence&quot;: 0.55,
+      &quot;asr_confidence&quot;: 0.81,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;2026년 8월 설계 계약 체결.&quot;,
+        &quot;observed&quot;: &quot;12/2 기사 발췌는 최대 100MW 규모의 사업 추진을 보도하지만, 8월 계약 체결은 확인하지 않는다.&quot;
+      },
+      &quot;investor_implication&quot;: &quot;프로젝트 추진과 설계 계약, 본수주는 각각 별개다. 고객 임대 계약과 회사의 본수주 공시가 확인되기 전까지 수주잔고에 포함하지 않는다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C10&quot;,
+      &quot;claim_text&quot;: &quot;영상은 11월 23일 NVDA·CRWV·NBIS가 급등했고 이후 NVDA가 하락한 뒤 반등했으며, 30일 CRWV·NBIS도 상승했다고 전한다. QQQ는 27·30일 연속 상승했지만 10월 6일 종가를 회복하지 못했다고 전한다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.03,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:00:00&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.88,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;11/23 NVDA·CRWV·NBIS 각각 +31%·+22%·+20% 초과. NVDA 11/24 약 -6%, 11/25 약 -4%, 11/27·30 소폭 반등. 11/30 CRWV·NBIS 각각 +8%·+6% 초과. QQQ 11/25 대비 약 +4%, 10/6 대비 13% 초과 하락.&quot;,
+        &quot;observed&quot;: &quot;12/1 yfinance 조회값: NVDA 156.67, CRWV 51.03, NBIS 103.64, QQQ 670.01. 주장에 해당하는 날짜별 종가나 수익률은 미제공.&quot;
+      },
+      &quot;investor_implication&quot;: &quot;미국 현지 거래일 기준 정규장 시가·종가를 대조하고, 특히 11/30 CRWV·NBIS 수치가 장전·시가·종가 중 무엇인지 먼저 확인한다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C11&quot;,
+      &quot;claim_text&quot;: &quot;영상은 11월 하순 코스피와 코스닥의 큰 등락을 제시하며, 엔비디아 복귀 뉴스가 한국 지수 움직임의 유일한 원인이라고 보지는 않는다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.03,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:00:00&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.91,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;코스피 11/24 +6.32%, 11/25 -6.16%, 11/27·30 누적 +10% 초과, 11/30 종가 5,221로 11/13 이후 최고. 코스닥 11/27 +8% 초과, 11/30 +3% 초과.&quot;,
+        &quot;observed&quot;: &quot;12/1 yfinance 조회 코스피 5,284.58. 대상일 종가, 최고 종가 비교 구간 및 코스닥 값 미제공.&quot;
+      },
+      &quot;investor_implication&quot;: &quot;11/27·30 누적 수익률은 복리로 계산하고, 양국 현지 거래일과 발표 시각을 맞춰 선후관계를 확인한다. 시간상 인접했다는 이유만으로 원인을 단정하지 않는다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C12&quot;,
+      &quot;claim_text&quot;: &quot;영상은 UBS 행사, FOMC 결과, 다음 엔비디아 실적 가이던스를 확인 지점으로 제시했다. 당시 다음 실적 발표일은 미공지였으며 전년 동기 실적은 2월 25일 미국장 마감 후 발표됐다고 전한다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.02,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:10:33&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.88,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;UBS 12/1 23:35 KST, FOMC 결과 12/10 새벽 KST, 전년 동기 실적 2026/2/25 미국장 마감 후, 다음 실적 발표일은 영상 시점 미공지.&quot;,
+        &quot;observed&quot;: &quot;발표 시각·실제 행사 결과·당시 실적 일정 상태를 확인할 공식 자료 없음.&quot;
+      },
+      &quot;investor_implication&quot;: &quot;다음 실적 발표 시 회사 매출 가이던스 범위와 중간값을 같은 기간의 발표 직전 컨센서스와 비교한다. 정책금리 발표를 실제 대출금리의 변화로 대체하지 않는다.&quot;
+    }
+  ],
+  &quot;entities&quot;: [
+    {
+      &quot;ticker&quot;: &quot;NVDA&quot;,
+      &quot;name&quot;: &quot;엔비디아&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;claims&quot;: [
+        &quot;영상에 따르면 젠슨 황은 독립 조사 개시 후 CEO에서 물러났다가 이사회 만장일치로 복귀했다. 회사는 독립 조사와 정부 조사 협조를 계속하고 독립 이사로 구성된 국가안보·수출통제 위원회를 신설했다고 밝혔다.&quot;,
+        &quot;영상에 따르면 S&amp;P는 핵심 인물 의존, 이사회 독립성, 승계 계획을 이유로 신용등급을 하향 검토 대상으로 올렸고, 무디스는 기존 등급과 안정적 전망을 유지했다.&quot;,
+        &quot;엔비디아는 미국 상무부의 원격 접근 규칙을 전 세계에서 준수하고 해외 GPU 임대업체에 칩 위치 확인 도구를 의무화하겠다고 발표했다. CEO와 이사회에 직보하는 최고준법책임자 자리도 신설했다고 밝혔다.&quot;
+      ],
+      &quot;numeric_claims&quot;: [
+        &quot;미국 시간 11월 8일 독립 조사 개시, 11월 12일 황의 사임 발표, 11월 23일 복귀. 복귀 발표는 한국 시간 11월 23일 22:55로 미국장 개장 35분 전이었다고 설명했다.&quot;,
+        &quot;엔비디아 주가는 미국 시간 11월 23일 31% 넘게 상승한 뒤 24일 약 6%, 25일 약 4% 하락했고 27일과 30일에는 소폭 반등했다고 전했다.&quot;,
+        &quot;11월 25일 S&amp;P 하향 검토: 지배구조 문제가 남으면 90일 안에 하향할 수 있고, 사업·평판 피해가 확인되지 않으면 하향 폭을 한 단계로 봤다고 전했다.&quot;
+      ],
+      &quot;verification_notes&quot;: [
+        &quot;공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다.&quot;
+      ],
+      &quot;market_snapshot&quot;: {
+        &quot;ticker&quot;: &quot;NVDA&quot;,
+        &quot;as_of&quot;: &quot;2026-12-01T22:03:55.630255+00:00&quot;,
+        &quot;current_price&quot;: 156.6699981689453,
+        &quot;market_cap&quot;: 3783110445785.5225,
+        &quot;forward_pe&quot;: 9.434951,
+        &quot;trailing_pe&quot;: 16.82814,
+        &quot;fifty_two_week_high&quot;: 243.37,
+        &quot;fifty_two_week_low&quot;: 124.5,
+        &quot;average_target_price&quot;: 239.10759,
+        &quot;source&quot;: &quot;yfinance&quot;,
+        &quot;status&quot;: &quot;verified&quot;
+      },
+      &quot;external_context_status&quot;: &quot;verified&quot;
+    },
+    {
+      &quot;ticker&quot;: &quot;CRWV&quot;,
+      &quot;name&quot;: &quot;코어위브&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;claims&quot;: [
+        &quot;코어위브는 고객의 장기 사용 계약과 GPU를 담보로 차입해 GPU를 사고 임대료로 상환하는 구조다. 블룸버그는 메타 연계 추가 자금 조달을 보도했다.&quot;
+      ],
+      &quot;numeric_claims&quot;: [
+        &quot;블룸버그 11월 30일 보도: 메타 연계 43억 달러 규모 기간대출 추진.&quot;,
+        &quot;블룸버그 인용: 3월 메타 계약을 담보로 85억 달러 규모 GPU 대출 조달.&quot;,
+        &quot;미국 시간 11월 23일 주가 22% 넘게 상승, 11월 30일 8% 넘게 상승했다고 전했다.&quot;
+      ],
+      &quot;verification_notes&quot;: [
+        &quot;Bloomberg/Morningstar 등 폐쇄형 출처 주장은 자동 검증하지 못했습니다.&quot;
+      ],
+      &quot;market_snapshot&quot;: {
+        &quot;ticker&quot;: &quot;CRWV&quot;,
+        &quot;as_of&quot;: &quot;2026-12-01T22:03:58.506892+00:00&quot;,
+        &quot;current_price&quot;: 51.029998779296875,
+        &quot;market_cap&quot;: 28379095016.85559,
+        &quot;forward_pe&quot;: -28.646812,
+        &quot;trailing_pe&quot;: null,
+        &quot;fifty_two_week_high&quot;: 138.25,
+        &quot;fifty_two_week_low&quot;: 37.4,
+        &quot;average_target_price&quot;: 112.66667,
+        &quot;source&quot;: &quot;yfinance&quot;,
+        &quot;status&quot;: &quot;verified&quot;
+      },
+      &quot;external_context_status&quot;: &quot;verified&quot;
+    },
+    {
+      &quot;ticker&quot;: &quot;NBIS&quot;,
+      &quot;name&quot;: &quot;네비우스&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;claims&quot;: [
+        &quot;네비우스는 엔비디아·크루소 등의 이스라엘 GPU 구축 프로젝트에 참여하며, 영상은 해외 GPU 임대 파트너가 엔비디아의 고객인 동시에 위치 확인 도구 의무 적용 대상이라고 설명했다.&quot;
+      ],
+      &quot;numeric_claims&quot;: [
+        &quot;11월 30일 발표: 참여사 전체가 2030년까지 이스라엘에 엔비디아 GPU 20만 개 이상을 구축할 계획.&quot;,
+        &quot;미국 시간 11월 23일 주가 20% 넘게 상승, 11월 30일 6% 넘게 상승했다고 전했다.&quot;
+      ],
+      &quot;verification_notes&quot;: [
+        &quot;공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다.&quot;
+      ],
+      &quot;market_snapshot&quot;: {
+        &quot;ticker&quot;: &quot;NBIS&quot;,
+        &quot;as_of&quot;: &quot;2026-12-01T22:04:00.342454+00:00&quot;,
+        &quot;current_price&quot;: 103.63999938964844,
+        &quot;market_cap&quot;: 30356405075.42656,
+        &quot;forward_pe&quot;: -34.04574,
+        &quot;trailing_pe&quot;: null,
+        &quot;fifty_two_week_high&quot;: 299.86,
+        &quot;fifty_two_week_low&quot;: 73.52,
+        &quot;average_target_price&quot;: 231.6,
+        &quot;source&quot;: &quot;yfinance&quot;,
+        &quot;status&quot;: &quot;verified&quot;
+      },
+      &quot;external_context_status&quot;: &quot;verified&quot;
+    },
+    {
+      &quot;ticker&quot;: &quot;010140&quot;,
+      &quot;name&quot;: &quot;삼성중공업&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;claims&quot;: [
+        &quot;영상은 삼성중공업이 미국 개발사와 텍사스 부유식 데이터센터 설계 계약을 맺었으며, 블룸버그 인터뷰 보도에 따르면 최종 수주는 개발사의 고객 임대 계약 체결에 달려 있다고 전했다.&quot;
+      ],
+      &quot;numeric_claims&quot;: [
+        &quot;설계 계약 시점은 2026년 8월로 언급됐다.&quot;
+      ],
+      &quot;verification_notes&quot;: [
+        &quot;시장 데이터 조회 실패: no_usable_market_fields&quot;
+      ],
+      &quot;market_snapshot&quot;: {
+        &quot;ticker&quot;: &quot;010140&quot;,
+        &quot;as_of&quot;: &quot;2026-12-01T22:04:02.479888+00:00&quot;,
+        &quot;current_price&quot;: null,
+        &quot;market_cap&quot;: null,
+        &quot;forward_pe&quot;: null,
+        &quot;trailing_pe&quot;: null,
+        &quot;fifty_two_week_high&quot;: null,
+        &quot;fifty_two_week_low&quot;: null,
+        &quot;average_target_price&quot;: null,
+        &quot;source&quot;: &quot;yfinance&quot;,
+        &quot;status&quot;: &quot;unverified&quot;
+      },
+      &quot;external_context_status&quot;: &quot;verified&quot;
+    },
+    {
+      &quot;ticker&quot;: &quot;^KS11&quot;,
+      &quot;name&quot;: &quot;코스피·코스닥&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;claims&quot;: [
+        &quot;영상은 엔비디아 복귀 뉴스와 주가 급변 직후 코스피도 크게 움직였다고 설명했지만, 엔비디아를 유일한 원인으로 보지는 않았다.&quot;
+      ],
+      &quot;numeric_claims&quot;: [
+        &quot;코스피는 11월 24일 6.32% 상승, 25일 6.16% 하락했다고 전했다.&quot;,
+        &quot;코스피는 11월 27·30일 두 거래일간 10% 넘게 올랐고 30일 5,221로 마감해 11월 13일 이후 최고 종가를 기록했다고 전했다.&quot;,
+        &quot;코스닥은 11월 27일 8% 넘게, 30일 3% 넘게 올랐다고 전했다.&quot;
+      ],
+      &quot;verification_notes&quot;: [
+        &quot;공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다.&quot;
+      ],
+      &quot;market_snapshot&quot;: {
+        &quot;ticker&quot;: &quot;^KS11&quot;,
+        &quot;as_of&quot;: &quot;2026-12-01T22:04:04.915597+00:00&quot;,
+        &quot;current_price&quot;: 5284.58,
+        &quot;market_cap&quot;: null,
+        &quot;forward_pe&quot;: null,
+        &quot;trailing_pe&quot;: null,
+        &quot;fifty_two_week_high&quot;: 9385.59,
+        &quot;fifty_two_week_low&quot;: 0.0,
+        &quot;average_target_price&quot;: null,
+        &quot;source&quot;: &quot;yfinance&quot;,
+        &quot;status&quot;: &quot;verified&quot;
+      },
+      &quot;external_context_status&quot;: &quot;verified&quot;
+    },
+    {
+      &quot;ticker&quot;: &quot;QQQ&quot;,
+      &quot;name&quot;: &quot;나스닥100 추종 ETF&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;claims&quot;: [
+        &quot;영상에서 미국 기술주 반등을 보여주는 지표로 사용됐지만, 비교 기준인 10월 고점 종가는 회복하지 못했다.&quot;
+      ],
+      &quot;numeric_claims&quot;: [
+        &quot;미국 시간 11월 27·30일 이틀 연속 상승해 11월 25일 종가보다 약 4% 높았으나 10월 6일 종가보다는 13% 넘게 낮았다고 전했다.&quot;
+      ],
+      &quot;verification_notes&quot;: [
+        &quot;공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다.&quot;
+      ],
+      &quot;market_snapshot&quot;: {
+        &quot;ticker&quot;: &quot;QQQ&quot;,
+        &quot;as_of&quot;: &quot;2026-12-01T22:04:05.836970+00:00&quot;,
+        &quot;current_price&quot;: 670.010009765625,
+        &quot;market_cap&quot;: null,
+        &quot;forward_pe&quot;: null,
+        &quot;trailing_pe&quot;: 27.597834,
+        &quot;fifty_two_week_high&quot;: 762.86,
+        &quot;fifty_two_week_low&quot;: 555.6,
+        &quot;average_target_price&quot;: null,
+        &quot;source&quot;: &quot;yfinance&quot;,
+        &quot;status&quot;: &quot;verified&quot;
+      },
+      &quot;external_context_status&quot;: &quot;verified&quot;
+    }
+  ],
+  &quot;evidence&quot;: [
+    {
+      &quot;evidence_id&quot;: &quot;E1&quot;,
+      &quot;claim_id&quot;: &quot;C1&quot;,
+      &quot;title&quot;: &quot;Nvidia CEO testifies live updates: Jensen Huang testifies before members of Congress while company hosts GTC conference across town&quot;,
+      &quot;source_url&quot;: &quot;https://finance.yahoo.com/markets/stocks/live/nvidia-ceo-jensen-huang-testifies-as-companys-gtc-event-kicks-off-in-dc-143529681.html&quot;,
+      &quot;publisher&quot;: &quot;Yahoo Finance&quot;,
+      &quot;published_at&quot;: &quot;2026-12-01T22:05:59+00:00&quot;,
+      &quot;source_tier&quot;: &quot;market_or_news&quot;,
+      &quot;excerpt&quot;: &quot;Nvidia CEO testifies live updates: Jensen Huang testifies before members of Congress while company hosts GTC conference across town Oops, something went wrong Skip to navigation Skip to main content Skip to right column Home News Finance Sports More News US...&quot;
+    },
+    {
+      &quot;evidence_id&quot;: &quot;E2&quot;,
+      &quot;claim_id&quot;: &quot;C1&quot;,
+      &quot;title&quot;: &quot;Dow Jones Futures: Market Clears Key Level As Nvidia, Bloom Energy Lead AI Rebound&quot;,
+      &quot;source_url&quot;: &quot;https://finance.yahoo.com/m/df13f027-81bb-32fa-b436-f6b13b69925c/dow-jones-futures%3A-market.html&quot;,
+      &quot;publisher&quot;: &quot;Investor&#x27;s Business Daily&quot;,
+      &quot;published_at&quot;: &quot;2026-12-01T21:53:48+00:00&quot;,
+      &quot;source_tier&quot;: &quot;market_or_news&quot;,
+      &quot;excerpt&quot;: &quot;Dow Jones Futures: Market Clears Key Level As Nvidia, Bloom Energy Lead AI Rebound Oops, something went wrong Skip to navigation Skip to main content Skip to right column Home News Finance Sports More News US Politics World Tech Science Originals 2026 Elect...&quot;
+    },
+    {
+      &quot;evidence_id&quot;: &quot;E4&quot;,
+      &quot;claim_id&quot;: &quot;C2&quot;,
+      &quot;title&quot;: &quot;Gold and Silver Prices Just Fell for a Third Straight Month&quot;,
+      &quot;source_url&quot;: &quot;https://finance.yahoo.com/markets/commodities/articles/gold-silver-prices-just-fell-192256016.html&quot;,
+      &quot;publisher&quot;: &quot;24/7 Wall St.&quot;,
+      &quot;published_at&quot;: &quot;2026-12-01T19:22:56+00:00&quot;,
+      &quot;source_tier&quot;: &quot;market_or_news&quot;,
+      &quot;excerpt&quot;: &quot;Gold and Silver Prices Just Fell for a Third Straight Month Oops, something went wrong Skip to navigation Skip to main content Skip to right column Home News Finance Sports More News US Politics World Tech Science Originals 2026 Elections Weather Newsletter...&quot;
+    },
+    {
+      &quot;evidence_id&quot;: &quot;E5&quot;,
+      &quot;claim_id&quot;: &quot;C5&quot;,
+      &quot;title&quot;: &quot;Fill-Ups, Jet Fuel and Heating Oil: $90,000 Across These 3 Oil Majors Pays More Than $2,500 a Year&quot;,
+      &quot;source_url&quot;: &quot;https://finance.yahoo.com/energy/articles/fill-ups-jet-fuel-heating-172310046.html&quot;,
+      &quot;publisher&quot;: &quot;24/7 Wall St.&quot;,
+      &quot;published_at&quot;: &quot;2026-12-01T17:23:10+00:00&quot;,
+      &quot;source_tier&quot;: &quot;news&quot;,
+      &quot;excerpt&quot;: &quot;&quot;
+    },
+    {
+      &quot;evidence_id&quot;: &quot;E6&quot;,
+      &quot;claim_id&quot;: &quot;C7&quot;,
+      &quot;title&quot;: &quot;Ranking the Best \&quot;Magnificent Seven\&quot; Stocks to Buy for 2027. Here&#x27;s My No. 1 Pick.&quot;,
+      &quot;source_url&quot;: &quot;https://finance.yahoo.com/markets/stocks/articles/ranking-best-magnificent-seven-stocks-213502358.html&quot;,
+      &quot;publisher&quot;: &quot;Motley Fool&quot;,
+      &quot;published_at&quot;: &quot;2026-12-01T21:35:02+00:00&quot;,
+      &quot;source_tier&quot;: &quot;news&quot;,
+      &quot;excerpt&quot;: &quot;&quot;
+    },
+    {
+      &quot;evidence_id&quot;: &quot;E7&quot;,
+      &quot;claim_id&quot;: &quot;C8&quot;,
+      &quot;title&quot;: &quot;Tartisan Nickel Announces Live Investor Webinar and Q&amp;A on December 3&quot;,
+      &quot;source_url&quot;: &quot;https://finance.yahoo.com/markets/stocks/articles/tartisan-nickel-announces-live-investor-194500778.html&quot;,
+      &quot;publisher&quot;: &quot;TMX Newsfile&quot;,
+      &quot;published_at&quot;: &quot;2026-12-01T19:45:00+00:00&quot;,
+      &quot;source_tier&quot;: &quot;news&quot;,
+      &quot;excerpt&quot;: &quot;&quot;
+    }
+  ],
+  &quot;source_policy&quot;: {
+    &quot;raw_transcript_published&quot;: false,
+    &quot;raw_transcript_in_evidence&quot;: false,
+    &quot;research_pipeline_version&quot;: 4,
+    &quot;closed_source_claims&quot;: &quot;unverified_external_source&quot;,
+    &quot;auto_caption_warning&quot;: true,
+    &quot;local_asr_warning&quot;: false
+  }
+}</pre>
+  </details>
+</article>
+</main>
+  <style>
+.reader-contents { margin: 16px 0; padding: 12px 16px; border: 1px solid var(--line, #64748b); border-radius: 12px; }
+.reader-contents > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 750; }
+.reader-contents nav { display: grid; gap: 4px; max-height: 45vh; overflow: auto; margin: 8px 0; }
+.reader-contents a { display: block; min-height: 44px; padding: 10px; border-radius: 6px; color: inherit; overflow-wrap: anywhere; }
+.reader-contents a:hover { background: #80808020; }
+.reader-contents .reader-subsection { padding-inline-start: 24px; font-size: .92em; }
+.reader-prose, .report { overflow-wrap: anywhere; line-height: 1.8; }
+.reader-prose p, .reader-prose li { max-width: 85ch; }
+.reader-prose h2, .reader-prose h3, .reader-prose h4, [data-reader-heading] { scroll-margin-top: 100px; line-height: 1.45; }
+.reader-prose h2 { margin-top: 1.8em; padding-bottom: 8px; border-bottom: 1px solid var(--line, #64748b); }
+.reader-prose h3 { margin-top: 1.5em; }
+.reader-prose li { margin: .5em 0; }
+.reader-prose pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.reader-prose blockquote { margin: 16px 0; padding: 4px 16px; border-left: 3px solid var(--accent, #64748b); }
+.reader-table { overflow: auto; max-width: 100%; margin: 16px 0; border: 1px solid var(--line, #64748b); border-radius: 10px; }
+.reader-table table { border-collapse: collapse; width: 100%; margin: 0; font-size: .92rem; }
+.reader-table th, .reader-table td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line, #64748b); min-width: 110px; max-width: 400px; overflow-wrap: anywhere; white-space: normal; }
+.reader-table th { background: #80808018; }
+.reader-table tr:nth-child(even) { background: #80808008; }
+.reader-search { display: grid; gap: 8px; margin: 16px 0; }
+.reader-search label { font-weight: 700; }
+.reader-search input { box-sizing: border-box; width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid var(--line, #64748b); border-radius: 10px; background: var(--panel, #fff); color: var(--text, #132238); font: inherit; }
+.reader-search p { margin: 0; font-size: .86rem; }
+.reader-back { position: fixed; bottom: max(14px, env(safe-area-inset-bottom)); right: 14px; z-index: 30; min-height: 44px; border: 1px solid #778899; border-radius: 99px; padding: 10px 16px; background: #18344a; color: #fff; font: 700 14px system-ui; cursor: pointer; box-shadow: 0 3px 12px #0003; }
+[data-reader-source] { margin-top: 20px; }
+[data-reader-source] > summary { min-height: 44px; cursor: pointer; }
+[data-reader-source] pre { font-size: .85rem; }
+[data-reader-source] pre, .reader-prose { min-width: 0; }
+.reader-contents :focus-visible, .reader-search :focus-visible, .reader-back:focus-visible, .reader-table:focus-visible { outline: 3px solid var(--accent, #008c95); outline-offset: 3px; }
+.reader-search + .grid > [hidden] { display: none !important; }
+@media (max-width: 600px) { .reader-prose { font-size: 1rem; } .reader-contents { padding: 8px 12px; } }
+@media print { .reader-back, .reader-search, .reader-contents, [data-reader-source] { display: none !important; } .reader-table { overflow: visible; } .reader-prose { color: #000; background: #fff; } }
+</style><script>
+(() => {
+  'use strict';
+  let serial = 0;
+  const rendered = new WeakMap();
+  const node = (tag, text) => { const el = document.createElement(tag); if (text != null) el.textContent = text; return el; };
+  function inline(parent, text) {
+    const pattern = /(`[^`]+`|\*\*[^*]+\*\*|\[[^\]]+\]\(https?:\/\/[^\s)]+\))/g;
+    let start = 0;
+    for (const match of String(text).matchAll(pattern)) {
+      parent.append(document.createTextNode(text.slice(start, match.index)));
+      const value = match[0];
+      if (value.startsWith('`')) parent.append(node('code', value.slice(1, -1)));
+      else if (value.startsWith('**')) parent.append(node('strong', value.slice(2, -2)));
+      else {
+        const link = value.match(/^\[([^\]]+)\]\((.+)\)$/);
+        const a = node('a', link[1]); a.href = link[2]; a.rel = 'noopener noreferrer'; parent.append(a);
+      }
+      start = match.index + value.length;
+    }
+    parent.append(document.createTextNode(text.slice(start)));
+  }
+  const cells = line => line.trim().replace(/^\|/, '').replace(/\|$/, '').split(/(?<!\\)\|/).map(v => v.trim().replace(/\\\|/g, '|'));
+  function markdown(source) {
+    const article = node('article'); article.className = 'reader-prose';
+    const lines = source.split(/\r?\n/); let list = null;
+    for (let i = 0; i < lines.length; i += 1) {
+      const line = lines[i], value = line.trim();
+      if (!value) { list = null; continue; }
+      if (/^```/.test(value)) {
+        const code = []; i += 1;
+        while (i < lines.length && !/^```/.test(lines[i].trim())) code.push(lines[i++]);
+        const pre = node('pre'); pre.append(node('code', code.join('\n'))); article.append(pre); list = null; continue;
+      }
+      if (i + 1 < lines.length && value.includes('|') && cells(lines[i + 1]).every(v => /^:?-{3,}:?$/.test(v))) {
+        const table = node('table'), head = node('thead'), body = node('tbody');
+        const row = (values, tag) => { const tr = node('tr'); values.forEach(v => { const cell = node(tag); if (tag === 'th') cell.scope = 'col'; inline(cell, v); tr.append(cell); }); return tr; };
+        head.append(row(cells(line), 'th')); i += 2;
+        while (i < lines.length && lines[i].trim() && lines[i].includes('|')) body.append(row(cells(lines[i++]), 'td'));
+        i -= 1; table.append(head, body); article.append(table); list = null; continue;
+      }
+      const heading = value.match(/^(#{1,6})\s+(.+)$/);
+      if (heading) { const h = node('h' + Math.min(4, heading[1].length + 1)); inline(h, heading[2]); article.append(h); list = null; continue; }
+      const bullet = value.match(/^(?:[-*+] |\d+\. )(.+)$/);
+      if (bullet) {
+        const tag = /^\d/.test(value) ? 'ol' : 'ul';
+        if (!list || list.tagName.toLowerCase() !== tag) { list = node(tag); if (tag === 'ol') list.start = parseInt(value, 10); article.append(list); }
+        const li = node('li'); inline(li, bullet[1]); list.append(li); continue;
+      }
+      list = null;
+      if (/^(---+|\*\*\*+)$/.test(value)) { article.append(node('hr')); continue; }
+      const p = node(value.startsWith('> ') ? 'blockquote' : 'p'); inline(p, value.startsWith('> ') ? value.slice(2) : line); article.append(p);
+    }
+    return article;
+  }
+  function contents(root) {
+    root.querySelectorAll(':scope > .reader-contents').forEach(el => el.remove());
+    const headings = [...root.querySelectorAll('h2,h3,h4')].filter(h => !h.closest('.card,.run-card,.reader-contents,[data-reader-source],[hidden]'));
+    if (headings.length < 2) return;
+    const details = node('details'); details.className = 'reader-contents';
+    details.append(node('summary', '이 리포트 목차 · ' + headings.length + '개 항목'));
+    const nav = node('nav'); nav.setAttribute('aria-label', '리포트 목차');
+    headings.forEach(h => {
+      if (!h.id) h.id = 'reader-section-' + (++serial);
+      h.dataset.readerHeading = ''; h.tabIndex = -1;
+      const a = node('a', h.textContent); a.href = '#' + h.id;
+      if (h.tagName !== 'H2') a.className = 'reader-subsection';
+      a.addEventListener('click', event => {
+        event.preventDefault();
+        for (let ancestor = h.parentElement; ancestor; ancestor = ancestor.parentElement) if (ancestor.tagName === 'DETAILS') ancestor.open = true;
+        h.scrollIntoView({block: 'start'}); h.focus({preventScroll: true});
+      }); nav.append(a);
+    });
+    details.append(nav); root.prepend(details);
+  }
+  function enhance(root) {
+    if (!root) return;
+    root.querySelectorAll('pre[data-report-markdown]').forEach(pre => {
+      const previous = rendered.get(pre);
+      if (previous && previous.source === pre.textContent) return;
+      const article = markdown(pre.textContent);
+      if (previous) previous.article.replaceWith(article);
+      else {
+        const details = node('details'); details.dataset.readerSource = '';
+        details.append(node('summary', 'Markdown 원문 보기'));
+        pre.before(article, details); details.append(pre);
+      }
+      rendered.set(pre, {source: pre.textContent, article});
+    });
+    root.querySelectorAll('table').forEach(table => {
+      if (table.closest('.reader-table,.account-table-wrap,.summary-scroll')) return;
+      const wrap = node('div'); wrap.className = 'reader-table'; wrap.tabIndex = 0;
+      wrap.setAttribute('role', 'region'); wrap.setAttribute('aria-label', '리포트 표 · 가로로 스크롤하여 전체 보기');
+      table.before(wrap); wrap.append(table);
+    });
+    root.querySelectorAll('.grid').forEach(grid => {
+      const cards = [...grid.querySelectorAll(':scope > a.card')];
+      if (cards.length < 2 || grid.dataset.readerSearch) return;
+      grid.dataset.readerSearch = 'true';
+      const box = node('div'); box.className = 'reader-search';
+      const input = node('input'); input.type = 'search'; input.placeholder = '제목 · 종목 · 채널 · 키워드'; input.id = 'report-search-' + (++serial);
+      const label = node('label', '리포트 찾기'); label.htmlFor = input.id;
+      const status = node('p'); status.setAttribute('role', 'status'); status.setAttribute('aria-live', 'polite');
+      const update = () => {
+        const terms = input.value.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean); let count = 0;
+        cards.forEach(card => { card.hidden = !terms.every(t => card.textContent.toLocaleLowerCase().includes(t)); if (!card.hidden) count += 1; });
+        status.textContent = cards.length + '개 중 ' + count + '개 표시' + (count ? '' : ' · 검색어를 지우거나 다른 키워드를 입력하세요.');
+      };
+      input.addEventListener('input', update); box.append(label, input, status); grid.before(box); update();
+    });
+    contents(root);
+  }
+  window.TradingAgentsReader = {enhance};
+  const main = document.querySelector('main');
+  if (main && !main.hasAttribute('data-reader-dynamic')) enhance(main);
+  if (main) {
+    const top = node('button', '↑ 맨 위'); top.type = 'button'; top.className = 'reader-back'; top.setAttribute('aria-label', '리포트 맨 위로 이동');
+    top.addEventListener('click', () => { const target = document.querySelector('h1') || main; target.tabIndex = -1; target.scrollIntoView({block: 'start'}); target.focus({preventScroll: true}); });
+    document.body.append(top);
+  }
+})();
+</script>
+</body>
+</html>
