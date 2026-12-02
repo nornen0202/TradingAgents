@@ -44,6 +44,44 @@ _MARKDOWN = (
 def build_site(archive_dir: Path, site_dir: Path, settings: SiteSettings, *,
                strategy_as_of: datetime | None = None,
                pinned_work_reports: Mapping[str, str] | None = None) -> list[dict[str, Any]]:
+    """Build the whole site into a staging folder, then swap it in place of ``site_dir``.
+
+    A build that fails halfway leaves the previous site untouched instead of a half-deleted tree, and one
+    run-clock index is shared by every builder in the same build (see ``run_clock_index_scope``).
+    """
+    from tradingagents.work.packet import run_clock_index_scope
+
+    site_dir = Path(site_dir)
+    staging = site_dir.with_name(site_dir.name + ".building")
+    shutil.rmtree(staging, ignore_errors=True)
+    try:
+        with run_clock_index_scope():
+            manifests = _build_site_tree(archive_dir, staging, settings, strategy_as_of=strategy_as_of,
+                                         pinned_work_reports=pinned_work_reports, previous_site=site_dir)
+        _swap_site_tree(staging, site_dir)
+    finally:
+        shutil.rmtree(staging, ignore_errors=True)
+    return manifests
+
+
+def _swap_site_tree(staging: Path, site_dir: Path) -> None:
+    """Replace ``site_dir`` with ``staging``; if the second rename fails the previous tree is put back."""
+    backup = site_dir.with_name(site_dir.name + ".previous")
+    shutil.rmtree(backup, ignore_errors=True)
+    if site_dir.exists():
+        site_dir.rename(backup)
+    try:
+        staging.rename(site_dir)
+    except OSError:
+        if backup.exists() and not site_dir.exists():
+            backup.rename(site_dir)
+        raise
+    shutil.rmtree(backup, ignore_errors=True)
+
+
+def _build_site_tree(archive_dir: Path, site_dir: Path, settings: SiteSettings, *,
+                     strategy_as_of: datetime | None, pinned_work_reports: Mapping[str, str] | None,
+                     previous_site: Path) -> list[dict[str, Any]]:
     """Build the whole site.
 
     ``pinned_work_reports`` maps a Work surface to the content-addressed report
@@ -65,9 +103,7 @@ def build_site(archive_dir: Path, site_dir: Path, settings: SiteSettings, *,
     if refresh_research_prices:
         from tradingagents.scheduled.strategy_research import previous_market_closes
 
-        previous_closes = previous_market_closes(site_dir / "mobile" / "strategy.json")
-    if site_dir.exists():
-        shutil.rmtree(site_dir)
+        previous_closes = previous_market_closes(previous_site / "mobile" / "strategy.json")
     (site_dir / "assets").mkdir(parents=True, exist_ok=True)
     _write_text(site_dir / "assets" / "style.css", _STYLE_CSS)
 

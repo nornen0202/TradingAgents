@@ -15,6 +15,7 @@ from datetime import datetime, timedelta, timezone
 import json
 import os
 from pathlib import Path
+import shutil
 import sqlite3
 from typing import Any, Callable, Iterable
 from zoneinfo import ZoneInfo
@@ -29,6 +30,14 @@ MARKET_ZONES = {"KR": "Asia/Seoul", "US": "America/New_York"}
 DEFAULT_STALE_AFTER = timedelta(minutes=15)
 DEFAULT_REALERT_AFTER = timedelta(hours=6)
 NO_ENTRY_LOOKBACK = timedelta(days=7)
+# The publisher writes BUILDING before a build that normally takes minutes, and PAGES_PENDING until the
+# public site shows the pushed commit. Neither state should outlast these.
+BUILD_STUCK_AFTER = timedelta(hours=2)
+BUILD_FAILED_AFTER = timedelta(minutes=30)
+PAGES_PENDING_STUCK_AFTER = timedelta(hours=3)
+INTENT_STUCK_AFTER = timedelta(minutes=10)
+DISK_WARN_FREE_BYTES = 8 * 1024**3
+DISK_CRITICAL_FREE_BYTES = 4 * 1024**3  # below this a local analysis refuses to start at all
 
 
 @dataclass(frozen=True)
@@ -59,14 +68,20 @@ def _paper_enabled(state: Path) -> bool:
     return (state / "paper.log").exists()
 
 
+def _refresh_enabled(state: Path) -> bool:
+    settings = _read_json(state / "execution-refresh-enabled.json")
+    return settings.get("enabled") is True and settings.get("real_orders_enabled") is False
+
+
 LANES: tuple[Lane, ...] = (
     Lane("autotrader", "autotrader.log", _autotrader_enabled),
     Lane("strategy-kis", "strategy-kis.log", _strategy_enabled),
     Lane("paper", "paper.log", _paper_enabled),
+    Lane("refresh-kis", "refresh-kis.log", _refresh_enabled),
 )
 
 LANE_LABELS_KO = {"autotrader": "자동매매(autotrader)", "strategy-kis": "KIS 모의 주문(strategy-kis)",
-                  "paper": "내부 모의 원장(paper)"}
+                  "paper": "내부 모의 원장(paper)", "refresh-kis": "KIS 시세 갱신(refresh-kis)"}
 
 
 def _instant(value: Any) -> datetime | None:
@@ -111,6 +126,52 @@ def _recent_entry_count(db_path: Path, mode: str, since: datetime) -> int | None
 
 
 
+def _stuck_intents(db_path: Path, now: datetime) -> list[dict[str, Any]]:
+    """Order intents left in ``SUBMITTING``: the process died between recording the attempt and the answer."""
+    if not db_path.is_file():
+        return []
+    try:
+        with closing(sqlite3.connect(db_path.resolve().as_uri() + "?mode=ro", uri=True, timeout=5)) as db:
+            rows = db.execute(
+                "SELECT intent_id, market, ticker, side, mode, updated_at FROM autotrader_order_intents "
+                "WHERE status='SUBMITTING'").fetchall()
+    except sqlite3.Error:
+        return []
+    stuck = []
+    for intent_id, market, ticker, side, mode, updated_at in rows:
+        updated = _instant(updated_at)
+        if updated is not None and now - updated >= INTENT_STUCK_AFTER:
+            stuck.append({"intent_id": intent_id, "market": market, "ticker": ticker, "side": side, "mode": mode,
+                          "since": updated.isoformat()})
+    return stuck
+
+
+def _publication_issues(state_dir: Path, now: datetime) -> list[dict[str, Any]]:
+    """A publisher that stopped halfway leaves its receipt in a working state; say so once it is overdue."""
+    receipt = _read_json(state_dir / "publication.json")
+    status = receipt.get("status")
+    issues = []
+    if status == "BUILDING":
+        started = _instant(receipt.get("build_started_at"))
+        if started is not None and now - started > BUILD_STUCK_AFTER:
+            issues.append(_issue("PUBLISH_BUILD_STUCK", "warning",
+                                 f"사이트 빌드가 {int((now - started).total_seconds() // 3600)}시간 넘게 BUILDING 상태입니다. "
+                                 "게시 작업이 중단됐을 수 있습니다.", since=started.isoformat()))
+    elif status == "BUILD_FAILED":
+        failed = _instant(receipt.get("failed_at"))
+        if failed is not None and now - failed > BUILD_FAILED_AFTER:
+            issues.append(_issue("PUBLISH_BUILD_FAILED", "warning",
+                                 f"사이트 빌드가 실패한 채 {int((now - failed).total_seconds() // 60)}분째 복구되지 않았습니다.",
+                                 since=failed.isoformat(), error=str(receipt.get("error") or "")[:200]))
+    elif status == "PAGES_PENDING":
+        pushed = _instant(receipt.get("pushed_at"))
+        if pushed is not None and now - pushed > PAGES_PENDING_STUCK_AFTER:
+            issues.append(_issue("PUBLISH_PAGES_PENDING_STUCK", "warning",
+                                 "푸시한 사이트가 공개 주소에 반영되지 않은 채 3시간이 지났습니다.",
+                                 since=pushed.isoformat(), commit=str(receipt.get("commit") or "")[:12]))
+    return issues
+
+
 REFRESH_MAX_AGE_SECONDS = 120
 REFRESH_WINDOW = timedelta(minutes=30)
 
@@ -150,6 +211,7 @@ def evaluate_health(
     session_resolver: Callable[[str, datetime], dict[str, Any]] | None = None,
     stale_after: timedelta = DEFAULT_STALE_AFTER,
     lanes: Iterable[Lane] = LANES,
+    disk_free: Callable[[Path], int] | None = None,
 ) -> dict[str, Any]:
     """Return the current problems without side effects."""
     now = now or datetime.now(timezone.utc)
@@ -233,6 +295,33 @@ def evaluate_health(
                 issues.append(_issue(f"AUTOTRADER_BLOCKED:{market}", "warning",
                                      f"{market} 자동매매 차단 사유: {', '.join(map(str, other))}",
                                      market=market, blockers=other))
+
+    issues.extend(_publication_issues(state_dir, now))
+
+    db_for_intents = archive_dir / "paper" / "autotrader.sqlite"
+    stuck = _stuck_intents(db_for_intents, now)
+    if stuck:
+        names = ", ".join(f"{row['market']}:{row['ticker']}" for row in stuck[:5])
+        issues.append(_issue(
+            "ORDER_INTENT_STUCK_SUBMITTING", "critical" if any(r["mode"] != "shadow" for r in stuck) else "warning",
+            f"주문 의도 {len(stuck)}건이 {int(INTENT_STUCK_AFTER.total_seconds() // 60)}분 넘게 SUBMITTING에 머물러 있습니다: {names}. "
+            "해당 종목의 청산·진입이 막혀 있을 수 있습니다.", intents=stuck))
+
+    measure = disk_free or (lambda path: shutil.disk_usage(path).free)
+    for label, path in (("상태 폴더", state_dir), ("아카이브", archive_dir)):
+        try:
+            existing = path
+            while not existing.exists() and existing.parent != existing:
+                existing = existing.parent
+            free = int(measure(existing))
+        except OSError:
+            continue
+        if free < DISK_WARN_FREE_BYTES:
+            gib = free / 1024**3
+            issues.append(_issue(
+                f"DISK_LOW:{label}", "critical" if free < DISK_CRITICAL_FREE_BYTES else "warning",
+                f"{label} 디스크 여유가 {gib:.1f}GiB뿐입니다. 4GiB 아래에서는 로컬 분석이 시작되지 않습니다.",
+                path=str(path), free_bytes=free))
 
     stale_since = os.getenv("TRADINGAGENTS_SOURCE_STALE_SINCE", "").strip()
     if stale_since:
