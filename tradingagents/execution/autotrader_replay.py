@@ -229,17 +229,9 @@ def _queue_pure_rules_entries(
 
 
 def _sessions(market: str, start: date, end: date) -> list[tuple[date, datetime, datetime]]:
-    from tradingagents.calendar_access import get_exchange_calendar
-    from tradingagents.scheduled.market_calendar import default_calendar_name, is_supplemental_market_holiday
+    from tradingagents.research_calendar import research_sessions
 
-    calendar = get_exchange_calendar(default_calendar_name(market))
-    rows = []
-    for day in calendar.sessions_in_range(start, end):
-        session_day = day.date()
-        if is_supplemental_market_holiday(market=market, session_date=session_day):
-            continue
-        rows.append((session_day, calendar.session_open(day).to_pydatetime(), calendar.session_close(day).to_pydatetime()))
-    return rows
+    return research_sessions(market, start, end)
 
 
 def _validate_minute_sessions(market: str, sessions: list[tuple[date, datetime, datetime]]) -> None:

@@ -24,11 +24,10 @@ from zlib import error as ZlibError
 from requests import RequestException
 
 from tradingagents.atomic_io import atomic_write_bytes, atomic_write_json, interprocess_file_lock
-from tradingagents.calendar_access import get_exchange_calendar
 from tradingagents.charting.bars import finite, instant
 from tradingagents.dataflows.intraday.us_symbols import canonical_symbol, kis_symbol
 from tradingagents.portfolio.kis import KisApiError, KisClient
-from tradingagents.scheduled.market_calendar import default_calendar_name, is_supplemental_market_holiday
+from tradingagents.research_calendar import research_sessions
 
 
 _ZONES = {"KR": ZoneInfo("Asia/Seoul"), "US": ZoneInfo("America/New_York")}
@@ -375,19 +374,10 @@ def _retention_start(market: str, today: date) -> date:
 
 
 def _sessions(market: str, first: date, last: date, now: datetime) -> dict[date, tuple[datetime, datetime]]:
-    if first > last:
-        return {}
-    calendar = get_exchange_calendar(default_calendar_name(market))
-    sessions = {}
-    for label in reversed(calendar.sessions_in_range(first, last)):
-        day = label.date()
-        if is_supplemental_market_holiday(market=market, session_date=day):
-            continue
-        opening = calendar.session_open(label).to_pydatetime().astimezone(_ZONES[market])
-        close = calendar.session_close(label).to_pydatetime().astimezone(_ZONES[market])
-        if close + _ONE_MINUTE <= now:
-            sessions[day] = (opening, close)
-    return sessions
+    zone = _ZONES[market]
+    return {day: (opening.astimezone(zone), close.astimezone(zone))
+            for day, opening, close in reversed(research_sessions(market, first, last))
+            if close + _ONE_MINUTE <= now}
 
 
 def _candidate_runs(archive: Path, market: str, first: date, last: date, now: datetime) -> list[tuple]:
