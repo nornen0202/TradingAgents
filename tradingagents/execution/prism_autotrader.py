@@ -9,6 +9,7 @@ Implements the end-to-end execution architecture benchmarked from dragon1086/pri
 """
 from __future__ import annotations
 
+from contextlib import closing
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal, ROUND_FLOOR
@@ -411,7 +412,7 @@ def evaluate_prism_buy_gate(
 def initialize_autotrader_db(db_path: Path, policy: AutotraderPolicy | None = None) -> None:
     policy = policy or AutotraderPolicy()
     db_path.parent.mkdir(parents=True, exist_ok=True)
-    with sqlite3.connect(db_path, timeout=30) as conn:
+    with closing(sqlite3.connect(db_path, timeout=30)) as conn, conn:
         conn.executescript(
             """
             CREATE TABLE IF NOT EXISTS autotrader_accounts (
@@ -586,7 +587,7 @@ def summarize_profit_capture(trades: list[Mapping[str, Any]], *, big_move_pct: f
 
 def compute_performance_metrics(db_path: Path, market: str, mode: str) -> dict[str, Any]:
     market = market.upper()
-    with sqlite3.connect(db_path, timeout=20) as conn:
+    with closing(sqlite3.connect(db_path, timeout=20)) as conn, conn:
         conn.row_factory = sqlite3.Row
         acct = conn.execute("SELECT * FROM autotrader_accounts WHERE market=?", (market,)).fetchone()
         positions = [dict(r) for r in conn.execute(
@@ -898,14 +899,17 @@ def _default_broker_executor(mode: str, market: str, side: str, ticker: str, qua
     return {"accepted": True, "order_no": f"SHADOW-{market}-{int(now.timestamp())}", "fill_price": price}
 
 
-def risk_exit_reason(*, price, entry, stop, target, peak, runner, days, risk, policy):
+def risk_exit_reason(*, price, entry, stop, target, peak, runner, days, risk, policy,
+                     absolute_stop_pct=7.0, time_exit=None):
     ret = (price - entry) / entry * 100.0
     if price <= stop:
         return f"손절가 도달 ({stop:,.2f})"
-    if ret <= -7.0:
+    if absolute_stop_pct is not None and ret <= -absolute_stop_pct:
         return f"절대 손절 한도 도달 ({ret:.2f}%)"
     if risk in {"STOP_LOSS", "EXIT"}:
         return f"AI 리스크 청산 ({risk})"
+    if time_exit is not None:
+        return time_exit
     if runner:
         drawdown = (peak - price) / peak * 100.0
         if price <= entry * 1.005:
@@ -1206,6 +1210,17 @@ class PrismAutoTrader:
         """Resolve an authorized shadow order to a raw fill; the ledger applies costs."""
         return price, now
 
+    def _position_levels(self, pending, raw_fill, effective_buy):
+        stop = min(float(pending["stop_loss"]), effective_buy * (1 - self.policy.min_stop_distance_pct / 100))
+        return round(stop, 4), float(pending["target_price"])
+
+    def _position_exit_reason(self, position, *, price, days, risk):
+        return risk_exit_reason(
+            price=price, entry=float(position["buy_price"]), stop=float(position["stop_loss"]),
+            target=float(position["target_price"]), peak=float(position["peak_price"]),
+            runner=bool(position["runner_active"]), days=days, risk=risk, policy=self.policy,
+        )
+
     def _defer_shadow_buys(self, now: datetime) -> bool:
         return False
 
@@ -1272,9 +1287,11 @@ class PrismAutoTrader:
             if isinstance(c, Mapping)
         }
 
-        with interprocess_file_lock(self.state_dir / f"autotrader-{market.lower()}.lock", timeout=10), sqlite3.connect(
-            self.db_path, timeout=30
-        ) as conn:
+        with (
+            interprocess_file_lock(self.state_dir / f"autotrader-{market.lower()}.lock", timeout=10),
+            closing(sqlite3.connect(self.db_path, timeout=30)) as conn,
+            conn,
+        ):
             conn.row_factory = sqlite3.Row
             conn.execute("BEGIN IMMEDIATE")
 
@@ -1335,10 +1352,8 @@ class PrismAutoTrader:
                 opened_dt = instant(pos["opened_at"]) or now
                 holding_days = max(0, (local_now.date() - opened_dt.astimezone(zone).date()).days)
 
-                exit_reason = risk_exit_reason(
-                    price=curr, entry=buy_p, stop=float(pos["stop_loss"]), target=float(pos["target_price"]),
-                    peak=float(pos["peak_price"]), runner=bool(pos["runner_active"]), days=holding_days,
-                    risk=risk_veto_map.get(ticker.upper()), policy=self.policy,
+                exit_reason = self._position_exit_reason(
+                    pos, price=curr, days=holding_days, risk=risk_veto_map.get(ticker.upper()),
                 )
 
                 if exit_reason and (live_price is None or live_price <= 0):
@@ -1806,6 +1821,7 @@ class PrismAutoTrader:
                         conn.execute("UPDATE autotrader_order_intents SET status='FAILED', updated_at=? WHERE intent_id=?", (now.isoformat(), item["intent_id"]))
                         continue
 
+                    stop_loss, target_price = self._position_levels(item, raw_price, eff_buy)
                     conn.execute("UPDATE autotrader_accounts SET cash = cash - ?, updated_at=? WHERE market=?", (total_cost, fill_stamp, market))
                     conn.execute(
                         """
@@ -1818,8 +1834,7 @@ class PrismAutoTrader:
                         (
                             market, ticker, item.get("display_name") or ticker, sec, self.policy.mode,
                             qty, round(eff_buy, 4), round(eff_buy, 4), round(eff_buy, 4),
-                            round(min(float(item["stop_loss"]), eff_buy * (1.0 - self.policy.min_stop_distance_pct / 100.0)), 4),
-                            float(item["target_price"]), float(item["slot_fraction"]),
+                            stop_loss, target_price, float(item["slot_fraction"]),
                             float(item["buy_score"]), item["regime"], item["source_run_id"],
                             fill_stamp, fill_stamp,
                         ),
@@ -1868,7 +1883,7 @@ class PrismAutoTrader:
             conn.commit()
 
         # Messages go out only after the ledger rows they describe are on disk.
-        with sqlite3.connect(self.db_path, timeout=30) as notify_conn:
+        with closing(sqlite3.connect(self.db_path, timeout=30)) as notify_conn, notify_conn:
             self._flush_notifications(notify_conn, market, now)
 
         metrics = compute_performance_metrics(self.db_path, market, self.policy.mode)

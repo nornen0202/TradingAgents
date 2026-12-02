@@ -27,8 +27,9 @@ summary says so. Fees, slippage and the KR sell tax come from the policy.
 """
 from __future__ import annotations
 
+from bisect import bisect_left
 from contextlib import closing
-from dataclasses import asdict, dataclass, replace
+from dataclasses import asdict, dataclass, field, replace
 from datetime import date, datetime, timedelta, timezone
 from functools import partial
 import hashlib
@@ -45,10 +46,11 @@ from typing import Any, Callable, Iterable, Mapping
 from zoneinfo import ZoneInfo
 
 from tradingagents.atomic_io import atomic_write_json
-from tradingagents.charting.bars import finite
+from tradingagents.charting.bars import finite, instant
 from tradingagents.dataflows.intraday.us_symbols import canonical_symbol
 from tradingagents.dataflows.minute_store import load_minute_bars
 
+from .exit_design_plan import ATR_SESSIONS, ExitDesign
 from .minute_replay import CHECK_INTERVAL, MIN_COVERAGE, MinuteBarsLoader, MinuteReplay, summarize_exits
 from .prism_autotrader import (
     DEFAULT_MARKET_REGIME,
@@ -57,6 +59,7 @@ from .prism_autotrader import (
     RULES_HISTORY_CALENDAR_DAYS,
     AutotraderPolicy,
     PrismAutoTrader,
+    risk_exit_reason,
     summarize_profit_capture,
 )
 from .rules_signal import PURE_RULES_PARAMETERS, pure_rules_trade_plan
@@ -101,10 +104,10 @@ def _replay_ticker(value: Any, market: str) -> str | None:
     return ticker if re.fullmatch(r"[A-Z][A-Z0-9.-]{0,14}", ticker) else None
 
 
-def archived_bars_loader(path: Path, market: str) -> BarsLoader:
+def archived_bars_loader(path: Path, market: str, *, raw: bytes | None = None) -> BarsLoader:
     """Open a frozen, unadjusted daily price panel for an offline replay."""
     market = market.upper()
-    payload = json.loads(Path(path).read_bytes())
+    payload = json.loads(Path(path).read_bytes() if raw is None else raw)
     if (not isinstance(payload, dict) or payload.get("market") != market
             or payload.get("price_basis") != "unadjusted" or not isinstance(payload.get("rows"), list)):
         raise ValueError(f"{path}: expected {market} unadjusted daily price rows")
@@ -149,17 +152,44 @@ def _rules_universe(path: Path | None, market: str) -> tuple[tuple[str, ...], st
     return tuple(sorted(ticker for ticker in tickers if ticker is not None)), hashlib.sha256(raw).hexdigest()
 
 
+@dataclass
+class _PreparedRuns:
+    """A read-only snapshot shared by otherwise independent research ledgers."""
+
+    root: Path
+    receipts: list[dict[str, Any]]
+    reports: dict = field(default_factory=dict)
+    lineages: dict = field(default_factory=dict)
+
+
+@dataclass(frozen=True)
+class _ReplayStudy:
+    prepared: _PreparedRuns
+    design: ExitDesign | None
+    revision: Mapping[str, Any]
+    minute_days: frozenset[date] | None = None
+
+
 class _SessionReplayTrader(PrismAutoTrader):
     """Keep research inputs out of the production policy and candidate code."""
 
     def __init__(
         self, *args: Any, clock_state: Mapping[str, Any], pure_rules: bool,
-        minute: MinuteReplay | None, **kwargs: Any,
+        minute: MinuteReplay | None, study: _ReplayStudy | None = None,
+        report_start: datetime | None = None, session_days: tuple[date, ...] = (), **kwargs: Any,
     ) -> None:
         self._clock_state = clock_state
         self._pure_rules = pure_rules
         self._minute = minute
+        self._study = study
+        self._report_start = report_start
+        self._session_days = session_days
+        self._session_index = {day: index for index, day in enumerate(session_days)}
+        self.missing_atr: set[tuple[str, date]] = set()
         super().__init__(*args, **kwargs)
+        if study is not None:
+            # The ledger and state paths have already been anchored to this replay's scratch directory.
+            self.archive_dir = study.prepared.root
 
     def _entry_observation_due(self, ticker: str) -> bool:
         if self._minute is None:
@@ -182,12 +212,77 @@ class _SessionReplayTrader(PrismAutoTrader):
     def _latest_market_run(self, market: str, now: datetime) -> tuple[Path | None, dict[str, Any] | None]:
         if self._pure_rules:
             return None, None
-        return super()._latest_market_run(market, self._report_time(now))
+        cutoff = self._report_time(now)
+        if self._study is None:
+            return super()._latest_market_run(market, cutoff)
+        cache = self._study.prepared.reports
+        key = market, cutoff, self.policy.session_entry_ttl_hours
+        if key not in cache:
+            cache[key] = super()._latest_market_run(market, cutoff)
+        path, manifest = cache[key]
+        if manifest and (finished := instant(manifest.get("finished_at"))) and finished >= self._report_start:
+            return path, manifest
+        return None, None
 
     def _analysis_lineage(self, manifest: Mapping[str, Any] | None, market: str, now: datetime):
         cutoff = self._report_time(now)
-        root, overrides = super()._analysis_lineage(manifest, market, cutoff)
-        return (root if root and root[1] and root[1] <= cutoff else None), overrides
+        if self._study is None:
+            root, overrides = super()._analysis_lineage(manifest, market, cutoff)
+            return (root if root and root[1] and root[1] <= cutoff else None), overrides
+        if not manifest:
+            return None, {}
+        cache = self._study.prepared.lineages
+        key = market, cutoff, manifest.get("run_id")
+        if key not in cache:
+            cache[key] = super()._analysis_lineage(manifest, market, cutoff)
+        root, overrides = cache[key]
+        return (
+            root if root and root[1] and self._report_start <= root[1] <= cutoff else None,
+            {ticker: origin for ticker, origin in overrides.items()
+             if origin[1] and self._report_start <= origin[1] <= cutoff},
+        )
+
+    def _position_levels(self, pending, raw_fill, effective_buy):
+        design = self._study.design if self._study else None
+        if design is None:
+            return super()._position_levels(pending, raw_fill, effective_buy)
+        if design.atr_multiple is None:
+            stop, target = super()._position_levels(pending, raw_fill, effective_buy)
+        else:
+            day = self._clock_state["day"]
+            ticker, market = pending["ticker"], pending["market"]
+            index = bisect_left(self._session_days, day)
+            days = self._session_days[max(0, index - ATR_SESSIONS - 1):index]
+            bars = self._daily_bars(market, ticker, day)
+            atr = _completed_atr14(bars, days)
+            if atr is None:
+                self.missing_atr.add((ticker, day))
+            stop = raw_fill - design.atr_multiple * atr if atr is not None else 0.0
+            target = float(pending["target_price"])
+        return stop, target if design.target == "policy" else 0.0
+
+    def _position_exit_reason(self, position, *, price, days, risk):
+        design = self._study.design if self._study else None
+        if design is None:
+            return super()._position_exit_reason(position, price=price, days=days, risk=risk)
+        zone = ZoneInfo(MARKET_ZONES[position["market"]])
+        opened = datetime.fromisoformat(position["opened_at"]).astimezone(zone).date()
+        held = self._session_index[self._clock_state["day"]] - self._session_index[opened]
+        return risk_exit_reason(
+            price=price, entry=float(position["buy_price"]), stop=float(position["stop_loss"]),
+            target=float(position["target_price"]) if design.target == "policy" else math.inf,
+            peak=float(position["peak_price"]), runner=bool(position["runner_active"]), days=-1,
+            risk=risk, policy=self.policy, absolute_stop_pct=7.0 if design.atr_multiple is None else None,
+            time_exit=f"거래일 시간청산 ({held})" if held >= design.time_stop_sessions else None,
+        )
+
+
+def _completed_atr14(bars: Mapping[date, Bar], days: tuple[date, ...]) -> float | None:
+    if len(days) != ATR_SESSIONS + 1 or any(day not in bars for day in days):
+        return None
+    recent = [bars[day] for day in days]
+    return math.fsum(max(bar.high - bar.low, abs(bar.high - prior.close), abs(bar.low - prior.close))
+                     for prior, bar in zip(recent, recent[1:])) / ATR_SESSIONS
 
 
 def _queue_pure_rules_entries(
@@ -247,6 +342,7 @@ def _validate_minute_sessions(market: str, sessions: list[tuple[date, datetime, 
 
 def _copy_runs(
     archive_dir: Path, scratch: Path, market: str, start: date, end: date, *, before: datetime | None = None,
+    inspect_manifest: Callable[[dict, str, bytes], None] | None = None,
 ) -> list[dict[str, Any]]:
     """Copy only the two small files the trader reads, for runs that finished in range."""
     copied = []
@@ -256,13 +352,16 @@ def _copy_runs(
     for manifest_path in sorted(runs_root.glob("*/*/run.json")):
         run_dir = manifest_path.parent
         candidates = run_dir / "portfolio-private" / "portfolio_candidates.json"
-        if not candidates.is_file():
+        has_candidates = candidates.is_file()
+        if not has_candidates and inspect_manifest is None:
             continue
         try:
-            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+            raw = manifest_path.read_bytes()
+            manifest = json.loads(raw)
         except (OSError, ValueError):
             continue
-        if str((manifest.get("settings") or {}).get("market") or "").upper() != market:
+        settings = manifest.get("settings") if isinstance(manifest, dict) else None
+        if not isinstance(settings, dict) or str(settings.get("market") or "").upper() != market:
             continue
         try:
             finished = datetime.fromisoformat(str(manifest.get("finished_at")).replace("Z", "+00:00"))
@@ -273,9 +372,14 @@ def _copy_runs(
         local_day = finished.astimezone(ZoneInfo(MARKET_ZONES[market])).date()
         if not start - timedelta(days=3) <= local_day <= end:
             continue
-        snapshot = _copy_one_run(manifest_path, scratch)
+        if inspect_manifest is not None:
+            inspect_manifest(manifest, run_dir.name, raw)
+        if not has_candidates:
+            continue
+        snapshot = _copy_one_run(manifest_path, scratch, manifest_bytes=raw)
         copied.append({"run_id": manifest.get("run_id") or run_dir.name, "finished_at": finished.isoformat(),
-                       "manifest_sha256": hashlib.sha256((snapshot / "run.json").read_bytes()).hexdigest(),
+                       **({"status": manifest.get("status")} if inspect_manifest else {}),
+                       "manifest_sha256": hashlib.sha256(raw).hexdigest(),
                        "candidates_sha256": hashlib.sha256((snapshot / "portfolio-private" / candidates.name).read_bytes()).hexdigest()})
         # A republished overlay is only tradable through the full analysis it descends from, which may
         # have finished before the window; the trader reads that run to date the analysis.
@@ -283,11 +387,14 @@ def _copy_runs(
     return copied
 
 
-def _copy_one_run(manifest_path: Path, scratch: Path) -> Path:
+def _copy_one_run(manifest_path: Path, scratch: Path, *, manifest_bytes: bytes | None = None) -> Path:
     run_dir = manifest_path.parent
     target = scratch / "runs" / run_dir.parent.name / run_dir.name
     (target / "portfolio-private").mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(manifest_path, target / "run.json")
+    if manifest_bytes is None:
+        shutil.copyfile(manifest_path, target / "run.json")
+    else:
+        (target / "run.json").write_bytes(manifest_bytes)
     candidates = run_dir / "portfolio-private" / "portfolio_candidates.json"
     if candidates.is_file():
         shutil.copyfile(candidates, target / "portfolio-private" / "portfolio_candidates.json")
@@ -304,9 +411,12 @@ def _copy_lineage(runs_root: Path, scratch: Path, manifest: Mapping[str, Any]) -
         found = next(iter(runs_root.glob(f"*/{source}/run.json")), None)
         if found is None:
             return
-        _copy_one_run(found, scratch)
+        run_dir = found.parent
+        cached = scratch / "runs" / run_dir.parent.name / run_dir.name / "run.json"
+        if not cached.is_file():
+            _copy_one_run(found, scratch)
         try:
-            current = json.loads(found.read_text(encoding="utf-8"))
+            current = json.loads(cached.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             return
 
@@ -376,8 +486,8 @@ def _bars_digest(bars: Mapping[date, Bar]) -> str:
     return hashlib.sha256(json.dumps(rows, separators=(",", ":")).encode("utf-8")).hexdigest()
 
 
-def _code_revision() -> dict[str, Any]:
-    supplied = os.getenv("TRADINGAGENTS_SOURCE_SHA", "").strip()
+def _code_revision(*, checkout_only: bool = False) -> dict[str, Any]:
+    supplied = "" if checkout_only else os.getenv("TRADINGAGENTS_SOURCE_SHA", "").strip()
     root = Path(__file__).resolve().parents[2]
     reasons = []
 
@@ -424,6 +534,7 @@ def replay_autotrader(
     reports_at_open: bool = False,
     price_mode: str = "daily",
     minute_bars_loader: MinuteBarsLoader | None = None,
+    _study: _ReplayStudy | None = None,
 ) -> dict[str, Any]:
     """Run the shadow autotrader over archived runs and return a scored summary.
 
@@ -446,7 +557,7 @@ def replay_autotrader(
         if minute_bars_loader is None:
             raise ValueError("minute price mode requires a minute_bars_loader")
         minute = MinuteReplay(market, minute_bars_loader)
-    reports_at_open = reports_at_open or minute is not None
+    reports_at_open = reports_at_open or minute is not None or _study is not None
     strict_replay = pure_rules or reports_at_open
     if entry_mode not in ENTRY_MODES and not pure_rules:
         raise ValueError(f"Unsupported replay entry_mode: {entry_mode}")
@@ -468,21 +579,21 @@ def replay_autotrader(
     if minute:
         _validate_minute_sessions(market, sessions)
     warmup_start = first_day - timedelta(days=RULES_HISTORY_CALENDAR_DAYS + 10)
-    allowed_days, previous_day = set(days), None
+    allowed_days, previous_day, warmup = set(days), None, []
     if strict_replay:
         warmup = _sessions(market, warmup_start, first_day - timedelta(days=1))
         allowed_days.update(day for day, _, _ in warmup)
         previous_day = warmup[-1][0] if warmup else None
-    revision = _code_revision()
+    revision = _study.revision if _study else _code_revision()
     owned = work_dir is None
     scratch = Path(work_dir or tempfile.mkdtemp(prefix="autotrader-replay-"))
     try:
         db_path = scratch / "paper" / "autotrader.sqlite"
-        if minute and scratch.resolve().is_relative_to(Path(archive_dir).resolve()):
-            raise ValueError("minute replay requires a scratch directory outside the input archive")
-        if minute and db_path.exists():
-            raise ValueError("minute replay requires a fresh replay ledger")
-        runs = [] if pure_rules else _copy_runs(
+        if (minute or _study) and scratch.resolve().is_relative_to(Path(archive_dir).resolve()):
+            raise ValueError("minute or study replay requires a scratch directory outside the input archive")
+        if (minute or _study) and db_path.exists():
+            raise ValueError("minute or study replay requires a fresh replay ledger")
+        runs = [] if pure_rules or _study else _copy_runs(
             Path(archive_dir), scratch, market, start, end, before=sessions[-1][1] if reports_at_open else None)
         if pure_rules and db_path.exists():
             raise ValueError("pure_rules requires a fresh replay ledger")
@@ -567,6 +678,11 @@ def replay_autotrader(
             return bar.low
 
         options = {"clock_state": clock, "pure_rules": pure_rules, "minute": minute} if strict_replay else {}
+        if _study:
+            options.update(
+                study=_study, report_start=datetime.combine(start, datetime.min.time(), ZoneInfo(MARKET_ZONES[market])),
+                session_days=tuple(day for day, _, _ in warmup) + tuple(days),
+            )
         trader_type = _SessionReplayTrader if options else PrismAutoTrader
         trader = trader_type(
             scratch, scratch / "state", policy=policy, clock=lambda: clock["now"],
@@ -589,6 +705,8 @@ def replay_autotrader(
         exposure_shares: list[float] = []
         last_trade_id = 0
         last_marks: dict[str, float] = {}
+        verified_curve: list[dict[str, Any]] = []
+        sell_factor = _net_sale_factor(policy, market)
         for day, opened, closed in sessions:
             clock.update(day=day, opened=opened)
             if minute:
@@ -604,7 +722,9 @@ def replay_autotrader(
                 # The shared ledger settles a minute order one minute after its check.
                 # Align the fallback ticks to whole minutes so none can interleave.
                 phases = {at.replace(second=0, microsecond=0): phase for phase, at in ticks if opened <= at < closed}
-                ticks = tuple((phases.get(at), at) for at in sorted(phases.keys() | minute.checks))
+                checks = (minute.checks if _study is None or _study.minute_days is None or day in _study.minute_days
+                          else set())
+                ticks = tuple((phases.get(at), at) for at in sorted(phases.keys() | checks))
             for phase, at in ticks:
                 clock.update(now=at, phase=phase)
                 if phase == "mid":
@@ -626,6 +746,9 @@ def replay_autotrader(
                         minute.observe_holding(*trade)
                         last_trade_id = trade_id
             marked = 0.0
+            verified_marks = {}
+            verified_marked = 0.0
+            unpriced = []
             last_marks = {}
             for ticker, quantity, current, buy_price, opened_at in positions:
                 bar = bars_for(ticker).get(day)
@@ -633,11 +756,26 @@ def replay_autotrader(
                 close_price = observed if observed is not None else bar.close if bar else float(current)
                 last_marks[ticker] = close_price
                 marked += int(quantity) * close_price
+                if _study:
+                    observed_close = _session_close_mark(minute, ticker, bar)
+                    if observed_close is None:
+                        unpriced.append(ticker)
+                    else:
+                        verified_marks[ticker] = observed_close
+                        verified_marked += int(quantity) * observed_close
                 if minute:
                     minute.observe_holding(ticker, buy_price, opened_at)
             if minute:
                 minute.finish_session()
             value = cash + marked
+            if _study:
+                verified_equity = None if unpriced else cash + verified_marked
+                verified_curve.append({
+                    "date": day.isoformat(), "equity": verified_equity,
+                    "liquidated_equity": None if unpriced else cash + verified_marked * sell_factor,
+                    "exposure": verified_marked / verified_equity if verified_equity else None,
+                    "unpriced_positions": sorted(unpriced), "mark_prices": verified_marks,
+                })
             equity.append((day.isoformat(), value))
             exposure_shares.append(marked / value if value > 0 else 0.0)
             # Exposure means a position was actually held at the close; a flat
@@ -666,7 +804,7 @@ def replay_autotrader(
             path.relative_to(scratch).as_posix(): hashlib.sha256(path.read_bytes()).hexdigest()
             for run_json in sorted((scratch / "runs").glob("*/*/run.json")) if run_json.parent.name not in recorded_runs
             for path in (run_json, run_json.parent / "portfolio-private" / "portfolio_candidates.json") if path.is_file()
-        } if not pure_rules else {}
+        } if not pure_rules and not _study else {}
     finally:
         if owned:
             shutil.rmtree(scratch, ignore_errors=True)
@@ -778,7 +916,22 @@ def replay_autotrader(
     }
     if minute:
         _add_minute_evidence(summary, minute)
+    if _study:
+        summary["study_valuation"] = {
+            "equity_curve": verified_curve,
+            "missing_atr": [{"ticker": ticker, "date": day.isoformat()} for ticker, day in sorted(trader.missing_atr)],
+        }
     return summary
+
+
+def _net_sale_factor(policy: AutotraderPolicy, market: str) -> float:
+    tax = policy.kr_sell_tax_bps if market == "KR" else 0.0
+    return (1.0 - policy.slippage_bps / 10_000) * (1.0 - (policy.fee_bps + tax) / 10_000)
+
+
+def _session_close_mark(minute: MinuteReplay | None, ticker: str, daily: Bar | None) -> float | None:
+    observed = minute.close_mark(ticker, require_session_close=True) if minute else None
+    return observed if observed is not None else daily.close if daily else None
 
 
 def _add_minute_evidence(summary: dict[str, Any], minute: MinuteReplay) -> None:

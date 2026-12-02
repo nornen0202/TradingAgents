@@ -111,8 +111,11 @@ class MinuteReplay:
         }
         return raw_price, filled_at
 
-    def close_mark(self, ticker: str) -> float | None:
+    def close_mark(self, ticker: str, *, require_session_close: bool = False) -> float | None:
         bars = self._bars(ticker)
+        if require_session_close:
+            bar = bars.get(self.closed - ONE_MINUTE)
+            return bar.close if bar else None
         return bars[next(reversed(bars))].close if bars else None
 
     def observe_holding(

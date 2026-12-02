@@ -17,3 +17,35 @@
 - 다중 비교는 Bailey와 López de Prado(2014)의 Deflated Sharpe Ratio 식 (1)·(2)를 사용한다. 학습 16개 Sharpe의 표본 분산과 시도 16개, 선택 조합 일별 수익률의 왜도와 Pearson 첨도를 넣는다. 무위험 수익률은 0으로 두며, 서로 의존하는 변형을 별도 16회로 세는 가정과 일별 수익 자기상관·소표본의 한계를 기록한다. 이 통계는 학습 선택의 진단이며 평가 성과나 운영 적용을 결정하는 기준으로 쓰지 않는다. [Bailey와 López de Prado, 2014](https://doi.org/10.3905/jpm.2014.40.5.094)
 
 초기 사전등록 `d54c5db7a`의 독자 진입 및 수량 가정은 C3 진입과 C4 대조군을 그대로 재현하도록 실험 전 정정했다. 기존 shadow에서 관측된 초기 손절의 폭을 연구하기 위해서다. 격자, 학습·평가 경계, 선택·동점 기준, 보정 통계는 초기 사전등록에 따른다.
+
+## PC에서 재현
+
+저장소 루트에서 PowerShell로 실행한다. 원장 경로에는 `runs/<연도>/<실행 ID>/run.json`과 `portfolio-private/portfolio_candidates.json`이 필요하다. 일봉 입력은 `market`, `price_basis: unadjusted`, `rows`가 있는 C3 가격 패널이다. 각 행에는 `ticker`, `date`(현지 거래일), `open`, `high`, `low`, `close`가 있어야 한다. C4 워밍업에 학습 시작 전 230일의 거래소 세션을 제공한다. 일봉에 포함된 종목 목록은 C5의 진입 후보를 정하는 데 쓰지 않는다.
+
+```powershell
+python -m tradingagents.execution.exit_design_study `
+  --archive 'G:/TradingAgentsData/archive' --market KR `
+  --evaluation-end 2026-12-02 --as-of '2026-12-03T00:00:00+09:00' `
+  --daily-bars 'G:/TradingAgentsData/research/replay-inputs-20261203/daily-bars-kr.json' `
+  --minute-root 'G:/TradingAgentsData/research/minute-bars-20261203' `
+  --output-dir 'G:/TradingAgentsData/research/exit-design-20261203'
+```
+
+이 PC의 일봉 입력 파일 SHA-256은 `5c3d5e2a4cfe0f5be5fdce47bcad6d52eb19b918ce9da4c89cdaf51cc115505b`다. 준비된 패널을 쓰면 별도의 시세 호출이나 인증이 필요 없다. C2 분봉이 없으면 `--minute-root`를 생략한다. `--as-of`는 마지막 요청 세션의 정규장 마감 이후로 지정한다.
+
+결과 폴더의 `exit_design_study.json`에는 Git HEAD와 dirty 여부, 입력 해시, 격자 해시, 모의 정책과 기간, 거래별 체결·비용, 관측 근거가 들어 있다. `exit_design_study_ko.md`는 같은 결과의 평가 표다. 실행 중에는 이 폴더 안에 원장 스냅샷을 한 번 준비하고 각 레인마다 새 shadow SQLite를 만든다. 임시 원장과 가상계좌는 실행을 마치면 정리된다. 재현 정책은 체크아웃의 `AutotraderPolicy()` 기본값에서 가져온다.
+
+## 지표와 해석
+
+- 순수익률은 거래 비용과 기말 보유분의 예상 매도 슬리피지·수수료·한국 매도세를 적용한 자산 변화율이다. ETF도 같은 비용으로 정수 주를 매매한다. 차이는 동일 세션의 비용 차감 수익률끼리 뺀 값이다.
+- 노출 보정 수익률은 순수익률을 세션 종가 평균 투자 비중으로 나눈다. 보유 중 마감 평가가 누락되거나 투자 비중이 0이면 비운다. 기말 보유 시세가 없으면 수익과 대조군 비교도 비운다. C4에서 체결을 관측하지 못하면 `NO_CONTROL_ENTRIES`로 표시한다.
+- 평균 손익비는 평균 이익을 평균 손실 절댓값으로 나눈다. 이익계수는 이익 합계를 손실 합계 절댓값으로 나눈다. 청산 거래만 집계하며 손실 표본이 없으면 두 배수를 비운다. 기말 가상 청산은 실현 청산 건수에 포함하지 않는다. 첫 3세션 손절은 진입 세션을 포함한 첫 세 정규장의 가격·절대폭 손절이다. 명시적 AI 위험 청산은 따로 집계한다.
+- `evidence_class`는 일봉 근사, 부분 분봉, C3의 분봉 커버리지 기준을 충족한 재현을 구분한다. 부분 분봉에는 다른 날짜·종목의 일봉 체결이 섞일 수 있다. 분봉 점검 사이에 닿은 손절과 목표, 일봉 내부의 고가·저가 순서, 호출되지 않은 호가와 장중 유동성은 확인할 수 없다. 특히 C3 일봉 저가의 모의 체결 시각과 목표 없는 레인의 고점 관측 빈도는 실제와 다를 수 있다.
+- 원장의 완료 시각 이후에 후보 파일이 당시 상태로 존재했다고 가정한다. 원본의 누락과 교체, 오버레이의 검증 실패, 비수정 시세의 분할·배당·가격 공백이 남을 수 있다. 두 구간은 각각 현금으로 시작하고 초기에 보고서가 관측되기 전의 세션은 수익 표본에서 제외한다. 구간 중 보고서 결측일은 별도 기록한다.
+- 청산이 달라지면 이후 현금과 슬롯이 달라져 실현 진입도 달라질 수 있다. C4는 규칙 기반 진입과 고정 대표 종목을 사용하므로 두 레인의 수익 차이에는 진입과 모집단 효과도 포함된다. 소표본 평가 수치는 운영 정책의 수익성을 입증하지 못한다.
+
+검증은 합성 원장과 분봉을 사용한다.
+
+```powershell
+python -m pytest -q tests/execution/test_exit_design_study.py tests/execution/test_autotrader_replay.py tests/execution/test_minute_replay.py tests/execution/test_rules_lanes.py tests/test_research_calendar.py
+```
