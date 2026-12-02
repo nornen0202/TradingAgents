@@ -37,7 +37,8 @@ def _run_ids(root, start, end):
                 yield path.name, path
 
 
-def _judgments(archive, start, end, cutoff):
+def _judgments(archive, start, end, cutoff, *, full_market=None):
+    """Extract verified judgments, with complete original-run cohorts for a full-market audit."""
     root = (archive / "runs").resolve()
     if not root.is_dir():
         raise ValueError("Archive has no runs directory.")
@@ -51,7 +52,11 @@ def _judgments(archive, start, end, cutoff):
         if not path.resolve().is_relative_to(root):
             inventory["아카이브 경로 검증 실패 실행"] += 1
             continue
-        manifest, raw = _read(path / "run.json")
+        manifest_path = path / "run.json"
+        if full_market is not None and not manifest_path.resolve().is_relative_to(root):
+            inventory["아카이브 경로 검증 실패 실행"] += 1
+            continue
+        manifest, raw = _read(manifest_path)
         if not manifest:
             inventory["완료 원장 없음"] += 1
             continue
@@ -62,6 +67,8 @@ def _judgments(archive, start, end, cutoff):
         market = str((manifest.get("settings") or {}).get("market") or "").upper()
         if market not in MARKETS:
             inventory["시장 미확인 실행"] += 1
+            continue
+        if full_market is not None and market != full_market:
             continue
         started, ended = (aware_datetime(manifest.get(field)) for field in ("started_at", "finished_at"))
         if (manifest.get("run_id") != run_id or started is None or ended is None or not started <= ended <= cutoff
@@ -88,10 +95,13 @@ def _judgments(archive, start, end, cutoff):
                 inventory["원판단 완료 시각 결측"] += 1
                 continue
             day = finished.astimezone(zone).date()
-            if not start <= day <= end or finished > cutoff:
+            if (full_market is None and not start <= day <= end) or finished > cutoff:
                 continue
             if row.get("status") != "success":
                 inventory["판단 생성 실패 행"] += 1
+                continue
+            if full_market is not None and kind != "full":
+                inventory["원분석 출처 미확인 행"] += 1
                 continue
             decision = _decision(row)
             began = aware_datetime(row.get("started_at"))
@@ -99,13 +109,16 @@ def _judgments(archive, start, end, cutoff):
                 reference = _day(row["trade_date"])
             except (KeyError, ValueError):
                 reference = None
-            if (not isinstance(decision, dict) or decision.get("rating") not in _GRADES
+            if (not isinstance(decision, dict) or not isinstance(decision.get("rating"), str)
+                    or decision["rating"] not in _GRADES
                     or reference is None or reference > day or began is None or not started <= began <= finished <= ended
                     or "decision_unvalidated" in (row.get("quality_flags") or [])
                     or (row.get("metrics") or {}).get("llm_fallback_calls")):
                 inventory["원판단·아티팩트 검증 실패 행"] += 1
                 continue
             try:
+                if full_market is not None and not isinstance(row.get("ticker"), str):
+                    raise VendorInputError("Ticker is missing or invalid.")
                 ticker = safe_symbol(row["ticker"])
             except (KeyError, VendorInputError):
                 inventory["티커 결측·형식 오류"] += 1
@@ -115,19 +128,40 @@ def _judgments(archive, start, end, cutoff):
                 inventory["거래소 접미사 결측 행"] += 1
                 continue
             rating = decision["rating"]
+            if full_market == "US":
+                ticker = ticker.replace(".", "-")
             key = market, ticker, finished
+            try:
+                decision_digest = _digest(decision)
+            except ValueError:
+                if full_market is None:
+                    raise
+                inventory["원판단·아티팩트 검증 실패 행"] += 1
+                continue
             judgment = {
                 "market": market, "ticker": ticker, "source": run_id, "rating": _rating(_LEGACY_GRADES.get(rating, rating)),
                 "original_rating": rating, "entry_action": decision.get("entry_action"),
                 "conditional_entry_action": decision.get("conditional_entry_action"),
                 "decision_date": day.isoformat(), "analysis_date": row.get("analysis_date"),
                 "price_reference_date": reference.isoformat(), "executed_at": finished.isoformat(),
-                "original_decision_sha256": _digest(decision),
+                "original_decision_sha256": decision_digest,
                 "retry_new_judgment": bool(manifest.get("research_recovery")),
             }
+            if full_market is not None:
+                judgment.update(
+                    dedup_key=[market, ticker, finished.astimezone(timezone.utc).isoformat()],
+                    score=decision["score"] if decision.get("score") is not None else row.get("score"),
+                    reported_action=decision.get("action", row.get("action")),
+                    row_market_regime=decision.get("market_regime") or row.get("market_regime"),
+                    run_market_regime=manifest.get("market_regime"),
+                    batch_metrics=manifest.get("batch_metrics"),
+                    ticker_phase_finished_at=manifest.get("ticker_phase_finished_at") or ended.isoformat(),
+                )
             if key in judgments:
                 if judgments[key] and judgment["original_decision_sha256"] == judgments[key]["original_decision_sha256"]:
                     inventory["동일 원판단 중복"] += 1
+                    if full_market is not None and judgments[key]["retry_new_judgment"] and not judgment["retry_new_judgment"]:
+                        judgments[key] = judgment
                 else:
                     inventory["동일 완료 시각 판단 충돌"] += 1
                     judgments[key] = None

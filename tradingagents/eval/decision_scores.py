@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from collections import Counter
 from datetime import date, datetime, time, timedelta
+from itertools import islice
 import math
 from zoneinfo import ZoneInfo
 
@@ -19,23 +20,26 @@ _ZONES = {"KR": "Asia/Seoul", "US": "America/New_York"}
 TERMINAL_SCORES = {"SCORED", "NO_DIRECTION", "NO_NEW_EXPOSURE", "REVIEW"}
 
 
-def evaluation_sessions(market, day, count, *, published_at=None):
-    start = date.fromisoformat(day) + timedelta(days=0 if published_at else 1)
-    end = start + timedelta(days=max(14, count * 4))
+def exchange_sessions(market, start, end):
+    """Yield verified regular-session dates and clocks for an inclusive date range."""
     name = default_calendar_name(market)
     calendar = get_exchange_calendar(name)
     if start < calendar.first_session.date() or end > calendar.last_session.date():
         calendar = get_exchange_calendar(name, start=f"{start.year - 1}-12-01", end=f"{end.year + 1}-01-31")
-    sessions = [
-        (label.date().isoformat(), calendar.session_open(label).to_pydatetime(),
-         calendar.session_close(label).to_pydatetime())
-        for label in calendar.sessions_in_range(start.isoformat(), end.isoformat())
-        if not is_supplemental_market_holiday(market=market, session_date=label.date())
-        and (published_at is None or calendar.session_open(label).to_pydatetime() > published_at)
-    ]
+    for label in calendar.sessions_in_range(start.isoformat(), end.isoformat()):
+        if not is_supplemental_market_holiday(market=market, session_date=label.date()):
+            yield (label.date().isoformat(), calendar.session_open(label).to_pydatetime(),
+                   calendar.session_close(label).to_pydatetime())
+
+
+def evaluation_sessions(market, day, count, *, published_at=None):
+    start = date.fromisoformat(day) + timedelta(days=0 if published_at else 1)
+    end = start + timedelta(days=max(14, count * 4))
+    sessions = list(islice((slot for slot in exchange_sessions(market, start, end)
+                            if published_at is None or slot[1] > published_at), count))
     if len(sessions) < count:
         raise ValueError("Insufficient verified exchange sessions")
-    return sessions[:count]
+    return sessions
 
 
 def yahoo_bars(symbol, first, last):
