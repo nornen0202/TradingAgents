@@ -24,6 +24,7 @@ DEMO_BASE_URL = "https://openapivts.koreainvestment.com:29443"
 _TRANSIENT_HTTP_STATUS_CODES = {429, 500, 502, 503, 504}
 _SECURITY_INFO_READ = ("/uapi/overseas-price/v1/quotations/search-info", "CTPF1702R")
 _SECURITY_INFO_MARKETS = {"NAS": "512", "NYS": "513", "AMS": "529"}
+_DOMESTIC_MINUTE_HISTORY = ("/uapi/domestic-stock/v1/quotations/inquire-time-dailychartprice", "FHKST03010230")
 _INDEX_MINUTES = {
     "KR": ("/uapi/domestic-stock/v1/quotations/inquire-time-indexchartprice", "FHKUP03500200", {
         "FID_COND_MRKT_DIV_CODE": "U", "FID_ETC_CLS_CODE": "1", "FID_INPUT_ISCD": "0001",
@@ -48,6 +49,7 @@ def resolve_identity(broker_symbol: str, display_name: str | None = None) -> Ins
 _MARKET_READS = frozenset({
     ("/uapi/domestic-stock/v1/quotations/inquire-price", "FHKST01010100"),
     ("/uapi/domestic-stock/v1/quotations/inquire-time-itemchartprice", "FHKST03010200"),
+    _DOMESTIC_MINUTE_HISTORY,
     ("/uapi/domestic-stock/v1/quotations/inquire-time-itemconclusion", "FHPST01060000"),
     ("/uapi/domestic-stock/v1/quotations/inquire-asking-price-exp-ccn", "FHKST01010200"),
     ("/uapi/domestic-stock/v1/quotations/investor-trend-estimate", "HHPTJ04160200"),
@@ -116,6 +118,7 @@ class KisClient:
         token_refresh_skew_seconds: int | None = None,
         token_file_cache_enabled: bool | None = None,
         token_cache_path: str | Path | None = None,
+        min_request_interval_seconds: float = 0.0,
     ) -> None:
         self.app_key = app_key
         self.app_secret = app_secret
@@ -123,6 +126,11 @@ class KisClient:
         self.environment = environment
         self.session = session or requests.Session()
         self.timeout_seconds = timeout_seconds
+        if not math.isfinite(min_request_interval_seconds) or min_request_interval_seconds < 0:
+            raise ValueError("KIS minimum request interval must be finite and non-negative.")
+        self._min_request_interval_seconds = min_request_interval_seconds
+        self._request_lock = RLock()
+        self._next_request_at = 0.0
         self._access_token: str | None = None
         self._invalidated_access_token: str | None = None
         self._token_thread_lock = RLock()
@@ -147,7 +155,9 @@ class KisClient:
         )
 
     @classmethod
-    def from_api_keys(cls, *, environment: str = "real") -> "KisClient":
+    def from_api_keys(
+        cls, *, environment: str = "real", min_request_interval_seconds: float = 0.0,
+    ) -> "KisClient":
         _kis_base_url(environment)
         prefix = "KIS_DEMO" if environment == "demo" else "KIS"
         app_key = get_api_key(f"{prefix}_APP_KEY")
@@ -162,6 +172,7 @@ class KisClient:
             app_secret=app_secret,
             environment=environment,
             timeout_seconds=max(1.0, timeout_seconds),
+            min_request_interval_seconds=min_request_interval_seconds,
         )
 
     def issue_access_token(self, *, force: bool = False) -> str:
@@ -197,6 +208,7 @@ class KisClient:
                 return self._request_access_token(base_url)
 
     def _request_access_token(self, base_url: str) -> str:
+        self._wait_for_request_slot()
         response = self.session.post(
             f"{base_url}/oauth2/tokenP",
             headers={"content-type": "application/json"},
@@ -294,6 +306,7 @@ class KisClient:
                 "tr_cont": tr_cont,
             }
             try:
+                self._wait_for_request_slot()
                 response = self.session.request(
                     method=method.upper(),
                     url=url,
@@ -358,6 +371,15 @@ class KisClient:
 
         raise KisApiError(f"KIS API retry exhausted for path: {path}: {last_error}")
 
+    def _wait_for_request_slot(self) -> None:
+        if self._min_request_interval_seconds == 0:
+            return
+        with self._request_lock:
+            delay = self._next_request_at - monotonic()
+            if delay > 0:
+                sleep(delay)
+            self._next_request_at = monotonic() + self._min_request_interval_seconds
+
     def domestic_price(self, code: str, *, market_division: str = "J") -> dict[str, Any]:
         payload, _headers = self.request_json(
             method="GET",
@@ -391,6 +413,27 @@ class KisClient:
             },
         )
         return payload
+
+    def domestic_time_dailychartprice(
+        self, code: str, *, day: date, input_hour: str,
+    ) -> tuple[dict[str, Any], requests.structures.CaseInsensitiveDict[str]]:
+        """Fetch one raw KRX history page at or before the given local date and time.
+
+        Each page uses its own date/time cursor. Callers must verify the business
+        date and timestamp of each output2 row before using it as market data.
+        """
+        path, tr_id = _DOMESTIC_MINUTE_HISTORY
+        return self.request_json(
+            method="GET", path=path, tr_id=tr_id,
+            params={
+                "FID_COND_MRKT_DIV_CODE": "J",
+                "FID_INPUT_ISCD": str(code).zfill(6),
+                "FID_INPUT_DATE_1": _date_param(day),
+                "FID_INPUT_HOUR_1": input_hour,
+                "FID_PW_DATA_INCU_YN": "Y",
+                "FID_FAKE_TICK_INCU_YN": "",
+            },
+        )
 
     def domestic_time_itemconclusion(
         self,
