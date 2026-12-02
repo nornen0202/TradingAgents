@@ -316,34 +316,49 @@ def _record(**overrides):
     base = dict(name="rules_only", evidence="forward", sessions=70, initial_capital=10_000_000,
                 total_return_pct=12.0, max_drawdown_pct=-4.0, benchmark_ticker="069500",
                 benchmark_return_pct=8.0, benchmark_max_drawdown_pct=-9.0,
-                trade_notionals=tuple([500_000.0] * 22),
-                trade_net_pnls=tuple([60_000.0] * 14 + [-30_000.0] * 8), average_exposure_pct=60.0)
+                trade_notionals=(500_000.0,) * 40,
+                trade_net_pnls=(60_000.0,) * 24 + (-30_000.0,) * 16, average_exposure_pct=60.0,
+                trade_exit_reasons=("TARGET",) * 24 + ("STOP_LOSS",) * 16, market="KR")
     base.update(overrides)
     return LaneRecord(**base)
 
 
-def test_promotion_requires_forward_record_index_beat_and_shallower_drawdown():
-    ok = evaluate_satellite_promotion(_record())
+@pytest.fixture
+def signal_audit_path(tmp_path):
+    path = tmp_path / "signal_alpha.json"
+    path.write_text(json.dumps({"parameters": {"market": "KR"}, "gate": {"verdict": "PASS"}}), encoding="utf-8")
+    return path
+
+
+def test_promotion_requires_forward_record_index_beat_and_shallower_drawdown(signal_audit_path):
+    ok = evaluate_satellite_promotion(_record(), signal_audit_path=signal_audit_path)
     assert ok["eligible"] and ok["allocation"]["status"] == "NOT_SET"
-    codes = lambda r: {b["code"] for b in evaluate_satellite_promotion(r)["blockers"]}
+
+    def codes(record):
+        verdict = evaluate_satellite_promotion(record, signal_audit_path=signal_audit_path)
+        return {blocker["code"] for blocker in verdict["blockers"]}
+
     assert codes(_record(evidence="replay")) == {"REPLAY_EVIDENCE_ONLY"}
     assert codes(_record(total_return_pct=7.0)) == {"DOES_NOT_BEAT_INDEX"}
     assert codes(_record(max_drawdown_pct=-12.0)) == {"DEEPER_DRAWDOWN_THAN_INDEX", "DEEPER_DRAWDOWN_THAN_EXPOSURE_ADJUSTED_INDEX"}
     assert codes(_record(sessions=40)) == {"TOO_FEW_SESSIONS"}
-    # Tiny trades do not count toward the 20 closed trades.
-    assert codes(_record(trade_notionals=tuple([50_000.0] * 30))) == {"TOO_FEW_CLOSED_TRADES"}
+    # Tiny trades do not count toward the 40 closed trades.
+    assert codes(_record(trade_notionals=(50_000.0,) * 40)) == {"TOO_FEW_CLOSED_TRADES"}
     assert codes(_record(benchmark_return_pct=None)) == {"BENCHMARK_UNAVAILABLE"}
 
 
-def test_satellite_steps_are_the_investors_input(tmp_path):
+def test_satellite_steps_are_the_investors_input(tmp_path, signal_audit_path):
     path = tmp_path / "promotion.json"
     path.write_text(json.dumps({"satellite_steps_pct": [10, 20, 30], "core_account": "ISA", "unknown": 1}), encoding="utf-8")
     criteria = load_promotion_criteria(path)
-    first = evaluate_satellite_promotion(_record(), criteria)
+    first = evaluate_satellite_promotion(_record(), criteria, signal_audit_path=signal_audit_path)
     assert first["allocation"] == {"status": "READY", "current_pct": 0.0, "next_pct": 10.0, "steps_pct": [10.0, 20.0, 30.0]}
     assert first["core_account"] == "ISA"
-    assert evaluate_satellite_promotion(_record(), criteria, current_satellite_pct=30)["allocation"]["status"] == "AT_MAX"
-    assert evaluate_satellite_promotion(_record(total_return_pct=1.0), criteria)["allocation"]["next_pct"] is None
+    at_max = evaluate_satellite_promotion(_record(), criteria, current_satellite_pct=30,
+                                          signal_audit_path=signal_audit_path)
+    assert at_max["allocation"]["status"] == "AT_MAX"
+    blocked = evaluate_satellite_promotion(_record(total_return_pct=1.0), criteria, signal_audit_path=signal_audit_path)
+    assert blocked["allocation"]["next_pct"] is None
     with pytest.raises(ValueError):
         PromotionCriteria(satellite_steps_pct=(30, 10))
     assert load_promotion_criteria(tmp_path / "missing.json") == PromotionCriteria()

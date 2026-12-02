@@ -173,17 +173,21 @@ def test_saved_portfolio_candidates_preserve_authoritative_regime(tmp_path):
 def _record(**overrides):
     base = dict(name="x", evidence="forward", sessions=70, initial_capital=10_000_000.0, total_return_pct=12.0,
                 max_drawdown_pct=-4.0, benchmark_ticker="069500", benchmark_return_pct=8.0,
-                benchmark_max_drawdown_pct=-9.0, trade_notionals=tuple([500_000.0] * 22),
-                trade_net_pnls=tuple([60_000.0] * 14 + [-30_000.0] * 8), average_exposure_pct=60.0)
+                benchmark_max_drawdown_pct=-9.0, trade_notionals=(500_000.0,) * 40,
+                trade_net_pnls=(60_000.0,) * 24 + (-30_000.0,) * 16, average_exposure_pct=60.0,
+                trade_exit_reasons=("TARGET",) * 24 + ("STOP_LOSS",) * 16, market="KR")
     base.update(overrides)
     return LaneRecord(**base)
 
 
-def test_replay_override_never_grants_live_eligibility():
+def test_replay_override_never_grants_live_eligibility(tmp_path):
+    signal_audit_path = tmp_path / "signal_alpha.json"
+    signal_audit_path.write_text(json.dumps({"parameters": {"market": "KR"}, "gate": {"verdict": "PASS"}}),
+                                 encoding="utf-8")
     waived = PromotionCriteria(require_forward_record=False)
-    verdict = evaluate_satellite_promotion(_record(evidence="replay"), waived)
+    verdict = evaluate_satellite_promotion(_record(evidence="replay"), waived, signal_audit_path=signal_audit_path)
     assert not verdict["eligible"] and {b["code"] for b in verdict["blockers"]} == {"REPLAY_EVIDENCE_ONLY"}
-    assert evaluate_satellite_promotion(_record(), waived)["eligible"]
+    assert evaluate_satellite_promotion(_record(), waived, signal_audit_path=signal_audit_path)["eligible"]
 
 
 @pytest.mark.parametrize("field", ["total_return_pct", "max_drawdown_pct", "benchmark_return_pct", "benchmark_max_drawdown_pct"])
