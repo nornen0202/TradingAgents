@@ -417,9 +417,16 @@ def _read_replay(source: Artifact, market: str, cutoff: datetime, calendar: Cale
     return Replay(source, PASS, "", first, last, summary, _object(raw.get("benchmark")))
 
 
+def _minute_coverage_pct(summary: dict[str, Any]) -> float | None:
+    """Percent covered, from the replay's ``minute_coverage.ratio`` (a 0-1 fraction, null when no check was expected)."""
+    block = summary.get("minute_coverage")
+    ratio = _number(block.get("ratio")) if isinstance(block, dict) else None
+    return None if ratio is None or not 0 <= ratio <= 1 else round(ratio * 100, 9)
+
+
 def _minute_check(summary: dict[str, Any]) -> dict:
     evidence_class = _identifier(summary.get("evidence_class"))
-    coverage = _number(summary.get("minute_coverage_pct"))
+    coverage = _minute_coverage_pct(summary)
     threshold = MEASUREMENT_CRITERIA["min_minute_coverage_pct"]
     if evidence_class == "MINUTE_PARTIAL_RESEARCH_ONLY":
         status, reason = FAIL, "PARTIAL_MINUTE_REPLAY"

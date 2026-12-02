@@ -81,8 +81,12 @@ def _replay(workspace, *, trades=None, start=START, end=END, index_return=-1.0, 
         "market": "KR",
         "period": {"start": start, "end": end},
         "initial_capital": 1000.0,
-        "evidence_class": "MINUTE_REPLAY",
-        "minute_coverage_pct": coverage,
+        # The shape C3 (minute replay) writes: a class name and a 0-1 ratio inside minute_coverage.
+        "evidence_class": "MINUTE_REPLAY_RESEARCH_ONLY",
+        "minute_coverage": {
+            "expected_checks": 1000, "covered_checks": None if coverage is None else round(coverage * 10),
+            "ratio": None if coverage is None else coverage / 100,
+        },
         "closed_trades": len(trades),
         "trades": trades,
         "benchmark": {
@@ -171,7 +175,30 @@ def test_measurement_checks_minute_coverage_at_threshold(workspace, coverage, ex
 
     assert gate["status"] == expected_status
     assert gate["criteria"]["min_minute_coverage_pct"] == 80.0
-    assert gate["actual"]["replays"][0]["minute"]["minute_coverage_pct"] == coverage
+    reported = gate["actual"]["replays"][0]["minute"]["minute_coverage_pct"]
+    assert reported == (pytest.approx(coverage) if coverage is not None else None)
+
+
+@pytest.mark.parametrize("evidence_class, drop_coverage, expected_status, expected_reason", [
+    # C3 labels a replay below 80% (or with no expected checks) MINUTE_PARTIAL_RESEARCH_ONLY.
+    ("MINUTE_PARTIAL_RESEARCH_ONLY", False, "FAIL", "PARTIAL_MINUTE_REPLAY"),
+    # A daily-bar replay has no minute_coverage block at all.
+    ("DAILY_BAR_APPROXIMATION_RESEARCH_ONLY", True, "NOT_AVAILABLE", "MINUTE_REPLAY_NOT_AVAILABLE"),
+])
+def test_replay_evidence_class_decides_the_minute_check(
+    workspace, evidence_class, drop_coverage, expected_status, expected_reason,
+):
+    path = _replay(workspace)
+    data = json.loads(path.read_text(encoding="utf-8"))
+    data["evidence_class"] = evidence_class
+    if drop_coverage:
+        data.pop("minute_coverage")
+    path.write_text(json.dumps(data), encoding="utf-8")
+
+    minute = _report(workspace, replay_paths=(path,))["gates"]["0"]["actual"]["replays"][0]["minute"]
+
+    assert (minute["status"], minute["reason"]) == (expected_status, expected_reason)
+    assert minute["evidence_class"] == evidence_class
 
 
 def test_policy_change_restarts_shadow_season_and_ignores_later_or_other_market_changes(workspace):

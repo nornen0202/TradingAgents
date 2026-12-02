@@ -63,6 +63,6 @@ python -m tradingagents.execution.autotrading_readiness `
 
 - 관문 0의 일치율에는 최소 표본이 없습니다. 청산 한 건이 일치하면 일치율은 100%입니다. 재현 `experiment_manifest`의 `policy_sha256`이 있는지만 확인하며 shadow 정책의 해시와 같은지는 대조하지 않습니다.
 - 재현 JSON은 생성 시각을 확인할 수 없습니다(`experiment_manifest`에 `as_of`가 없습니다). 과거 기준 시각으로 실행할 때 그 시각 이후의 코드나 가격으로 만든 재현이 근거로 들어갈 수 있습니다.
-- C3 분봉 재현의 `evidence_class`와 `minute_coverage_pct`는 필드 이름과 단위(비율인지 퍼센트인지)를 C3 병합 뒤 확인해야 합니다. 이름이 다르면 `UNKNOWN` 또는 `FAIL`이 되고 `PASS`가 되지는 않습니다.
+- C3 분봉 재현(PR #613)의 출력 계약을 확인해 반영했습니다. `evidence_class`는 분봉 커버리지 비율이 80% 이상이면 `MINUTE_REPLAY_RESEARCH_ONLY`, 80% 미만이거나 점검 예정 횟수가 0이면 `MINUTE_PARTIAL_RESEARCH_ONLY`, 일봉 근사는 `DAILY_BAR_APPROXIMATION_RESEARCH_ONLY`입니다. 커버리지는 `minute_coverage.ratio`(0~1)이며 보고서가 퍼센트로 환산해 80%와 비교합니다. `PARTIAL`은 `FAIL`, 일봉 근사는 `NOT_AVAILABLE`, 비율이 없거나 범위를 벗어나면 `UNKNOWN`으로 표시합니다. 필드 이름이나 단위가 바뀌면 `UNKNOWN` 또는 `NOT_AVAILABLE`이 되고 `PASS`가 되지는 않습니다.
 - 시각을 읽을 수 없는 거래 행이 하나라도 있으면 관문 0과 2는 `UNKNOWN`으로 남습니다(fail-closed).
 - 이 보고서는 모두 읽기 전용 근거로 만든 점검표입니다. `PASS`는 해당 기준을 충족했다는 뜻이며 수익성이나 자동매매 허가를 뜻하지 않습니다.
