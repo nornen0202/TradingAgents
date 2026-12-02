@@ -19,7 +19,7 @@ import math
 import os
 from pathlib import Path
 import sqlite3
-from typing import Any, Callable, Mapping
+from typing import Any, Callable, Iterator, Mapping
 from zoneinfo import ZoneInfo
 
 from tradingagents.atomic_io import atomic_write_json, interprocess_file_lock
@@ -102,6 +102,15 @@ class AutotraderPolicy:
                 raise ValueError("exposure slot ratios must be between 0.0 and 1.0")
         if not 0.0 <= self.min_stop_distance_pct <= 7.0:
             raise ValueError("min_stop_distance_pct must be between 0 and 7")
+
+
+@dataclass(frozen=True)
+class _ShadowBuy:
+    pending: Mapping[str, Any]
+    sector: str
+    observed_price: float
+    quantity: int
+    reserved_cash: float
 
 
 @dataclass(frozen=True)
@@ -1189,6 +1198,17 @@ class PrismAutoTrader:
         # closed_at strings may carry different UTC offsets, so compare parsed instants.
         return any((closed := instant(row[0])) is not None and closed >= cutoff for row in rows)
 
+    def _entry_observation_due(self, ticker: str) -> bool:
+        """Production checks every candidate; a replay can use different clocks per symbol."""
+        return True
+
+    def _shadow_fill(self, ticker: str, side: str, price: float, now: datetime) -> tuple[float, datetime] | None:
+        """Resolve an authorized shadow order to a raw fill; the ledger applies costs."""
+        return price, now
+
+    def _defer_shadow_buys(self, now: datetime) -> bool:
+        return False
+
     def tick_market(self, market: str) -> dict[str, Any]:
         market = market.upper()
         if market not in {"KR", "US"}:
@@ -1288,6 +1308,10 @@ class PrismAutoTrader:
                 "SELECT * FROM autotrader_positions WHERE market=? AND mode=? ORDER BY opened_at ASC",
                 (market, self.policy.mode),
             )]
+            deferred_buys = self._defer_shadow_buys(now)
+            cash_at_check = (float(conn.execute("SELECT cash FROM autotrader_accounts WHERE market=?", (market,)).fetchone()[0])
+                             if deferred_buys else None)
+            later_sales: list[dict[str, Any]] = []
             for pos in positions:
                 ticker = pos["ticker"]
                 live_price = self.quote_loader(market, ticker, now) if is_open else None
@@ -1338,6 +1362,11 @@ class PrismAutoTrader:
                         (sell_intent_id,),
                     ).fetchone():
                         continue
+                    fill = self._shadow_fill(ticker, "SELL", curr, now)
+                    if fill is None:
+                        continue
+                    raw_price, filled_at = fill
+                    fill_stamp = filled_at.isoformat()
                     conn.execute(
                         "INSERT OR REPLACE INTO autotrader_order_intents VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
                         (sell_intent_id, market, ticker, "SELL", self.policy.mode, int(pos["quantity"]), curr, None, "SUBMITTING", exit_reason, now.isoformat(), now.isoformat()),
@@ -1345,7 +1374,8 @@ class PrismAutoTrader:
                     conn.commit()
                     conn.execute("BEGIN IMMEDIATE")
                     try:
-                        exec_res = self.broker_executor(self.policy.mode, market, "SELL", ticker, int(pos["quantity"]), curr, now)
+                        exec_res = self.broker_executor(
+                            self.policy.mode, market, "SELL", ticker, int(pos["quantity"]), raw_price, filled_at)
                     except Exception as exc:
                         conn.execute(
                             "UPDATE autotrader_order_intents SET status='UNKNOWN', reason=?, updated_at=? WHERE intent_id=?",
@@ -1359,7 +1389,7 @@ class PrismAutoTrader:
                             (now.isoformat(), sell_intent_id),
                         )
                         continue
-                    raw_fill = float(exec_res.get("fill_price") or curr)
+                    raw_fill = float(exec_res.get("fill_price") or raw_price)
                     slip = (self.policy.slippage_bps / 10_000.0) if self.policy.mode == "shadow" else 0.0
                     eff_sell = raw_fill * (1.0 - slip)
                     gross = eff_sell * int(pos["quantity"])
@@ -1369,12 +1399,18 @@ class PrismAutoTrader:
                     net_proceeds = gross - sell_cost
                     net_pnl = net_proceeds - (buy_p * int(pos["quantity"]) + buy_cost)
                     realized_ret_pct = net_pnl / (buy_p * int(pos["quantity"])) * 100.0
+                    if filled_at > now:
+                        # A replay may settle at the next bar. Its cash, slot and P&L
+                        # are still unavailable to entry decisions at this check.
+                        later_sales.append(pos)
+                    elif cash_at_check is not None:
+                        cash_at_check += net_proceeds
 
-                    conn.execute("UPDATE autotrader_accounts SET cash = cash + ?, updated_at=? WHERE market=?", (net_proceeds, now.isoformat(), market))
+                    conn.execute("UPDATE autotrader_accounts SET cash = cash + ?, updated_at=? WHERE market=?", (net_proceeds, fill_stamp, market))
                     conn.execute("DELETE FROM autotrader_positions WHERE id=?", (pos["id"],))
                     conn.execute(
                         "UPDATE autotrader_order_intents SET status='SUBMITTED', broker_order_no=?, updated_at=? WHERE intent_id=?",
-                        (exec_res.get("order_no"), now.isoformat(), sell_intent_id),
+                        (exec_res.get("order_no"), fill_stamp, sell_intent_id),
                     )
                     conn.execute(
                         """
@@ -1389,7 +1425,7 @@ class PrismAutoTrader:
                             self.policy.mode, int(pos["quantity"]), buy_p, round(eff_sell, 4),
                             round(buy_cost + sell_cost, 4), round(net_pnl, 4), round(realized_ret_pct, 4),
                             float(pos["slot_fraction"]), holding_days, exit_reason, pos.get("source_run_id"),
-                            pos["opened_at"], now.isoformat(),
+                            pos["opened_at"], fill_stamp,
                             round((max(float(pos["peak_price"]), eff_sell) / buy_p - 1.0) * 100.0, 4),
                         ),
                     )
@@ -1407,7 +1443,7 @@ class PrismAutoTrader:
             acct = conn.execute("SELECT * FROM autotrader_accounts WHERE market=?", (market,)).fetchone()
             open_positions = [dict(r) for r in conn.execute(
                 "SELECT * FROM autotrader_positions WHERE market=? AND mode=?", (market, self.policy.mode)
-            )]
+            )] + later_sales
             held_tickers = {p["ticker"].upper() for p in open_positions}
             sector_counts: dict[str, int] = {}
             for p in open_positions:
@@ -1423,9 +1459,12 @@ class PrismAutoTrader:
                 (market, self.policy.mode),
             ):
                 closed_at = instant(closed_row[0])
-                if closed_at is not None and closed_at.astimezone(zone).date() == local_now.date():
+                if (closed_at is not None and (not later_sales or closed_at <= now)
+                        and closed_at.astimezone(zone).date() == local_now.date()):
                     today_realized += float(closed_row[1] or 0.0)
-            nav_now = float(acct["cash"]) + sum(float(p["current_price"]) * int(p["quantity"]) for p in open_positions)
+            known_cash = float(acct["cash"]) if cash_at_check is None else cash_at_check
+            nav_now = known_cash + sum(
+                float(p["current_price"]) * int(p["quantity"]) for p in open_positions)
             daily_loss_hit = nav_now > 0 and (today_realized / nav_now * 100.0) <= -self.policy.max_daily_loss_pct
             if daily_loss_hit:
                 blockers.append("DAILY_LOSS_CIRCUIT_BREAKER")
@@ -1472,6 +1511,8 @@ class PrismAutoTrader:
                     analysis_run_id = cand_analysis[0] if cand_analysis else None
                     if not cand_fresh:
                         skip("ANALYSIS_NOT_FRESH_OR_UNVERIFIED")
+                        continue
+                    if not self._entry_observation_due(ticker):
                         continue
                     if self._recent_loss_exit(conn, market, ticker, now):
                         skip("LOSS_REENTRY_COOLDOWN")
@@ -1621,77 +1662,125 @@ class PrismAutoTrader:
                     "ORDER BY buy_score DESC, created_at ASC",
                     (market, self.policy.mode),
                 )]
-                for item in queued_rows:
-                    if len(open_positions) >= self.policy.max_slots:
-                        break
-                    if len(open_positions) >= entry_slot_cap:
-                        blockers.append(f"EXPOSURE_{(exposure or {}).get('state', 'CAP')}")
-                        break
-                    ticker = item["ticker"]
-                    if ticker in held_tickers:
-                        conn.execute("UPDATE autotrader_pending_entries SET status='SKIPPED_HELD', updated_at=? WHERE intent_id=?", (now.isoformat(), item["intent_id"]))
-                        continue
-                    sec = str(item.get("sector") or "").strip()
-                    if sec and sec.upper() != "UNKNOWN" and sector_counts.get(sec, 0) >= self.policy.max_same_sector:
-                        continue
-                    live_price = self.quote_loader(market, ticker, now)
-                    if live_price is None or live_price <= 0:
-                        quote_misses.append(ticker)
-                        continue
-                    floor = item.get("min_entry_price")
-                    kind = str(item.get("trigger_kind") or "")
-                    ceiling = float(item["max_entry_price"])
-                    if live_price <= float(item["stop_loss"]):
-                        # The plan's own invalidation: the thesis failed before the entry.
-                        conn.execute(
-                            "UPDATE autotrader_pending_entries SET status='CANCELLED_PRICE_BAND', updated_at=? WHERE intent_id=?",
-                            (now.isoformat(), item["intent_id"]),
-                        )
-                        continue
-                    if kind == "PULLBACK":
-                        if live_price > ceiling:
-                            continue  # still above the pullback zone: wait for the dip until the plan expires
-                    elif kind in {"BREAKOUT", "EITHER"}:
-                        pullback_ok = (kind == "EITHER" and item.get("pullback_ceiling") is not None
-                                       and live_price <= float(item["pullback_ceiling"]))
-                        breakout_ok = floor is not None and float(floor) <= live_price <= ceiling
-                        if not (pullback_ok or breakout_ok):
-                            continue  # between the zone and the level, or not yet through it: keep waiting
-                    else:
-                        if floor is not None and live_price < float(floor):
-                            continue  # older queued breakout plan: keep waiting until it expires
-                        if live_price > ceiling:
+                decision_cash = known_cash
+                slot_unit = nav_now / float(self.policy.max_slots)
+                slip = (self.policy.slippage_bps / 10_000.0) if self.policy.mode == "shadow" else 0.0
+                fee_multiplier = 1.0 + self.policy.fee_bps / 10_000.0
+
+                def available_cash() -> float:
+                    return float(conn.execute(
+                        "SELECT cash FROM autotrader_accounts WHERE market=?", (market,)).fetchone()[0])
+
+                def take_entry_slot(ticker: str, sector: str, quantity: int, price: float) -> None:
+                    held_tickers.add(ticker)
+                    open_positions.append({"ticker": ticker, "current_price": price, "quantity": quantity})
+                    if sector:
+                        sector_counts[sector] = sector_counts.get(sector, 0) + 1
+
+                def authorize_buys() -> Iterator[_ShadowBuy]:
+                    nonlocal decision_cash
+                    for item in queued_rows:
+                        if len(open_positions) >= self.policy.max_slots:
+                            break
+                        if len(open_positions) >= entry_slot_cap:
+                            blockers.append(f"EXPOSURE_{(exposure or {}).get('state', 'CAP')}")
+                            break
+                        ticker = item["ticker"]
+                        if ticker in held_tickers:
+                            conn.execute("UPDATE autotrader_pending_entries SET status='SKIPPED_HELD', updated_at=? WHERE intent_id=?", (now.isoformat(), item["intent_id"]))
+                            continue
+                        sec = str(item.get("sector") or "").strip()
+                        if sec and sec.upper() != "UNKNOWN" and sector_counts.get(sec, 0) >= self.policy.max_same_sector:
+                            continue
+                        live_price = self.quote_loader(market, ticker, now)
+                        if live_price is None or live_price <= 0:
+                            quote_misses.append(ticker)
+                            continue
+                        floor = item.get("min_entry_price")
+                        kind = str(item.get("trigger_kind") or "")
+                        ceiling = float(item["max_entry_price"])
+                        if live_price <= float(item["stop_loss"]):
+                            # The plan's own invalidation: the thesis failed before the entry.
                             conn.execute(
                                 "UPDATE autotrader_pending_entries SET status='CANCELLED_PRICE_BAND', updated_at=? WHERE intent_id=?",
                                 (now.isoformat(), item["intent_id"]),
                             )
                             continue
-                    # The queue was priced against the report's reference. Re-check the
-                    # trade at the real fill: a gap can leave the target at or under the
-                    # entry (seen with SGOV) or shrink reward:risk below the regime floor.
-                    fill_stop = min(float(item["stop_loss"]), live_price * (1.0 - self.policy.min_stop_distance_pct / 100.0))
-                    fill_target = float(item["target_price"])
-                    rr_floor = REGIME_BUY_RULES.get(str(item.get("regime") or ""), REGIME_BUY_RULES["constructive_but_selective"])["rr_floor"]
-                    fill_rr = (fill_target - live_price) / max(live_price - fill_stop, 1e-9)
-                    if fill_target <= live_price or fill_rr + 1e-9 < rr_floor:
-                        conn.execute(
-                            "UPDATE autotrader_pending_entries SET status='CANCELLED_REWARD_RISK', updated_at=? WHERE intent_id=?",
-                            (now.isoformat(), item["intent_id"]),
-                        )
+                        if kind == "PULLBACK":
+                            if live_price > ceiling:
+                                continue  # above the pullback zone: wait until the plan expires
+                        elif kind in {"BREAKOUT", "EITHER"}:
+                            pullback_ok = (kind == "EITHER" and item.get("pullback_ceiling") is not None
+                                           and live_price <= float(item["pullback_ceiling"]))
+                            breakout_ok = floor is not None and float(floor) <= live_price <= ceiling
+                            if not (pullback_ok or breakout_ok):
+                                continue  # price is between the zone and the breakout level
+                        else:
+                            if floor is not None and live_price < float(floor):
+                                continue  # older queued breakout plan: keep waiting until it expires
+                            if live_price > ceiling:
+                                conn.execute(
+                                    "UPDATE autotrader_pending_entries SET status='CANCELLED_PRICE_BAND', updated_at=? WHERE intent_id=?",
+                                    (now.isoformat(), item["intent_id"]),
+                                )
+                                continue
+                        check_stop = min(float(item["stop_loss"]), live_price * (1.0 - self.policy.min_stop_distance_pct / 100.0))
+                        target = float(item["target_price"])
+                        rr_floor = REGIME_BUY_RULES.get(str(item.get("regime") or ""), REGIME_BUY_RULES["constructive_but_selective"])["rr_floor"]
+                        reward_risk = (target - live_price) / max(live_price - check_stop, 1e-9)
+                        if target <= live_price or reward_risk + 1e-9 < rr_floor:
+                            conn.execute(
+                                "UPDATE autotrader_pending_entries SET status='CANCELLED_REWARD_RISK', updated_at=? WHERE intent_id=?",
+                                (now.isoformat(), item["intent_id"]),
+                            )
+                            continue
+                        acct_cash = decision_cash if deferred_buys else available_cash()
+                        order_budget = min(acct_cash * 0.98, slot_unit * float(item["slot_fraction"]))
+                        observed_buy = live_price * (1.0 + slip)
+                        unit_cost = observed_buy * fee_multiplier
+                        qty = whole_share_quantity(order_budget, unit_cost)
+                        if qty <= 0 and unit_cost <= min(acct_cash * 0.95, nav_now * float(self.policy.one_share_nav_ceiling)):
+                            qty = 1
+                        if qty <= 0:
+                            conn.execute(
+                                "UPDATE autotrader_pending_entries SET status='SKIPPED_BUDGET', updated_at=? WHERE intent_id=?",
+                                (now.isoformat(), item["intent_id"]),
+                            )
+                            continue
+                        reserve = observed_buy * qty * fee_multiplier
+                        if deferred_buys:
+                            decision_cash -= reserve
+                            take_entry_slot(ticker, sec, qty, observed_buy)
+                        yield _ShadowBuy(item, sec, live_price, qty, reserve)
+
+                # Next-open execution plans every order and reserves its cash and
+                # slot before consulting any next-open prices. Immediate shadow
+                # execution still updates the ledger between authorizations.
+                orders = authorize_buys()
+                if deferred_buys:
+                    planned = list(orders)
+                    remaining_reservations = sum(order.reserved_cash for order in planned)
+                    orders = iter(planned)
+                else:
+                    remaining_reservations = 0.0
+                settlement_cash = known_cash
+                for order in orders:
+                    item, sec, qty = order.pending, order.sector, order.quantity
+                    ticker = item["ticker"]
+                    if deferred_buys:
+                        remaining_reservations -= order.reserved_cash
+                    fill = self._shadow_fill(ticker, "BUY", order.observed_price, now)
+                    if fill is None:
                         continue
-                    acct_cash = float(conn.execute("SELECT cash FROM autotrader_accounts WHERE market=?", (market,)).fetchone()[0])
-                    slot_unit = nav_now / float(self.policy.max_slots)
-                    order_budget = min(acct_cash * 0.98, slot_unit * float(item["slot_fraction"]))
-                    slip = (self.policy.slippage_bps / 10_000.0) if self.policy.mode == "shadow" else 0.0
-                    eff_buy = live_price * (1.0 + slip)
-                    unit_cost = eff_buy * (1.0 + self.policy.fee_bps / 10_000.0)
-                    qty = whole_share_quantity(order_budget, unit_cost)
-                    if qty <= 0 and unit_cost <= min(acct_cash * 0.95, nav_now * float(self.policy.one_share_nav_ceiling)):
-                        qty = 1
-                    if qty <= 0:
+                    raw_price, filled_at = fill
+                    fill_stamp = filled_at.isoformat()
+                    eff_buy = raw_price * (1.0 + slip)
+                    total_cost = eff_buy * qty * fee_multiplier
+                    if deferred_buys and total_cost > min(settlement_cash - remaining_reservations, available_cash()):
                         conn.execute(
-                            "UPDATE autotrader_pending_entries SET status='SKIPPED_BUDGET', updated_at=? WHERE intent_id=?",
-                            (now.isoformat(), item["intent_id"]),
+                            "UPDATE autotrader_pending_entries SET status='UNFILLED_INSUFFICIENT_CASH', "
+                            "updated_at=? WHERE intent_id=?",
+                            (fill_stamp, item["intent_id"]),
                         )
                         continue
                     conn.execute(
@@ -1701,7 +1790,7 @@ class PrismAutoTrader:
                     conn.commit()
                     conn.execute("BEGIN IMMEDIATE")
                     try:
-                        exec_res = self.broker_executor(self.policy.mode, market, "BUY", ticker, qty, live_price, now)
+                        exec_res = self.broker_executor(self.policy.mode, market, "BUY", ticker, qty, raw_price, filled_at)
                     except Exception as exc:
                         conn.execute(
                             "UPDATE autotrader_order_intents SET status='UNKNOWN', reason=?, updated_at=? WHERE intent_id=?",
@@ -1717,8 +1806,7 @@ class PrismAutoTrader:
                         conn.execute("UPDATE autotrader_order_intents SET status='FAILED', updated_at=? WHERE intent_id=?", (now.isoformat(), item["intent_id"]))
                         continue
 
-                    total_cost = eff_buy * qty * (1.0 + self.policy.fee_bps / 10_000.0)
-                    conn.execute("UPDATE autotrader_accounts SET cash = cash - ?, updated_at=? WHERE market=?", (total_cost, now.isoformat(), market))
+                    conn.execute("UPDATE autotrader_accounts SET cash = cash - ?, updated_at=? WHERE market=?", (total_cost, fill_stamp, market))
                     conn.execute(
                         """
                         INSERT INTO autotrader_positions (
@@ -1733,13 +1821,13 @@ class PrismAutoTrader:
                             round(min(float(item["stop_loss"]), eff_buy * (1.0 - self.policy.min_stop_distance_pct / 100.0)), 4),
                             float(item["target_price"]), float(item["slot_fraction"]),
                             float(item["buy_score"]), item["regime"], item["source_run_id"],
-                            now.isoformat(), now.isoformat(),
+                            fill_stamp, fill_stamp,
                         ),
                     )
-                    conn.execute("UPDATE autotrader_pending_entries SET status='EXECUTED', updated_at=? WHERE intent_id=?", (now.isoformat(), item["intent_id"]))
+                    conn.execute("UPDATE autotrader_pending_entries SET status='EXECUTED', updated_at=? WHERE intent_id=?", (fill_stamp, item["intent_id"]))
                     conn.execute(
                         "UPDATE autotrader_order_intents SET status='SUBMITTED', broker_order_no=?, updated_at=? WHERE intent_id=?",
-                        (exec_res.get("order_no"), now.isoformat(), item["intent_id"]),
+                        (exec_res.get("order_no"), fill_stamp, item["intent_id"]),
                     )
                     rr = (float(item["target_price"]) - eff_buy) / max(eff_buy - float(item["stop_loss"]), 1e-9)
                     gate_summary = PrismBuyGateResult(
@@ -1750,10 +1838,10 @@ class PrismAutoTrader:
                     )
                     msg = format_buy_telegram_message(market, ticker, item.get("display_name") or ticker, eff_buy, qty, gate_summary, self.policy.mode)
                     self._queue_notification(conn, market, "BUY", f"buy:{item['intent_id']}", msg, now)
-                    held_tickers.add(ticker)
-                    open_positions.append({"ticker": ticker, "current_price": eff_buy, "quantity": qty})
-                    if sec:
-                        sector_counts[sec] = sector_counts.get(sec, 0) + 1
+                    if deferred_buys:
+                        settlement_cash -= total_cost
+                    else:
+                        take_entry_slot(ticker, sec, qty, eff_buy)
                     entries_executed.append({"ticker": ticker, "quantity": qty, "buy_price": round(eff_buy, 4)})
                     conn.commit()
                     conn.execute("BEGIN IMMEDIATE")

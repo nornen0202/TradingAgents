@@ -176,8 +176,10 @@ def load_minute_bars(root: str | Path, market: str, ticker: str, day: date | str
     Market is ``KR`` or ``US`` and day is an exchange-local date or YYYY-MM-DD.
     KR tickers accept a six-character KRX code, an optional A prefix and an
     optional .KS/.KQ suffix. US tickers use their uppercase canonical spelling.
-    ``timestamp`` is timezone-aware in
-    Asia/Seoul or America/New_York and ``fetched_at`` is an aware UTC datetime.
+    ``timestamp`` is the KIS candle's local minute label in Asia/Seoul or
+    America/New_York. The store treats it as the start for completion checks
+    (``timestamp + 1 minute``) and retains labels equal to the session close.
+    ``fetched_at`` is an aware UTC datetime.
     A missing series returns []. A published series with failed verification
     raises MinuteStoreIntegrityError. Conflicts are excluded from this API.
     The caller applies its decision and evaluation cutoffs to the loaded bars.
