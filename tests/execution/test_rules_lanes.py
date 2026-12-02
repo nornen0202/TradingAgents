@@ -385,6 +385,26 @@ def test_pure_control_uses_only_reports_known_before_each_open(tmp_path):
         ("llm_gate", "pure_rules")]
 
 
+@pytest.mark.parametrize("completed, fills", [
+    ("08:45:00", True), ("09:30:00", True), ("09:59:59", True), ("10:00:00", False),
+])
+def test_strict_replay_fills_at_official_krx_csat_open(tmp_path, completed, fills):
+    day = date(2026, 11, 19)
+    archive = tmp_path / "archive"
+    _run(archive, datetime.fromisoformat(f"{day}T{completed}+09:00"), [_cand("111111", 10_000)])
+    bars = _loader({"111111": {day: Bar(10_000, 10_010, 9_990, 10_000)}})
+
+    summary = replay_autotrader(archive, "KR", day, day, bars_loader=bars, reports_at_open=True)
+
+    assert summary["trades"] == []
+    positions = summary["open_positions"]
+    assert [datetime.fromisoformat(p["opened_at"]).astimezone(SEOUL).isoformat() for p in positions] == (
+        ["2026-11-19T10:01:00+09:00"] if fills else [])
+    if fills:
+        assert positions[0]["ticker"] == "111111" and positions[0]["quantity"] > 0
+        assert positions[0]["buy_price"] == pytest.approx(10_000 * 1.0005)
+
+
 def test_adding_control_preserves_legacy_fills_when_reports_were_known_at_open(lane_archive):
     kwargs = dict(bars_loader=_loader(_lane_bars()), sessions=SESSIONS[:2])
     legacy = compare_lanes(lane_archive, "KR", DAYS[0], DAYS[1], **kwargs)
