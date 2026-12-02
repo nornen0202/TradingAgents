@@ -153,6 +153,20 @@ def _price_inputs(rows, market, cutoff, benchmark, snapshot_file, fetch):
     return {"identity": identity, "panels": panels, "panels_sha256": _digest(panels)}, frames
 
 
+def _candidate_references(sources, evidence):
+    if len(sources) == 1:
+        return sources
+    if any(evidence[source]["gaps"] for source in sources):
+        return []
+    keys_by_source = {source: evidence[source]["keys"] for source in sources}
+    largest = max(keys_by_source.values(), key=len)
+    if any(not keys <= largest for keys in keys_by_source.values()):
+        return []
+    # A contained, verified copy adds no independent judgment to compete with
+    # the complete roster. Equal rosters are interchangeable references.
+    return [source for source, keys in keys_by_source.items() if keys == largest]
+
+
 def _measure(rows, cohorts, evidence, frames, benchmark, buy_cost, sell_cost):
     @lru_cache(maxsize=16_384)
     def window_return(symbol, entry, last):
@@ -180,11 +194,15 @@ def _measure(rows, cohorts, evidence, frames, benchmark, buy_cost, sell_cost):
                               market_excess=None if base is None else raw - base,
                               net_market_excess=None if base is None else net - base)
     diagnostics = {}
+    sources_by_key = defaultdict(list)
     for source, cohort in cohorts.items():
+        for row in cohort:
+            sources_by_key[tuple(row["dedup_key"])].append(source)
         counts = Counter(row["ticker"] for row in cohort)
         gaps = evidence[source]["gaps"]
         tickers = sorted(counts.keys() | {ticker for _, ticker in gaps if ticker is not None})
         coverage = {
+            "claimed_keys": [list(key) for key in sorted(evidence[source]["keys"])],
             "candidate_tickers": tickers,
             "candidate_count": len(tickers),
             "candidate_verified_count": len(counts),
@@ -212,15 +230,28 @@ def _measure(rows, cohorts, evidence, frames, benchmark, buy_cost, sell_cost):
                 status = "PRICE_MISSING"
             else:
                 status = "SCORED"
-            baseline = mean(eligible) if status == "SCORED" else None
-            outcome = {"candidate_status": status, "candidate_priced_count": len(priced)}
-            coverage["by_horizon"][horizon] = outcome
-            for result in outcomes:
-                result.update(outcome, candidate_count=len(tickers), candidate_verified_count=len(counts),
-                              candidate_return=baseline, candidate_excess=None, net_candidate_excess=None)
-                if baseline is not None:
-                    result.update(candidate_excess=result["raw_return"] - baseline,
-                                  net_candidate_excess=result["net_return"] - baseline)
+            coverage["by_horizon"][horizon] = {
+                "candidate_status": status, "candidate_priced_count": len(priced),
+                "candidate_return": mean(eligible) if status == "SCORED" else None,
+            }
+
+    for row in rows:
+        sources = sources_by_key[tuple(row["dedup_key"])]
+        references = _candidate_references(sources, evidence)
+        row.update(candidate_sources=sources, candidate_reference_sources=references)
+        for horizon, result in row["returns"].items():
+            result.update(candidate_excess=None, net_candidate_excess=None)
+            if not references:
+                result.update(candidate_status="AMBIGUOUS_COHORT_MEMBERSHIP", candidate_count=None,
+                              candidate_verified_count=None, candidate_priced_count=None, candidate_return=None)
+                continue
+            coverage = diagnostics[references[0]]
+            result.update(coverage["by_horizon"][horizon], candidate_count=coverage["candidate_count"],
+                          candidate_verified_count=coverage["candidate_verified_count"])
+            baseline = result["candidate_return"]
+            if baseline is not None:
+                result.update(candidate_excess=result["raw_return"] - baseline,
+                              net_candidate_excess=result["net_return"] - baseline)
     return diagnostics
 
 
@@ -382,13 +413,18 @@ def run_signal_alpha_audit(archive, market, start, end, as_of, output_dir, *, pr
                                                candidate_evidence=evidence)
     first_day, last_day = start.isoformat(), end.isoformat()
     rows = [row for row in judgments if first_day <= row["decision_date"] <= last_day]
-    cohorts = {source: [] for source, coverage in evidence.items() if coverage["overlaps_date_range"] and coverage["gaps"]}
-    for row in rows:
-        cohorts.setdefault(row["source"], [])
-    for row in judgments:
-        if row["source"] in cohorts:
-            cohorts[row["source"]].append(row)
-    members = [row for cohort in cohorts.values() for row in cohort]
+    by_key = {tuple(row["dedup_key"]): row for row in judgments}
+    selected_keys = {tuple(row["dedup_key"]) for row in rows}
+    cohorts = {}
+    member_keys = set()
+    for source, coverage in sorted(evidence.items()):
+        keys = coverage["keys"]
+        if keys.isdisjoint(selected_keys) and not (coverage["overlaps_date_range"] and coverage["gaps"]):
+            continue
+        verified = keys & by_key.keys()
+        cohorts[source] = [by_key[key] for key in sorted(verified)]
+        member_keys.update(verified)
+    members = [by_key[key] for key in sorted(member_keys)]
     first = min((date.fromisoformat(row["decision_date"]) for row in members), default=start)
     last = max((date.fromisoformat(row["decision_date"]) for row in members), default=end)
     sessions = list(exchange_sessions(market, min(start, first), max(end, last) + timedelta(days=4 * max(HORIZONS))))
@@ -481,6 +517,8 @@ def _report(data):
         lines.extend(["", f"후보 증거 결측 실행 {len(missing)}건", "",
                       "| 사유 | 건수 |", "|---|---:|"])
         lines.extend(f"| {reason} | {count} |" for reason, count in sorted(reasons.items()))
+    ambiguous = sum(not row["candidate_reference_sources"] for row in data["records"])
+    lines.extend(["", f"복수 실행의 후보 소속을 확정할 수 없는 원판단 {ambiguous}건"])
     lines.extend([
         "", "실행별 후보 티커와 확인·정산 개수는 JSON의 `cohort_diagnostics`에 기록한다.",
         "", "## 전체 지표", "",
