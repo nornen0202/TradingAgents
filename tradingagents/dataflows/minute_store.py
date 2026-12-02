@@ -1,0 +1,627 @@
+"""Collect and read immutable, exchange-local KIS regular-session minute bars."""
+
+from __future__ import annotations
+
+import argparse
+from calendar import monthrange
+from collections import Counter, defaultdict
+from contextlib import closing
+from dataclasses import dataclass
+from datetime import date, datetime, timedelta, timezone
+import gzip
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import sqlite3
+import subprocess
+from typing import Any
+from uuid import uuid4
+from zoneinfo import ZoneInfo
+from zlib import error as ZlibError
+
+from requests import RequestException
+
+from tradingagents.atomic_io import atomic_write_bytes, atomic_write_json, interprocess_file_lock
+from tradingagents.calendar_access import get_exchange_calendar
+from tradingagents.charting.bars import finite, instant
+from tradingagents.dataflows.intraday.us_symbols import canonical_symbol, kis_symbol
+from tradingagents.portfolio.kis import KisApiError, KisClient
+from tradingagents.scheduled.market_calendar import default_calendar_name, is_supplemental_market_holiday
+
+
+_ZONES = {"KR": ZoneInfo("Asia/Seoul"), "US": ZoneInfo("America/New_York")}
+_BENCHMARKS = {"KR": "069500", "US": "SPY"}
+_CLOCK_FIELDS = {"KR": ("stck_bsop_date", "stck_cntg_hour"), "US": ("xymd", "xhms")}
+_PRICE_FIELDS = {
+    "KR": ("stck_oprc", "stck_hgpr", "stck_lwpr", "stck_prpr", "cntg_vol"),
+    "US": ("open", "high", "low", "last", "evol"),
+}
+_ONE_MINUTE = timedelta(minutes=1)
+_PAGE_SIZE = 120
+_MAX_US_PAGES = 512
+_REQUEST_INTERVAL_SECONDS = 1.05
+_INCOMPLETE = {"cursor_stalled", "page_limit"}
+
+
+@dataclass(frozen=True)
+class MinuteBar:
+    """A 1-minute KIS candle with an exchange-local timestamp and UTC ingestion time."""
+
+    timestamp: datetime
+    open: float
+    high: float
+    low: float
+    close: float
+    volume: int
+    source: str
+    fetched_at: datetime
+
+
+class MinuteStoreIntegrityError(ValueError):
+    """A published gzip file has a missing or invalid checksum or bar record."""
+
+
+def _ticker(market: str, value: str) -> str:
+    if not isinstance(value, str):
+        raise ValueError(f"Invalid {market} ticker {value!r}.")
+    if market == "KR":
+        match = re.fullmatch(r"([0-9]{6})(?:\.(?:KS|KQ))?", value.strip().upper())
+        if match:
+            return match[1]
+    elif market == "US":
+        symbol = canonical_symbol(value)
+        stem = symbol.split(".")[0]
+        if (re.fullmatch(r"[A-Z][A-Z0-9.-]{0,19}", symbol) and ".." not in symbol and not symbol.endswith(".")
+                and stem not in {"CON", "PRN", "AUX", "NUL"} and not re.fullmatch(r"(?:COM|LPT)[1-9]", stem)):
+            return symbol
+    raise ValueError(f"Invalid {market} ticker {value!r}.")
+
+
+def _day(value: date | str) -> date:
+    if type(value) is date:
+        return value
+    if isinstance(value, str) and re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", value):
+        return date.fromisoformat(value)
+    raise ValueError("Use YYYY-MM-DD for the exchange-local session date.")
+
+
+def _inside(root: Path, path: Path) -> Path:
+    if not path.resolve().is_relative_to(root):
+        raise ValueError(f"Path is outside its root: {path}")
+    return path
+
+
+def _native_path(path: Path) -> Path:
+    # The checksum and atomic temporary sibling can push an otherwise usable
+    # output path past Win32 MAX_PATH on hosts without long paths enabled.
+    value = str(path)
+    if os.name != "nt" or value.startswith("\\\\?\\"):
+        return path
+    if value.startswith("\\\\"):
+        return Path("\\\\?\\UNC\\" + value[2:])
+    return Path("\\\\?\\" + value)
+
+
+def _bar_path(root: Path, market: str, ticker: str, day: date) -> Path:
+    return _inside(root, root / market / day.isoformat() / f"{ticker}.jsonl.gz")
+
+
+def _sha(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def _json_bytes(value: Any) -> bytes:
+    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+
+
+def _sidecar(path: Path, suffix: str) -> Path:
+    return path.with_name(path.name + suffix)
+
+
+def _ohlcv(raw: Any) -> tuple[float, float, float, float, int] | None:
+    opening, high, low, close, volume = (finite(value) for value in raw)
+    if opening is None or high is None or low is None or close is None or volume is None:
+        return None
+    if low <= 0 or low > min(opening, close) or high < max(opening, close) or volume < 0 or not volume.is_integer():
+        return None
+    return opening, high, low, close, int(volume)
+
+
+def _bar_values(bar: MinuteBar) -> tuple[float, float, float, float, int]:
+    return bar.open, bar.high, bar.low, bar.close, bar.volume
+
+
+def _bar_rows(bars: list[MinuteBar], *, include_fetched_at: bool) -> bytes:
+    lines = []
+    for bar in bars:
+        row = dict(zip(("open", "high", "low", "close", "volume"), _bar_values(bar)))
+        row.update(timestamp=bar.timestamp.isoformat(), source=bar.source)
+        if include_fetched_at:
+            row["fetched_at"] = bar.fetched_at.isoformat()
+        lines.append(_json_bytes(row) + b"\n")
+    return b"".join(lines)
+
+
+def _read_bars(path: Path, market: str, day: date) -> list[MinuteBar]:
+    try:
+        compressed = path.read_bytes()
+        digest = _sidecar(path, ".sha256").read_text(encoding="ascii").strip()
+        if digest != _sha(compressed):
+            raise ValueError("SHA-256 mismatch")
+        bars: list[MinuteBar] = []
+        for line in gzip.decompress(compressed).splitlines():
+            row = json.loads(line)
+            stamp, fetched = instant(row["timestamp"]), instant(row["fetched_at"])
+            values = _ohlcv(row[key] for key in ("open", "high", "low", "close", "volume"))
+            source = row["source"]
+            if (stamp is None or stamp.date() != day
+                    or stamp.utcoffset() != stamp.astimezone(_ZONES[market]).utcoffset()
+                    or fetched is None or stamp + _ONE_MINUTE > fetched or values is None
+                    or not isinstance(source, str) or not source
+                    or (bars and stamp <= bars[-1].timestamp)):
+                raise ValueError("Invalid bar date, order, ingestion time or OHLCV")
+            bars.append(MinuteBar(stamp.astimezone(_ZONES[market]), *values, source, fetched.astimezone(timezone.utc)))
+        if not bars:
+            raise ValueError("Empty published bar file")
+        return bars
+    except (OSError, EOFError, TypeError, ValueError, KeyError, ZlibError) as exc:
+        raise MinuteStoreIntegrityError(f"Cannot verify {path}: {exc}") from exc
+
+
+def load_minute_bars(root: str | Path, market: str, ticker: str, day: date | str) -> list[MinuteBar]:
+    """Load the canonical 1-minute OHLCV series in ascending timestamp order.
+
+    Market is ``KR`` or ``US`` and day is an exchange-local date or YYYY-MM-DD.
+    KR tickers accept a six-digit code and optional .KS/.KQ suffix. US tickers
+    use their uppercase canonical spelling. ``timestamp`` is timezone-aware in
+    Asia/Seoul or America/New_York and ``fetched_at`` is an aware UTC datetime.
+    A missing series returns []. A published series with failed verification
+    raises MinuteStoreIntegrityError. Conflicts are excluded from this API.
+    The caller applies its decision and evaluation cutoffs to the loaded bars.
+    """
+    if market not in _ZONES:
+        raise ValueError("Market must be KR or US.")
+    day = _day(day)
+    path = _bar_path(_native_path(Path(root).resolve()), market, _ticker(market, ticker), day)
+    return _read_bars(path, market, day) if path.exists() else []
+
+
+def _publish(root: Path, market: str, ticker: str, day: date, bars: list[MinuteBar], note: dict) -> dict:
+    root = _native_path(root)
+    path = _bar_path(root, market, ticker, day)
+    content = _bar_rows(bars, include_fetched_at=False)
+    with interprocess_file_lock(path.parent / ".minute-store.lock"):
+        status = "written"
+        if path.exists():
+            current = _read_bars(path, market, day)
+            if content == _bar_rows(current, include_fetched_at=False):
+                return {"status": "unchanged", "path": path.relative_to(root).as_posix()}
+            status = "conflict"
+            path = path.with_name(f"{ticker}.conflict.{_sha(content)}.jsonl.gz")
+            _inside(root, path)
+            if path.exists():
+                if content != _bar_rows(_read_bars(path, market, day), include_fetched_at=False):
+                    raise MinuteStoreIntegrityError(f"Content does not match conflict path: {path}")
+                return {"status": status, "path": path.relative_to(root).as_posix()}
+
+        compressed = gzip.compress(_bar_rows(bars, include_fetched_at=True), mtime=0)
+        digest = _sha(compressed)
+        result = {"status": status, "path": path.relative_to(root).as_posix()}
+        # The gzip file marks publication. Interrupted writes before that point
+        # leave no visible series and can stage the sidecars again on retry.
+        atomic_write_bytes(_sidecar(path, ".sha256"), (digest + "\n").encode("ascii"))
+        atomic_write_json(_sidecar(path, ".note.json"), {**note, **result, "gzip_sha256": digest})
+        atomic_write_bytes(path, compressed)
+        return result
+
+
+def _clock(row: dict, market: str) -> datetime | None:
+    date_key, time_key = _CLOCK_FIELDS[market]
+    day, clock = str(row.get(date_key) or ""), str(row.get(time_key) or "")
+    if not re.fullmatch(r"[0-9]{8}", day) or not re.fullmatch(r"[0-9]{6}", clock):
+        return None
+    try:
+        return datetime.strptime(day + clock, "%Y%m%d%H%M%S").replace(tzinfo=_ZONES[market])
+    except ValueError:
+        return None
+
+
+def _lower_keys(row: Any) -> dict:
+    return {str(key).lower(): value for key, value in row.items()} if isinstance(row, dict) else {}
+
+
+def _normalize(pages: list[list], market: str, sessions: dict, source: str, fetched: datetime) -> tuple[dict, dict]:
+    selected: dict[datetime, MinuteBar] = {}
+    conflicts: set[datetime] = set()
+    rejected: Counter = Counter()
+    for page in pages:
+        for raw in page:
+            row = _lower_keys(raw)
+            stamp = _clock(row, market)
+            if stamp is None:
+                rejected["missing_or_invalid_time"] += 1
+                continue
+            if stamp + _ONE_MINUTE > fetched:
+                rejected["future_or_unfinished"] += 1
+                continue
+            bounds = sessions.get(stamp.date())
+            if bounds is None:
+                rejected["outside_requested_dates"] += 1
+                continue
+            if not bounds[0] <= stamp <= bounds[1]:
+                rejected["outside_regular_session"] += 1
+                continue
+            values = _ohlcv(row.get(key) for key in _PRICE_FIELDS[market])
+            if values is None:
+                rejected["invalid_ohlcv"] += 1
+                continue
+            previous = selected.get(stamp)
+            if stamp in conflicts:
+                rejected["conflicting_timestamp"] += 1
+            elif previous is None:
+                selected[stamp] = MinuteBar(stamp, *values, source, fetched)
+            elif _bar_values(previous) == values:
+                rejected["duplicate_timestamp"] += 1
+            else:
+                del selected[stamp]
+                conflicts.add(stamp)
+                rejected["conflicting_timestamp"] += 2
+
+    bars: dict[date, list[MinuteBar]] = defaultdict(list)
+    for stamp in sorted(selected):
+        bars[stamp.date()].append(selected[stamp])
+    return dict(bars), dict(rejected)
+
+
+def _page(payload: dict) -> list:
+    rows = payload.get("output2")
+    if rows is None:
+        return []
+    if not isinstance(rows, list):
+        raise KisApiError("KIS minute chart output2 must be an array.")
+    return rows
+
+
+def _page_times(rows: list, market: str, cursor: datetime) -> list[datetime]:
+    return [stamp for row in rows if (stamp := _clock(_lower_keys(row), market)) is not None and stamp <= cursor]
+
+
+def _domestic_pages(client: KisClient, ticker: str, bounds: tuple[datetime, datetime]) -> tuple[list[list], str]:
+    opening, cursor = bounds
+    pages = []
+    for _ in range(10):
+        payload, headers = client.domestic_time_dailychartprice(
+            ticker, day=opening.date(), input_hour=cursor.strftime("%H%M%S"),
+        )
+        rows = _page(payload)
+        pages.append(rows)
+        if not rows:
+            return pages, "empty_page"
+        eligible = _page_times(rows, "KR", cursor)
+        times = [stamp for stamp in eligible if stamp.date() == opening.date()]
+        if (times and min(times) <= opening) or (eligible and not times):
+            return pages, "session_start"
+        more = headers.get("tr_cont") in {"M", "F"} or len(rows) >= _PAGE_SIZE
+        if not times and (more or len(pages) > 1):
+            return pages, "cursor_stalled"
+        if not more:
+            return pages, "short_page"
+        cursor = min(times) - _ONE_MINUTE
+    return pages, "page_limit"
+
+
+def _overseas_pages(
+    client: KisClient, ticker: str, opening: datetime, now: datetime,
+) -> tuple[list[list], str, str | None]:
+    symbol = kis_symbol(ticker)
+    exchanges = ("AMS", "NAS", "NYS") if ticker == "SPY" else ("NAS", "NYS", "AMS")
+    lookup_errors = []
+    for exchange in exchanges:
+        try:
+            payload, _ = client.overseas_time_itemchartprice(
+                symbol, exchange=exchange, nmin="1", nrec=str(_PAGE_SIZE), include_previous="1",
+            )
+        except KisApiError as exc:
+            lookup_errors.append(exc)
+            continue
+        rows = _page(payload)
+        if rows:
+            break
+    else:
+        if len(lookup_errors) == len(exchanges):
+            raise lookup_errors[-1]
+        return [[]], "empty_page", None
+
+    cursor = now
+    pages = []
+    for index in range(_MAX_US_PAGES):
+        pages.append(rows)
+        if not rows:
+            return pages, "empty_page", exchange
+        times = _page_times(rows, "US", cursor)
+        if not times:
+            return pages, "cursor_stalled", exchange
+        oldest = min(times)
+        if oldest <= opening:
+            return pages, "session_start", exchange
+        if index + 1 == _MAX_US_PAGES:
+            break
+        cursor = oldest - _ONE_MINUTE
+        payload, _ = client.overseas_time_itemchartprice(
+            symbol, exchange=exchange, nmin="1", nrec=str(_PAGE_SIZE), include_previous="1",
+            next_flag="1", keyb=cursor.strftime("%Y%m%d%H%M%S"),
+        )
+        rows = _page(payload)
+    return pages, "page_limit", exchange
+
+
+def _now() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+def _lookback_start(day: date, days: int) -> date:
+    return date.fromordinal(max(1, day.toordinal() - days + 1))
+
+
+def _retention_start(market: str, today: date) -> date:
+    months = today.year * 12 + today.month - 1 - (12 if market == "KR" else 1)
+    year, month = divmod(months, 12)
+    return date(year, month + 1, min(today.day, monthrange(year, month + 1)[1]))
+
+
+def _sessions(market: str, first: date, last: date, now: datetime) -> dict[date, tuple[datetime, datetime]]:
+    if first > last:
+        return {}
+    calendar = get_exchange_calendar(default_calendar_name(market))
+    sessions = {}
+    for label in reversed(calendar.sessions_in_range(first, last)):
+        day = label.date()
+        if is_supplemental_market_holiday(market=market, session_date=day):
+            continue
+        opening = calendar.session_open(label).to_pydatetime().astimezone(_ZONES[market])
+        close = calendar.session_close(label).to_pydatetime().astimezone(_ZONES[market])
+        if close + _ONE_MINUTE <= now:
+            sessions[day] = (opening, close)
+    return sessions
+
+
+def _candidate_runs(archive: Path, market: str, first: date, last: date, now: datetime) -> list[tuple]:
+    runs = _inside(archive, archive / "runs")
+    if not runs.is_dir():
+        return []
+    # Directory clocks identify possible matches. The manifest's finished_at
+    # controls inclusion across midnight and across UTC/local date differences.
+    first_hint, last_hint = _lookback_start(first, 8), last + timedelta(days=2)
+    lower_hint, upper_hint = first_hint.strftime("%Y%m%d"), last_hint.strftime("%Y%m%d")
+    search_roots = [runs, *(runs / str(year) for year in range(first_hint.year, last_hint.year + 1))]
+    found = []
+    for folder in search_roots:
+        if not _inside(archive, folder).is_dir():
+            continue
+        for manifest_path in sorted(folder.glob("*/run.json")):
+            run_dir = manifest_path.parent
+            hint = run_dir.name[:8]
+            if re.fullmatch(r"[0-9]{8}", hint) and not lower_hint <= hint <= upper_hint:
+                continue
+            manifest_raw = _inside(archive, manifest_path).read_bytes()
+            manifest = _archive_object(manifest_raw)
+            settings = manifest.get("settings")
+            if (not isinstance(settings, dict) or str(settings.get("market")).upper() != market
+                    or str(manifest.get("status")).lower() not in {"success", "partial_failure", "partial", "degraded"}):
+                continue
+            finished = instant(manifest.get("finished_at"))
+            if finished is None or finished > now:
+                continue
+            local_day = finished.astimezone(_ZONES[market]).date()
+            if not first <= local_day <= last:
+                continue
+            candidates_path = _inside(archive, run_dir / "portfolio-private" / "portfolio_candidates.json")
+            if not candidates_path.is_file():
+                continue
+            raw = candidates_path.read_bytes()
+            candidates = _archive_object(raw).get("candidates")
+            if not isinstance(candidates, list):
+                continue
+            evidence = {"run_id": run_dir.name, "manifest_sha256": _sha(manifest_raw), "candidates_sha256": _sha(raw)}
+            symbols = [row.get("canonical_ticker") or row.get("broker_symbol") or row.get("ticker")
+                       for row in candidates if isinstance(row, dict)]
+            found.append((local_day, symbols, evidence))
+    return found
+
+
+def _archive_object(raw: bytes) -> dict:
+    try:
+        payload = json.loads(raw)
+    except ValueError:
+        return {}
+    return payload if isinstance(payload, dict) else {}
+
+
+def _shadow_rows(archive: Path, market: str) -> tuple[list[tuple], str]:
+    path = _inside(archive, archive / "paper" / "autotrader.sqlite")
+    if not path.is_file():
+        return [], "missing"
+    with path.open("rb") as stream:
+        header = stream.read(20)
+    # SQLite's mode=ro can still create WAL shared-memory files. The project's
+    # shadow archive uses rollback journaling, which can be read without writes.
+    if not header.startswith(b"SQLite format 3\0") or header[18:20] != b"\x01\x01":
+        raise ValueError("Shadow input must be a SQLite snapshot using rollback journaling.")
+    with closing(sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True, timeout=5)) as db:
+        rows = db.execute(
+            "SELECT ticker, opened_at, NULL, 1 FROM autotrader_positions WHERE market=? AND mode='shadow' AND quantity>0 "
+            "UNION ALL SELECT ticker, opened_at, closed_at, 0 FROM autotrader_trades "
+            "WHERE market=? AND mode='shadow' AND quantity>0",
+            (market, market),
+        ).fetchall()
+    return rows, "read"
+
+
+def _universe(archive: Path, market: str, sessions: dict, now: datetime, lookback_days: int) -> dict:
+    candidates = _candidate_runs(archive, market, _lookback_start(min(sessions), lookback_days), max(sessions), now)
+    positions, shadow_status = _shadow_rows(archive, market)
+    result = {}
+    for day, (opening, close) in sessions.items():
+        start = _lookback_start(day, lookback_days)
+        chosen = [entry for entry in candidates if start <= entry[0] <= day]
+        held = []
+        for ticker, opened_raw, closed_raw, is_open in positions:
+            opened, closed = instant(opened_raw), instant(closed_raw)
+            if (opened is not None and opened <= close
+                    and (is_open or (closed is not None and max(opened, opening) <= closed <= now))):
+                held.append(ticker)
+        tickers = {_BENCHMARKS[market]}
+        invalid = 0
+        for ticker in [*held, *(ticker for _, entries, _ in chosen for ticker in entries)]:
+            try:
+                tickers.add(_ticker(market, ticker))
+            except ValueError:
+                invalid += 1
+        result[day] = {
+            "tickers": sorted(tickers), "candidate_inputs": [row[2] for row in chosen],
+            "shadow_input_sha256": _sha(_json_bytes(sorted(held, key=str))), "shadow_status": shadow_status,
+            "invalid_tickers": invalid,
+        }
+    return result
+
+
+def _code_revision() -> dict:
+    repo = Path(__file__).resolve().parents[2]
+    head = os.getenv("TRADINGAGENTS_SOURCE_SHA") or "unknown"
+    try:
+        head = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=repo, stderr=subprocess.DEVNULL,
+                                       text=True, timeout=5).strip()
+        status = subprocess.check_output(
+            ["git", "--no-optional-locks", "status", "--porcelain", "--untracked-files=normal"],
+            cwd=repo, stderr=subprocess.DEVNULL, timeout=5,
+        )
+        return {"head": head, "dirty": bool(status)}
+    except (OSError, subprocess.SubprocessError) as exc:
+        return {"head": head, "dirty": None, "reason": type(exc).__name__}
+
+
+def _collect(args: argparse.Namespace) -> int:
+    now = _now()
+    market, last = args.market, args.date
+    local_today = now.astimezone(_ZONES[market]).date()
+    if last > local_today:
+        raise ValueError("Requested date is in the future in the exchange timezone.")
+    root = args.root.resolve()
+    archive = (args.from_archive or Path(os.getenv("TRADINGAGENTS_ARCHIVE_DIR") or "archive")).resolve()
+    if root.is_relative_to(archive) or archive.is_relative_to(root):
+        raise ValueError("Use an output root outside the read-only archive.")
+    if args.from_archive and not archive.is_dir():
+        raise ValueError("Archive directory does not exist.")
+
+    retention = _retention_start(market, local_today)
+    first = last if args.command == "collect" else retention
+    if args.days is not None:
+        first = max(_lookback_start(last, args.days), retention)
+    if last < retention:
+        first = retention
+    sessions = _sessions(market, first, last, now)
+    if args.tickers:
+        tickers = sorted({_ticker(market, ticker) for ticker in args.tickers})
+        universe = {day: {"tickers": tickers} for day in sessions}
+    else:
+        universe = _universe(archive, market, sessions, now, args.lookback_days) if sessions else {}
+
+    parameters = {
+        "command": args.command, "market": market, "requested_date": last.isoformat(),
+        "first_date": first.isoformat(), "backfill_days": args.days, "interval_minutes": 1,
+        "page_size": _PAGE_SIZE, "min_request_interval_seconds": _REQUEST_INTERVAL_SECONDS,
+        "from_archive": None if args.tickers else str(archive), "lookback_days": args.lookback_days,
+        "tickers": args.tickers,
+    }
+    revision = _code_revision()
+    jobs = [(ticker, [day]) for day, entry in universe.items() for ticker in entry["tickers"]]
+    if market == "US":
+        days_by_ticker = defaultdict(list)
+        for ticker, days in jobs:
+            days_by_ticker[ticker].extend(days)
+        jobs = list(days_by_ticker.items())
+    fetches = []
+    if jobs:
+        client = KisClient.from_api_keys(environment="real", min_request_interval_seconds=_REQUEST_INTERVAL_SECONDS)
+    for ticker, days in jobs:
+        entry = {"ticker": ticker, "dates": [day.isoformat() for day in days], "outputs": []}
+        fetches.append(entry)
+        try:
+            exchange = None
+            if market == "KR":
+                pages, stop = _domestic_pages(client, ticker, sessions[days[0]])
+                source = "kis:FHKST03010230"
+            else:
+                pages, stop, exchange = _overseas_pages(client, ticker, sessions[min(days)][0], now)
+                source = f"kis:HHDFS76950200:{exchange}" if exchange else "kis:HHDFS76950200"
+            fetched = _now()
+            bars, rejected = _normalize(pages, market, {day: sessions[day] for day in days}, source, fetched)
+            entry.update(source=source, pages=len(pages), stop=stop, rejected=rejected,
+                         fetched_at=fetched.isoformat(), page_rows_sha256=_sha(_json_bytes(pages)))
+            if stop in _INCOMPLETE:
+                entry["error"] = "Pagination did not establish an end of the requested series."
+                continue
+            for day in days:
+                series = bars.get(day)
+                output = {"day": day.isoformat(), "bars": len(series or []), "status": "empty"}
+                if series:
+                    opening, close = sessions[day]
+                    note = {
+                        "code_revision": revision,
+                        "parameters": {**parameters, "ticker": ticker, "day": day.isoformat(), "exchange": exchange,
+                                       "session_open": opening.isoformat(), "session_close": close.isoformat()},
+                        "input_sha256": {"page_rows": entry["page_rows_sha256"],
+                                         "universe": _sha(_json_bytes(universe[day]))},
+                        "rejected": rejected, "bars": len(series), "fetched_at": entry["fetched_at"],
+                    }
+                    output.update(_publish(root, market, ticker, day, series, note))
+                entry["outputs"].append(output)
+        except (KisApiError, RequestException, OSError, ValueError) as exc:
+            entry["error"] = str(exc)
+
+    note_path = root / "_notes" / f"{market}-{last}-{uuid4().hex}.json"
+    errors = sum("error" in entry for entry in fetches)
+    atomic_write_json(_inside(_native_path(root), _native_path(note_path)), {
+        "schema": "tradingagents.minute-store-run/v1", "code_revision": revision,
+        "parameters": parameters, "started_at": now.isoformat(),
+        "universe": {day.isoformat(): entry for day, entry in universe.items()},
+        "fetches": fetches, "errors": errors,
+        "no_sessions": None if sessions else "outside_retention" if first > last else "closed_or_unfinished",
+    })
+    print(json.dumps({"note": str(note_path), "sessions": len(sessions), "errors": errors}))
+    return int(errors > 0)
+
+
+def _positive_int(value: str) -> int:
+    number = int(value)
+    if number < 1:
+        raise argparse.ArgumentTypeError("Enter a positive integer.")
+    return number
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    subcommands = parser.add_subparsers(dest="command", required=True)
+    for command in ("collect", "backfill"):
+        sub = subcommands.add_parser(command)
+        sub.add_argument("--market", choices=tuple(_ZONES), required=True)
+        sub.add_argument("--date", type=_day, required=True, help="Most recent exchange-local session date")
+        sub.add_argument("--root", type=Path, required=True, help="Output directory outside the read-only archive")
+        symbols = sub.add_mutually_exclusive_group()
+        symbols.add_argument("--tickers", nargs="+")
+        symbols.add_argument("--from-archive", type=Path)
+        sub.add_argument("--lookback-days", type=_positive_int, default=5, help="Calendar days of archive candidates")
+        if command == "backfill":
+            sub.add_argument("--days", type=_positive_int, help="Calendar days to scan, capped by KIS retention")
+        else:
+            sub.set_defaults(days=None)
+    try:
+        return _collect(parser.parse_args(argv))
+    except (OSError, ValueError, sqlite3.Error) as exc:
+        parser.error(str(exc))
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
