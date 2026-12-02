@@ -1,0 +1,319 @@
+from datetime import date, timedelta
+import json
+
+import pandas as pd
+import pytest
+
+from tradingagents.eval.decision_scores import exchange_sessions
+from tradingagents.eval.signal_alpha_audit import (
+    BOOTSTRAP_REPLICATES,
+    GATE_METRIC,
+    _Bootstrap,
+    _gate,
+    run_signal_alpha_audit,
+)
+
+TICKERS = ("AAA", "BBB", "CCC", "DDD", "EEE")
+CLOSES = dict(zip(TICKERS, (110, 108, 100, 98, 94))) | {"SPY": 102}
+DAYS = ("2024-11-14", "2024-11-15", "2024-11-18")
+CUTOFF = "2025-01-01T00:00:00Z"
+
+
+def _rows(day, *, first_rating="BUY", tickers=TICKERS):
+    return [
+        {"ticker": ticker, "status": "success", "trade_date": day, "analysis_date": day,
+         "started_at": f"{day}T13:00:00Z", "finished_at": f"{day}T15:00:00Z",
+         "decision": {"rating": rating, "score": 5 - index, "entry_action": "WAIT",
+                      "conditional_entry_action": "STARTER" if index == 0 else "NONE"}}
+        for index, (ticker, rating) in enumerate(zip(tickers, (first_rating, "OVERWEIGHT", "HOLD", "SELL", "REVIEW")))
+    ]
+
+
+def _run(archive, day, label, rows, *, market="US", mode="full", retry=False, completed=None, declared_count=None):
+    run_id = f"{day.replace('-', '')}T130000_{label}"
+    folder = archive / "runs" / day[:4] / run_id
+    folder.mkdir(parents=True)
+    manifest = {"run_id": run_id, "settings": {"market": market, "run_mode": mode}, "status": "success",
+                "started_at": f"{day}T13:00:00Z", "finished_at": completed or f"{day}T16:00:00Z",
+                "tickers": rows, "batch_metrics": {"market_regime": "constructive"}}
+    if retry:
+        manifest["research_recovery"] = {"source_run_id": "original"}
+    if declared_count is not None:
+        manifest["summary"] = {"total_tickers": declared_count}
+    (folder / "run.json").write_text(json.dumps(manifest), encoding="utf-8")
+    return run_id
+
+
+def _prices(symbol, first, last):
+    return pd.DataFrame({"Open": 100.0, "Close": CLOSES[symbol]}, index=pd.bdate_range(first, last))
+
+
+@pytest.fixture
+def archive(tmp_path):
+    home = tmp_path / "archive"
+    for day in DAYS:
+        rows = _rows(day, first_rating="HOLD" if day == DAYS[-1] else "BUY")
+        # Same run crosses the opening bell. A peer's entry stays after its own clock.
+        rows[-1]["finished_at"] = f"{day}T14:00:00Z"
+        _run(home, day, "original", rows)
+    originals = _rows(DAYS[0])
+    _run(home, DAYS[0], "separate", originals[:1], retry=True)  # Unmarked copy, same UTC key and digest.
+    _run(home, DAYS[0], "recovered", [{**originals[0], "research_reuse": {"source_run_id": "original"}}], retry=True)
+    _run(home, DAYS[0], "overlay", originals, mode="overlay_only")
+    _run(home, DAYS[0], "unknown", originals, mode="unrecorded")
+    return home
+
+
+def _audit(archive, output, *, fetch=_prices, cutoff=CUTOFF, snapshot=None):
+    return run_signal_alpha_audit(archive, "US", DAYS[0], DAYS[-1], cutoff, output,
+                                  fetch=fetch, price_snapshot=snapshot)
+
+
+def test_original_run_cohorts_and_costed_returns_replay(archive, tmp_path):
+    result = _audit(archive, tmp_path / "report")
+    assert len(result["records"]) == 15
+    assert len(result["cohorts"]) == 3
+    assert all(len(keys) == 5 for keys in result["cohorts"].values())
+    assert result["archive_inventory"]["동일 원판단 중복"] == 1
+    assert result["archive_inventory"]["재시도에서 복사·재발행된 행"] == 1
+    assert result["archive_inventory"]["오버레이 실행"] == 1
+    assert result["archive_inventory"]["원분석 출처 미확인 행"] == 5
+    row = result["records"][0]
+    assert row["dedup_key"] == ["US", "AAA", "2024-11-14T15:00:00+00:00"]
+    assert row["entry_session"] == "2024-11-15"
+    assert row["action"] == "STARTER_IF_TRIGGERED"
+    assert row["market_regime"] == "constructive"
+    assert next(item for item in result["records"] if item["ticker"] == "EEE")["entry_session"] == "2024-11-14"
+    assert next(item for item in result["records"] if item["ticker"] == "EEE")["market_regime"] == "UNKNOWN"
+    assert {days: row["returns"][days]["exit_session"] for days in ("1", "5")} == {
+        "1": "2024-11-15", "5": "2024-11-21"}
+    one = row["returns"]["1"]
+    assert one["raw_return"] == pytest.approx(.10)
+    assert one["market_excess"] == pytest.approx(.08)
+    assert one["candidate_return"] == pytest.approx(.02)
+    assert one["candidate_excess"] == pytest.approx(.08)
+    assert one[GATE_METRIC] == pytest.approx(1.10 * .999 / 1.001 - 1.02)
+    one_summary = result["summary"]["1"]
+    assert one_summary["spearman_ic"]["mean"] == pytest.approx(1.0)
+    assert one_summary["top_minus_bottom"]["mean"] == pytest.approx(.16)
+    assert one_summary["selected_minus_rest"]["candidate_excess"]["n_control"] == 10
+    assert one_summary["by_rating"]["BUY"]["candidate_excess"]["status"] == "INSUFFICIENT"
+    assert one_summary["by_rating"]["NO_TRADE"]["candidate_excess"]["n"] == 0
+    assert result["churn"]["flips"] == 1
+    assert result["churn"]["n"] == 10
+    assert result["gate"]["verdict"] == "INCONCLUSIVE"
+    assert result["by_month"]["2024-11"]["1"]["outcomes"] == {"SCORED": 15}
+    assert result["by_market_regime"]["constructive"]["1"]["outcomes"] == {"SCORED": 12}
+
+    def fail_if_fetched(*_):
+        pytest.fail("Snapshot replay must not fetch any prices")
+
+    report = tmp_path / "report"
+    snapshot = report / "price-inputs.json"
+    assert _audit(archive, tmp_path / "replay", snapshot=snapshot, fetch=fail_if_fetched) == result
+    assert "INSUFFICIENT" in (report / "signal_alpha.ko.md").read_text(encoding="utf-8")
+    assert set(result["code_revision"]) == {"head", "dirty"}
+    assert len(result["input_hashes"]["archive_manifests_sha256"]) == 64
+    assert json.loads(snapshot.read_bytes())["panels_sha256"] == result["input_hashes"]["price_panels_sha256"]
+    tampered = json.loads(snapshot.read_bytes())
+    tampered["panels"]["AAA"]["bars"][0][1] = 123
+    snapshot.write_text(json.dumps(tampered), encoding="utf-8")
+    with pytest.raises(ValueError, match="hash differs"):
+        _audit(archive, tmp_path / "tampered", snapshot=snapshot, fetch=fail_if_fetched)
+
+
+def test_future_provider_bars_do_not_change_output(archive, tmp_path):
+    cutoff = "2024-11-20T18:00:00Z"
+    clean = _audit(archive, tmp_path / "clean", cutoff=cutoff)
+
+    def padded(symbol, first, last):
+        assert last == "2024-11-19"
+        extra = pd.DataFrame({"Open": [1, 2, 3], "Close": [99, 98, 97]},
+                             index=["2024-11-20", "2024-12-31", "invalid date"])
+        return pd.concat([_prices(symbol, first, last), extra])
+
+    assert _audit(archive, tmp_path / "padded", cutoff=cutoff, fetch=padded) == clean
+    assert clean["summary"]["5"]["outcomes"] == {"PENDING": 15}
+    assert clean["summary"]["20"]["outcomes"] == {"PENDING": 15}
+
+
+def test_empty_missing_duplicate_prices_and_incomplete_judgment(archive, tmp_path):
+    late = _rows("2024-11-19")
+    _run(archive, "2024-11-19", "after_cutoff", late, completed="2024-11-19T21:00:00Z")
+    invalid = _rows(DAYS[0])
+    invalid[0].pop("finished_at")
+    invalid[1]["finished_at"] = "invalid date"
+    invalid[2]["ticker"] = None
+    _run(archive, DAYS[0], "missing_fields", invalid[:3])
+
+    def fetch(symbol, first, last):
+        bars = _prices(symbol, first, last)
+        if symbol == "AAA":
+            return pd.DataFrame()
+        if symbol == "BBB":
+            return pd.concat([bars, bars])
+        if symbol == "CCC":
+            bars["Open"] = float("nan")
+        if symbol == "SPY":
+            raise RuntimeError("price provider unavailable")
+        return bars
+
+    result = run_signal_alpha_audit(archive, "US", DAYS[0], "2024-11-19", "2024-11-19T19:00:00Z",
+                                    tmp_path / "missing", fetch=fetch)
+    assert len(result["records"]) == 15
+    assert result["archive_inventory"]["원판단 완료 시각 결측"] == 2
+    assert result["archive_inventory"]["티커 결측·형식 오류"] == 1
+    assert result["archive_inventory"]["완료 시각·원장 미확인 실행"] == 1
+    assert result["summary"]["1"]["outcomes"] == {"PRICE_MISSING": 6, "PENDING": 4, "SCORED": 5}
+    assert result["summary"]["1"]["selected"][GATE_METRIC]["n"] == 0
+    assert all(row["returns"]["1"]["candidate_return"] is None for row in result["records"])
+    assert all(row["returns"]["1"].get("market_excess") is None for row in result["records"])
+
+    empty = run_signal_alpha_audit(archive, "US", "2024-10-01", "2024-10-02", CUTOFF, tmp_path / "empty",
+                                   fetch=lambda *_: pytest.fail("No symbol should be requested"))
+    assert empty["records"] == []
+    assert empty["gate"]["verdict"] == "INCONCLUSIVE"
+    with pytest.raises(ValueError, match="outside the read-only archive"):
+        _audit(archive, archive / "must-not-write")
+
+
+def test_kr_regular_sessions_and_sell_tax(tmp_path):
+    archive = tmp_path / "archive"
+    tickers = ("005930.KS", "247540.KQ")
+    _run(archive, DAYS[0], "kr", _rows(DAYS[0], tickers=tickers), market="KR")
+
+    def fetch(symbol, first, last):
+        assert symbol in {*tickers, "069500.KS"}
+        close = 110 if symbol == tickers[0] else 100
+        return pd.DataFrame({"Open": 100.0, "Close": close}, index=pd.bdate_range(first, last))
+
+    data = run_signal_alpha_audit(archive, "KR", DAYS[0], DAYS[1], CUTOFF, tmp_path / "kr", fetch=fetch)
+    row = data["records"][0]
+    assert row["entry_session"] == DAYS[1]
+    assert data["parameters"]["sell_cost_bps"] == 30
+    assert row["returns"]["1"]["net_return"] == pytest.approx(1.10 * .997 / 1.001 - 1)
+
+
+def test_opening_bell_and_out_of_range_cohort_member(tmp_path):
+    archive = tmp_path / "archive"
+    first, peer = _rows(DAYS[0])[:2]
+    first["finished_at"] = "2024-11-14T14:30:00Z"
+    peer["finished_at"] = "2024-11-15T06:00:00Z"
+    _run(archive, DAYS[0], "new_retry", [first, peer], retry=True, completed="2024-11-15T06:01:00Z")
+
+    result = run_signal_alpha_audit(archive, "US", DAYS[0], DAYS[0], CUTOFF, tmp_path / "midnight", fetch=_prices)
+    assert [row["ticker"] for row in result["records"]] == ["AAA"]
+    assert [row["ticker"] for row in result["cohort_only_records"]] == ["BBB"]
+    row = result["records"][0]
+    assert row["retry_new_judgment"] is True
+    assert row["entry_session"] == "2024-11-15"
+    assert row["returns"]["1"]["candidate_return"] == pytest.approx(.09)
+
+
+@pytest.mark.parametrize("defect, reason", [
+    ("missing_clock", "COMPLETION_TIME_UNVERIFIED"),
+    ("invalid_rating", "JUDGMENT_UNVERIFIED"),
+    ("conflict", "CONFLICTING_JUDGMENTS"),
+    ("cross_run_conflict", "CONFLICTING_JUDGMENTS"),
+])
+def test_incomplete_original_cohort_cannot_enter_candidate_metrics(tmp_path, defect, reason):
+    archive = tmp_path / "archive"
+    rows = _rows(DAYS[0])
+    if defect == "missing_clock":
+        rows[-1].pop("finished_at")
+    elif defect == "invalid_rating":
+        rows[-1]["decision"]["rating"] = "INVALID"
+    else:
+        conflict = {**rows[-1], "decision": {"rating": "BUY"}}
+        if defect == "cross_run_conflict":
+            _run(archive, DAYS[0], "other_full", [conflict])
+        else:
+            rows.append(conflict)
+    source = _run(archive, DAYS[0], "full", rows)
+
+    data = _audit(archive, tmp_path / "incomplete")
+    assert len(data["records"]) == 4
+    first = data["records"][0]["returns"]["5"]
+    assert first["raw_return"] == pytest.approx(.10)
+    assert first["market_excess"] == pytest.approx(.08)
+    assert first["candidate_status"] == "INCOMPLETE_COHORT_EVIDENCE"
+    assert first["candidate_count"] == 5
+    assert first["candidate_priced_count"] == 4
+    assert first[GATE_METRIC] is None
+    assert data["gate"]["by_horizon"]["5"]["n"] == 0
+    assert data["gate"]["by_horizon"]["20"]["n"] == 0
+    assert data["summary"]["5"]["selected"]["net_market_excess"]["n"] == 2
+    diagnostics = data["cohort_diagnostics"][source]
+    assert diagnostics["candidate_tickers"] == list(TICKERS)
+    assert diagnostics["evidence_gaps"] == [{"reason": reason, "ticker": "EEE", "count": 1}]
+    assert diagnostics["by_horizon"]["5"]["candidate_status"] == "INCOMPLETE_COHORT_EVIDENCE"
+    if defect == "cross_run_conflict":
+        other = next(item for key, item in data["cohort_diagnostics"].items() if key != source)
+        assert other["candidate_tickers"] == ["EEE"]
+        assert other["candidate_verified_count"] == 0
+
+
+def test_complete_original_cohort_ignores_proven_copies_and_skips(tmp_path):
+    archive = tmp_path / "archive"
+    rows = _rows(DAYS[0])
+    copies = [
+        rows[-1],
+        {"ticker": "COPY", "research_reuse": {"source_run_id": "prior"}},
+        {"ticker": "OVER", "overlay_research_source": {"source_run_id": "prior"}},
+        {"ticker": "SKIP", "status": "skipped"},
+    ]
+    source = _run(archive, DAYS[0], "full", rows + copies, declared_count=len(rows + copies))
+    data = _audit(archive, tmp_path / "complete")
+    assert len(data["records"]) == 5
+    first = data["records"][0]["returns"]["5"]
+    assert first["candidate_status"] == "SCORED"
+    assert first["candidate_count"] == first["candidate_verified_count"] == first["candidate_priced_count"] == 5
+    assert first[GATE_METRIC] == pytest.approx(1.10 * .999 / 1.001 - 1.02)
+    assert data["gate"]["by_horizon"]["5"]["n"] == 2
+    assert data["cohort_diagnostics"][source]["evidence_gaps"] == []
+
+
+def test_unidentified_roster_gaps_are_reported_without_guessing_tickers(tmp_path):
+    archive = tmp_path / "archive"
+    rows = _rows(DAYS[0])
+    rows[-1]["ticker"] = None
+    source = _run(archive, DAYS[0], "full", rows, declared_count=6)
+    output = tmp_path / "unknown"
+    data = _audit(archive, output)
+
+    diagnosis = data["cohort_diagnostics"][source]
+    assert diagnosis["candidate_tickers"] == list(TICKERS[:-1])
+    assert diagnosis["unidentified_evidence_count"] == 2
+    assert diagnosis["evidence_gaps"] == [
+        {"reason": "TICKER_ROW_COUNT_MISMATCH", "ticker": None, "count": 1},
+        {"reason": "TICKER_UNVERIFIED", "ticker": None, "count": 1},
+    ]
+    assert data["summary"]["20"]["candidate_outcomes"] == {"INCOMPLETE_COHORT_EVIDENCE": 4}
+    report = (output / "signal_alpha.ko.md").read_text(encoding="utf-8")
+    assert "| TICKER_UNVERIFIED | 1 |" in report
+    assert "| 20 | INCOMPLETE_COHORT_EVIDENCE | 1 |" in report
+
+
+def test_bootstrap_reproducibility_and_fixed_gate():
+    start = date(2024, 1, 2)
+    labels = [label for label, _, _ in exchange_sessions("US", start, start + timedelta(days=180))]
+    points = [(label, .01 + index / 10_000) for index, label in enumerate(labels)]
+    bootstrap = _Bootstrap(labels)
+    positive = bootstrap.cell(points)
+    assert positive == _Bootstrap(labels).cell(points)
+    assert positive["status"] == "OK"
+    assert positive["bootstrap_valid_replicates"] == BOOTSTRAP_REPLICATES
+    assert positive["ci95"][0] > 0
+    spread = bootstrap.cell(points, [(day, value - .02) for day, value in points])
+    assert spread["ci95"] == pytest.approx([.02, .02])
+    assert bootstrap.cell(points[:29])["status"] == "INSUFFICIENT"
+    assert bootstrap.cell(points[:10] * 4)["status"] == "LIMITED_DATES"
+    negative = bootstrap.cell([(day, -alpha) for day, alpha in points])
+    flat = bootstrap.cell([(day, 0.0) for day, _ in points])
+
+    def status(five, twenty):
+        return _gate({"5": {"selected": {GATE_METRIC: five}}, "20": {"selected": {GATE_METRIC: twenty}}})["verdict"]
+
+    assert status(positive, flat) == "PASS"
+    assert status(positive, negative) == "FAIL"
+    assert status(positive, {"ci95": [-.01, 0]}) == "INCONCLUSIVE"
