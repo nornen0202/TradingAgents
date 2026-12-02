@@ -695,3 +695,35 @@ def test_run_and_ticker_reports_show_the_original_full_clock(evidence, monkeypat
         for html in (_render_run_page(report, SiteSettings()), _render_ticker_page(report, ticker_row, SiteSettings())):
             assert f"{label} · 원분석 {original['started_at']}" in html
     assert (source / original["artifacts"]["report_markdown"]).read_text(encoding="utf-8") == "# Original immutable report\n"
+
+
+def test_one_operation_verifies_repeated_source_bytes_once_and_never_reuses_across_operations(evidence, monkeypatch):
+    """The 30-ticker refresh re-verified the same manifest/analysis for every key on a slow USB archive."""
+    from tradingagents.scheduled import research_artifact_refs as module
+    archive, source, _, row = evidence
+    reads = []
+    original = module._read
+    monkeypatch.setattr(module, "_read", lambda path: reads.append(path.name) or original(path))
+    store = ResearchArtifactStore(archive, now=NOW)
+    references = {key: store.make(source, row, key) for key in sorted(KEYS)}
+    assert reads.count("analysis.json") == 1
+    assert reads.count("run.json") == 1
+    # Published manifest/analysis blobs are compared with disk once, not per key.
+    blob_reads = [name for name in reads if len(name) == 64]
+    assert len(blob_reads) == len(set(blob_reads))
+    for key, reference in references.items():
+        assert store.read(reference, key=key, ticker="AAPL", market="US") == (source / row["artifacts"][key]).read_bytes()
+    # A new operation trusts nothing from the previous one.
+    reads.clear()
+    ResearchArtifactStore(archive, now=NOW).make(source, row, "report_markdown")
+    assert reads.count("analysis.json") == 1 and reads.count("run.json") == 1
+
+
+def test_blob_corruption_is_still_detected_by_a_fresh_operation(evidence):
+    archive, source, _, row = evidence
+    reference = ResearchArtifactStore(archive, now=NOW).make(source, row, "graph_log_json")
+    ResearchArtifactStore(archive, now=NOW).read(reference, key="graph_log_json", ticker="AAPL", market="US")
+    blob = archive / "research-snapshots/sha256" / reference["artifact_sha256"][:2] / reference["artifact_sha256"]
+    blob.write_bytes(b"{}")
+    with pytest.raises(ValueError):
+        ResearchArtifactStore(archive, now=NOW).read(reference, key="graph_log_json", ticker="AAPL", market="US")
