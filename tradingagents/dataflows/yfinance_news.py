@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
 
 from dateutil.relativedelta import relativedelta
 import yfinance as yf
@@ -221,6 +222,20 @@ def _get_query_preset(region: str | None) -> list[str]:
     return _GLOBAL_QUERY_PRESETS.get(region.upper(), _GLOBAL_QUERY_PRESETS["GLOBAL"])
 
 
+_REGION_TIMEZONES = {"KR": "Asia/Seoul", "US": "America/New_York"}
+
+
+def _macro_window(curr_date: str, look_back_days: int, region: str | None) -> tuple[datetime, datetime, str]:
+    """Calendar days of the region's own market, as aware instants: a KR "2026-12-01" is 00:00-24:00 KST."""
+    zone_name = _REGION_TIMEZONES.get((region or "").upper(), "UTC")
+    zone = ZoneInfo(zone_name)
+    last_day = datetime.strptime(curr_date, "%Y-%m-%d")
+    first_day = last_day - relativedelta(days=look_back_days)
+    start = datetime(first_day.year, first_day.month, first_day.day, tzinfo=zone)
+    end = datetime(last_day.year, last_day.month, last_day.day, tzinfo=zone) + timedelta(days=1)
+    return start, end, zone_name
+
+
 def fetch_macro_news_yfinance(
     curr_date: str,
     look_back_days: int = 7,
@@ -228,8 +243,7 @@ def fetch_macro_news_yfinance(
     region: str | None = None,
     language: str | None = None,
 ) -> list[NewsItem]:
-    curr_dt = datetime.strptime(curr_date, "%Y-%m-%d")
-    start_dt = curr_dt - relativedelta(days=look_back_days)
+    start_dt, end_dt, market_timezone = _macro_window(curr_date, look_back_days, region)
     country = (region or "GLOBAL").upper()
 
     all_news: list[NewsItem] = []
@@ -246,8 +260,7 @@ def fetch_macro_news_yfinance(
         all_news.extend(batch)
 
     filtered = filter_news_items_by_date(
-        dedupe_news_items(all_news), start_date=start_dt,
-        end_date=curr_dt + relativedelta(days=1),
+        dedupe_news_items(all_news), start_date=start_dt, end_date=end_dt, market_timezone=market_timezone,
     )
 
     filtered.sort(

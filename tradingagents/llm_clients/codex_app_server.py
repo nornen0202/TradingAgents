@@ -14,9 +14,31 @@ import uuid
 from collections import deque
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, Mapping
 
 from .codex_binary import codex_binary_error_message, resolve_codex_binary
+
+
+
+# The app-server needs to find its own binary, home and network, not the parent's brokerage, notification or
+# repository credentials. Pass an allowlist; TRADINGAGENTS_CODEX_EXTRA_ENV (comma-separated names) adds more.
+_CODEX_ENV_NAMES = frozenset({
+    "PATH", "PATHEXT", "SYSTEMROOT", "SYSTEMDRIVE", "WINDIR", "COMSPEC", "USERPROFILE", "HOME", "HOMEDRIVE",
+    "HOMEPATH", "USERNAME", "USER", "LOGNAME", "APPDATA", "LOCALAPPDATA", "PROGRAMDATA", "PROGRAMFILES",
+    "PROGRAMFILES(X86)", "PROGRAMW6432", "COMMONPROGRAMFILES", "COMMONPROGRAMFILES(X86)", "COMMONPROGRAMW6432",
+    "TEMP", "TMP", "TMPDIR", "LANG", "LANGUAGE", "TZ", "TERM", "SHELL", "OS", "PROCESSOR_ARCHITECTURE",
+    "NUMBER_OF_PROCESSORS", "HTTP_PROXY", "HTTPS_PROXY", "NO_PROXY", "ALL_PROXY", "SSL_CERT_FILE", "SSL_CERT_DIR",
+    "REQUESTS_CA_BUNDLE", "CURL_CA_BUNDLE", "NODE_EXTRA_CA_BUNDLE",
+})
+_CODEX_ENV_PREFIXES = ("CODEX_", "OPENAI_", "LC_", "XDG_")
+
+
+def _codex_subprocess_env(environ: Mapping[str, str]) -> dict[str, str]:
+    extra = {name.strip().upper() for name in str(environ.get("TRADINGAGENTS_CODEX_EXTRA_ENV", "")).split(",")
+             if name.strip()}
+    allowed = _CODEX_ENV_NAMES | extra
+    return {key: value for key, value in environ.items()
+            if key.upper() in allowed or key.upper().startswith(_CODEX_ENV_PREFIXES)}
 
 
 class CodexAppServerError(RuntimeError):
@@ -140,7 +162,7 @@ class CodexAppServerSession:
             self._sqlite_owner = (sqlite_home, info.st_dev, info.st_ino)
             self._seed_codex_home(codex_home)
             self._owned_sqlite_home()
-            proc_env = os.environ.copy()
+            proc_env = _codex_subprocess_env(os.environ)
             proc_env["CODEX_HOME"] = str(codex_home)
             proc_env["CODEX_SQLITE_HOME"] = str(sqlite_home)
 
