@@ -104,7 +104,9 @@ def _judgments(archive, start, end, cutoff, *, full_market=None, candidate_evide
         ticker_rows = manifest.get("tickers", [])
         is_full = (settings.get("run_mode") or manifest.get("run_mode")) == "full"
         if candidate_evidence is not None and is_full and not finalization:
-            evidence = candidate_evidence.setdefault(run_id, {"gaps": Counter(), "overlaps_date_range": False})
+            evidence = candidate_evidence.setdefault(run_id, {
+                "gaps": Counter(), "keys": set(), "overlaps_date_range": False,
+            })
             evidence["overlaps_date_range"] |= started.astimezone(zone).date() <= end and ended.astimezone(zone).date() >= start
             gaps = evidence["gaps"]
             if not isinstance(manifest.get("tickers"), list):
@@ -203,6 +205,7 @@ def _judgments(archive, start, end, cutoff, *, full_market=None, candidate_evide
                 )
             if gaps is not None:
                 claims[key].add(run_id)
+                evidence["keys"].add(tuple(judgment["dedup_key"]))
             if key in judgments:
                 if judgments[key] and judgment["original_decision_sha256"] == judgments[key]["original_decision_sha256"]:
                     inventory["동일 원판단 중복"] += 1
