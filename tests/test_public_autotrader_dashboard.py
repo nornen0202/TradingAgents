@@ -33,9 +33,9 @@ def _seed_ledger(archive: Path, mode: str) -> Path:
     initialize_autotrader_db(db, AutotraderPolicy(mode=mode, kr_initial_capital=876543219))
     with sqlite3.connect(db) as conn:
         conn.execute(
-            "INSERT INTO autotrader_pending_entries VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            "INSERT INTO autotrader_pending_entries VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
             ("private-intent-id", "KR", "PRIVATE-TICKER", "PRIVATE-DISPLAY", "PRIVATE-SECTOR", mode, 6301, 6401,
-             6201, 6701, .25, 7, "PRIVATE-MARKET-REGIME", "PRIVATE-RUN", "QUEUED", "t", "t", "t", None),
+             6201, 6701, .25, 7, "PRIVATE-MARKET-REGIME", "PRIVATE-RUN", "QUEUED", "t", "t", "t", None, None, None, "PRIVATE-ANALYSIS-RUN"),
         )
         for status in ("SUBMITTED", "SUBMITTING", "UNKNOWN", "FAILED"):
             conn.execute(
