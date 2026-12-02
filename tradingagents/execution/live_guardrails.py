@@ -257,6 +257,19 @@ def confirm_holdings(
     return None
 
 
+def _usable_holdings(account: object, proposal: TradeProposal, as_of: datetime) -> AccountState | None:
+    """Return the snapshot only when it is the same holding and dated at or before as_of."""
+    if not isinstance(account, AccountState) or (account.market, account.currency, account.symbol) != (
+            proposal.market, proposal.currency, proposal.symbol):
+        return None
+    try:
+        if _timestamp(account.observed_at, "account observed_at") > _timestamp(as_of, "as_of"):
+            return None
+    except ValueError:
+        return None
+    return account
+
+
 def _unverified_reduction(
     quantity: Fraction, account: object, message: str, ledger: Fraction | None = None,
 ) -> GuardrailDecision:
@@ -341,10 +354,7 @@ def evaluate_new_entry(
             raise ValueError("ledger and broker-confirmed holdings differ")
     except ValueError as exc:
         if reducing:
-            same_holding = isinstance(account, AccountState) and (
-                (account.market, account.currency, account.symbol)
-                == (proposal.market, proposal.currency, proposal.symbol))
-            return _unverified_reduction(quantity, account if same_holding else None, str(exc))
+            return _unverified_reduction(quantity, _usable_holdings(account, proposal, as_of), str(exc))
         return _block("INVALID_ACCOUNT_STATE", message=str(exc))
     if reducing:
         if quantity > held:

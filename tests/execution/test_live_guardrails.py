@@ -180,6 +180,17 @@ def test_unverified_sell_ignores_holdings_of_another_symbol(account, buy):
     assert decision.suggested_quantity is None
 
 
+@pytest.mark.parametrize(
+    "observed_at", [AS_OF + timedelta(seconds=1), AS_OF.replace(tzinfo=None)]
+)
+def test_unverified_sell_ignores_holdings_without_a_valid_past_timestamp(account, buy, observed_at):
+    undatable = replace(account, observed_at=observed_at, broker_confirmed_quantity=0)
+    decision = evaluate_new_entry(LiveRiskLimits(), undatable, replace(buy, side="SELL"), as_of=AS_OF)
+    assert decision.status == "REDUCTION_UNVERIFIED"
+    assert decision.suggested_quantity is None
+    assert decision.reconcile_before_new_buys
+
+
 def test_confirm_holdings_retries_twice_before_reporting_missing_evidence():
     calls = []
 
