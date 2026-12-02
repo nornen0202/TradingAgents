@@ -1804,12 +1804,18 @@ def _stale_source_since() -> str | None:
     return value or None
 
 
-def load_autotrader_policy(state_dir: Path) -> AutotraderPolicy:
+def autotrader_policy_path(state_dir: Path) -> Path | None:
+    """The ``enabled.json`` a state root or lane folder resolves to, or ``None`` when there is none."""
     base = Path(state_dir)
     direct = base / "enabled.json"
     nested = base / "autotrader" / "enabled.json"
     config_path = direct if (base.name == "autotrader" or (direct.is_file() and not nested.is_file())) else nested
-    if not config_path.is_file():
+    return config_path if config_path.is_file() else None
+
+
+def load_autotrader_policy(state_dir: Path) -> AutotraderPolicy:
+    config_path = autotrader_policy_path(state_dir)
+    if config_path is None:
         return AutotraderPolicy(enabled=False)
     raw = json.loads(config_path.read_text(encoding="utf-8-sig"))
     if not isinstance(raw, dict):

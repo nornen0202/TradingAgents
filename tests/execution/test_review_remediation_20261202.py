@@ -172,8 +172,9 @@ def test_saved_portfolio_candidates_preserve_authoritative_regime(tmp_path):
 
 def _record(**overrides):
     base = dict(name="x", evidence="forward", sessions=70, initial_capital=10_000_000.0, total_return_pct=12.0,
-                max_drawdown_pct=-6.0, benchmark_ticker="069500", benchmark_return_pct=8.0,
-                benchmark_max_drawdown_pct=-9.0, trade_notionals=tuple([500_000.0] * 22))
+                max_drawdown_pct=-4.0, benchmark_ticker="069500", benchmark_return_pct=8.0,
+                benchmark_max_drawdown_pct=-9.0, trade_notionals=tuple([500_000.0] * 22),
+                trade_net_pnls=tuple([60_000.0] * 14 + [-30_000.0] * 8), average_exposure_pct=60.0)
     base.update(overrides)
     return LaneRecord(**base)
 

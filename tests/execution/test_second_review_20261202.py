@@ -248,3 +248,120 @@ def test_notification_is_recorded_unsent_when_the_sender_fails_and_retried_next_
     clock["now"] = NOW + timedelta(minutes=5)
     trader.tick_market("KR")
     assert _rows(db, "SELECT sent FROM autotrader_notifications") == [(1,)]
+
+
+# --- P0-05: promotion gate ---------------------------------------------------------------------------
+
+from tradingagents.execution.satellite_promotion import (  # noqa: E402
+    LaneRecord, evaluate_satellite_promotion, lane_record_from_metrics,
+)
+
+
+def _lane(**overrides):
+    base = dict(name="x", evidence="forward", sessions=70, initial_capital=10_000_000.0, total_return_pct=12.0,
+                max_drawdown_pct=-4.0, benchmark_ticker="069500", benchmark_return_pct=8.0,
+                benchmark_max_drawdown_pct=-9.0, trade_notionals=tuple([500_000.0] * 22),
+                trade_net_pnls=tuple([60_000.0] * 14 + [-30_000.0] * 8), average_exposure_pct=60.0)
+    base.update(overrides)
+    return LaneRecord(**base)
+
+
+def _codes(record):
+    return {b["code"] for b in evaluate_satellite_promotion(record)["blockers"]}
+
+
+def test_losing_less_than_a_falling_index_is_not_a_promotion():
+    verdict = evaluate_satellite_promotion(_lane(total_return_pct=-1.0, benchmark_return_pct=-10.0))
+    assert not verdict["eligible"] and "NOT_PROFITABLE_IN_ABSOLUTE_TERMS" in {b["code"] for b in verdict["blockers"]}
+
+
+def test_profit_factor_and_exposure_adjusted_excess_are_required():
+    assert _codes(_lane()) == set()
+    assert _codes(_lane(trade_net_pnls=tuple([30_000.0] * 11 + [-30_000.0] * 11))) == {"PROFIT_FACTOR_TOO_LOW"}
+    assert _codes(_lane(trade_net_pnls=())) == {"PROFIT_FACTOR_UNAVAILABLE"}
+    # A lane only 20% invested whose drawdown (-5%) is shallower than the whole index (-20%) looks safe, but
+    # the index diluted to that exposure would have fallen only 4%: the cash explains the edge, not skill.
+    cash_only = _lane(max_drawdown_pct=-5.0, average_exposure_pct=20.0, benchmark_max_drawdown_pct=-20.0)
+    assert _codes(cash_only) == {"DEEPER_DRAWDOWN_THAN_EXPOSURE_ADJUSTED_INDEX"}
+    assert _codes(_lane(max_drawdown_pct=-3.0, average_exposure_pct=20.0, benchmark_max_drawdown_pct=-20.0)) == set()
+    assert "EXPOSURE_UNAVAILABLE" in _codes(_lane(average_exposure_pct=None))
+
+
+def test_forward_adapter_refuses_a_truncated_trade_list():
+    metrics = {"initial_capital": 1.0, "season_return_pct": 5.0, "max_drawdown_pct": -1.0, "closed_trades": 80,
+               "recent_trades": [{"quantity": 1, "buy_price": 1.0, "net_pnl": 1.0}] * 50,
+               "equity_curve": [{"session_date": "2026-11-02", "nav": 100.0, "positions_value": 40.0}]}
+    record = lane_record_from_metrics(metrics, benchmark_ticker="069500", benchmark_return_pct=1.0,
+                                      benchmark_max_drawdown_pct=-1.0)
+    assert not record.trades_complete and record.average_exposure_pct == 40.0
+    assert "TRADE_HISTORY_INCOMPLETE" in {b["code"] for b in evaluate_satellite_promotion(record)["blockers"]}
+    full = lane_record_from_metrics(metrics, benchmark_ticker="069500", benchmark_return_pct=1.0,
+                                    benchmark_max_drawdown_pct=-1.0, trades=metrics["recent_trades"] * 2)
+    assert full.trades_complete
+
+
+# --- P0-06: replay -------------------------------------------------------------------------------------
+
+from datetime import date  # noqa: E402
+
+from tradingagents.execution.autotrader_replay import (  # noqa: E402
+    Bar, _suspected_corporate_actions, load_replay_policy, replay_autotrader,
+)
+
+
+def _replay(tmp_path, bars_by_day, **kwargs):
+    _run(tmp_path, "20261201T000000_kr_full", datetime(2026, 11, 30, 17, 0, tzinfo=SEOUL),
+         candidates=[_buy_now("111111.KS", 100.0)])
+    days = sorted(bars_by_day)
+    sessions = [(d, datetime(d.year, d.month, d.day, 9, 0, tzinfo=SEOUL), datetime(d.year, d.month, d.day, 15, 30, tzinfo=SEOUL))
+                for d in days]
+    bench = {d: Bar(100.0, 101.0, 99.0, 100.0) for d in days}
+
+    def loader(market, ticker, start, end):
+        return bars_by_day if ticker == "111111.KS" else bench
+    return replay_autotrader(tmp_path / "archive", "KR", days[0], days[-1], bars_loader=loader, sessions=sessions,
+                             policy=AutotraderPolicy(), **kwargs)
+
+
+def test_replay_takes_a_same_day_target_at_the_target_price_and_a_stop_first(tmp_path):
+    day1, day2 = date(2026, 12, 1), date(2026, 12, 2)
+    # Entered at the day-1 close (100): stop 95, target 120. Day 2 trades up to 125 after a quiet low and closes
+    # back near the entry. The target counts at 120 (runner armed at the target), never at the 125 high.
+    summary = _replay(tmp_path, {day1: Bar(100.0, 101.0, 99.0, 100.0), day2: Bar(100.0, 125.0, 98.0, 101.0)})
+    assert [t["exit_reason"] for t in summary["trades"]] == ["목표가 달성 (120.00)"]
+    assert summary["trades"][0]["sell_price"] == pytest.approx(120.0, rel=0.001)  # the target, not the 125 high
+    # A high that stops short of the target leaves the position open.
+    quiet = _replay(tmp_path / "quiet", {day1: Bar(100.0, 101.0, 99.0, 100.0), day2: Bar(100.0, 118.0, 98.0, 101.0)})
+    assert quiet["trades"] == [] and len(quiet["open_positions"]) == 1
+
+
+def test_replay_stop_is_tested_before_the_target_on_a_day_that_touched_both(tmp_path):
+    day1, day2 = date(2026, 12, 1), date(2026, 12, 2)
+    summary = _replay(tmp_path, {day1: Bar(100.0, 101.0, 99.0, 100.0), day2: Bar(100.0, 125.0, 90.0, 110.0)})
+    assert [t["exit_reason"] for t in summary["trades"]] and summary["trades"][0]["return_pct"] < 0
+
+
+def test_replay_marks_the_costs_of_closing_the_book_and_reports_price_basis(tmp_path):
+    day1, day2 = date(2026, 12, 1), date(2026, 12, 2)
+    summary = _replay(tmp_path, {day1: Bar(100.0, 101.0, 99.0, 100.0), day2: Bar(100.0, 102.0, 99.5, 101.0)},
+                      policy_source="x/enabled.json")
+    assert summary["open_positions"]
+    assert summary["liquidated_total_return_pct"] < summary["total_return_pct"]
+    assert summary["policy_source"] == "x/enabled.json"
+    assert summary["price_basis"]["strategy"] == "as_quoted_unadjusted"
+
+
+def test_split_like_gaps_are_flagged():
+    bars = {date(2026, 12, 1): Bar(100, 101, 99, 100), date(2026, 12, 2): Bar(50, 51, 49, 50)}
+    assert _suspected_corporate_actions(bars)[0]["close_to_open_pct"] == -50.0
+
+
+def test_state_dir_resolves_the_lane_policy_or_fails_loudly(tmp_path):
+    lane = tmp_path / "state" / "autotrader"
+    lane.mkdir(parents=True)
+    atomic_write_json(lane / "enabled.json", {"mode": "shadow", "enabled": True, "kr_initial_capital": 7_000_000})
+    for given in (tmp_path / "state", lane):
+        policy, source = load_replay_policy(given)
+        assert policy.kr_initial_capital == 7_000_000 and source.endswith("enabled.json")
+    with pytest.raises(SystemExit):
+        load_replay_policy(tmp_path / "elsewhere")
