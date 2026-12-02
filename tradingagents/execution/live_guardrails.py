@@ -1,16 +1,19 @@
 """Pure, advisory risk checks for a native-currency live satellite sleeve."""
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal, InvalidOperation
 from fractions import Fraction
 from typing import Literal
+from zoneinfo import ZoneInfo
 
 
 DecimalInput = Decimal | int | str
 _MARKET_CURRENCIES = {"KR": "KRW", "US": "USD"}
+_MARKET_ZONES = {"KR": ZoneInfo("Asia/Seoul"), "US": ZoneInfo("America/New_York")}
+HOLDINGS_LOOKUP_RETRIES = 2  # Extra broker holdings lookups after the first failure.
 
 
 @dataclass(frozen=True)
@@ -23,6 +26,11 @@ class LiveRiskLimits:
     max_daily_new_buys: int | None = None
     allowed_markets: Sequence[str] = ()
     max_symbol_weight_pct: DecimalInput | None = None
+    # Owner decisions 2026-12-03. Unlike the limits above these have working defaults.
+    max_snapshot_age_seconds: int = 120  # Account snapshot age allowed for a new buy.
+    max_equity_age_seconds: int = 300  # Latest NAV point age allowed for a loss verdict.
+    stop_buffer_pct_kr: DecimalInput = "1.0"  # Assumed fill below the stop, as % of the stop price.
+    stop_buffer_pct_us: DecimalInput = "0.5"
 
 
 @dataclass(frozen=True)
@@ -45,12 +53,14 @@ class AccountState:
     currency: str
     symbol: str
     observed_at: datetime
-    position_quantity: DecimalInput  # Long shares available for reduction.
+    position_quantity: DecimalInput  # Long shares available for reduction, per the local ledger.
     allocated_capital: DecimalInput | None = None
     gross_exposure: DecimalInput | None = None  # Includes pending buy commitments.
     symbol_exposure: DecimalInput | None = None  # The symbol's portion of gross exposure.
     daily_new_buys: int | None = None
     equity_curve: EquityCurve | None = None
+    # Last holdings the broker confirmed for this symbol; None when no lookup has succeeded.
+    broker_confirmed_quantity: DecimalInput | None = None
 
 
 @dataclass(frozen=True)
@@ -79,6 +89,8 @@ class GuardrailDecision:
     reasons: tuple[GuardrailReason, ...] = ()
     suggested_quantity: Fraction | None = None
     requested_risk: Fraction | None = None
+    # Set when holdings could not be verified: no new buys in this market until reconciliation.
+    reconcile_before_new_buys: bool = False
 
 
 @dataclass(frozen=True)
@@ -87,6 +99,7 @@ class KillDecision:
     reasons: tuple[GuardrailReason, ...] = ()
     daily_loss_pct: Fraction | None = None
     drawdown_pct: Fraction | None = None
+    latest_equity: Fraction | None = None
 
 
 def _number(value: object, name: str) -> Fraction:
@@ -121,9 +134,20 @@ def _valid_currency(market: str, currency: str) -> bool:
     return isinstance(market, str) and market in _MARKET_CURRENCIES and currency == _MARKET_CURRENCIES[market]
 
 
+def _same_session_day(market: str, session_open: datetime, as_of: datetime) -> bool:
+    zone = _MARKET_ZONES[market]
+    return session_open.astimezone(zone).date() == as_of.astimezone(zone).date()
+
+
+def _age_limit(value: object, name: str) -> int:
+    if type(value) is not int or value <= 0:
+        raise ValueError(f"{name} must be a positive integer")
+    return value
+
+
 def _equity_metrics(
-    curve: EquityCurve, as_of: datetime, expected_observed_at: datetime | None,
-) -> tuple[Fraction, Fraction]:
+    curve: EquityCurve, as_of: datetime, expected_observed_at: datetime | None, max_age_seconds: int,
+) -> tuple[Fraction, Fraction, Fraction]:
     if not isinstance(curve, EquityCurve) or not _valid_currency(curve.market, curve.currency):
         raise ValueError("equity curve must identify a supported market and native currency")
     cutoff = _timestamp(as_of, "as_of")
@@ -148,10 +172,14 @@ def _equity_metrics(
         raise ValueError("a positive equity point at session_open_at is required")
     if expected_observed_at is not None and previous != expected_observed_at:
         raise ValueError("latest equity point must match the account observation time")
+    if not _same_session_day(curve.market, session_open, cutoff):
+        raise ValueError("session_open_at must fall on the as_of trading day in the market time zone")
+    if cutoff - previous > timedelta(seconds=max_age_seconds):
+        raise ValueError(f"latest equity point is older than {max_age_seconds} seconds")
 
     daily_loss_pct = max(Fraction(0), 100 * (opening - current) / opening)
     drawdown_pct = 100 * (current - peak) / peak
-    return daily_loss_pct, drawdown_pct
+    return daily_loss_pct, drawdown_pct, current
 
 
 def _kill_decision(
@@ -178,7 +206,11 @@ def _kill_decision(
     if daily_limit is None and drawdown_limit is None:
         return KillDecision("UNKNOWN", tuple(setting_issues) or (unset,))
     try:
-        daily_loss, current_drawdown = _equity_metrics(curve, as_of, expected_observed_at)
+        max_age = _age_limit(limits.max_equity_age_seconds, "max_equity_age_seconds")
+    except ValueError as exc:
+        return KillDecision("UNKNOWN", (GuardrailReason("INVALID_LIMITS", message=str(exc)),))
+    try:
+        daily_loss, current_drawdown, latest = _equity_metrics(curve, as_of, expected_observed_at, max_age)
     except ValueError as exc:
         return KillDecision("UNKNOWN", (GuardrailReason("INVALID_EQUITY_CURVE", message=str(exc)),))
 
@@ -188,10 +220,10 @@ def _kill_decision(
     if drawdown_limit is not None and current_drawdown <= drawdown_limit:
         reasons.append(GuardrailReason("DRAWDOWN_LIMIT", current_drawdown, drawdown_limit))
     if reasons:
-        return KillDecision("HALT_TO_SHADOW", tuple(reasons + setting_issues), daily_loss, current_drawdown)
+        return KillDecision("HALT_TO_SHADOW", tuple(reasons + setting_issues), daily_loss, current_drawdown, latest)
     if daily_limit is None or drawdown_limit is None:
-        return KillDecision("UNKNOWN", tuple(setting_issues) or (unset,), daily_loss, current_drawdown)
-    return KillDecision("HOLD", daily_loss_pct=daily_loss, drawdown_pct=current_drawdown)
+        return KillDecision("UNKNOWN", tuple(setting_issues) or (unset,), daily_loss, current_drawdown, latest)
+    return KillDecision("HOLD", daily_loss_pct=daily_loss, drawdown_pct=current_drawdown, latest_equity=latest)
 
 
 def evaluate_kill_switch(
@@ -209,12 +241,65 @@ def _block(code: str, *, message: str | None = None) -> GuardrailDecision:
     return GuardrailDecision("BLOCK", (GuardrailReason(code, message=message),))
 
 
+def confirm_holdings(
+    lookup: Callable[[], DecimalInput | None], *, retries: int = HOLDINGS_LOOKUP_RETRIES,
+) -> DecimalInput | None:
+    """Return the first holdings figure the broker lookup yields, trying ``1 + retries`` times."""
+    for _ in range(retries + 1):
+        try:
+            quantity = lookup()
+        except Exception:  # A failed lookup is retried, then reported as missing evidence.
+            continue
+        if quantity is not None:
+            return quantity
+    return None
+
+
+def _usable_holdings(account: object, proposal: TradeProposal, as_of: datetime) -> AccountState | None:
+    """Return the snapshot only when it is the same holding and dated at or before as_of."""
+    if not isinstance(account, AccountState) or (account.market, account.currency, account.symbol) != (
+            proposal.market, proposal.currency, proposal.symbol):
+        return None
+    try:
+        if _timestamp(account.observed_at, "account observed_at") > _timestamp(as_of, "as_of"):
+            return None
+    except ValueError:
+        return None
+    return account
+
+
+def _unverified_reduction(
+    quantity: Fraction, account: object, message: str, ledger: Fraction | None = None,
+) -> GuardrailDecision:
+    """Suggest the smaller of ledger and broker-confirmed holdings, and hold new buys until reconciled."""
+    held = []
+    if ledger is not None:
+        held.append(ledger)
+    elif isinstance(account, AccountState):
+        try:
+            held.append(_number(account.position_quantity, "position_quantity"))
+        except ValueError:
+            pass
+    if isinstance(account, AccountState) and account.broker_confirmed_quantity is not None:
+        try:
+            held.append(_number(account.broker_confirmed_quantity, "broker_confirmed_quantity"))
+        except ValueError:
+            pass
+    known = [value for value in held if value >= 0]
+    suggested = min([quantity, *known]) if known else None
+    reason = GuardrailReason("UNVERIFIED_REDUCTION", quantity, suggested, message)
+    if suggested is not None and suggested <= 0:
+        return GuardrailDecision("BLOCK", (reason,), reconcile_before_new_buys=True)
+    return GuardrailDecision("REDUCTION_UNVERIFIED", (reason,), suggested, reconcile_before_new_buys=True)
+
+
 def _size_entry(
     quantity: Fraction, step: Fraction, entry: Fraction, risk_per_share: Fraction,
-    capital: Fraction, gross: Fraction, symbol: Fraction, risk_pct: Fraction, weight_pct: Fraction,
+    capital: Fraction, risk_base: Fraction, gross: Fraction, symbol: Fraction, risk_pct: Fraction,
+    weight_pct: Fraction,
 ) -> GuardrailDecision:
     bounds = (
-        ("TRADE_RISK_LIMIT", Fraction(0), risk_per_share, capital * risk_pct / 100),
+        ("TRADE_RISK_LIMIT", Fraction(0), risk_per_share, risk_base * risk_pct / 100),
         ("CAPITAL_LIMIT", gross, entry, capital),
         ("SYMBOL_WEIGHT_LIMIT", symbol, entry, capital * weight_pct / 100),
     )
@@ -256,19 +341,22 @@ def evaluate_new_entry(
         if (account.market, account.currency, account.symbol) != (proposal.market, proposal.currency, proposal.symbol):
             raise ValueError("account and proposal must identify the same market, currency, and symbol")
         observed = _timestamp(account.observed_at, "account observed_at")
-        if observed > _timestamp(as_of, "as_of"):
+        cutoff = _timestamp(as_of, "as_of")
+        if observed > cutoff:
             raise ValueError("account observation is after as_of")
         held = _number(account.position_quantity, "position_quantity")
         if held < 0:
             raise ValueError("position_quantity must be nonnegative")
+        broker = account.broker_confirmed_quantity
+        if broker is not None and _number(broker, "broker_confirmed_quantity") != held:
+            raise ValueError("ledger and broker-confirmed holdings differ")
     except ValueError as exc:
         if reducing:
-            reason = GuardrailReason("UNVERIFIED_REDUCTION", message=str(exc))
-            return GuardrailDecision("REDUCTION_UNVERIFIED", (reason,))
+            return _unverified_reduction(quantity, _usable_holdings(account, proposal, as_of), str(exc))
         return _block("INVALID_ACCOUNT_STATE", message=str(exc))
     if reducing:
         if quantity > held:
-            return GuardrailDecision("BLOCK", (GuardrailReason("UNVERIFIED_REDUCTION", quantity, held),))
+            return _unverified_reduction(quantity, account, "sell quantity exceeds ledger holdings", held)
         return GuardrailDecision("ALLOW_REDUCTION", suggested_quantity=quantity)
 
     if limits is None:
@@ -294,6 +382,11 @@ def evaluate_new_entry(
         max_daily_buys = limits.max_daily_new_buys
         if min(native_caps.values()) <= 0 or type(max_daily_buys) is not int or max_daily_buys < 0:
             raise ValueError("capital caps must be positive and the daily buy limit a nonnegative integer")
+        max_snapshot_age = _age_limit(limits.max_snapshot_age_seconds, "max_snapshot_age_seconds")
+        buffer_value = {"KR": limits.stop_buffer_pct_kr, "US": limits.stop_buffer_pct_us}[proposal.market]
+        stop_buffer = _number(buffer_value, "stop buffer")
+        if not 0 <= stop_buffer < 100:
+            raise ValueError("stop buffer must be at least 0 and below 100 percent")
     except ValueError as exc:
         return _block("INVALID_LIMITS", message=str(exc))
 
@@ -317,6 +410,10 @@ def evaluate_new_entry(
     except ValueError as exc:
         return _block("INVALID_ACCOUNT_STATE", message=str(exc))
 
+    age = cutoff - observed
+    if age > timedelta(seconds=max_snapshot_age):
+        return GuardrailDecision("BLOCK", (GuardrailReason(
+            "STALE_ACCOUNT_STATE", Fraction(age // timedelta(microseconds=1), 1_000_000), max_snapshot_age),))
     curve = account.equity_curve
     if not isinstance(curve, EquityCurve) or (curve.market, curve.currency) != (account.market, account.currency):
         return _block("INVALID_EQUITY_CURVE", message="equity curve must match the account market and currency")
@@ -329,4 +426,10 @@ def evaluate_new_entry(
     if capital > cap:
         return GuardrailDecision("BLOCK", (GuardrailReason("CAPITAL_LIMIT", capital, cap),))
 
-    return _size_entry(quantity, step, entry, entry - stop, capital, gross, symbol, risk_pct, weight_pct)
+    risk_per_share = entry - stop * (1 - stop_buffer / 100)
+    risk_base = min(capital, kill.latest_equity)
+    if risk_base <= 0:  # Unreachable while a loss limit holds; kept so sizing never uses a nonpositive base.
+        return _block("INVALID_EQUITY_CURVE", message="latest equity must be positive to size a buy")
+    return _size_entry(
+        quantity, step, entry, risk_per_share, capital, risk_base, gross, symbol, risk_pct, weight_pct
+    )

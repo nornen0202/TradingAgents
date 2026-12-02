@@ -14,6 +14,7 @@ from tradingagents.execution.live_guardrails import (
     EquityPoint,
     LiveRiskLimits,
     TradeProposal,
+    confirm_holdings,
     evaluate_kill_switch,
     evaluate_new_entry,
 )
@@ -130,16 +131,83 @@ def test_reduction_can_proceed_with_breached_buy_limits(limits, curve, account, 
     assert decision.status == "ALLOW_REDUCTION"
 
 
-@pytest.mark.parametrize("held", [0, 4])
-def test_sell_above_verified_holdings_is_blocked(account, buy, held):
+@pytest.mark.parametrize(("held", "status"), [(0, "BLOCK"), (4, "REDUCTION_UNVERIFIED")])
+def test_sell_above_ledger_holdings_suggests_the_held_quantity(account, buy, held, status):
     sell = replace(buy, side="SELL", quantity=5)
     decision = evaluate_new_entry(
         LiveRiskLimits(), replace(account, position_quantity=held), sell, as_of=AS_OF
     )
-    assert decision.status == "BLOCK"
+    assert decision.status == status
     assert reason_codes(decision) == {"UNVERIFIED_REDUCTION"}
     assert decision.reasons[0].actual == sell.quantity
     assert decision.reasons[0].limit == held
+    assert decision.suggested_quantity == (None if held == 0 else held)
+    assert decision.reconcile_before_new_buys
+
+
+@pytest.mark.parametrize(
+    ("ledger", "broker", "status", "suggested"),
+    [
+        (4, 2, "REDUCTION_UNVERIFIED", 2),
+        (2, 4, "REDUCTION_UNVERIFIED", 2),
+        (4, 0, "BLOCK", None),
+        (None, 1, "REDUCTION_UNVERIFIED", 1),
+        (4, "bad", "REDUCTION_UNVERIFIED", 3),
+    ],
+)
+def test_unverified_sell_uses_the_smaller_of_ledger_and_broker_holdings(
+    account, buy, ledger, broker, status, suggested
+):
+    sell = replace(buy, side="SELL", quantity=3)
+    mismatched = replace(account, position_quantity=ledger, broker_confirmed_quantity=broker)
+    decision = evaluate_new_entry(LiveRiskLimits(), mismatched, sell, as_of=AS_OF)
+    assert decision.status == status
+    assert decision.suggested_quantity == suggested
+    assert decision.reconcile_before_new_buys
+
+
+def test_matching_broker_holdings_verify_a_reduction(account, buy):
+    confirmed = replace(account, broker_confirmed_quantity="4")
+    decision = evaluate_new_entry(LiveRiskLimits(), confirmed, replace(buy, side="SELL"), as_of=AS_OF)
+    assert decision.status == "ALLOW_REDUCTION"
+    assert not decision.reconcile_before_new_buys
+
+
+def test_unverified_sell_ignores_holdings_of_another_symbol(account, buy):
+    other = replace(account, symbol="OTHER", broker_confirmed_quantity=4)
+    decision = evaluate_new_entry(LiveRiskLimits(), other, replace(buy, side="SELL"), as_of=AS_OF)
+    assert decision.status == "REDUCTION_UNVERIFIED"
+    assert decision.suggested_quantity is None
+
+
+@pytest.mark.parametrize(
+    "observed_at", [AS_OF + timedelta(seconds=1), AS_OF.replace(tzinfo=None)]
+)
+def test_unverified_sell_ignores_holdings_without_a_valid_past_timestamp(account, buy, observed_at):
+    undatable = replace(account, observed_at=observed_at, broker_confirmed_quantity=0)
+    decision = evaluate_new_entry(LiveRiskLimits(), undatable, replace(buy, side="SELL"), as_of=AS_OF)
+    assert decision.status == "REDUCTION_UNVERIFIED"
+    assert decision.suggested_quantity is None
+    assert decision.reconcile_before_new_buys
+
+
+def test_confirm_holdings_retries_twice_before_reporting_missing_evidence():
+    calls = []
+
+    def flaky(results):
+        def lookup():
+            calls.append(None)
+            result = results[len(calls) - 1]
+            if isinstance(result, Exception):
+                raise result
+            return result
+        return lookup
+
+    assert confirm_holdings(flaky([TimeoutError(), None, "7"])) == "7"
+    assert len(calls) == 3
+    calls.clear()
+    assert confirm_holdings(flaky([TimeoutError(), None, None, "7"])) is None
+    assert len(calls) == 3
 
 
 @pytest.mark.parametrize(
@@ -276,13 +344,40 @@ def test_invalid_input_objects_are_reported_and_limits_never_block_a_reduction(l
 
 
 def test_trade_risk_resize_reports_actual_risk_and_budget(limits, account, buy):
+    # US stop buffer 0.5%: risk per share = 100 - 93 * 0.995 = 7.465.
     decision = evaluate_new_entry(limits, account, replace(buy, quantity=10), as_of=AS_OF)
     assert decision.status == "RESIZE"
+    assert decision.suggested_quantity == 6
+    assert decision.requested_risk == Fraction("74.65")
+    trade_risk = next(reason for reason in decision.reasons if reason.code == "TRADE_RISK_LIMIT")
+    assert trade_risk.actual == Fraction("74.65")
+    assert trade_risk.limit == 50
+
+
+def test_zero_stop_buffer_restores_the_plain_stop_distance(limits, account, buy):
+    decision = evaluate_new_entry(
+        replace(limits, stop_buffer_pct_us="0"), account, replace(buy, quantity=10), as_of=AS_OF
+    )
     assert decision.suggested_quantity == 7
     assert decision.requested_risk == 70
+
+
+@pytest.mark.parametrize("buffer", ["-0.1", "100", 0.5, None])
+def test_invalid_stop_buffer_fails_closed(limits, account, buy, buffer):
+    decision = evaluate_new_entry(replace(limits, stop_buffer_pct_us=buffer), account, buy, as_of=AS_OF)
+    assert decision.status == "BLOCK"
+    assert reason_codes(decision) == {"INVALID_LIMITS"}
+
+
+def test_trade_risk_budget_uses_the_lower_of_capital_and_latest_nav(limits, curve, account, buy):
+    shrunk = with_equity(curve, prior=8_000, opening=8_000, current=8_000)
+    decision = evaluate_new_entry(
+        replace(limits, stop_buffer_pct_us="0"), replace(account, equity_curve=shrunk),
+        replace(buy, quantity=10), as_of=AS_OF,
+    )
     trade_risk = next(reason for reason in decision.reasons if reason.code == "TRADE_RISK_LIMIT")
-    assert trade_risk.actual == 70
-    assert trade_risk.limit == 50
+    assert trade_risk.limit == 40
+    assert decision.suggested_quantity == 5
 
 
 def test_no_resize_when_one_quantity_step_exceeds_risk_budget(limits, account, buy):
@@ -294,7 +389,7 @@ def test_no_resize_when_one_quantity_step_exceeds_risk_budget(limits, account, b
 
 
 def test_fractional_risk_and_quantity_boundaries_are_exact(limits, account, buy):
-    fractional_limits = replace(limits, max_trade_risk_pct="0.033")
+    fractional_limits = replace(limits, max_trade_risk_pct="0.033", stop_buffer_pct_us="0")
     fractional_account = replace(account, allocated_capital=1_000, gross_exposure=500, symbol_exposure=100)
     fractional_buy = replace(
         buy, quantity="3.3", entry_price="1.13", stop_price=Decimal("1.03"), quantity_step="0.1"
@@ -336,21 +431,31 @@ def test_enabled_us_ledger_uses_usd_cap(limits, account, buy):
     assert "CAPITAL_LIMIT" in reason_codes(decision)
 
 
-def test_kr_ledger_must_be_enabled_and_uses_krw_cap(limits, curve, account, buy):
-    kr_curve = replace(curve, market="KR", currency="KRW")
+KR_OPEN = datetime(2026, 12, 3, 0, 0, tzinfo=timezone.utc)  # 09:00 KST
+KR_AS_OF = KR_OPEN + timedelta(hours=1)
+
+
+def test_kr_ledger_must_be_enabled_and_uses_krw_cap(limits, account, buy):
+    kr_curve = EquityCurve(
+        market="KR", currency="KRW", session_open_at=KR_OPEN,
+        points=(EquityPoint(KR_OPEN, 20_000_000), EquityPoint(KR_AS_OF, 20_000_000)),
+    )
     kr_account = replace(
-        account, market="KR", currency="KRW", allocated_capital=20_000_000, equity_curve=kr_curve
+        account, market="KR", currency="KRW", observed_at=KR_AS_OF, allocated_capital=20_000_000,
+        gross_exposure=2_000_000, symbol_exposure=400_000, equity_curve=kr_curve,
     )
     kr_buy = replace(buy, market="KR", currency="KRW", entry_price=10_000, stop_price=9_500)
 
-    disabled = evaluate_new_entry(limits, kr_account, kr_buy, as_of=AS_OF)
+    disabled = evaluate_new_entry(limits, kr_account, kr_buy, as_of=KR_AS_OF)
     assert disabled.status == "BLOCK"
     assert "MARKET_NOT_ALLOWED" in reason_codes(disabled)
 
     enabled_limits = replace(limits, allowed_markets=("US", "KR"))
-    assert evaluate_new_entry(enabled_limits, kr_account, kr_buy, as_of=AS_OF).status == "ALLOW"
+    allowed = evaluate_new_entry(enabled_limits, kr_account, kr_buy, as_of=KR_AS_OF)
+    assert allowed.status == "ALLOW"
+    assert allowed.requested_risk == 3 * 595  # KR stop buffer 1%: 10,000 - 9,500 * 0.99
     over_cap = evaluate_new_entry(
-        enabled_limits, replace(kr_account, allocated_capital=20_000_001), kr_buy, as_of=AS_OF
+        enabled_limits, replace(kr_account, allocated_capital=20_000_001), kr_buy, as_of=KR_AS_OF
     )
     assert over_cap.status == "BLOCK"
     assert "CAPITAL_LIMIT" in reason_codes(over_cap)
@@ -408,6 +513,14 @@ def test_kill_switch_and_buy_block_at_loss_boundaries(
     decision = evaluate_new_entry(limits, replace(account, equity_curve=stressed_curve), buy, as_of=AS_OF)
     assert decision.status == "BLOCK"
     assert reason in reason_codes(decision)
+
+
+@pytest.mark.parametrize("current", [0, -500])
+def test_total_loss_still_reports_both_halt_reasons(limits, curve, current):
+    wiped = with_equity(curve, prior=10_000, opening=10_000, current=current)
+    decision = evaluate_kill_switch(limits, wiped, as_of=AS_OF)
+    assert decision.status == "HALT_TO_SHADOW"
+    assert reason_codes(decision) == {"DAILY_LOSS_LIMIT", "DRAWDOWN_LIMIT"}
 
 
 def test_kill_switch_holds_just_above_daily_loss_boundary(limits, curve):
@@ -475,6 +588,66 @@ def test_buy_requires_account_and_equity_to_share_a_timestamp(limits, curve, acc
     older_curve = replace(curve, points=curve.points[:-1])
     decision = evaluate_new_entry(limits, replace(account, equity_curve=older_curve), buy, as_of=AS_OF)
     assert decision.status == "BLOCK"
+
+
+@pytest.mark.parametrize(("age", "status"), [(120, "ALLOW"), (121, "BLOCK")])
+def test_buy_requires_a_recent_account_snapshot(limits, curve, account, buy, age, status):
+    observed = AS_OF - timedelta(seconds=age)
+    snapshot_curve = replace(curve, points=(*curve.points[:2], EquityPoint(observed, 10_000)))
+    decision = evaluate_new_entry(
+        limits, replace(account, observed_at=observed, equity_curve=snapshot_curve), buy, as_of=AS_OF
+    )
+    assert decision.status == status
+    if status == "BLOCK":
+        assert reason_codes(decision) == {"STALE_ACCOUNT_STATE"}
+        assert decision.reasons[0].actual == age
+        assert decision.reasons[0].limit == 120
+
+
+@pytest.mark.parametrize(("age", "status"), [(300, "HOLD"), (301, "UNKNOWN")])
+def test_kill_switch_needs_a_nav_point_from_the_last_five_minutes(limits, curve, age, status):
+    observed = AS_OF - timedelta(seconds=age)
+    aged = replace(curve, points=(*curve.points[:2], EquityPoint(observed, 10_000)))
+    decision = evaluate_kill_switch(limits, aged, as_of=AS_OF)
+    assert decision.status == status
+    if status == "UNKNOWN":
+        assert reason_codes(decision) == {"INVALID_EQUITY_CURVE"}
+
+
+def test_previous_session_curve_cannot_support_a_verdict_or_a_buy(limits, curve, account, buy):
+    yesterday = replace(
+        curve, session_open_at=PREVIOUS_SESSION,
+        points=(EquityPoint(PREVIOUS_SESSION, 10_000), EquityPoint(AS_OF, 10_000)),
+    )
+    assert evaluate_kill_switch(limits, yesterday, as_of=AS_OF).status == "UNKNOWN"
+    decision = evaluate_new_entry(limits, replace(account, equity_curve=yesterday), buy, as_of=AS_OF)
+    assert decision.status == "BLOCK"
+    assert "INVALID_EQUITY_CURVE" in reason_codes(decision)
+
+
+def test_us_session_day_follows_new_york_time_across_utc_midnight(limits):
+    us_open = datetime(2026, 12, 3, 14, 30, tzinfo=timezone.utc)  # 09:30 ET
+    late = datetime(2026, 12, 4, 0, 30, tzinfo=timezone.utc)  # 19:30 ET, same trading day
+    late_curve = EquityCurve("US", "USD", us_open, (EquityPoint(us_open, 10_000), EquityPoint(late, 10_000)))
+    assert evaluate_kill_switch(limits, late_curve, as_of=late).status == "HOLD"
+
+
+@pytest.mark.parametrize("changes", [{"max_snapshot_age_seconds": 0}, {"max_snapshot_age_seconds": True}])
+def test_invalid_snapshot_age_limit_fails_closed(limits, account, buy, changes):
+    decision = evaluate_new_entry(replace(limits, **changes), account, buy, as_of=AS_OF)
+    assert reason_codes(decision) == {"INVALID_LIMITS"}
+
+
+def test_invalid_nav_age_limit_reports_unknown(limits, curve):
+    decision = evaluate_kill_switch(replace(limits, max_equity_age_seconds=-1), curve, as_of=AS_OF)
+    assert decision.status == "UNKNOWN"
+    assert reason_codes(decision) == {"INVALID_LIMITS"}
+
+
+def test_buy_is_blocked_while_ledger_and_broker_holdings_disagree(limits, account, buy):
+    decision = evaluate_new_entry(limits, replace(account, broker_confirmed_quantity=3), buy, as_of=AS_OF)
+    assert decision.status == "BLOCK"
+    assert reason_codes(decision) == {"INVALID_ACCOUNT_STATE"}
 
 
 def _live_guardrail_reference_locations(root, report_only_consumers):

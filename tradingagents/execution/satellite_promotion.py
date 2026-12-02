@@ -71,7 +71,9 @@ class PromotionCriteria:
     satellite_steps_pct: tuple[float, ...] = ()
     core_account: str = ""
     require_exposure_adjusted_excess: bool = True
-    min_exposure_adjusted_excess_pct: float = 0.0
+    # Owner decision 2026-12-03: +1.5%p over the exposure-diluted index for the first satellite step.
+    # Later steps are expected to raise it (+2.0%p, then +2.5%p); see Docs/benchmark_lanes_promotion_ko.md.
+    min_exposure_adjusted_excess_pct: float = 1.5
     max_stop_exit_share_pct: float | None = 60.0
     required_signal_verdict: str | None = "PASS"
 

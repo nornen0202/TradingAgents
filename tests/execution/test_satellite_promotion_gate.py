@@ -69,6 +69,17 @@ def _blocker(result, code):
     return next(blocker for blocker in result["blockers"] if blocker["code"] == code)
 
 
+@pytest.mark.parametrize(("total_return", "eligible"), [(6.0, False), (6.5, False), (6.6, True)])
+def test_default_exposure_adjusted_excess_requires_more_than_one_and_a_half_points(
+        lane, passing_audit, total_return, eligible):
+    fully_invested = replace(lane, total_return_pct=total_return, benchmark_return_pct=5.0, average_exposure_pct=100.0)
+    result = evaluate_satellite_promotion(fully_invested, signal_audit_path=passing_audit)
+
+    assert result["eligible"] is eligible
+    codes = {blocker["code"] for blocker in result["blockers"]}
+    assert ("EXPOSURE_ADJUSTED_EXCESS_TOO_LOW" in codes) is not eligible
+
+
 def test_down_market_cash_lane_fails_exposure_adjusted_excess(lane, passing_audit):
     cash_lane = replace(lane, total_return_pct=-2.0, benchmark_return_pct=-20.0,
                         max_drawdown_pct=-1.0, benchmark_max_drawdown_pct=-20.0, average_exposure_pct=5.0)
@@ -80,7 +91,7 @@ def test_down_market_cash_lane_fails_exposure_adjusted_excess(lane, passing_audi
     assert result["measured"]["exposure_adjusted_excess_pct"] == -1.0
     blocker = _blocker(result, "EXPOSURE_ADJUSTED_EXCESS_TOO_LOW")
     assert blocker["message"]
-    assert (blocker["actual"], blocker["threshold"], blocker["status"]) == (-1.0, 0.0, "FAIL")
+    assert (blocker["actual"], blocker["threshold"], blocker["status"]) == (-1.0, 1.5, "FAIL")
 
 
 def test_positive_adjusted_excess_pf_trade_count_and_signal_pass(lane, passing_audit, fresh_code_revision):
@@ -289,7 +300,7 @@ def test_legacy_criteria_file_preserves_values_and_inherits_new_defaults(tmp_pat
     assert loaded == PromotionCriteria(min_closed_trades=20, satellite_steps_pct=(10, 20), core_account="ISA")
     assert PromotionCriteria().min_closed_trades == 40
     assert loaded.require_exposure_adjusted_excess
-    assert loaded.min_exposure_adjusted_excess_pct == 0.0
+    assert loaded.min_exposure_adjusted_excess_pct == 1.5
     assert loaded.max_stop_exit_share_pct == 60.0
     assert loaded.required_signal_verdict == "PASS"
 
