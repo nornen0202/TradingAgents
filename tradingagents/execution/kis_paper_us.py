@@ -19,7 +19,8 @@ from tradingagents.performance.lifecycle import append_lifecycle_event, initiali
 from tradingagents.scheduled.market_calendar import market_session_state
 from .kis_demo import DEMO_HOST, DemoError, DemoOrderJournal, has_unresolved_demo_requests
 from .kis_demo_us import KisDemoUSClient, EXCHANGES, NEW_YORK, SEOUL
-from .kis_paper import _clock, _number, _integer, _broker_number, _stable, _fresh, execution_notional
+from .kis_paper import (PROTECTIVE_SELL_COLLAR_BPS, PROTECTIVE_SELL_DAILY_ORDERS, _clock, _number, _integer,
+                        _broker_number, _stable, _fresh, execution_notional)
 from .kis_strategy_limits import bind_broker_policy, broker_policy_fields, daily_buy_commitment, reserved_cost, validate_buy_nav, within_buy_nav, within_daily_buy_limit
 from .paper import stamp
 
@@ -361,7 +362,9 @@ class KisPaperUSBroker:
             raise DemoError("Verified same-symbol KIS USD regular quote required")
         _fresh(quote, now=now, seconds=self.policy.max_quote_age_seconds)
         last = _number(quote.get("last_price"), positive=True)
-        if abs(price / last - 1) * 10000 > self.policy.max_limit_distance_bps + 1e-8:
+        collar_bps = self.policy.max_limit_distance_bps if side == "BUY" else max(
+            self.policy.max_limit_distance_bps, PROTECTIVE_SELL_COLLAR_BPS)
+        if abs(price / last - 1) * 10000 > collar_bps + 1e-8:
             raise DemoError("Limit violates US quote collar")
         if account.get("environment") != "demo" or account.get("account_scope") != self.client.credentials.scope() or account.get("complete") is not True or account.get("currency") != "USD" or account.get("market") != "US":
             raise DemoError("Complete account from the same VTS scope required")
@@ -388,7 +391,7 @@ class KisPaperUSBroker:
         requests = self.db.execute("""SELECT p.*,r.status,i.body,s.filled,s.remaining,s.status AS order_status
             FROM paper_intents p LEFT JOIN requests r ON p.id=r.id
             LEFT JOIN intents i ON p.id=i.id LEFT JOIN order_state s ON p.id=s.id""").fetchall()
-        count, bought, reserved_buy, reserved_sell = 0, 0, 0, 0
+        count, sell_count, bought, reserved_buy, reserved_sell = 0, 0, 0, 0, 0
         held_symbol_reserve = 0
         for row in requests:
             original = json.loads(row["terms"])
@@ -396,6 +399,7 @@ class KisPaperUSBroker:
                 continue
             if _clock(row["created_at"]).astimezone(NEW_YORK).date() == now.astimezone(NEW_YORK).date():
                 count += 1
+                sell_count += original["side"] == "SELL"
                 if original["side"] == "BUY":
                     bought += daily_buy_commitment(original, row, self.policy_revision)
             remainder = row["remaining"] if row["remaining"] is not None else original["quantity"]
@@ -407,7 +411,9 @@ class KisPaperUSBroker:
                     held_symbol_reserve += remainder * Decimal(str(original["limit_price"]))
             elif original["ticker"] == ticker:
                 reserved_sell += remainder
-        if count >= self.policy.max_daily_orders:
+        if side == "BUY" and count >= self.policy.max_daily_orders:
+            raise DemoError("Daily paper order limit exceeded")
+        if side == "SELL" and sell_count >= PROTECTIVE_SELL_DAILY_ORDERS:
             raise DemoError("Daily paper order limit exceeded")
         if side == "BUY":
             if not within_buy_nav(notional, quantity, nav, self.policy):

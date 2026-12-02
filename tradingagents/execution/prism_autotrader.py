@@ -267,6 +267,43 @@ def _conditional_entry_ceiling(candidate: Mapping[str, Any]) -> tuple[str, float
     return None
 
 
+def _conditional_entry_plan(candidate: Mapping[str, Any]) -> dict[str, float | str] | None:
+    """The trigger levels of a buy that is only valid once triggered.
+
+    ``kind`` is PULLBACK (buy at or below ``pullback_high``), BREAKOUT (buy at or above
+    ``breakout_low``) or EITHER when the plan names both. None for a buy-now plan or a plan
+    without levels. Unlike :func:`_conditional_entry_ceiling` it never drops the breakout
+    level when a pullback level is also present.
+    """
+    action_now = str(candidate.get("suggested_action_now") or candidate.get("action_now") or "").strip().upper()
+    if action_now in _NOW_BUY_ACTIONS:
+        return None
+    structured = candidate.get("structured_decision") if isinstance(candidate.get("structured_decision"), Mapping) else {}
+    exec_levels = structured.get("execution_levels") if isinstance(structured.get("execution_levels"), Mapping) else {}
+    levels = exec_levels.get("levels") if isinstance(exec_levels.get("levels"), list) else []
+    pullback: list[float] = []
+    breakout: list[float] = []
+    for item in levels:
+        if not isinstance(item, Mapping):
+            continue
+        ltype = str(item.get("level_type") or "").strip().upper()
+        if ltype == "PULLBACK":
+            val = _num(item.get("high")) or _num(item.get("price")) or _num(item.get("low"))
+            if val and val > 0:
+                pullback.append(val)
+        elif ltype == "BREAKOUT":
+            val = _num(item.get("price")) or _num(item.get("low")) or _num(item.get("high"))
+            if val and val > 0:
+                breakout.append(val)
+    if pullback and breakout:
+        return {"kind": "EITHER", "pullback_high": max(pullback), "breakout_low": min(breakout)}
+    if pullback:
+        return {"kind": "PULLBACK", "pullback_high": max(pullback)}
+    if breakout:
+        return {"kind": "BREAKOUT", "breakout_low": min(breakout)}
+    return None
+
+
 def evaluate_prism_buy_gate(
     candidate: Mapping[str, Any],
     *,
@@ -278,7 +315,10 @@ def evaluate_prism_buy_gate(
     max_same_sector: int = 3,
     policy: AutotraderPolicy | None = None,
     defer_price: bool = False,
+    defer_trigger: bool = False,
 ) -> PrismBuyGateResult:
+    """``defer_trigger`` leaves a triggered-only plan's price level to the fill: queueing a plan
+    that is waiting for its level must not require the price to be at that level already."""
     policy = policy or AutotraderPolicy()
     normalized_regime = str(regime or "constructive_but_selective").strip().lower()
     rule = REGIME_BUY_RULES.get(normalized_regime, REGIME_BUY_RULES["constructive_but_selective"])
@@ -302,7 +342,7 @@ def evaluate_prism_buy_gate(
     # A triggered-only plan is not a buy at today's price: 058470 was bought 8.6%
     # above its 48,500-48,900 pullback zone.
     trigger = _conditional_entry_ceiling(candidate)
-    if trigger is not None and valid_price:
+    if trigger is not None and valid_price and not defer_trigger:
         kind, level = trigger
         if (kind == "PULLBACK" and current_price > level) or (kind == "BREAKOUT" and current_price < level):
             reasons.append(f"entry_trigger_not_met:{kind.lower()}")
@@ -478,6 +518,11 @@ def initialize_autotrader_db(db_path: Path, policy: AutotraderPolicy | None = No
         pending_columns = {str(row[1]) for row in conn.execute("PRAGMA table_info(autotrader_pending_entries)")}
         if "min_entry_price" not in pending_columns:
             conn.execute("ALTER TABLE autotrader_pending_entries ADD COLUMN min_entry_price REAL")
+        # The plan's trigger decides at the fill, from the live price, whether to buy, keep waiting or
+        # cancel; the analysis it came from keeps one name from being bought twice on one report.
+        for column, kind in (("trigger_kind", "TEXT"), ("pullback_ceiling", "REAL"), ("analysis_run_id", "TEXT")):
+            if column not in pending_columns:
+                conn.execute(f"ALTER TABLE autotrader_pending_entries ADD COLUMN {column} {kind}")
         now_iso = datetime.now(timezone.utc).isoformat()
         for market, capital in (("KR", policy.kr_initial_capital), ("US", policy.us_initial_capital)):
             conn.execute(
@@ -682,6 +727,19 @@ def _us_symbol(ticker: str) -> str:
     return str(ticker or "").strip().upper().split(":")[-1]
 
 
+_SHARED_KIS_QUOTE_CLIENT: Any | None = None
+
+
+def _shared_kis_quote_client() -> Any:
+    """One read-only KIS client per process: a new client per symbol re-reads credentials and
+    token state for every quote of every tick."""
+    global _SHARED_KIS_QUOTE_CLIENT
+    if _SHARED_KIS_QUOTE_CLIENT is None:
+        from tradingagents.portfolio.kis import KisClient
+        _SHARED_KIS_QUOTE_CLIENT = KisClient.from_api_keys(environment="real")
+    return _SHARED_KIS_QUOTE_CLIENT
+
+
 def _load_us_last_price(ticker: str, client: Any | None = None, clock: Callable[[], datetime] | None = None) -> float | None:
     """Dated KIS price for a US listing: the last completed one-minute close.
 
@@ -698,8 +756,7 @@ def _load_us_last_price(ticker: str, client: Any | None = None, clock: Callable[
     if not symbol or not symbol[0].isalpha():
         return None
     if client is None:
-        from tradingagents.portfolio.kis import KisClient
-        client = KisClient.from_api_keys(environment="real")
+        client = _shared_kis_quote_client()
     now = instant((clock or (lambda: datetime.now(timezone.utc)))())
     if now is None:
         return None
@@ -853,6 +910,9 @@ def risk_exit_reason(*, price, entry, stop, target, peak, runner, days, risk, po
     return None
 
 
+_REPUBLISHING_RUN_MODES = frozenset({"overlay_only", "selective_rerun_only"})
+_MAX_ANALYSIS_LINEAGE = 64
+_SAFE_RUN_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,200}")
 _RUN_SCAN_MARGIN = timedelta(hours=48)
 _RUN_FOLDER_STAMP = re.compile(r"^(\d{8}T\d{6})")
 
@@ -939,15 +999,49 @@ class PrismAutoTrader:
                     continue
         return None, None
 
+    def _analysis_root(self, manifest: Mapping[str, Any] | None) -> tuple[str, datetime | None] | None:
+        """The full analysis a run descends from, as (run id, its finish time).
+
+        Minute overlays and selective reruns re-publish the same research with fresh clocks and new
+        run ids. Entry freshness and "already bought on this analysis" belong to the analysis that
+        produced the thesis, not to the latest re-publication of it. None when the lineage cannot be
+        followed to a full run, so no new entry is opened from it.
+        """
+        if not isinstance(manifest, Mapping):
+            return None
+        runs_root = self.archive_dir / "runs"
+        current: Mapping[str, Any] = manifest
+        seen: set[str] = set()
+        for _ in range(_MAX_ANALYSIS_LINEAGE):
+            run_id = str(current.get("run_id") or "").strip()
+            if not run_id or run_id in seen:
+                return None
+            seen.add(run_id)
+            mode = str((current.get("settings") or {}).get("run_mode") or "full").strip().lower()
+            if mode not in _REPUBLISHING_RUN_MODES:
+                return run_id, instant(current.get("finished_at"))
+            source = str(current.get("overlay_source_run_id") or "").strip()
+            if not _SAFE_RUN_ID.fullmatch(source) or source in seen:
+                return None
+            found = next(iter(runs_root.glob(f"*/{source}/run.json")), None)
+            if found is None:
+                return None
+            try:
+                loaded = json.loads(found.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                return None
+            if not isinstance(loaded, Mapping):
+                return None
+            current = loaded
+        return None
+
     def _queue_notification(self, conn: sqlite3.Connection, market: str, kind: str, key: str, message: str, now: datetime) -> None:
-        cur = conn.execute(
+        """Record the message in the same transaction as the fill it reports; it is sent only after that commit."""
+        conn.execute(
             "INSERT OR IGNORE INTO autotrader_notifications (delivery_key, market, kind, message, sent, created_at) "
             "VALUES (?, ?, ?, ?, 0, ?)",
             (key, market, kind, message, now.isoformat()),
         )
-        if cur.rowcount and self.policy.telegram_enabled and self.telegram_sender is not None:
-            if self.telegram_sender(message):
-                conn.execute("UPDATE autotrader_notifications SET sent=1 WHERE delivery_key=?", (key,))
 
     def _flush_notifications(self, conn: sqlite3.Connection, market: str, now: datetime) -> None:
         """Retry recent messages whose first delivery failed; never resend a delivered one."""
@@ -1122,6 +1216,12 @@ class PrismAutoTrader:
             except Exception:
                 candidates_payload = {}
         candidate_list = candidates_payload.get("candidates") if isinstance(candidates_payload.get("candidates"), list) else []
+        # The freshest report still drives risk exits. New entries are limited by the analysis it
+        # descends from: a republication does not make an old thesis new.
+        analysis = self._analysis_root(manifest)
+        analysis_run_id = analysis[0] if analysis else None
+        entry_ttl = timedelta(hours=self.policy.session_entry_ttl_hours)
+        analysis_fresh = bool(analysis and analysis[1] is not None and timedelta(0) <= now - analysis[1] <= entry_ttl)
         regime, regime_source = _resolve_market_regime(run_dir, manifest, candidates_payload)
         risk_veto_map = {
             str(c.get("canonical_ticker") or "").upper(): str(c.get("risk_action") or "NONE").upper()
@@ -1135,12 +1235,30 @@ class PrismAutoTrader:
             conn.row_factory = sqlite3.Row
             conn.execute("BEGIN IMMEDIATE")
 
+            # The shadow fill simulator has no outside effect, and each fill below commits with its
+            # ledger rows. A SUBMITTING intent found under the lane lock is therefore a tick that died
+            # before it finished: nothing was filled, so release it instead of letting it block that
+            # day's exit for the position (the exit intent id is per position and day).
+            released = conn.execute(
+                "UPDATE autotrader_order_intents SET status='FAILED', reason='SHADOW_ORPHAN_RELEASED', updated_at=? "
+                "WHERE market=? AND mode='shadow' AND status='SUBMITTING'",
+                (now.isoformat(), market),
+            ).rowcount if self.policy.mode == "shadow" else 0
+            if released:
+                blockers.append(f"SHADOW_SUBMITTING_RELEASED:{released}")
+
             # Expire stale pending entries
-            conn.execute(
-                "UPDATE autotrader_pending_entries SET status='EXPIRED', updated_at=? "
-                "WHERE market=? AND mode=? AND status='QUEUED' AND expires_at<=?",
-                (now.isoformat(), market, self.policy.mode, now.isoformat()),
-            )
+            # expires_at is written with whatever offset the plan's clock had, so compare instants.
+            for queued_id, expires_at in conn.execute(
+                "SELECT intent_id, expires_at FROM autotrader_pending_entries WHERE market=? AND mode=? AND status='QUEUED'",
+                (market, self.policy.mode),
+            ).fetchall():
+                expiry = instant(expires_at)
+                if expiry is None or expiry <= now:
+                    conn.execute(
+                        "UPDATE autotrader_pending_entries SET status='EXPIRED', updated_at=? WHERE intent_id=?",
+                        (now.isoformat(), queued_id),
+                    )
 
             # Loop A + B: Mark-to-market & Intraday LLM-free Exit Guard
             positions = [dict(r) for r in conn.execute(
@@ -1258,6 +1376,9 @@ class PrismAutoTrader:
                     )
                     self._queue_notification(conn, market, "SELL", f"sell:{sell_intent_id}", msg, now)
                     exits_executed.append({"ticker": ticker, "quantity": int(pos["quantity"]), "return_pct": round(realized_ret_pct, 2), "reason": exit_reason})
+                    # Position, cash, trade and intent state belong together on disk.
+                    conn.commit()
+                    conn.execute("BEGIN IMMEDIATE")
 
             # Refresh holdings & daily loss circuit breaker before any new BUY
             acct = conn.execute("SELECT * FROM autotrader_accounts WHERE market=?", (market,)).fetchone()
@@ -1271,14 +1392,16 @@ class PrismAutoTrader:
                 if sec:
                     sector_counts[sec] = sector_counts.get(sec, 0) + 1
 
-            today_prefix = local_now.date().isoformat()
-            today_realized = float(
-                conn.execute(
-                    "SELECT COALESCE(SUM(net_pnl), 0.0) FROM autotrader_trades WHERE market=? AND mode=? AND substr(closed_at,1,10)=?",
-                    (market, self.policy.mode, today_prefix),
-                ).fetchone()[0]
-                or 0.0
-            )
+            # closed_at carries whatever offset the caller's clock had, so a date prefix can land on the
+            # wrong market day (a US session spans two KST dates). Compare the instant's market date.
+            today_realized = 0.0
+            for closed_row in conn.execute(
+                "SELECT closed_at, net_pnl FROM autotrader_trades WHERE market=? AND mode=? ORDER BY id DESC LIMIT 500",
+                (market, self.policy.mode),
+            ):
+                closed_at = instant(closed_row[0])
+                if closed_at is not None and closed_at.astimezone(zone).date() == local_now.date():
+                    today_realized += float(closed_row[1] or 0.0)
             nav_now = float(acct["cash"]) + sum(float(p["current_price"]) * int(p["quantity"]) for p in open_positions)
             daily_loss_hit = nav_now > 0 and (today_realized / nav_now * 100.0) <= -self.policy.max_daily_loss_pct
             if daily_loss_hit:
@@ -1312,7 +1435,9 @@ class PrismAutoTrader:
                 key = reason.split(":", 1)[0] if not reason.startswith(("rules:", "veto:")) else ":".join(reason.split(":")[:2])
                 entry_skips[key] = entry_skips.get(key, 0) + 1
 
-            if safe and not entries_blocked and unknown_count == 0 and candidate_list and source_run_id:
+            if candidate_list and source_run_id and not analysis_fresh:
+                skip("ANALYSIS_NOT_FRESH_OR_UNVERIFIED")
+            if safe and not entries_blocked and unknown_count == 0 and candidate_list and source_run_id and analysis_fresh:
                 for cand in candidate_list:
                     if not isinstance(cand, Mapping):
                         continue
@@ -1321,6 +1446,15 @@ class PrismAutoTrader:
                         continue
                     if self._recent_loss_exit(conn, market, ticker, now):
                         skip("LOSS_REENTRY_COOLDOWN")
+                        continue
+                    if conn.execute(
+                        "SELECT 1 FROM autotrader_pending_entries WHERE market=? AND mode=? AND ticker=? "
+                        "AND analysis_run_id=? AND status='EXECUTED' LIMIT 1",
+                        (market, self.policy.mode, ticker, analysis_run_id),
+                    ).fetchone():
+                        # One analysis, one entry per name: a profit taken on it is not a new thesis, and
+                        # minute republications of the report must not buy the name back.
+                        skip("ANALYSIS_ALREADY_ENTERED")
                         continue
                     from tradingagents.performance.price_evidence import native_reference
                     dh = cand.get("data_health") if isinstance(cand.get("data_health"), Mapping) else {}
@@ -1340,6 +1474,15 @@ class PrismAutoTrader:
                     if ref_price is None or ref_price <= 0:
                         continue
                     sec = str(cand.get("sector") or "").strip()
+                    plan = _conditional_entry_plan(cand)
+                    # A triggered-only plan waits for its level, so judge its reward:risk where it
+                    # would fill (the plan's edge nearest the reference), not at today's reference.
+                    gate_price = ref_price
+                    if plan is not None:
+                        if "pullback_high" in plan:
+                            gate_price = min(ref_price, float(plan["pullback_high"]))
+                        elif "breakout_low" in plan:
+                            gate_price = max(ref_price, float(plan["breakout_low"]))
                     if rules_mode:
                         gate = self._rules_gate(
                             cand, self._rules_signal(market, ticker, rules_day, rules_cache),
@@ -1349,7 +1492,8 @@ class PrismAutoTrader:
                     else:
                         gate = evaluate_prism_buy_gate(
                             cand,
-                            current_price=ref_price,
+                            current_price=gate_price,
+                            defer_trigger=True,
                             regime=regime,
                             slots_used=len(open_positions),
                             max_slots=self.policy.max_slots,
@@ -1383,30 +1527,40 @@ class PrismAutoTrader:
                         "WHERE market=? AND mode=? AND ticker=? AND status='QUEUED'",
                         (now.isoformat(), market, self.policy.mode, ticker),
                     )
-                    max_entry = round(ref_price * (1.0 + self.policy.buy_max_premium_pct / 100.0), 4)
-                    trigger = _conditional_entry_ceiling(cand)
+                    premium = 1.0 + self.policy.buy_max_premium_pct / 100.0
+                    max_entry = round(ref_price * premium, 4)
                     min_entry = None
-                    if trigger is not None and trigger[0] == "PULLBACK":
-                        max_entry = min(max_entry, round(trigger[1], 4))
-                    elif trigger is not None and trigger[0] == "BREAKOUT":
-                        # A breakout plan is only valid at or above its level. The first gate
-                        # checked it; keep the floor so the fill re-checks it as well.
-                        min_entry = round(trigger[1], 4)
-                    expires = (now + timedelta(hours=self.policy.session_entry_ttl_hours)).isoformat()
+                    trigger_kind = None
+                    pullback_ceiling = None
+                    if plan is not None:
+                        trigger_kind = str(plan["kind"])
+                        if "pullback_high" in plan:
+                            pullback_ceiling = round(float(plan["pullback_high"]), 4)
+                            if trigger_kind == "PULLBACK":
+                                max_entry = min(max_entry, pullback_ceiling)
+                        if "breakout_low" in plan:
+                            # A breakout is only valid at or above its level, and the premium cap
+                            # is measured from that level when the price starts below it.
+                            min_entry = round(float(plan["breakout_low"]), 4)
+                            max_entry = round(max(ref_price, min_entry) * premium, 4)
+                    # The entry window runs from the analysis, so republishing it never extends it.
+                    expires = (analysis[1] + entry_ttl).isoformat() if analysis and analysis[1] else now.isoformat()
                     conn.execute(
                         """
                         INSERT INTO autotrader_pending_entries (
                             intent_id, market, ticker, display_name, sector, mode,
                             reference_price, max_entry_price, stop_loss, target_price,
                             slot_fraction, buy_score, regime, source_run_id, status,
-                            created_at, expires_at, updated_at, min_entry_price
-                        ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+                            created_at, expires_at, updated_at, min_entry_price,
+                            trigger_kind, pullback_ceiling, analysis_run_id
+                        ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
                         """,
                         (
                             intent_id, market, ticker, str(cand.get("display_name") or ticker), sec,
                             self.policy.mode, ref_price, max_entry, gate.stop_loss, gate.target_price,
                             gate.slot_fraction, gate.effective_score, gate.regime, source_run_id,
                             "QUEUED", now.isoformat(), expires, now.isoformat(), min_entry,
+                            trigger_kind, pullback_ceiling, analysis_run_id,
                         ),
                     )
                     entries_queued.append(ticker)
@@ -1456,15 +1610,33 @@ class PrismAutoTrader:
                         quote_misses.append(ticker)
                         continue
                     floor = item.get("min_entry_price")
-                    if floor is not None and live_price < float(floor):
-                        # Breakout not (or no longer) confirmed: keep waiting until the plan expires.
-                        continue
-                    if live_price > float(item["max_entry_price"]) or live_price <= float(item["stop_loss"]):
+                    kind = str(item.get("trigger_kind") or "")
+                    ceiling = float(item["max_entry_price"])
+                    if live_price <= float(item["stop_loss"]):
+                        # The plan's own invalidation: the thesis failed before the entry.
                         conn.execute(
                             "UPDATE autotrader_pending_entries SET status='CANCELLED_PRICE_BAND', updated_at=? WHERE intent_id=?",
                             (now.isoformat(), item["intent_id"]),
                         )
                         continue
+                    if kind == "PULLBACK":
+                        if live_price > ceiling:
+                            continue  # still above the pullback zone: wait for the dip until the plan expires
+                    elif kind in {"BREAKOUT", "EITHER"}:
+                        pullback_ok = (kind == "EITHER" and item.get("pullback_ceiling") is not None
+                                       and live_price <= float(item["pullback_ceiling"]))
+                        breakout_ok = floor is not None and float(floor) <= live_price <= ceiling
+                        if not (pullback_ok or breakout_ok):
+                            continue  # between the zone and the level, or not yet through it: keep waiting
+                    else:
+                        if floor is not None and live_price < float(floor):
+                            continue  # older queued breakout plan: keep waiting until it expires
+                        if live_price > ceiling:
+                            conn.execute(
+                                "UPDATE autotrader_pending_entries SET status='CANCELLED_PRICE_BAND', updated_at=? WHERE intent_id=?",
+                                (now.isoformat(), item["intent_id"]),
+                            )
+                            continue
                     # The queue was priced against the report's reference. Re-check the
                     # trade at the real fill: a gap can leave the target at or under the
                     # entry (seen with SGOV) or shrink reward:risk below the regime floor.
@@ -1554,8 +1726,8 @@ class PrismAutoTrader:
                     if sec:
                         sector_counts[sec] = sector_counts.get(sec, 0) + 1
                     entries_executed.append({"ticker": ticker, "quantity": qty, "buy_price": round(eff_buy, 4)})
-
-            self._flush_notifications(conn, market, now)
+                    conn.commit()
+                    conn.execute("BEGIN IMMEDIATE")
 
             # Record daily equity curve point
             final_acct = conn.execute("SELECT * FROM autotrader_accounts WHERE market=?", (market,)).fetchone()
@@ -1577,6 +1749,10 @@ class PrismAutoTrader:
                 ),
             )
             conn.commit()
+
+        # Messages go out only after the ledger rows they describe are on disk.
+        with sqlite3.connect(self.db_path, timeout=30) as notify_conn:
+            self._flush_notifications(notify_conn, market, now)
 
         metrics = compute_performance_metrics(self.db_path, market, self.policy.mode)
         promotion = evaluate_live_promotion_gate(self.db_path, market, min_vts_trades=self.policy.min_vts_trades_for_live)
@@ -1628,12 +1804,18 @@ def _stale_source_since() -> str | None:
     return value or None
 
 
-def load_autotrader_policy(state_dir: Path) -> AutotraderPolicy:
+def autotrader_policy_path(state_dir: Path) -> Path | None:
+    """The ``enabled.json`` a state root or lane folder resolves to, or ``None`` when there is none."""
     base = Path(state_dir)
     direct = base / "enabled.json"
     nested = base / "autotrader" / "enabled.json"
     config_path = direct if (base.name == "autotrader" or (direct.is_file() and not nested.is_file())) else nested
-    if not config_path.is_file():
+    return config_path if config_path.is_file() else None
+
+
+def load_autotrader_policy(state_dir: Path) -> AutotraderPolicy:
+    config_path = autotrader_policy_path(state_dir)
+    if config_path is None:
         return AutotraderPolicy(enabled=False)
     raw = json.loads(config_path.read_text(encoding="utf-8-sig"))
     if not isinstance(raw, dict):

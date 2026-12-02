@@ -6,7 +6,18 @@ import os
 from pathlib import Path
 import sqlite3
 
+import pytest
+
 from tradingagents.execution.automation_health import evaluate_health, run_health_check
+
+
+@pytest.fixture(autouse=True)
+def _roomy_disk(monkeypatch):
+    """Disk headroom is checked against the real volume; keep these tests independent of the runner's disk."""
+    from collections import namedtuple
+    usage = namedtuple("usage", "total used free")
+    monkeypatch.setattr("tradingagents.execution.automation_health.shutil.disk_usage",
+                        lambda path: usage(10**12, 0, 10**12))
 
 NOW = datetime(2026, 12, 1, 1, 30, tzinfo=timezone.utc)  # 10:30 KST, KR regular session
 

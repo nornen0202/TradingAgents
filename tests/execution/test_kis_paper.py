@@ -444,6 +444,24 @@ def test_concentration_and_daily_order_caps_are_deterministic(tmp_path):
     b.close()
 
 
+def test_sale_is_not_rationed_by_the_buy_order_budget_or_the_narrow_buy_collar(tmp_path):
+    b, _, s, _ = make(tmp_path, ack("1"), ack("2"), ack("3"), policy=PaperOrderPolicy(("005930",), max_daily_orders=1))
+    b.submit(**order(b))
+    with pytest.raises(DemoError, match="Daily paper order"):
+        b.submit(**order(b, intent_id="second-buy"))
+    sell = order(b, intent_id="stop-1", side="SELL")
+    sell["signal"]["decision_now"] = "EXIT_NOW"
+    assert b.submit(**sell)["status"] == "ACKNOWLEDGED"  # the buy budget is spent; the exit still goes out
+    # A 3% limit away from the last price breaks the 1% buy collar but is a legal protective sale.
+    gap = order(b, intent_id="stop-2", side="SELL", limit_price=67900)
+    gap["signal"]["decision_now"] = "EXIT_NOW"
+    assert b.submit(**gap)["status"] == "ACKNOWLEDGED"
+    buy_gap = order(b, intent_id="chase", limit_price=67900)
+    with pytest.raises(DemoError):
+        b.submit(**buy_gap)
+    b.close()
+
+
 def test_read_account_uses_cash_only_capacity_and_preserves_observation(tmp_path):
     b, c, s, _ = make(tmp_path,
         Response({"rt_cd": "0", "output1": [], "output2": [{"dnca_tot_amt": "10000000", "tot_evlu_amt": "10000000"}]}),

@@ -49,11 +49,14 @@ def compare_lanes(
     lanes: tuple[str, ...] = ENTRY_MODES,
     criteria: PromotionCriteria | None = None,
     sessions: list[tuple[date, datetime, datetime]] | None = None,
+    benchmark_loader: BarsLoader | None = None,
+    policy_source: str | None = None,
 ) -> dict[str, Any]:
     market = market.upper()
     base = policy or AutotraderPolicy()
     criteria = criteria or PromotionCriteria()
     cache: dict[tuple[str, date, date], Mapping[date, Any]] = {}
+    bench_cache: dict[tuple[str, date, date], Mapping[date, Any]] = {}
 
     def cached_loader(m: str, ticker: str, s: date, e: date) -> Mapping[date, Any]:
         key = (ticker, s, e)
@@ -61,12 +64,20 @@ def compare_lanes(
             cache[key] = bars_loader(m, ticker, s, e) or {}
         return cache[key]
 
+    def cached_benchmark(m: str, ticker: str, s: date, e: date) -> Mapping[date, Any]:
+        key = (ticker, s, e)
+        if key not in bench_cache:
+            bench_cache[key] = (benchmark_loader or bars_loader)(m, ticker, s, e) or {}
+        return bench_cache[key]
+
     results: dict[str, Any] = {}
     for lane in lanes:
         if lane not in ENTRY_MODES:
             raise ValueError(f"Unknown lane: {lane}")
         summary = replay_autotrader(archive_dir, market, start, end, bars_loader=cached_loader,
-                                    policy=replace(base, entry_mode=lane), sessions=sessions)
+                                    policy=replace(base, entry_mode=lane), sessions=sessions,
+                                    benchmark_loader=cached_benchmark if benchmark_loader else None,
+                                    policy_source=policy_source)
         gate = evaluate_satellite_promotion(lane_record_from_replay(summary, name=lane), criteria)
         results[lane] = {"summary": summary, "promotion": gate}
 
@@ -166,8 +177,7 @@ def write_comparison_report(comparison: Mapping[str, Any], out_dir: Path) -> dic
 def main(argv: list[str] | None = None) -> int:
     import argparse
 
-    from .autotrader_replay import kis_bars_loader
-    from .prism_autotrader import load_autotrader_policy
+    from .autotrader_replay import _real_kis_client, kis_bars_loader, load_replay_policy
     from .satellite_promotion import load_promotion_criteria
 
     parser = argparse.ArgumentParser(description="Compare LLM-gate, rules-only and rules+LLM-veto entry lanes on archived reports.")
@@ -179,8 +189,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--criteria", type=Path, help="JSON file with promotion criteria (satellite_steps_pct, ...)")
     parser.add_argument("--out-dir", type=Path, required=True)
     args = parser.parse_args(argv)
-    policy = load_autotrader_policy(args.state_dir / "autotrader") if args.state_dir else None
-    comparison = compare_lanes(args.archive_dir, args.market, args.start, args.end, bars_loader=kis_bars_loader(),
+    policy, source = load_replay_policy(args.state_dir) if args.state_dir else (None, None)
+    client = _real_kis_client()
+    comparison = compare_lanes(args.archive_dir, args.market, args.start, args.end, bars_loader=kis_bars_loader(client),
+                               benchmark_loader=kis_bars_loader(client, adjusted=True), policy_source=source,
                                policy=policy, criteria=load_promotion_criteria(args.criteria))
     paths = write_comparison_report(comparison, args.out_dir)
     print(json.dumps({"market": comparison["market"], "period": comparison["period"], "benchmark": comparison["benchmark"],

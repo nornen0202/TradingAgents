@@ -98,6 +98,14 @@ def _tick(price: int, kind: str) -> int:
     return 1000
 
 
+# A sale only reduces exposure (holdings are verified, so it cannot go short). It must stay
+# possible after the buy-side daily order cap is used up and when the book is wide, which is
+# exactly when a stop is needed. These are fixed ceilings, not part of the immutable policy
+# journal: they bound a runaway loop, they do not ration exits.
+PROTECTIVE_SELL_DAILY_ORDERS = 10
+PROTECTIVE_SELL_COLLAR_BPS = 500
+
+
 @dataclass(frozen=True)
 class PaperOrderPolicy:
     """A policy is immutable for one journal; revised policies use a new journal."""
@@ -230,7 +238,9 @@ class KisPaperBroker:
             raise DemoError("Verified same-symbol KIS KRW regular quote required")
         _fresh(quote, now=now, seconds=self.policy.max_quote_age_seconds)
         last = _number(quote.get("last_price"), positive=True)
-        if price % _tick(price, quote["instrument_type"]) or abs(price / last - 1) * 10000 > self.policy.max_limit_distance_bps + 1e-8:
+        collar_bps = self.policy.max_limit_distance_bps if side == "BUY" else max(
+            self.policy.max_limit_distance_bps, PROTECTIVE_SELL_COLLAR_BPS)
+        if price % _tick(price, quote["instrument_type"]) or abs(price / last - 1) * 10000 > collar_bps + 1e-8:
             raise DemoError("Limit violates quote collar or KRX tick unit")
         if account.get("environment") != "demo" or account.get("account_scope") != self.client.credentials.scope() or account.get("complete") is not True:
             raise DemoError("Complete account from the same VTS scope required")
@@ -257,7 +267,7 @@ class KisPaperBroker:
         requests = self.db.execute("""SELECT p.*,r.status,i.body,s.filled,s.remaining,s.status AS order_status
             FROM paper_intents p LEFT JOIN requests r ON p.id=r.id
             LEFT JOIN intents i ON p.id=i.id LEFT JOIN order_state s ON p.id=s.id""").fetchall()
-        count, bought, reserved_buy, reserved_sell = 0, 0, 0, 0
+        count, sell_count, bought, reserved_buy, reserved_sell = 0, 0, 0, 0, 0
         held_symbol_reserve = 0
         for row in requests:
             original = json.loads(row["terms"])
@@ -265,6 +275,7 @@ class KisPaperBroker:
                 continue
             if _clock(row["created_at"]).astimezone(KST).date() == now.astimezone(KST).date():
                 count += 1
+                sell_count += original["side"] == "SELL"
                 if original["side"] == "BUY":
                     bought += daily_buy_commitment(original, row, self.policy_revision)
             remainder = row["remaining"] if row["remaining"] is not None else original["quantity"]
@@ -276,7 +287,9 @@ class KisPaperBroker:
                     held_symbol_reserve += remainder * original["limit_price"]
             elif original["ticker"] == ticker:
                 reserved_sell += remainder
-        if count >= self.policy.max_daily_orders:
+        if side == "BUY" and count >= self.policy.max_daily_orders:
+            raise DemoError("Daily paper order limit exceeded")
+        if side == "SELL" and sell_count >= PROTECTIVE_SELL_DAILY_ORDERS:
             raise DemoError("Daily paper order limit exceeded")
         if side == "BUY":
             if not within_buy_nav(notional, quantity, nav, self.policy):

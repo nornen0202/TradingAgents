@@ -412,6 +412,61 @@ def test_cashflow_regression_is_not_a_performance_result(h):
     assert h.tick()["blockers"] == ["RUNTIME_EVIDENCE_UNVERIFIED"]
 
 
+def test_exit_goes_out_after_the_daily_entry_budget_is_used(h):
+    for index in range(1, 4):
+        h.source(f"fixture-{index}")
+        h.tick()
+        h.now += timedelta(seconds=15)
+        h.fill(str(index))
+        h.tick()
+        h.now += timedelta(seconds=15)
+    h.source("fixture-4")
+    assert "DAILY_ORDER_LIMIT" in h.tick()["blockers"] and len(h.orders) == 3
+    h.now += timedelta(seconds=15)
+    h.source("fixture-5", action="EXIT_NOW", qty=1)
+    h.tick()
+    assert len(h.orders) == 4 and h.orders["4"]["side"] == "SELL"
+
+
+def test_refused_attempts_do_not_spend_the_daily_order_budget(h, monkeypatch):
+    from tradingagents.execution.kis_demo import DemoError
+    refused = []
+    for cls in (KisPaperBroker, KisPaperUSBroker):
+        original = cls.submit
+
+        def submit(self, *args, _original=original, **kwargs):
+            if len(refused) < 3:  # refused by the paper broker's own checks before anything is sent
+                refused.append(kwargs.get("intent_id"))
+                raise DemoError("Per-order paper notional limit exceeded")
+            return _original(self, *args, **kwargs)
+        monkeypatch.setattr(cls, "submit", submit)
+    for index in range(1, 4):
+        h.source(f"refused-{index}")
+        h.tick()
+        h.now += timedelta(seconds=15)
+    assert len(refused) == 3 and not h.orders
+    with sqlite3.connect(h.root / f"{h.market.lower()}-strategy.sqlite") as db:
+        assert [row[0] for row in db.execute("SELECT state FROM strategy_attempts")] == ["BLOCKED"] * 3
+    h.source("refused-4")  # sources are picked newest-first and by name on a tie
+    value = h.tick()
+    assert "DAILY_ORDER_LIMIT" not in value["blockers"] and len(h.orders) == 1
+
+
+@pytest.mark.parametrize("side,spread,allowed", [("BUY", .03, False), ("SELL", .03, True), ("SELL", .08, False), ("BUY", .005, True)])
+def test_top_of_book_spread_ceiling_depends_on_side(side, spread, allowed):
+    now = datetime(2026, 10, 19, 10, 0, 30, tzinfo=ZoneInfo("Asia/Seoul"))
+    stamp = (now - timedelta(seconds=5)).isoformat()
+    bid = 100.0
+    quote = {"quote_basis": "DATED_BOOK", "orderbook_date_basis": "EXPLICIT", "observed_at": stamp, "orderbook_at": stamp,
+             "ingested_at": stamp, "bid": bid, "ask": bid * (1 + spread)}
+    session = {"session_open": (now - timedelta(hours=1)).isoformat()}
+    if allowed:
+        runtime.require_dated_top_of_book(quote, session, now, side)
+    else:
+        with pytest.raises(ValueError, match="KIS_TOP_OF_BOOK_UNVERIFIED"):
+            runtime.require_dated_top_of_book(quote, session, now, side)
+
+
 def test_daily_attempt_budget_and_completed_results_stay_visible_closed(h):
     for index in range(1, 4):
         h.source(f"fixture-{index}")

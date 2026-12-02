@@ -4,8 +4,10 @@ import hashlib
 import json
 import os
 import re
+import threading
 from collections.abc import Iterable
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 from datetime import datetime, timedelta
 from itertools import islice
 from pathlib import Path
@@ -1245,6 +1247,63 @@ def _guarded_current_source(archive_dir: Path, market: str, run_id: str, now: da
     return {'manifest': manifest, 'bundle': bundle, 'run_dir': run_dir}
 
 
+_RUN_CLOCKS: dict[str, Any] = {"depth": 0, "index": {}}
+_RUN_CLOCKS_LOCK = threading.Lock()
+
+
+@contextmanager
+def run_clock_index_scope():
+    """Share one scan of every ``run.json`` clock across all builders of a single site build.
+
+    Each Work and mobile surface otherwise re-reads every archived manifest to find its newest ready run.
+    Inside the scope the scan happens once per archive; the candidate manifest is still re-read and checked
+    against the indexed clock, so a run changed after the scan fails loudly instead of being trusted.
+    """
+    with _RUN_CLOCKS_LOCK:
+        _RUN_CLOCKS["depth"] += 1
+    try:
+        yield
+    finally:
+        with _RUN_CLOCKS_LOCK:
+            _RUN_CLOCKS["depth"] -= 1
+            if _RUN_CLOCKS["depth"] == 0:
+                _RUN_CLOCKS["index"] = {}
+
+
+def _scan_run_clocks(runs_root: Path) -> list[tuple[str, float, Path]]:
+    candidates = list(runs_root.glob("*/*/run.json"))
+    if not candidates:
+        candidates = list(runs_root.rglob("run.json"))
+
+    def source_clock(path):
+        manifest = load_json(path)
+        configured_market = str(((manifest.get("settings") or {}).get("market") or manifest.get("market") or "")).lower()
+        return (configured_market, _timestamp(manifest.get("started_at")) or 0, path)
+
+    clocks: list[tuple[str, float, Path]] = []
+    remaining = iter(candidates)
+    # Two readers overlap disk latency without exceeding the existing bounded
+    # expanded-manifest retention. Only clock/path pairs leave the workers.
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        while batch := list(islice(remaining, 8)):
+            clocks.extend(pool.map(source_clock, batch))
+    return clocks
+
+
+def _run_clocks(runs_root: Path) -> list[tuple[str, float, Path]]:
+    with _RUN_CLOCKS_LOCK:
+        shared = _RUN_CLOCKS["depth"] > 0
+        cached = _RUN_CLOCKS["index"].get(str(runs_root)) if shared else None
+    if cached is not None:
+        return cached
+    clocks = _scan_run_clocks(runs_root)
+    if shared:
+        with _RUN_CLOCKS_LOCK:
+            if _RUN_CLOCKS["depth"] > 0:
+                _RUN_CLOCKS["index"][str(runs_root)] = clocks
+    return clocks
+
+
 def _market_sources(archive_dir: Path, market: str, *, expected_producer_run_id: str | None = None,
                     now: datetime | None = None) -> list[dict[str, Any]]:
     if expected_producer_run_id and now is not None:
@@ -1256,27 +1315,11 @@ def _market_sources(archive_dir: Path, market: str, *, expected_producer_run_id:
     runs_root = Path(archive_dir) / "runs"
     if not runs_root.exists():
         return sources
-    candidates = list(runs_root.glob("*/*/run.json"))
-    if not candidates:
-        candidates = list(runs_root.rglob("run.json"))
     # File modification time changes on restore/republish. Select by producer
     # clock before looking for the first ready bundle, across both markets.
     # Index only producer clocks, not every expanded manifest. The archive can
     # contain gigabytes of repeated ticker research across minute overlays.
-    def source_clock(path):
-        manifest = load_json(path)
-        configured_market = str(((manifest.get("settings") or {}).get("market") or manifest.get("market") or "")).lower()
-        if configured_market == market:
-            return (_timestamp(manifest.get("started_at")) or 0, path)
-        return None
-
-    manifests = []
-    remaining = iter(candidates)
-    # Two readers overlap disk latency without exceeding the existing bounded
-    # expanded-manifest retention. Only clock/path pairs leave the workers.
-    with ThreadPoolExecutor(max_workers=2) as pool:
-        while batch := list(islice(remaining, 8)):
-            manifests.extend(item for item in pool.map(source_clock, batch) if item is not None)
+    manifests = [(clock, path) for configured, clock, path in _run_clocks(runs_root) if configured == market]
     manifests.sort(key=lambda item: item[0], reverse=True)
     for started_at, manifest_path in manifests:
         manifest = load_json(manifest_path)

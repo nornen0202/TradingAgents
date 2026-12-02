@@ -716,7 +716,11 @@ def test_interrupted_build_invalidates_local_verification_and_rebuilds_same_inpu
     monkeypatch.setattr(site,"build_site",interrupted)
     with pytest.raises(crash): local.publish(archive,state,runtime,publication_locked=True,rebuild=True)
     receipt=local.read_json(state / "publication.json")
-    assert receipt["status"]=="BUILDING" and receipt["commit"]==first["commit"]
+    # A raised error is recorded as BUILD_FAILED (health reads it); an interrupt cannot write, so BUILDING stays.
+    # Neither is DELIVERY_VERIFIED, so the next run rebuilds the same input.
+    assert receipt["status"]==("BUILD_FAILED" if crash is RuntimeError else "BUILDING") and receipt["commit"]==first["commit"]
+    if crash is RuntimeError:
+        assert "interrupted local build" in receipt["error"] and receipt["failed_at"]
     monkeypatch.setattr(site,"build_site",original_build)
     repaired=local.publish(archive,state,runtime,publication_locked=True)
     assert repaired["status"]=="DELIVERY_VERIFIED" and repaired["commit"]!=first["commit"]

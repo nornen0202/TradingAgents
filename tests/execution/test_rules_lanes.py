@@ -233,9 +233,10 @@ def test_max_favorable_move_is_recorded_and_summarised(tmp_path):
 
 def _record(**overrides):
     base = dict(name="rules_only", evidence="forward", sessions=70, initial_capital=10_000_000,
-                total_return_pct=12.0, max_drawdown_pct=-6.0, benchmark_ticker="069500",
+                total_return_pct=12.0, max_drawdown_pct=-4.0, benchmark_ticker="069500",
                 benchmark_return_pct=8.0, benchmark_max_drawdown_pct=-9.0,
-                trade_notionals=tuple([500_000.0] * 22))
+                trade_notionals=tuple([500_000.0] * 22),
+                trade_net_pnls=tuple([60_000.0] * 14 + [-30_000.0] * 8), average_exposure_pct=60.0)
     base.update(overrides)
     return LaneRecord(**base)
 
@@ -246,7 +247,7 @@ def test_promotion_requires_forward_record_index_beat_and_shallower_drawdown():
     codes = lambda r: {b["code"] for b in evaluate_satellite_promotion(r)["blockers"]}
     assert codes(_record(evidence="replay")) == {"REPLAY_EVIDENCE_ONLY"}
     assert codes(_record(total_return_pct=7.0)) == {"DOES_NOT_BEAT_INDEX"}
-    assert codes(_record(max_drawdown_pct=-12.0)) == {"DEEPER_DRAWDOWN_THAN_INDEX"}
+    assert codes(_record(max_drawdown_pct=-12.0)) == {"DEEPER_DRAWDOWN_THAN_INDEX", "DEEPER_DRAWDOWN_THAN_EXPOSURE_ADJUSTED_INDEX"}
     assert codes(_record(sessions=40)) == {"TOO_FEW_SESSIONS"}
     # Tiny trades do not count toward the 20 closed trades.
     assert codes(_record(trade_notionals=tuple([50_000.0] * 30))) == {"TOO_FEW_CLOSED_TRADES"}

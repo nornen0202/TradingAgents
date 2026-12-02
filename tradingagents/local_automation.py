@@ -858,38 +858,46 @@ def publish(archive, state, runtime_dir, *, rebuild=False, publication_locked=Fa
         # Bind the Work reports the build reads now. A report published while a
         # long build runs must not fail verification of the site built from the
         # previous one; the changed outbox fingerprint rebuilds it next run.
-        bindings = _work_report_bindings(archive)
-        if reports_only:
-            refresh_report_history(archive, state, receipt)
-        else:
-            # Every Work and mobile page reads the generation bound above, never
-            # a later ``latest.json``.
-            build_site(archive, site, config.site,
-                       pinned_work_reports={item["surface"]: item["report_sha256"] for item in bindings})
-            from tradingagents.execution.prism_autotrader import load_autotrader_policy
-            from tradingagents.execution.public_autotrader_dashboard import build_public_autotrader_dashboard
-
-            try:
-                dashboard_mode = load_autotrader_policy(state / "autotrader").mode
-            except (OSError, TypeError, ValueError):
-                dashboard_mode = None
-            build_public_autotrader_dashboard(archive, site, mode=dashboard_mode)
-        # Preserve exact Work hashes and existing reference-only lineage rules.
-        verifier = script("verify_work_pages_handoff")
-        for binding in bindings:
-            if _work_report_bindings(archive, binding["surface"]) == [binding]:
-                verifier.verify_latest_report(archive, **binding)
+        try:
+            bindings = _work_report_bindings(archive)
+            if reports_only:
+                refresh_report_history(archive, state, receipt)
             else:
-                _verify_superseded_work_report(archive, **binding)
-            verifier.verify_built_site(site, **binding)
-        revision = git_run(["-C", str(ROOT), "rev-parse", "HEAD"]) if (ROOT / ".git").exists() else os.environ["TRADINGAGENTS_SOURCE_SHA"]
-        script("pages_snapshot").create_snapshot(site, repository=REPOSITORY, workflow="Local Automation",
-                                                run_id=time.time_ns() // 1_000_000, run_attempt=1, commit_sha=revision,
-                                                require_strategy_payload=True)
-        live = script("pages_snapshot").fetch_live_snapshot(PUBLIC_BASE)
-        if not script("pages_snapshot").should_deploy(read_json(site / "pages-snapshot.json"), live)[0]:
-            raise ValueError("Publication would roll back the live site")
-        commit = push_site(site, state)
+                # Every Work and mobile page reads the generation bound above, never
+                # a later ``latest.json``.
+                build_site(archive, site, config.site,
+                           pinned_work_reports={item["surface"]: item["report_sha256"] for item in bindings})
+                from tradingagents.execution.prism_autotrader import load_autotrader_policy
+                from tradingagents.execution.public_autotrader_dashboard import build_public_autotrader_dashboard
+
+                try:
+                    dashboard_mode = load_autotrader_policy(state / "autotrader").mode
+                except (OSError, TypeError, ValueError):
+                    dashboard_mode = None
+                build_public_autotrader_dashboard(archive, site, mode=dashboard_mode)
+            # Preserve exact Work hashes and existing reference-only lineage rules.
+            verifier = script("verify_work_pages_handoff")
+            for binding in bindings:
+                if _work_report_bindings(archive, binding["surface"]) == [binding]:
+                    verifier.verify_latest_report(archive, **binding)
+                else:
+                    _verify_superseded_work_report(archive, **binding)
+                verifier.verify_built_site(site, **binding)
+            revision = git_run(["-C", str(ROOT), "rev-parse", "HEAD"]) if (ROOT / ".git").exists() else os.environ["TRADINGAGENTS_SOURCE_SHA"]
+            script("pages_snapshot").create_snapshot(site, repository=REPOSITORY, workflow="Local Automation",
+                                                    run_id=time.time_ns() // 1_000_000, run_attempt=1, commit_sha=revision,
+                                                    require_strategy_payload=True)
+            live = script("pages_snapshot").fetch_live_snapshot(PUBLIC_BASE)
+            if not script("pages_snapshot").should_deploy(read_json(site / "pages-snapshot.json"), live)[0]:
+                raise ValueError("Publication would roll back the live site")
+            commit = push_site(site, state)
+        except BaseException as exc:
+            # Leave a receipt the health check can read; the next run still rebuilds from BUILD_FAILED.
+            if isinstance(exc, Exception):
+                atomic_write_json(receipt_path, {**receipt, "status": "BUILD_FAILED",
+                                                "failed_at": datetime.now(timezone.utc).isoformat(),
+                                                "error": f"{type(exc).__name__}: {exc}"[:500]})
+            raise
         # A history-only publication must not acknowledge newer research inputs
         # that were not rebuilt. The normal publisher will still observe them.
         receipt = {"status": "PAGES_PENDING", "fingerprint": receipt["fingerprint"] if reports_only else fingerprint,

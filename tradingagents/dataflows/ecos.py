@@ -1,13 +1,8 @@
 from __future__ import annotations
 
-import requests
-
 from .api_keys import get_api_key
 from .config import get_config
-from .vendor_exceptions import VendorConfigurationError, VendorTransientError
-
-
-_ECOS_API_BASE = "https://ecos.bok.or.kr/api"
+from .vendor_exceptions import VendorConfigurationError
 
 
 def get_macro_news_ecos(
@@ -17,24 +12,15 @@ def get_macro_news_ecos(
     region: str | None = None,
     language: str | None = None,
 ) -> str:
-    api_key = get_api_key("ECOS_API_KEY")
-    if not api_key:
+    """Bank of Korea ECOS macro summary: not implemented yet, and it must not look like it worked.
+
+    A string that reads as a successful answer would stop the vendor chain, so the later Korean macro news
+    fallbacks never run and the analysis gets no macro evidence at all. Until real series mappings and a
+    dated parser exist, the adapter says it is unavailable and lets the next source answer.
+    """
+    if not get_api_key("ECOS_API_KEY"):
         raise VendorConfigurationError("ECOS API key is not configured.")
-
-    series = get_config().get("ecos_series", [])
-    if not series:
+    if not get_config().get("ecos_series", []):
         raise VendorConfigurationError("ECOS series configuration is missing.")
-
-    try:
-        response = requests.get(
-            f"{_ECOS_API_BASE}/StatisticSearch/{api_key}/json/kr/1/{limit}",
-            timeout=float(get_config().get("vendor_timeout", 15)),
-        )
-        response.raise_for_status()
-    except requests.RequestException as exc:
-        raise VendorTransientError(f"ECOS request failed: {exc}") from exc
-
-    return (
-        "ECOS macro adapter is configured but requires project-specific series codes. "
-        "Provide `ecos_series` in config to enable Korean macro summaries."
-    )
+    raise VendorConfigurationError(
+        "ECOS macro adapter is not implemented: it has no series-code parser, so it returns no data.")
