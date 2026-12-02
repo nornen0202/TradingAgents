@@ -42,6 +42,7 @@
 
 ### PR 1 — 공개 경계(R01) + 이 문서 · #592 머지 완료
 
+- **2026-12-02 소유자 결정으로 되돌림:** Jaden이 계좌 순자산·현금·주문가능금액 등 총액을 공개 페이지에 그대로 보이도록 지시했습니다(공개 유지, 비공개 화면은 보류). 아래 두 항목의 `_ACCOUNT_TOTAL_KEYS` 제거·숨김은 되돌렸고, 계좌번호·키·토큰 같은 식별자와 자격 증명은 계속 금지 키입니다.
 - `mobile/strategy.json`에서 계좌 단위 금액(순자산·가용 현금·주문가능금액·현금 원장·예산 부족액 등)을 제거합니다. 키 목록은 `mobile_site._ACCOUNT_TOTAL_KEYS` 한 곳이며 생성 단계에서 제거하고, 같은 목록으로 `assert_strategy_payload_safe`가 다시 막습니다. 새 필드가 생겨도 이름이 목록에 없으면 통과하므로 **목록 방식은 임시 방어**이고, 근본 해법은 아래 소유자 결정 후의 공개 allowlist 스키마입니다.
 - 화면은 해당 줄을 숨기고 "계좌 금액은 공개 페이지에 싣지 않습니다"를 표시합니다. 종목별 수량·가격 범위·거래대금(투자 행동 정보)은 기존 소유자 결정(README: 행동 정보 평문 공개)대로 유지합니다.
 - 테스트: `test_public_strategy_excludes_capital_and_cash_ledgers`, `test_strategy_payload_guard_rejects_account_totals_and_strips_ledger_amounts`.
