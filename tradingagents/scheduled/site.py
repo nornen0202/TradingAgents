@@ -80,7 +80,9 @@ def build_site(archive_dir: Path, site_dir: Path, settings: SiteSettings, *,
 
     _publish_latest_decision_bundles(site_dir=site_dir, manifests=published_manifests)
 
-    _write_text(site_dir / "index.html", _render_index_page(manifests, settings, published_run_ids=published_run_ids))
+    paper_page = _build_paper_performance_page(archive_dir, site_dir, settings)
+    _write_text(site_dir / "index.html", _render_index_page(
+        manifests, settings, published_run_ids=published_run_ids, paper_performance_page=paper_page))
     _write_json(
         site_dir / "feed.json",
         {
@@ -129,6 +131,23 @@ def build_site(archive_dir: Path, site_dir: Path, settings: SiteSettings, *,
     build_ai_context(site_dir)
     print(f"Pages build completed in {time.monotonic() - build_started:.1f}s", flush=True)
     return manifests
+
+
+def _build_paper_performance_page(archive_dir: Path, site_dir: Path, settings: SiteSettings) -> bool:
+    """Publish the paper/live performance page; a failure must not block report delivery."""
+    if not getattr(settings, "publish_paper_performance", False):
+        return False
+    if not (Path(archive_dir) / "paper" / "autotrader.sqlite").is_file():
+        return False
+    try:
+        from tradingagents.execution.paper_performance import build_public_paper_performance
+
+        build_public_paper_performance(archive_dir, site_dir)
+    except Exception as exc:  # noqa: BLE001 - the report site is the primary product
+        print(f"Pages build: paper performance page skipped ({type(exc).__name__})", flush=True)
+        shutil.rmtree(site_dir / "paper", ignore_errors=True)
+        return False
+    return True
 
 
 def _operator_publication_eligible(archive_dir, manifest):
@@ -898,6 +917,7 @@ def _render_index_page(
     settings: SiteSettings,
     *,
     published_run_ids: set[str] | None = None,
+    paper_performance_page: bool = False,
 ) -> str:
     latest = manifests[0] if manifests else None
     representative = _select_representative_run(manifests)
@@ -916,6 +936,8 @@ def _render_index_page(
         if getattr(settings, "publish_account_snapshot", False)
         else ""
     )
+    if paper_performance_page:
+        account_snapshot_link += '<a class="button" href="paper/index.html">Open 모의매매 성과</a>'
     latest_technical_html = ""
     latest_technical_run = latest if latest and representative and latest["run_id"] != representative["run_id"] else None
     latest_daily_run = _select_latest_daily_run(manifests)
