@@ -31,10 +31,11 @@ python -m tradingagents.eval.signal_alpha_audit --archive $archive --market KR `
 
 ## 표본과 수익률
 
-- 완료 시각과 구조화 등급을 검증할 수 있는 원본 `full` 분석의 수익률을 측정한다. 시장·정규화 티커·UTC 완료 시각을 묶어 중복을 제거한다. 오버레이, 복사·재사용 판단, 종료 처리만 다시 한 실행, 원장에 명시적으로 건너뛴 분석은 후보 수에 더하지 않는다. 재시도에서 실제로 새로 완료한 판단은 포함한다.
+- 완료 시각과 구조화 등급을 검증할 수 있는 원본 `full` 분석의 수익률을 측정한다. 시장·정규화 티커·UTC 완료 시각을 묶어 판단을 한 번만 집계한다. 오버레이, 재사용으로 표시된 판단, 종료 처리만 다시 한 실행, 원장에 명시적으로 건너뛴 분석은 후보 수에 더하지 않는다. 재시도에서 실제로 새로 완료한 판단은 포함한다.
+- 서로 다른 full 원장에 같은 판단이 있으면 각 실행의 후보 소속을 `cohorts`에 보존한다. `source`는 판단 레코드의 대표 원장이며, `candidate_sources`는 감사에 포함된 실행 중 그 판단을 기록한 실행 전체다. 모든 소속의 증거가 완전하고 모든 후보 집합이 하나의 후보 집합에 포함되면, 가장 큰 집합을 기록한 실행을 `candidate_reference_sources`에 남겨 그 후보 평균을 한 번 적용한다. 겹치는 판단의 후보 집합이 서로 포함되지 않거나 여러 소속 중 증거가 불완전한 실행이 있으면 해당 판단의 후보 비교를 `AMBIGUOUS_COHORT_MEMBERSHIP`으로 보류한다. 실행별 후보 평균과 유효한 개별·시장 수익률은 확인 가능한 범위에서 기록한다.
 - 종목은 완료 시각보다 **엄격히 이후**인 첫 정규장 시가에 진입한다. 개장 전 판단은 당일 진입이 가능하며 개장 시각과 같거나 장중인 판단은 다음 거래일로 넘어간다. 진입 세션을 1거래일로 세어 1·5·10·20거래일째 종가를 사용한다. 해당 세션 다음 현지 자정 이후에 일봉을 정산한다. 빈 가격, 중복 날짜, 잘못된 가격은 결측으로 처리한다.
 - 시장 비교의 기준은 한국 `069500.KS`, 미국 `SPY`다. 각 종목과 동일한 진입·청산 세션으로 시장 수익률을 잰다. 후보 비교는 해당 실행의 원분석 후보 전체가 확인될 때 선택 종목을 포함한 동일 가중 평균을 사용한다. 실행이 개장이나 자정을 가로지르면 각 후보는 자기 완료 시각에 맞는 진입 세션을 사용한다. 요청 날짜 범위를 벗어난 원판단도 같은 실행의 후보 평균에 들어갈 수 있으며 `cohort_only_records`에 기록한다. 후보가 2개 미만이거나 한 종목의 필요 가격이 결측 또는 미정산이면 그 실행의 해당 보유 기간 후보 비교를 비워 둔다.
-- 원장에 드러난 원분석 후보 중 완료 시각, 판단, 티커가 확인되지 않거나 같은 키의 판단이 충돌하면 실행의 후보 비교 상태는 `INCOMPLETE_COHORT_EVIDENCE`다. 원장에 선언된 행 수와 실제 수가 다를 때도 이 상태를 적용한다. 해당 실행의 후보 대비 지표와 게이트 표본을 비워 두며, 검증된 개별 수익률과 시장 대비 초과수익률은 유지한다. JSON의 `cohort_diagnostics`에 실행별 확인된 티커 목록, 후보 수, 검증된 판단 수, 식별할 수 없는 증거 결측 건수, 사유와 기간별 가격 정산 수를 기록한다. 후보 수는 확인된 티커의 수이며 티커가 확인되지 않은 결측은 별도 집계한다.
+- 원장에 드러난 원분석 후보 중 완료 시각, 판단, 티커가 확인되지 않거나 같은 키의 판단이 충돌하면 실행의 후보 비교 상태는 `INCOMPLETE_COHORT_EVIDENCE`다. 원장에 선언된 행 수와 실제 수가 다를 때도 이 상태를 적용한다. 해당 실행의 후보 대비 지표와 게이트 표본을 비워 두며, 검증된 개별 수익률과 시장 대비 초과수익률은 유지한다. JSON의 `cohort_diagnostics`에 실행이 주장한 판단 키, 확인된 티커 목록, 후보 수, 검증된 후보 티커 수, 식별할 수 없는 증거 결측 건수, 사유와 기간별 가격 정산 수를 기록한다. 후보 수는 확인된 티커의 수이며 티커가 확인되지 않은 결측은 별도 집계한다.
 - 기본 Autotrader 정책의 수수료와 슬리피지를 진입과 청산에 적용하고 한국은 청산에 연구용 매도세를 더한다. 현재 기본값은 수수료 5 bp, 슬리피지 5 bp, 한국 매도세 20 bp다. 비용 차감 수익률은 청산 순수취액 ÷ 진입 총지출액 − 1이다. 비용 차감 초과수익률도 비용 차감 전 시장·후보 수익률을 기준으로 한다.
 
 ## 해석
@@ -52,4 +53,45 @@ python -m tradingagents.eval.signal_alpha_audit --archive $archive --market KR `
 ```powershell
 python -m pytest -q tests/test_signal_alpha_audit.py tests/test_archive_decision_backtest.py tests/test_backtest_dual_score.py
 python -m tradingagents.eval.signal_alpha_audit --help
+```
+
+### 중복 원장 재현
+
+저장소 루트에서 아래 Python 코드를 실행한다. 합성 가격과 40거래일의 판단을 사용한다. 두 번 모두 원판단 120건, 5거래일 선택 표본 40건, 게이트 `FAIL`이 나와야 한다.
+
+```python
+from datetime import date
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+import pandas as pd
+
+from tests import test_signal_alpha_audit as fx
+from tradingagents.eval.decision_scores import exchange_sessions
+from tradingagents.eval.signal_alpha_audit import run_signal_alpha_audit
+
+days = [s[0] for s in exchange_sessions("US", date(2024, 1, 3), date(2024, 3, 6))][:40]
+
+
+def prices(symbol, start, end):
+    close = {"AAA": 130., "BBB": 110., "CCC": 100., "SPY": 100.}[symbol]
+    return pd.DataFrame({"Open": 100., "Close": close}, index=pd.bdate_range(start, end))
+
+
+with TemporaryDirectory() as tmp:
+    root = Path(tmp)
+    archive = root / "archive"
+    for label in ("base", "duplicate"):
+        for day in days:
+            rows = fx._rows(day)[:3]
+            for row, rating in zip(rows, ("HOLD", "BUY", "HOLD")):
+                row["decision"]["rating"] = rating
+            subset = rows if label == "base" else rows[:1]
+            fx._run(archive, day, "b_full" if label == "base" else "a_full",
+                    subset, declared_count=len(subset))
+        result = run_signal_alpha_audit(archive, "US", days[0], days[-1], fx.CUTOFF,
+                                        root / label, fetch=prices)
+        gate = result["gate"]
+        five = gate["by_horizon"]["5"]
+        print(label, len(result["records"]), five["n"], gate["verdict"], five["ci95"], result["input_hashes"])
 ```
