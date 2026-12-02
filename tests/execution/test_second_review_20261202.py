@@ -7,6 +7,7 @@ limit counts the market's own session date."""
 from __future__ import annotations
 
 import hashlib
+import json
 from datetime import datetime, timedelta, timezone
 import sqlite3
 from zoneinfo import ZoneInfo
@@ -109,6 +110,38 @@ def test_unresolvable_lineage_never_opens_an_entry(tmp_path):
     trader, _clock, db = _trader(tmp_path, NOW, 101.0)
     receipt = trader.tick_market("KR")
     assert receipt["entries_queued"] == [] and receipt["entry_skips"] == {"ANALYSIS_NOT_FRESH_OR_UNVERIFIED": 1}
+
+
+def _selective_setup(tmp_path):
+    cands = [_buy_now("111111.KS"), _buy_now("222222.KS")]
+    _run(tmp_path, "20261130T000000_kr_full", NOW - timedelta(hours=30), candidates=cands)
+    run = _run(tmp_path, "20261201T010000_kr_selective", NOW - timedelta(minutes=1), mode="selective_rerun_only",
+               source="20261130T000000_kr_full", candidates=cands)
+    manifest = json.loads((run / "run.json").read_text(encoding="utf-8"))
+    manifest["research_refresh"] = {"plan": {"targets": ["111111.KS"]}}
+    atomic_write_json(run / "run.json", manifest)
+
+
+def test_verified_selective_rerun_makes_only_its_targets_a_new_analysis(tmp_path, monkeypatch):
+    import tradingagents.scheduled.research_refresh as refresh
+
+    _selective_setup(tmp_path)
+    monkeypatch.setattr(refresh, "verified_revision", lambda *a, **k: True)
+    trader, _clock, db = _trader(tmp_path, NOW, 101.0)
+    receipt = trader.tick_market("KR")
+    assert [e["ticker"] for e in receipt["entries_executed"]] == ["111111.KS"]  # researched anew: tradable
+    assert receipt["entry_skips"] == {"ANALYSIS_NOT_FRESH_OR_UNVERIFIED": 1}  # 222222 is carried forward from a 30h-old run
+    assert _rows(db, "SELECT analysis_run_id FROM autotrader_pending_entries") == [("20261201T010000_kr_selective",)]
+
+
+def test_unverified_selective_rerun_claims_nothing(tmp_path, monkeypatch):
+    import tradingagents.scheduled.research_refresh as refresh
+
+    _selective_setup(tmp_path)
+    monkeypatch.setattr(refresh, "verified_revision", lambda *a, **k: False)
+    trader, _clock, _db = _trader(tmp_path, NOW, 101.0)
+    receipt = trader.tick_market("KR")
+    assert receipt["entries_queued"] == [] and receipt["entries_executed"] == []
 
 
 def test_overlay_still_supplies_risk_exits_after_the_entry_window_closed(tmp_path):

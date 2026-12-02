@@ -999,41 +999,55 @@ class PrismAutoTrader:
                     continue
         return None, None
 
-    def _analysis_root(self, manifest: Mapping[str, Any] | None) -> tuple[str, datetime | None] | None:
-        """The full analysis a run descends from, as (run id, its finish time).
+    def _analysis_lineage(
+        self, manifest: Mapping[str, Any] | None, market: str, now: datetime,
+    ) -> tuple[tuple[str, datetime | None] | None, dict[str, tuple[str, datetime | None]]]:
+        """The analysis a run descends from, and the tickers a verified selective rerun researched anew.
 
-        Minute overlays and selective reruns re-publish the same research with fresh clocks and new
-        run ids. Entry freshness and "already bought on this analysis" belong to the analysis that
-        produced the thesis, not to the latest re-publication of it. None when the lineage cannot be
-        followed to a full run, so no new entry is opened from it.
+        Minute overlays and selective reruns re-publish research with fresh clocks and new run ids. Entry
+        freshness and "already bought on this analysis" belong to the analysis that produced the thesis, not
+        to the latest re-publication. Returns ``(root, overrides)``: ``root`` is (run id, finish time) of the
+        full run, or None when the lineage cannot be followed to one (no carried-forward name may then be
+        entered); ``overrides`` maps a ticker whose research a *verified* selective rerun actually redid to
+        that rerun, which is its own analysis.
         """
+        overrides: dict[str, tuple[str, datetime | None]] = {}
         if not isinstance(manifest, Mapping):
-            return None
+            return None, overrides
         runs_root = self.archive_dir / "runs"
         current: Mapping[str, Any] = manifest
         seen: set[str] = set()
         for _ in range(_MAX_ANALYSIS_LINEAGE):
             run_id = str(current.get("run_id") or "").strip()
             if not run_id or run_id in seen:
-                return None
+                return None, overrides
             seen.add(run_id)
             mode = str((current.get("settings") or {}).get("run_mode") or "full").strip().lower()
             if mode not in _REPUBLISHING_RUN_MODES:
-                return run_id, instant(current.get("finished_at"))
+                return (run_id, instant(current.get("finished_at"))), overrides
+            if mode == "selective_rerun_only":
+                try:
+                    from tradingagents.scheduled.research_refresh import verified_revision
+
+                    if verified_revision(self.archive_dir, current, market=market, now=now):
+                        for target in (((current.get("research_refresh") or {}).get("plan") or {}).get("targets") or []):
+                            overrides.setdefault(str(target).strip().upper(), (run_id, instant(current.get("finished_at"))))
+                except Exception:
+                    pass
             source = str(current.get("overlay_source_run_id") or "").strip()
             if not _SAFE_RUN_ID.fullmatch(source) or source in seen:
-                return None
+                return None, overrides
             found = next(iter(runs_root.glob(f"*/{source}/run.json")), None)
             if found is None:
-                return None
+                return None, overrides
             try:
                 loaded = json.loads(found.read_text(encoding="utf-8"))
             except (OSError, ValueError):
-                return None
+                return None, overrides
             if not isinstance(loaded, Mapping):
-                return None
+                return None, overrides
             current = loaded
-        return None
+        return None, overrides
 
     def _queue_notification(self, conn: sqlite3.Connection, market: str, kind: str, key: str, message: str, now: datetime) -> None:
         """Record the message in the same transaction as the fill it reports; it is sent only after that commit."""
@@ -1218,10 +1232,14 @@ class PrismAutoTrader:
         candidate_list = candidates_payload.get("candidates") if isinstance(candidates_payload.get("candidates"), list) else []
         # The freshest report still drives risk exits. New entries are limited by the analysis it
         # descends from: a republication does not make an old thesis new.
-        analysis = self._analysis_root(manifest)
-        analysis_run_id = analysis[0] if analysis else None
+        analysis, analysis_overrides = self._analysis_lineage(manifest, market, now)
         entry_ttl = timedelta(hours=self.policy.session_entry_ttl_hours)
-        analysis_fresh = bool(analysis and analysis[1] is not None and timedelta(0) <= now - analysis[1] <= entry_ttl)
+
+        def analysis_for(ticker: str) -> tuple[tuple[str, datetime | None] | None, bool]:
+            root = analysis_overrides.get(ticker, analysis)
+            return root, bool(root and root[1] is not None and timedelta(0) <= now - root[1] <= entry_ttl)
+
+        analysis_fresh = analysis_for("")[1]
         regime, regime_source = _resolve_market_regime(run_dir, manifest, candidates_payload)
         risk_veto_map = {
             str(c.get("canonical_ticker") or "").upper(): str(c.get("risk_action") or "NONE").upper()
@@ -1435,14 +1453,20 @@ class PrismAutoTrader:
                 key = reason.split(":", 1)[0] if not reason.startswith(("rules:", "veto:")) else ":".join(reason.split(":")[:2])
                 entry_skips[key] = entry_skips.get(key, 0) + 1
 
-            if candidate_list and source_run_id and not analysis_fresh:
+            if candidate_list and source_run_id and not analysis_fresh and not analysis_overrides:
                 skip("ANALYSIS_NOT_FRESH_OR_UNVERIFIED")
-            if safe and not entries_blocked and unknown_count == 0 and candidate_list and source_run_id and analysis_fresh:
+            if (safe and not entries_blocked and unknown_count == 0 and candidate_list and source_run_id
+                    and (analysis_fresh or analysis_overrides)):
                 for cand in candidate_list:
                     if not isinstance(cand, Mapping):
                         continue
                     ticker = str(cand.get("canonical_ticker") or "").strip().upper()
                     if not ticker or ticker in held_tickers:
+                        continue
+                    cand_analysis, cand_fresh = analysis_for(ticker)
+                    analysis_run_id = cand_analysis[0] if cand_analysis else None
+                    if not cand_fresh:
+                        skip("ANALYSIS_NOT_FRESH_OR_UNVERIFIED")
                         continue
                     if self._recent_loss_exit(conn, market, ticker, now):
                         skip("LOSS_REENTRY_COOLDOWN")
@@ -1544,7 +1568,7 @@ class PrismAutoTrader:
                             min_entry = round(float(plan["breakout_low"]), 4)
                             max_entry = round(max(ref_price, min_entry) * premium, 4)
                     # The entry window runs from the analysis, so republishing it never extends it.
-                    expires = (analysis[1] + entry_ttl).isoformat() if analysis and analysis[1] else now.isoformat()
+                    expires = (cand_analysis[1] + entry_ttl).isoformat() if cand_analysis and cand_analysis[1] else now.isoformat()
                     conn.execute(
                         """
                         INSERT INTO autotrader_pending_entries (
