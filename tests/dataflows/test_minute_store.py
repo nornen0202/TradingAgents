@@ -122,6 +122,17 @@ def test_failed_page_does_not_publish_partial_file(cli):
     assert store.load_minute_bars(root, "US", "SPY", DAY) == []
 
 
+def test_kr_alphanumeric_ticker_uses_same_path_and_api_code(cli):
+    root, _, client, _, invoke = cli
+    client.domestic_time_dailychartprice.return_value = ({"output2": [kr("090000")]}, {})
+    code, note = invoke("--tickers", "A00104K.KS", "00104k")
+    assert code == 0
+    assert note["universe"][DAY]["tickers"] == ["00104K"]
+    client.domestic_time_dailychartprice.assert_called_once_with("00104K", day=date.fromisoformat(DAY), input_hour="153000")
+    assert (root / "KR" / DAY / "00104K.jsonl.gz").is_file()
+    assert store.load_minute_bars(root, "KR", "00104K.KS", DAY)[0].open == 100
+
+
 @pytest.mark.parametrize("market,ticker", [("KR", "005930"), ("US", "SPY")])
 def test_empty_success_leaves_date_available_for_retry(cli, market, ticker):
     root, _, client, _, invoke = cli

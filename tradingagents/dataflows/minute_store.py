@@ -67,7 +67,7 @@ def _ticker(market: str, value: str) -> str:
     if not isinstance(value, str):
         raise ValueError(f"Invalid {market} ticker {value!r}.")
     if market == "KR":
-        match = re.fullmatch(r"([0-9]{6})(?:\.(?:KS|KQ))?", value.strip().upper())
+        match = re.fullmatch(r"A?([0-9][0-9A-Z]{5})(?:\.(?:KS|KQ))?", value.strip().upper())
         if match:
             return match[1]
     elif market == "US":
@@ -174,8 +174,9 @@ def load_minute_bars(root: str | Path, market: str, ticker: str, day: date | str
     """Load the canonical 1-minute OHLCV series in ascending timestamp order.
 
     Market is ``KR`` or ``US`` and day is an exchange-local date or YYYY-MM-DD.
-    KR tickers accept a six-digit code and optional .KS/.KQ suffix. US tickers
-    use their uppercase canonical spelling. ``timestamp`` is timezone-aware in
+    KR tickers accept a six-character KRX code, an optional A prefix and an
+    optional .KS/.KQ suffix. US tickers use their uppercase canonical spelling.
+    ``timestamp`` is timezone-aware in
     Asia/Seoul or America/New_York and ``fetched_at`` is an aware UTC datetime.
     A missing series returns []. A published series with failed verification
     raises MinuteStoreIntegrityError. Conflicts are excluded from this API.

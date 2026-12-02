@@ -33,7 +33,7 @@ python -m tradingagents.dataflows.minute_store backfill --market US --date 2026-
 
 ## 저장과 읽기 계약
 
-`<root>/<market>/<YYYY-MM-DD>/<ticker>.jsonl.gz`에는 시간순으로 한 줄에 한 봉을 저장한다. 필드는 `timestamp`(현지 오프셋 포함 ISO 8601), `open`, `high`, `low`, `close`, `volume`, `source`, `fetched_at`(UTC)이다. KR 파일명은 여섯 자리 코드, US 파일명은 표준 대문자 표기다.
+`<root>/<market>/<YYYY-MM-DD>/<ticker>.jsonl.gz`에는 시간순으로 한 줄에 한 봉을 저장한다. 필드는 `timestamp`(현지 오프셋 포함 ISO 8601), `open`, `high`, `low`, `close`, `volume`, `source`, `fetched_at`(UTC)이다. KR 파일명은 영문이 섞일 수 있는 여섯 자리 코드이며 입력 시 `A` 접두사와 `.KS`·`.KQ` 접미사를 허용한다. US 파일명은 표준 대문자 표기다. [KRX 종목코드 예시](https://data.krx.co.kr/comm/srt/srtLoader/index.cmd?screenId=MDCSTAT305)
 
 시장 캘린더의 정규장 시작·종료 시각을 모두 포함하고, US 조기 폐장도 반영한다. 공급자 현지 날짜와 시각이 모두 확인되는 행을 사용한다. 미완성·미래 봉과 요청 날짜 외 봉을 제외한다. 같은 시각에 같은 OHLCV가 여러 번 나오면 한 봉을 보관하고, 값이 충돌하면 그 시각의 봉을 제외한다. 실행 기록의 `rejected`에 제외 행 수를 사유별로 남긴다.
 
