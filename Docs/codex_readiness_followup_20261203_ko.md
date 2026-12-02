@@ -11,7 +11,7 @@
 - 같은 PC에서 검증 스프린트가 `C:\Projects\TradingAgents` 작업 트리로 진행 중이다. **그 작업 트리를 건드리지 않는다.** 이 작업은 별도 worktree(예: `git worktree add C:\Projects\TradingAgents-followup -b codex/F1-promotion-gate origin/main`)에서만 한다. 작업마다 worktree 하나.
 - 스프린트가 고치는 파일은 수정하지 않는다: `tradingagents/execution/autotrader_replay.py`, `tradingagents/execution/lane_comparison.py`, `tradingagents/execution/prism_autotrader.py`, `tradingagents/execution/rules_signal.py`, `tradingagents/eval/*`, `tradingagents/dataflows/minute_store.py`, `tradingagents/portfolio/kis.py`. 읽기는 자유.
 - 스프린트 산출물(C1 `signal_alpha.json`, C3 minute 재생 결과)은 **있으면 읽고, 없으면 `NOT_AVAILABLE`로 표시**한다. 그 모듈을 import하지 말고 JSON 계약(아래)만 소비한다. 스프린트가 아직 안 끝났어도 이 작업은 완료할 수 있어야 한다.
-- 진행 기록은 `.git/codex_readiness_followup_progress.md`(커밋하지 않음)에 `TODO / RUNNING / PR #n / MERGED / BLOCKED(이유)`로 남긴다. 재개 시 먼저 읽는다.
+- 진행 기록은 공유 Git 디렉터리(`git rev-parse --git-common-dir`, 보통 `C:\Projects\TradingAgents\.git\`)의 `codex_readiness_followup_progress.md`(커밋하지 않음)에 둔다. 연결된 worktree에서는 `.git`이 디렉터리가 아니라 파일이므로 `.git/…` 경로로 쓰면 실패한다. 형식은 `TODO / RUNNING / PR #n / MERGED / BLOCKED(이유)`로 남긴다. 재개 시 먼저 읽는다.
 
 ### 0.2 사용 한도 보호
 
