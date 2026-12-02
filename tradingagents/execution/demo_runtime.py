@@ -29,7 +29,7 @@ from .source_diagnostics import diagnose_source
 from .source_handoff import await_completed_source
 from . import demo_strategy_plan
 from .kis_demo import DemoCredentials, DemoError, KisDemoClient, has_unresolved_demo_requests
-from .kis_paper import _fresh, _tick
+from .kis_paper import PROTECTIVE_SELL_DAILY_ORDERS, _fresh, _tick
 from .kis_strategy_limits import APPROVED_CAPS, CAPS, DAILY_LIMIT_REVISION, configured_limits, make_strategy_broker, size_with_native_limits
 from .kis_strategy_v2 import REGULAR_BENCHMARK, authorize_v2_size, configured_v2, current_v2_benchmark, current_v2_order_receipt
 from .paper_runtime import _latest_source, _runtime_session
@@ -156,14 +156,21 @@ def limit_price(quote, side, market):
     return int(value) if market == "KR" else float(value)
 
 
-def require_dated_top_of_book(quote, session, now):
+# A sale reduces exposure and must not wait for a calm book: a stop is needed when the
+# spread has widened. It still needs a dated, uncrossed book and is priced at the bid.
+MAX_BUY_SPREAD_RATIO = .01
+MAX_SELL_SPREAD_RATIO = .05
+
+
+def require_dated_top_of_book(quote, session, now, side="BUY"):
+    max_spread = MAX_BUY_SPREAD_RATIO if side == "BUY" else MAX_SELL_SPREAD_RATIO
     try:
         opened, observed, received, book = (at(value) for value in (
             session["session_open"], quote["observed_at"], quote["ingested_at"], quote["orderbook_at"]))
         bid, ask = validation._number(quote["bid"]), validation._number(quote["ask"])
         if (quote.get("quote_basis") == "DATED_BOOK" and quote.get("orderbook_date_basis") == "EXPLICIT"
                 and opened <= observed <= book <= received <= now < observed + timedelta(seconds=120)
-                and bid <= ask and (ask - bid) / ((ask + bid) / 2) <= .01):
+                and bid <= ask and (ask - bid) / ((ask + bid) / 2) <= max_spread):
             return
     except (ValueError, TypeError, KeyError, AttributeError):
         pass
@@ -595,18 +602,25 @@ def advance(archive, root, validation_root, market, *, clock, tickers, broker_fa
         current = summary(broker.db, at(clock()), market, order_limit=None if prism_candidate_gate else 100)
         pending = any(count for status, count in current["order_counts"].items() if status not in TERMINAL)
         holdings_verified = True
-        held = next((ticker for ticker, qty in current["owned"].items() if qty), None)
-        if held:
-            try:
-                q = quote_loader(market, held, clock)
-                terms = {"ticker": held[:6] if market == "KR" else held, "limit_price": limit_price(q, "BUY", market)}
-                if market == "US":
-                    terms["exchange"] = q["exchange"]
-                account = account_loader(market, broker, terms, clock)
-                verify_owned(account, current["owned"], market, scope, at(clock()))
-                marks[held] = q
-            except Exception:
-                holdings_verified = False
+        held_tickers = [ticker for ticker, qty in current["owned"].items() if qty]
+        if held_tickers:
+            # The account view lists every holding, so verifying it through any one held name
+            # proves all of them. A halted or unquoted name must not hide the others' stops:
+            # only when no held name can anchor the check is the position set unverified.
+            for held in held_tickers:
+                try:
+                    q = quote_loader(market, held, clock)
+                    terms = {"ticker": held[:6] if market == "KR" else held, "limit_price": limit_price(q, "BUY", market)}
+                    if market == "US":
+                        terms["exchange"] = q["exchange"]
+                    account = account_loader(market, broker, terms, clock)
+                    verify_owned(account, current["owned"], market, scope, at(clock()))
+                    marks[held] = q
+                    holdings_verified = True
+                    break
+                except Exception:
+                    holdings_verified = False
+            if not holdings_verified:
                 issues.append("STRATEGY_ACCOUNT_POSITION_UNVERIFIED")
         if has_unresolved_demo_requests(broker.db) or broker.db.execute("SELECT 1 FROM reconciliation_issues").fetchone():
             issues.append("AMBIGUOUS_ORDER")
@@ -666,9 +680,18 @@ def advance(archive, root, validation_root, market, *, clock, tickers, broker_fa
         if not signals and not prism_halted:
             issues.extend(result.get("source_diagnostics", {}).get("blockers") or ["NO_FRESH_EXECUTABLE_STRATEGY"])
         today = at(clock()).astimezone(ZoneInfo(ZONES[market])).date()
-        attempts_today = sum(at(row[0]).astimezone(ZoneInfo(ZONES[market])).date() == today
-                             for row in broker.db.execute("SELECT prepared_at FROM strategy_attempts"))
-        if attempts_today >= 3:
+        # Only attempts that reached the broker use up the daily order budget; an attempt the
+        # paper broker refused before sending (BLOCKED) or never sent (NOT_SENT) did not.
+        sent_today = [json.loads(row[1])["side"] for row in broker.db.execute(
+            "SELECT prepared_at,terms,state FROM strategy_attempts")
+            if row[2] not in {"BLOCKED", "NOT_SENT"} and at(row[0]).astimezone(ZoneInfo(ZONES[market])).date() == today]
+        # The three-order budget belongs to entries. Sales reduce exposure, so a day of
+        # refused or exhausted entries must not leave a falling holding without a stop;
+        # sales have their own ceiling and are evaluated before any entry.
+        buy_budget_used = len(sent_today) >= 3
+        sell_ceiling_used = sent_today.count("SELL") >= PROTECTIVE_SELL_DAILY_ORDERS
+        signals = [*(c for c in signals if c["side"] == "SELL"), *(c for c in signals if c["side"] != "SELL")]
+        if sell_ceiling_used or (buy_budget_used and not any(c["side"] == "SELL" for c in signals)):
             issues.append("DAILY_ORDER_LIMIT")
         # One intent per tick, and no overlapping strategy orders: account views
         # cannot silently consume the same cash or holdings across symbols.
@@ -678,12 +701,16 @@ def advance(archive, root, validation_root, market, *, clock, tickers, broker_fa
             for candidate in signals:
                 if broker.db.execute("SELECT 1 FROM strategy_attempts WHERE id=?", (candidate["id"],)).fetchone():
                     continue
+                if candidate["side"] == "BUY" and buy_budget_used:
+                    issues.append("DAILY_ORDER_LIMIT")
+                    continue
                 if candidate.get("allocation_mode") == demo_strategy_plan.MODE and candidate["side"] == "BUY":
                     # One new entry per session leaves capacity for a legitimate
                     # strategy exit under the unchanged three-order broker cap.
                     if any(at(row[0]).astimezone(ZoneInfo(ZONES[market])).date() == today
                            and json.loads(row[1])["side"] == "BUY"
-                           for row in broker.db.execute("SELECT prepared_at,terms FROM strategy_attempts")):
+                           for row in broker.db.execute("SELECT prepared_at,terms FROM strategy_attempts "
+                                                        "WHERE state NOT IN ('BLOCKED','NOT_SENT')")):
                         issues.append("DAILY_NEW_ENTRY_LIMIT")
                         continue
                 considered += 1
@@ -696,7 +723,7 @@ def advance(archive, root, validation_root, market, *, clock, tickers, broker_fa
                     quote = quote_loader(market, candidate["ticker"], clock)
                     _fresh(quote, now=at(clock()), seconds=120)
                     if prism_candidate_gate or native_active_universe:
-                        require_dated_top_of_book(quote, session, at(clock()))
+                        require_dated_top_of_book(quote, session, at(clock()), candidate["side"])
                         if candidate["side"] == "BUY":
                             if candidate.get("prism_bridged_entry"):
                                 from . import prism_candidate_runtime
