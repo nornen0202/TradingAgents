@@ -1,0 +1,1035 @@
+"""Build an offline, advisory readiness report from dated local evidence."""
+from __future__ import annotations
+
+import argparse
+from collections import Counter, defaultdict
+from contextlib import closing
+from dataclasses import asdict, dataclass, fields, replace
+from datetime import date, datetime, time, timedelta, timezone
+from decimal import Decimal, InvalidOperation
+import hashlib
+import json
+import math
+from pathlib import Path
+import sqlite3
+import subprocess
+from typing import Any, Iterable, Sequence
+from zoneinfo import ZoneInfo
+
+from tradingagents.atomic_io import atomic_write_bytes
+from tradingagents.calendar_access import get_exchange_calendar
+from tradingagents.scheduled.market_calendar import default_calendar_name, is_supplemental_market_holiday
+
+from .live_guardrails import LiveRiskLimits
+from .satellite_promotion import PromotionCriteria, evaluate_satellite_promotion, lane_record_from_metrics, load_promotion_criteria
+
+
+SCHEMA = "tradingagents.autotrading-readiness/v1"
+PASS, FAIL, UNKNOWN, NOT_AVAILABLE = "PASS", "FAIL", "UNKNOWN", "NOT_AVAILABLE"
+MARKET_ZONES = {"KR": "Asia/Seoul", "US": "America/New_York"}
+BENCHMARKS = {"KR": "069500", "US": "SPY"}
+MEASUREMENT_CRITERIA = {
+    "min_minute_coverage_pct": 80.0,
+    "min_match_rate_pct": 90.0,
+    "max_monthly_pnl_difference_pct_points": 0.5,
+    "required_manifest_fields": ["code_revision", "policy_sha256"],
+}
+REPLAY_SCHEMA = "tradingagents.autotrader-replay/v1"
+COMPARISON_SCHEMA = "tradingagents.lane-comparison/v1"
+SESSION_TARGET = 63
+
+
+def _instant(value: Any) -> datetime | None:
+    try:
+        stamp = datetime.fromisoformat(value) if isinstance(value, str) else value
+        if isinstance(stamp, datetime) and stamp.utcoffset() is not None:
+            return stamp.astimezone(timezone.utc)
+    except (ValueError, OverflowError):
+        pass
+    return None
+
+
+def _day(value: Any) -> date | None:
+    if isinstance(value, str):
+        try:
+            day = date.fromisoformat(value)
+            if value == day.isoformat():
+                return day
+        except ValueError:
+            pass
+    return None
+
+
+def _number(value: Any) -> float | None:
+    if isinstance(value, (int, float)) and not isinstance(value, bool):
+        try:
+            if math.isfinite(value):
+                return float(value)
+        except OverflowError:
+            pass
+    return None
+
+
+def _object(value: Any) -> dict[str, Any]:
+    return value if isinstance(value, dict) else {}
+
+
+def _identifier(value: Any) -> str | None:
+    if isinstance(value, str) and value.strip().lower() not in {"", "unknown", "none", "n/a", "not_available"}:
+        return value.strip()
+    return None
+
+
+def _gate(status: str, criteria: dict, actual: dict, evidence: Iterable[Path], *reasons: str) -> dict:
+    return {
+        "status": status, "criteria": criteria, "actual": actual,
+        "evidence": list(dict.fromkeys(str(path) for path in evidence)),
+        "reasons": list(dict.fromkeys(reasons)),
+    }
+
+
+def _combined(statuses: Iterable[str]) -> str:
+    statuses = set(statuses)
+    return next((status for status in (FAIL, UNKNOWN, NOT_AVAILABLE) if status in statuses), PASS)
+
+
+@dataclass(frozen=True)
+class Artifact:
+    path: Path
+    status: str
+    data: dict[str, Any] | None = None
+
+
+class Inputs:
+    def __init__(self) -> None:
+        self.hashes: dict[str, str] = {}
+        self._json: dict[Path, Artifact] = {}
+
+    def json(self, path: Path) -> Artifact:
+        path = Path(path).absolute()
+        if path not in self._json:
+            self._json[path] = self._read_json(path)
+        return self._json[path]
+
+    def _read_json(self, path: Path) -> Artifact:
+        try:
+            content = path.read_bytes()
+        except FileNotFoundError:
+            return Artifact(path, NOT_AVAILABLE)
+        except OSError:
+            return Artifact(path, UNKNOWN)
+        self.hashes[str(path)] = hashlib.sha256(content).hexdigest()
+        try:
+            raw = json.loads(content)
+        except (ValueError, RecursionError):
+            return Artifact(path, UNKNOWN)
+        return Artifact(path, PASS, raw) if isinstance(raw, dict) else Artifact(path, UNKNOWN)
+
+    def unchanged(self, path: Path) -> bool:
+        try:
+            return _file_hash(path) == self.hashes.get(str(path))
+        except OSError:
+            return False
+
+
+def _file_hash(path: Path) -> str:
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def _code_revision() -> dict[str, Any]:
+    try:
+        result = subprocess.run(
+            ["git", "--no-optional-locks", "status", "--branch", "--porcelain=v2", "--untracked-files=normal"],
+            cwd=Path(__file__).resolve().parents[2], check=True, capture_output=True,
+            encoding="utf-8", errors="replace", timeout=5,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return {"head": None, "dirty": None}
+    lines = result.stdout.splitlines()
+    head = next((line.removeprefix("# branch.oid ") for line in lines if line.startswith("# branch.oid ")), None)
+    return {"head": None if head == "(initial)" else head, "dirty": any(not line.startswith("#") for line in lines)}
+
+
+@dataclass(frozen=True)
+class Calendar:
+    market: str
+    exchange: Any
+
+    def days(self, first: date, last: date) -> list[date]:
+        if first > last:
+            return []
+        return [
+            day for label in self.exchange.sessions_in_range(first.isoformat(), last.isoformat())
+            if not is_supplemental_market_holiday(market=self.market, session_date=(day := label.date()))
+        ]
+
+    def opening(self, day: date) -> datetime:
+        return self.exchange.session_open(day.isoformat()).to_pydatetime()
+
+    def closing(self, day: date) -> datetime:
+        return self.exchange.session_close(day.isoformat()).to_pydatetime()
+
+
+@dataclass(frozen=True)
+class Ledger:
+    path: Path
+    status: str
+    reason: str
+    account: dict[str, Any] | None = None
+    trades: tuple[dict[str, Any], ...] = ()
+    curve: tuple[dict[str, Any], ...] = ()
+    files: tuple[Path, ...] = ()
+
+
+def _ledger_hashes(path: Path) -> dict[Path, str]:
+    hashes = {path: _file_hash(path)}
+    wal = path.with_name(path.name + "-wal")
+    try:
+        hashes[wal] = _file_hash(wal)
+    except FileNotFoundError:
+        pass
+    return hashes
+
+
+def _pending_sidecars(path: Path) -> list[Path]:
+    """Non-empty WAL or rollback-journal files next to a ledger.
+
+    Immutable mode reads neither, so rows that are committed but still only in the WAL, or a write that is
+    still in flight, would be missing from the snapshot. A sidecar that cannot be inspected counts as pending.
+    """
+    pending = []
+    for suffix in ("-wal", "-journal"):
+        sidecar = path.with_name(path.name + suffix)
+        try:
+            if sidecar.stat().st_size > 0:
+                pending.append(sidecar)
+        except FileNotFoundError:
+            continue
+        except OSError:
+            pending.append(sidecar)
+    return pending
+
+
+def _read_ledger(inputs: Inputs, path: Path, market: str) -> Ledger:
+    path = path.absolute()
+    try:
+        before = _ledger_hashes(path)
+    except FileNotFoundError:
+        return Ledger(path, NOT_AVAILABLE, "LEDGER_NOT_AVAILABLE")
+    except OSError:
+        return Ledger(path, UNKNOWN, "LEDGER_UNREADABLE")
+    inputs.hashes.update({str(file): digest for file, digest in before.items()})
+    if _pending_sidecars(path):
+        return Ledger(path, UNKNOWN, "LEDGER_WRITE_PENDING", files=tuple(before))
+    try:
+        # Immutable mode avoids acquiring WAL shared-memory write locks or
+        # creating sidecars. Reject evidence if the database or WAL changes.
+        uri = path.resolve().as_uri() + "?mode=ro&immutable=1"
+        with closing(sqlite3.connect(uri, uri=True, timeout=5)) as db:
+            db.row_factory = sqlite3.Row
+            account = db.execute(
+                "SELECT initial_capital, started_at FROM autotrader_accounts WHERE market=?", (market,),
+            ).fetchone()
+            trades = tuple(map(dict, db.execute(
+                "SELECT ticker, quantity, buy_price, net_pnl, exit_reason, opened_at, closed_at "
+                "FROM autotrader_trades WHERE market=? AND mode='shadow' ORDER BY id", (market,),
+            )))
+            curve = tuple(map(dict, db.execute(
+                "SELECT session_date, observed_at, nav, positions_value FROM autotrader_equity_curve "
+                "WHERE market=? AND mode='shadow' ORDER BY session_date", (market,),
+            )))
+        if _ledger_hashes(path) != before:
+            return Ledger(path, UNKNOWN, "LEDGER_CHANGED_DURING_READ", files=tuple(before))
+    except (OSError, sqlite3.Error):
+        return Ledger(path, UNKNOWN, "LEDGER_UNREADABLE", files=tuple(before))
+    return Ledger(path, PASS, "", dict(account) if account is not None else None, trades, curve, tuple(before))
+
+
+@dataclass(frozen=True)
+class Trade:
+    ticker: str
+    opened: datetime
+    closed: datetime
+    pnl: float
+    data: dict[str, Any]
+
+
+def _trades_in_period(
+    rows: Iterable[Any], *, first: date, last: date, cutoff: datetime, zone: ZoneInfo,
+) -> tuple[list[Trade], int]:
+    trades, invalid = [], 0
+    for raw in rows:
+        row = _object(raw)
+        opened, closed = _instant(row.get("opened_at")), _instant(row.get("closed_at"))
+        if (opened is not None and opened > cutoff) or (closed is not None and closed > cutoff):
+            continue
+        if closed is not None and not first <= closed.astimezone(zone).date() <= last:
+            continue
+        ticker, pnl = _identifier(row.get("ticker")), _number(row.get("net_pnl"))
+        if opened is None or closed is None or closed < opened or ticker is None or pnl is None:
+            invalid += 1
+            continue
+        trades.append(Trade(ticker.upper(), opened, closed, pnl, row))
+    return trades, invalid
+
+
+@dataclass(frozen=True)
+class Equity:
+    day: date
+    observed: datetime
+    nav: float
+    positions: float | None
+
+
+def _equity_points(ledger: Ledger, cutoff: datetime, zone: ZoneInfo) -> tuple[list[Equity], list[date | None]]:
+    points, invalid = [], []
+    for row in ledger.curve:
+        day, observed = _day(row.get("session_date")), _instant(row.get("observed_at"))
+        if (observed is not None and observed > cutoff) or (day is not None and day > cutoff.astimezone(zone).date()):
+            continue
+        nav, positions = _number(row.get("nav")), _number(row.get("positions_value"))
+        if day is None or observed is None or observed.astimezone(zone).date() != day or nav is None or nav < 0:
+            invalid.append(day)
+            continue
+        points.append(Equity(day, observed, nav, positions))
+    return points, invalid
+
+
+def _baseline_nav(
+    ledger: Ledger, points: list[Equity], start: datetime, first: date, zone: ZoneInfo,
+    calendar: Calendar,
+) -> float | None:
+    previous = [point for point in points if point.observed <= start]
+    if previous and previous[-1].observed == start and previous[-1].nav > 0:
+        return previous[-1].nav
+    # Require the preceding exchange session, not a stale NAV from weeks ago. The shadow ledger writes a row on
+    # every tick, so rows dated on weekends or holidays can follow that session's row and must not hide it.
+    earlier = calendar.days(first - timedelta(days=14), first - timedelta(days=1))
+    prior_session = [point for point in previous if earlier and point.day == earlier[-1] and point.nav > 0]
+    if prior_session:
+        return prior_session[-1].nav
+    account = ledger.account or {}
+    opened, initial = _instant(account.get("started_at")), _number(account.get("initial_capital"))
+    if opened is not None and opened <= start and opened.astimezone(zone).date() == first and initial and initial > 0:
+        return initial
+    return None
+
+
+@dataclass(frozen=True)
+class Season:
+    original: datetime | None
+    effective: datetime | None
+    policy_hash: str | None
+    status: str
+    reason: str
+
+
+def _read_season(policy: Artifact, history: Artifact, market: str, zone: ZoneInfo, cutoff: datetime) -> Season:
+    raw = policy.data or {}
+    started = _instant(raw.get("season_started_at"))
+    if started is None and (day := _day(raw.get("season_started_at"))) is not None:
+        started = datetime.combine(day, time.min, zone).astimezone(timezone.utc)
+    if started is None or started > cutoff:
+        return Season(None, None, None, policy.status if policy.status != PASS else UNKNOWN, "SEASON_START_UNVERIFIED")
+
+    changes = (history.data or {}).get("changes")
+    if not isinstance(changes, list):
+        reason = "POLICY_HISTORY_NOT_AVAILABLE" if history.status == NOT_AVAILABLE else "POLICY_HISTORY_UNVERIFIED"
+        return Season(started, started, None, UNKNOWN, reason)
+    known: dict[datetime, str] = {}
+    for entry in changes:
+        row = _object(entry)
+        effective = _instant(row.get("effective_at"))
+        if effective is not None and effective > cutoff:
+            continue
+        if row.get("market") in tuple(MARKET_ZONES) and row.get("market") != market:
+            continue
+        digest = _identifier(row.get("policy_hash"))
+        if (effective is None or digest is None or row.get("market") not in (None, market)
+                or (effective in known and known[effective] != digest)):
+            return Season(started, started, None, UNKNOWN, "POLICY_HISTORY_UNVERIFIED")
+        known[effective] = digest
+    effective_start, current = started, None
+    for timestamp, digest in sorted(known.items()):
+        if timestamp > started and current is not None and digest != current:
+            effective_start = timestamp
+        current = digest
+    if not any(timestamp <= started for timestamp in known):
+        return Season(started, started, None, UNKNOWN, "POLICY_HISTORY_NOT_ANCHORED")
+    config_effective = _instant(raw.get("policy_effective_at"))
+    config_hash = _identifier(raw.get("policy_hash"))
+    if config_effective is not None and config_effective <= cutoff and config_hash is not None:
+        hashes_at_config = [digest for timestamp, digest in sorted(known.items()) if timestamp <= config_effective]
+        if not hashes_at_config or hashes_at_config[-1] != config_hash:
+            return Season(started, effective_start, current, UNKNOWN, "POLICY_HISTORY_CONFLICT")
+    return Season(started, effective_start, current, PASS, "")
+
+
+@dataclass(frozen=True)
+class Replay:
+    source: Artifact
+    status: str
+    reason: str
+    first: date | None = None
+    last: date | None = None
+    summary: dict[str, Any] | None = None
+    benchmark: dict[str, Any] | None = None
+
+
+def _read_replay(source: Artifact, market: str, cutoff: datetime, calendar: Calendar | None) -> Replay:
+    if source.data is None:
+        return Replay(source, source.status, "REPLAY_NOT_AVAILABLE" if source.status == NOT_AVAILABLE else "REPLAY_UNREADABLE")
+    raw = source.data
+    if raw.get("market") != market or raw.get("schema") not in (REPLAY_SCHEMA, COMPARISON_SCHEMA):
+        return Replay(source, UNKNOWN, "REPLAY_SCHEMA_OR_MARKET_UNVERIFIED")
+    period = _object(raw.get("period"))
+    first, last = _day(period.get("start")), _day(period.get("end"))
+    if first is None or last is None or last < first or calendar is None:
+        return Replay(source, UNKNOWN, "REPLAY_PERIOD_UNVERIFIED")
+    try:
+        sessions = calendar.days(first, last)
+        if not sessions or sessions[0] != first or sessions[-1] != last:
+            return Replay(source, UNKNOWN, "REPLAY_PERIOD_UNVERIFIED")
+        if calendar.closing(last) > cutoff:
+            return Replay(source, UNKNOWN, "REPLAY_AFTER_AS_OF")
+    except (ValueError, OverflowError):
+        return Replay(source, UNKNOWN, "REPLAY_PERIOD_UNVERIFIED")
+
+    summary = raw
+    if raw["schema"] == COMPARISON_SCHEMA:
+        # Alternate lane trades are counterfactuals and must not be pooled.
+        lane = _object(raw.get("lanes")).get("llm_gate")
+        summary = _object(lane)
+        manifest = _object(summary.get("experiment_manifest"))
+        parameters = _object(manifest.get("parameters"))
+        summary = {
+            **summary,
+            "initial_capital": summary.get(
+                "initial_capital", _object(parameters.get("policy")).get(f"{market.lower()}_initial_capital"),
+            ),
+        }
+    manifest_parameters = _object(_object(summary.get("experiment_manifest")).get("parameters"))
+    if "as_of" in manifest_parameters:
+        replay_cutoff = _instant(manifest_parameters["as_of"])
+        if replay_cutoff is None or replay_cutoff > cutoff:
+            return Replay(source, UNKNOWN, "REPLAY_CUTOFF_UNVERIFIED")
+    return Replay(source, PASS, "", first, last, summary, _object(raw.get("benchmark")))
+
+
+def _minute_check(summary: dict[str, Any]) -> dict:
+    evidence_class = _identifier(summary.get("evidence_class"))
+    coverage = _number(summary.get("minute_coverage_pct"))
+    threshold = MEASUREMENT_CRITERIA["min_minute_coverage_pct"]
+    if evidence_class == "MINUTE_PARTIAL_RESEARCH_ONLY":
+        status, reason = FAIL, "PARTIAL_MINUTE_REPLAY"
+    elif evidence_class == "MINUTE" or (evidence_class or "").startswith("MINUTE_"):
+        if coverage is None or not 0 <= coverage <= 100:
+            status, reason = UNKNOWN, "MINUTE_COVERAGE_UNVERIFIED"
+        else:
+            status, reason = (PASS, "") if coverage >= threshold else (FAIL, "MINUTE_COVERAGE_TOO_LOW")
+    else:
+        status, reason = NOT_AVAILABLE, "MINUTE_REPLAY_NOT_AVAILABLE"
+    return {"status": status, "reason": reason, "evidence_class": evidence_class, "minute_coverage_pct": coverage}
+
+
+def _trade_counts(trades: Iterable[Trade], zone: ZoneInfo) -> Counter:
+    return Counter((trade.ticker, trade.opened.astimezone(zone).date()) for trade in trades)
+
+
+def _unmatched(counts: Counter) -> list[dict]:
+    return [
+        {"ticker": ticker, "entry_session_date": day.isoformat(), "count": count}
+        for (ticker, day), count in sorted(counts.items())
+    ]
+
+
+def _monthly_pnl(trades: Iterable[Trade], zone: ZoneInfo, capital: float) -> dict[str, float]:
+    amounts = defaultdict(list)
+    for trade in trades:
+        amounts[trade.closed.astimezone(zone).strftime("%Y-%m")].append(trade.pnl)
+    return {key: math.fsum(values) / capital * 100 for key, values in amounts.items()}
+
+
+def _reconcile(
+    replay: Replay, ledger: Ledger, points: list[Equity], cutoff: datetime, zone: ZoneInfo, calendar: Calendar,
+) -> dict:
+    if ledger.status != PASS:
+        return {"status": ledger.status, "reasons": [ledger.reason]}
+    summary = replay.summary or {}
+    rows, closed = summary.get("trades"), summary.get("closed_trades")
+    if not isinstance(rows, list) or type(closed) is not int or closed != len(rows):
+        return {"status": UNKNOWN, "reasons": ["REPLAY_TRADE_HISTORY_INCOMPLETE"]}
+    first, last = replay.first, replay.last
+    period = {"first": first, "last": last, "cutoff": cutoff, "zone": zone}
+    shadow, shadow_invalid = _trades_in_period(ledger.trades, **period)
+    reproduced, replay_invalid = _trades_in_period(rows, **period)
+    left, right = _trade_counts(shadow, zone), _trade_counts(reproduced, zone)
+    matched, union = sum((left & right).values()), sum((left | right).values())
+    rate = 100 * matched / union if union else None
+    reasons = []
+    checks = []
+    if rate is None or shadow_invalid or replay_invalid:
+        checks.append(UNKNOWN)
+        reasons.append("TRADE_MATCH_EVIDENCE_INCOMPLETE")
+    elif rate < MEASUREMENT_CRITERIA["min_match_rate_pct"]:
+        checks.append(FAIL)
+        reasons.append("TRADE_MATCH_RATE_TOO_LOW")
+
+    shadow_capital = _baseline_nav(ledger, points, calendar.opening(first), first, zone, calendar)
+    replay_capital = _number(summary.get("initial_capital"))
+    monthly, difference = None, None
+    if shadow_capital is None or replay_capital is None or replay_capital <= 0 or shadow_invalid or replay_invalid:
+        checks.append(UNKNOWN)
+        reasons.append("RECONCILIATION_PNL_UNVERIFIED")
+    else:
+        try:
+            shadow_pnl, replay_pnl = _monthly_pnl(shadow, zone, shadow_capital), _monthly_pnl(reproduced, zone, replay_capital)
+            monthly = {
+                month: shadow_pnl.get(month, 0.0) - replay_pnl.get(month, 0.0)
+                for month in sorted(shadow_pnl.keys() | replay_pnl.keys())
+            }
+            difference = math.fsum(monthly.values())
+            if not math.isfinite(difference) or not all(math.isfinite(value) for value in monthly.values()):
+                raise ValueError("nonfinite difference")
+        except (ValueError, OverflowError):
+            checks.append(UNKNOWN)
+            reasons.append("RECONCILIATION_PNL_UNVERIFIED")
+            monthly, difference = None, None
+        if monthly is not None and any(
+            abs(value) > MEASUREMENT_CRITERIA["max_monthly_pnl_difference_pct_points"] + 1e-9
+            for value in monthly.values()
+        ):
+            checks.append(FAIL)
+            reasons.append("MONTHLY_PNL_DIFFERENCE_TOO_LARGE")
+    return {
+        "status": _combined(checks), "reasons": reasons,
+        "matched_trades": matched, "match_rate_pct": rate,
+        "shadow_closed_trades": len(shadow), "replay_closed_trades": len(reproduced),
+        "shadow_only": _unmatched(left - right), "replay_only": _unmatched(right - left),
+        "shadow_invalid_trades": shadow_invalid, "replay_invalid_trades": replay_invalid,
+        "period_pnl_difference_pct_points": difference, "monthly_pnl_difference_pct_points": monthly,
+    }
+
+
+def _measurement_gate(
+    replays: list[Replay], ledger: Ledger, points: list[Equity], cutoff: datetime,
+    zone: ZoneInfo, calendar: Calendar | None,
+) -> dict:
+    results, reasons = [], []
+    for replay in replays:
+        result = {"path": str(replay.source.path), "status": replay.status}
+        if replay.status != PASS:
+            results.append({**result, "reason": replay.reason})
+            reasons.append(replay.reason)
+            continue
+        summary = replay.summary or {}
+        manifest = _object(summary.get("experiment_manifest"))
+        revision = _identifier(manifest.get("code_revision"))
+        digest = _identifier(manifest.get("policy_sha256"))
+        provenance = PASS if revision and digest else UNKNOWN
+        minute = _minute_check(summary)
+        reconciliation = _reconcile(replay, ledger, points, cutoff, zone, calendar)
+        results.append({
+            **result,
+            "status": _combined((minute["status"], reconciliation["status"], provenance)),
+            "period": {"start": replay.first.isoformat(), "end": replay.last.isoformat()},
+            "minute": minute, "reconciliation": reconciliation,
+            "provenance": {"status": provenance, "code_revision": revision, "policy_sha256": digest},
+        })
+        if provenance != PASS:
+            reasons.append("REPLAY_PROVENANCE_UNVERIFIED")
+    # A supplied daily comparison can still diagnose discrepancies. When
+    # minute evidence is supplied, use its own reconciliation and provenance.
+    preferred = [
+        result for result in results
+        if "minute" not in result or result["minute"]["status"] != NOT_AVAILABLE
+    ] or results
+    for result in preferred:
+        if "minute" in result:
+            if result["minute"]["reason"]:
+                reasons.append(result["minute"]["reason"])
+            reasons.extend(result["reconciliation"]["reasons"])
+    return _gate(
+        _combined(result["status"] for result in preferred) if preferred else NOT_AVAILABLE,
+        MEASUREMENT_CRITERIA, {"replays": results}, [*(r.source.path for r in replays), *ledger.files],
+        *(reasons if replays else ["REPLAY_NOT_AVAILABLE"]),
+    )
+
+
+def _signal_gate(source: Artifact | None, market: str, cutoff: datetime) -> tuple[dict, Path | None]:
+    criteria = {"required_verdict": PASS, "schema": "tradingagents.signal-alpha/v1", "market": market}
+    paths = [source.path] if source else []
+    if source is None or source.status == NOT_AVAILABLE:
+        return _gate(NOT_AVAILABLE, criteria, {"verdict": NOT_AVAILABLE}, paths, "SIGNAL_AUDIT_NOT_AVAILABLE"), None
+    raw = source.data or {}
+    parameters = _object(raw.get("parameters"))
+    audit_time = _instant(parameters.get("as_of"))
+    if (raw.get("schema") != criteria["schema"] or parameters.get("market") != market
+            or audit_time is None or audit_time > cutoff):
+        return _gate(UNKNOWN, criteria, {"verdict": None}, paths, "SIGNAL_AUDIT_UNVERIFIED"), None
+    verdict = _object(raw.get("gate")).get("verdict")
+    if verdict not in (PASS, FAIL, "INCONCLUSIVE"):
+        return _gate(UNKNOWN, criteria, {"verdict": None}, paths, "SIGNAL_AUDIT_UNVERIFIED"), None
+    status = UNKNOWN if verdict == "INCONCLUSIVE" else verdict
+    return _gate(status, criteria, {"verdict": verdict, "as_of": audit_time.isoformat()}, paths), source.path
+
+
+def _criteria(inputs: Inputs, source: Artifact | None) -> PromotionCriteria | None:
+    if source is None:
+        return load_promotion_criteria(None)
+    if source.status != PASS:
+        return None
+    try:
+        criteria = load_promotion_criteria(source.path)
+        counts = (criteria.min_sessions, criteria.min_closed_trades)
+        limits = (criteria.min_trade_nav_pct, criteria.min_profit_factor)
+        returns = (criteria.min_excess_return_pct, criteria.min_total_return_pct)
+        flags = (criteria.require_drawdown_not_worse, criteria.require_exposure_adjusted_drawdown)
+        if (any(type(n) is not int for n in counts) or any(_number(n) is None or n < 0 for n in limits)
+                or any(_number(n) is None for n in returns) or any(type(flag) is not bool for flag in flags)
+                or not inputs.unchanged(source.path)):
+            return None
+    except (OSError, ValueError, TypeError, OverflowError, RecursionError):
+        return None
+    return criteria
+
+
+def _benchmark(
+    replays: list[Replay], first: date, last: date, market: str,
+) -> tuple[float | None, float | None, list[Path]]:
+    candidates: dict[tuple[float, float], list[Path]] = defaultdict(list)
+    for replay in replays:
+        if replay.status != PASS or (replay.first, replay.last) != (first, last):
+            continue
+        block = replay.benchmark or {}
+        total, drawdown = _number(block.get("total_return_pct")), _number(block.get("max_drawdown_pct"))
+        coverage = block.get("coverage")
+        if coverage is not None and (
+            not isinstance(coverage, dict) or _day(coverage.get("first_priced")) != first
+            or _day(coverage.get("last_priced")) != last or coverage.get("missing_endpoint") is not None
+        ):
+            continue
+        tickers = ("069500", "069500.KS") if market == "KR" else (BENCHMARKS[market],)
+        if (block.get("ticker") not in tickers or block.get("comparable") is False
+                or total is None or total < -100 or drawdown is None or not -100 <= drawdown <= 0):
+            continue
+        candidates[total, drawdown].append(replay.source.path)
+    if len(candidates) != 1:
+        return None, None, [path for files in candidates.values() for path in files]
+    (total, drawdown), paths = next(iter(candidates.items()))
+    return total, drawdown, paths
+
+
+def _project_session_date(
+    calendar: Calendar, eligible: list[date], recorded: list[Equity], cutoff: datetime,
+) -> str | None:
+    if len(recorded) >= SESSION_TARGET:
+        return recorded[SESSION_TARGET - 1].day.isoformat()
+    remaining = SESSION_TARGET - len(recorded)
+    future = [day for day in eligible if calendar.closing(day) > cutoff]
+    return future[remaining - 1].isoformat() if len(future) >= remaining else None
+
+
+def _forward_gate(
+    ledger: Ledger, points: list[Equity], invalid_equity: list[date | None], season: Season,
+    criteria: PromotionCriteria | None, replays: list[Replay], signal_path: Path | None,
+    market: str, zone: ZoneInfo, cutoff: datetime, calendar: Calendar | None, evidence: list[Path],
+    signal_hash: str | None,
+) -> dict:
+    thresholds = {
+        key: value for key, value in asdict(criteria).items() if key not in ("core_account", "satellite_steps_pct")
+    } if criteria else {}
+    effective = season.effective
+    actual = {
+        "season_started_at": season.original.isoformat() if season.original else None,
+        "effective_season_started_at": effective.isoformat() if effective else None,
+        "policy_hash": season.policy_hash, "policy_continuity": season.status,
+        "sessions": None, "closed_trades": None, "estimated_63_sessions_date": None, "promotion": None,
+    }
+    reasons = [reason for reason in (season.reason, ledger.reason) if reason]
+    if criteria is None:
+        reasons.append("PROMOTION_CRITERIA_UNVERIFIED")
+    if calendar is None:
+        reasons.append("EXCHANGE_CALENDAR_UNVERIFIED")
+    if effective is None or calendar is None or ledger.status != PASS:
+        status = NOT_AVAILABLE if season.status == NOT_AVAILABLE or ledger.status == NOT_AVAILABLE else UNKNOWN
+        return _gate(status, thresholds, actual, evidence, *reasons)
+
+    try:
+        today = cutoff.astimezone(zone).date()
+        horizon = min(today + timedelta(days=150), calendar.exchange.last_session.date())
+        if today > horizon:
+            raise ValueError("as_of is beyond the exchange calendar")
+        eligible = [
+            day for day in calendar.days(effective.astimezone(zone).date(), horizon)
+            if calendar.opening(day) >= effective
+        ]
+        completed = {day for day in eligible if calendar.closing(day) <= cutoff}
+        recorded = sorted((point for point in points if point.day in completed and point.observed >= calendar.opening(point.day)),
+                          key=lambda point: point.day)
+        actual.update(
+            sessions=len(recorded), expected_completed_sessions=len(completed),
+            estimated_63_sessions_date=_project_session_date(calendar, eligible, recorded, cutoff),
+        )
+        baseline = _baseline_nav(ledger, points, calendar.opening(eligible[0]), eligible[0], zone, calendar) if recorded else None
+    except (ValueError, OverflowError, IndexError):
+        return _gate(UNKNOWN, thresholds, actual, evidence, *reasons, "EXCHANGE_CALENDAR_UNVERIFIED")
+
+    if not completed:
+        actual["closed_trades"] = 0
+        return _gate(UNKNOWN, thresholds, actual, evidence, *reasons, "SHADOW_COMPLETED_SESSIONS_NOT_AVAILABLE")
+    first, last = eligible[0], max(completed)
+    actual["period"] = {"start": first.isoformat(), "end": last.isoformat()}
+    actual["last_equity_session"] = recorded[-1].day.isoformat() if recorded else None
+    invalid_equity_count = sum(day is None or day in completed for day in invalid_equity)
+    actual["invalid_equity_rows"] = invalid_equity_count
+    if len(recorded) < len(completed) or invalid_equity_count:
+        reasons.append("SHADOW_EQUITY_COVERAGE_INCOMPLETE")
+    trades, invalid_trades = _trades_in_period(ledger.trades, first=first, last=last, cutoff=cutoff, zone=zone)
+    policy_trades = [trade for trade in trades if trade.opened >= effective]
+    comparable_trades = []
+    for trade in policy_trades:
+        quantity, price = _number(trade.data.get("quantity")), _number(trade.data.get("buy_price"))
+        if (quantity is None or quantity <= 0 or price is None or price <= 0
+                or _number(quantity * price) is None or trade.closed.astimezone(zone).date() not in completed):
+            invalid_trades += 1
+        else:
+            comparable_trades.append(trade.data)
+    actual.update(
+        closed_trades=len(policy_trades), invalid_trade_rows=invalid_trades,
+        pre_policy_entries_excluded=len(trades) - len(policy_trades),
+    )
+    if invalid_trades:
+        reasons.append("SHADOW_TRADE_HISTORY_INCOMPLETE")
+    benchmark_return, benchmark_drawdown, benchmark_paths = _benchmark(replays, first, last, market)
+    evidence = [*evidence, *benchmark_paths]
+    if benchmark_return is None:
+        reasons.append("BENCHMARK_UNAVAILABLE" if not benchmark_paths else "BENCHMARK_CONFLICT")
+    if not recorded:
+        return _gate(UNKNOWN, thresholds, actual, evidence, *reasons, "SHADOW_EQUITY_NOT_AVAILABLE")
+    if baseline is None:
+        reasons.append("SHADOW_STARTING_NAV_UNVERIFIED")
+    if criteria is None or baseline is None:
+        return _gate(UNKNOWN, thresholds, actual, evidence, *reasons)
+
+    peak, drawdown = baseline, 0.0
+    for point in recorded:
+        peak = max(peak, point.nav)
+        drawdown = min(drawdown, (point.nav / peak - 1) * 100)
+    metrics = {
+        "initial_capital": baseline, "season_return_pct": (recorded[-1].nav / baseline - 1) * 100,
+        "max_drawdown_pct": drawdown, "closed_trades": len(policy_trades),
+        "equity_curve": [
+            {"session_date": point.day.isoformat(), "nav": point.nav, "positions_value": point.positions}
+            for point in recorded
+        ],
+    }
+    record = lane_record_from_metrics(
+        metrics, name="shadow", benchmark_ticker=BENCHMARKS[market], benchmark_return_pct=benchmark_return,
+        benchmark_max_drawdown_pct=benchmark_drawdown, trades=comparable_trades,
+    )
+    exposure_complete = all(
+        point.nav > 0 and point.positions is not None and 0 <= point.positions <= point.nav for point in recorded
+    )
+    record = replace(
+        record, market=market, trades_complete=record.trades_complete and invalid_trades == 0,
+        average_exposure_pct=record.average_exposure_pct if exposure_complete else None,
+    )
+    result = evaluate_satellite_promotion(record, criteria, signal_audit_path=signal_path)
+    if signal_path is not None and result["input_hashes"]["signal_audit_sha256"] != signal_hash:
+        return _gate(UNKNOWN, thresholds, actual, evidence, *reasons, "SIGNAL_AUDIT_CHANGED_DURING_READ")
+    actual["promotion"] = {key: result[key] for key in ("eligible", "measured", "blockers")}
+    blockers = result["blockers"]
+    reasons.extend(item["code"] for item in blockers)
+    if season.status != PASS or invalid_trades or benchmark_return is None:
+        status = UNKNOWN
+    elif any(item.get("status") == FAIL for item in blockers):
+        status = FAIL
+    elif len(recorded) < len(completed) or invalid_equity_count:
+        status = UNKNOWN
+    else:
+        status = PASS if result["eligible"] else _combined(item["status"] for item in blockers)
+    return _gate(status, thresholds, actual, evidence, *reasons)
+
+
+def _verified_roundtrip(row: dict, checked_at: datetime) -> bool:
+    legs = row.get("legs")
+    if not isinstance(legs, list) or len(legs) != 2:
+        return False
+    ticker = None
+    previous = None
+    for raw, side in zip(legs, ("BUY", "SELL"), strict=True):
+        leg = _object(raw)
+        symbol = _identifier(leg.get("ticker"))
+        observed, ingested = _instant(leg.get("observed_at")), _instant(leg.get("ingested_at"))
+        if (symbol is None or (ticker is not None and symbol != ticker) or leg.get("side") != side
+                or leg.get("status") != "FILLED" or leg.get("source") != "KIS_DEMO_BROKER_REPORT"
+                or any(type(leg.get(key)) is not int or leg[key] != value for key, value in (
+                    ("quantity", 1), ("filled_quantity", 1), ("remaining_quantity", 0),
+                ))
+                or observed is None or ingested is None or not observed <= ingested <= checked_at
+                or (previous is not None and observed < previous)):
+            return False
+        ticker, previous = symbol, ingested
+    return True
+
+
+def _vts_gate(sources: list[Artifact], market: str, cutoff: datetime) -> dict:
+    criteria = {"min_roundtrips": 1, "max_unresolved_unknown_count": 0, "required_reconciliation_status": "VERIFIED"}
+    paths = [source.path for source in sources]
+    candidates = []
+    for source in sources:
+        raw = source.data or {}
+        if raw.get("mode") != "KIS_DEMO_ROUNDTRIP" or raw.get("real_orders_enabled") is not False:
+            continue
+        row = _object(_object(raw.get("markets")).get(market))
+        checked, published = _instant(row.get("checked_at")), _instant(raw.get("checked_at"))
+        if checked is not None and published is not None and checked <= published <= cutoff:
+            candidates.append((checked, row, source.path))
+    if not candidates:
+        missing = all(source.status == NOT_AVAILABLE for source in sources)
+        return _gate(
+            NOT_AVAILABLE if missing else UNKNOWN, criteria,
+            {"receipt_status": "NOT_STARTED" if missing else None, "roundtrips": None,
+             "unresolved_unknown_count": None, "reconciliation_status": None},
+            paths, "NOT_STARTED" if missing else "VTS_RECEIPT_UNVERIFIED",
+        )
+    latest, row, path = max(candidates, key=lambda candidate: candidate[0])
+    if any(checked == latest and record != row for checked, record, _ in candidates):
+        return _gate(UNKNOWN, criteria, {}, paths, "VTS_RECEIPTS_CONFLICT")
+    receipt_status = row.get("status")
+    if receipt_status not in ("VERIFIED", "ATTENTION", "BLOCKED", "WAITING_SESSION", "RUNNING", "WAITING_POLICY_CAPACITY"):
+        receipt_status = None
+    legs = row.get("legs")
+    unknown_count = sum(_object(leg).get("status") == "UNKNOWN" for leg in legs) if isinstance(legs, list) else 0
+    if row.get("blocker") in ("ORDER_UNKNOWN", "ORDER_REPORT_UNKNOWN"):
+        unknown_count = max(1, unknown_count)
+    verified = receipt_status == "VERIFIED" and not unknown_count and _verified_roundtrip(row, latest)
+    actual = {
+        "receipt_status": receipt_status, "checked_at": latest.isoformat(),
+        "roundtrips": 1 if verified else (0 if receipt_status and receipt_status != "VERIFIED" else None),
+        "unresolved_unknown_count": 0 if verified else unknown_count or None,
+        "reconciliation_status": "VERIFIED" if verified else UNKNOWN,
+    }
+    if verified:
+        return _gate(PASS, criteria, actual, [path])
+    if unknown_count:
+        return _gate(FAIL, criteria, actual, [path], "VTS_UNKNOWN_UNRESOLVED")
+    return _gate(UNKNOWN, criteria, actual, [path], "VTS_ROUNDTRIP_UNVERIFIED")
+
+
+def _decimal(value: Any) -> Decimal:
+    if type(value) not in (int, str):
+        raise ValueError("expected integer or decimal string")
+    number = Decimal(value)
+    if not number.is_finite():
+        raise ValueError("expected a finite number")
+    return number
+
+
+def _limits_gate(source: Artifact | None, market: str, cutoff: datetime) -> dict:
+    thresholds = {"configured_limits_required": True, "market": market}
+    paths = [source.path] if source else []
+    if source is None or source.status == NOT_AVAILABLE:
+        return _gate(NOT_AVAILABLE, thresholds, {"configured": False}, paths, "LIMITS_NOT_SET")
+    raw = source.data or {}
+    effective = _instant(raw.get("effective_at"))
+    if effective is None or effective > cutoff:
+        return _gate(UNKNOWN, thresholds, {"configured": None}, paths, "LIMITS_EFFECTIVE_TIME_UNVERIFIED")
+    limits = LiveRiskLimits(**{field.name: raw[field.name] for field in fields(LiveRiskLimits) if field.name in raw})
+    markets = limits.allowed_markets
+    caps = {"KR": limits.satellite_cap_krw, "US": limits.satellite_cap_usd}
+    percents = (limits.max_trade_risk_pct, limits.max_daily_loss_pct, limits.max_symbol_weight_pct)
+    if not isinstance(markets, list) or any(value not in tuple(MARKET_ZONES) for value in markets):
+        return _gate(UNKNOWN, thresholds, {"configured": None}, paths, "LIMITS_UNVERIFIED")
+    if not markets or any(value is None for value in (
+        *percents, limits.max_drawdown_pct, limits.max_daily_new_buys, *(caps[m] for m in markets),
+    )):
+        return _gate(NOT_AVAILABLE, thresholds, {"configured": False}, paths, "LIMITS_NOT_SET")
+    try:
+        valid = (
+            all(_decimal(caps[m]) > 0 for m in markets)
+            and all(0 < _decimal(percent) <= 100 for percent in percents)
+            and -100 <= _decimal(limits.max_drawdown_pct) < 0
+            and type(limits.max_daily_new_buys) is int and limits.max_daily_new_buys >= 0
+        )
+    except (InvalidOperation, ValueError):
+        valid = False
+    if not valid:
+        return _gate(UNKNOWN, thresholds, {"configured": None}, paths, "LIMITS_UNVERIFIED")
+    if market not in markets:
+        return _gate(FAIL, thresholds, {"configured": False}, paths, "MARKET_NOT_IN_LIMITS")
+    return _gate(PASS, thresholds, {"configured": True, "effective_at": effective.isoformat()}, paths)
+
+
+def build_readiness_report(
+    *, market: str, archive: Path, runtime: Path, as_of: datetime | str,
+    replay_paths: Sequence[Path] = (), signal_audit_path: Path | None = None,
+    criteria_path: Path | None = None, live_limits_path: Path | None = None,
+) -> dict:
+    """Read local evidence and compute all five independent gate states."""
+    cutoff = _instant(as_of)
+    if market not in MARKET_ZONES or cutoff is None:
+        raise ValueError("market must be KR or US and as_of must be ISO with a UTC offset")
+    zone = ZoneInfo(MARKET_ZONES[market])
+    archive, runtime = Path(archive).absolute(), Path(runtime).absolute()
+    inputs = Inputs()
+    ledger = _read_ledger(inputs, archive / "paper" / "autotrader.sqlite", market)
+    points, invalid_equity = _equity_points(ledger, cutoff, zone)
+    policy = inputs.json(runtime / "autotrader" / "enabled.json")
+    history = inputs.json(runtime / "autotrader" / "policy-history.json")
+    season = _read_season(policy, history, market, zone, cutoff)
+    try:
+        calendar = Calendar(market, get_exchange_calendar(default_calendar_name(market)))
+    except (ImportError, ValueError, OSError):
+        calendar = None
+    sources = [inputs.json(path) for path in dict.fromkeys(replay_paths)]
+    replays = [_read_replay(source, market, cutoff, calendar) for source in sources]
+    signal = inputs.json(signal_audit_path) if signal_audit_path is not None else None
+    signal_gate, valid_signal_path = _signal_gate(signal, market, cutoff)
+    criteria_source = inputs.json(criteria_path) if criteria_path is not None else None
+    criteria = _criteria(inputs, criteria_source)
+    forward_files = [
+        *(ledger.files or (ledger.path,)), policy.path, history.path,
+        *(source.path for source in (signal, criteria_source) if source is not None),
+    ]
+    vts = [
+        inputs.json(archive / "paper" / "kis-roundtrip-validation.json"),
+        inputs.json(runtime / "kis-validation" / "roundtrip-status.json"),
+    ]
+    limits = inputs.json(live_limits_path) if live_limits_path is not None else None
+    gates = {
+        "0": _measurement_gate(replays, ledger, points, cutoff, zone, calendar),
+        "1": signal_gate,
+        "2": _forward_gate(
+            ledger, points, invalid_equity, season, criteria, replays, valid_signal_path, market, zone, cutoff, calendar,
+            forward_files, inputs.hashes.get(str(valid_signal_path)),
+        ),
+        "3": _vts_gate(vts, market, cutoff),
+        "4": _limits_gate(limits, market, cutoff),
+    }
+    blocked = next((key for key, gate in gates.items() if gate["status"] != PASS), None)
+    return {
+        "schema": SCHEMA, "market": market, "as_of": cutoff.isoformat(),
+        "code_revision": _code_revision(), "input_hashes": inputs.hashes,
+        "gates": gates, "verdict": PASS if blocked is None else f"BLOCKED_BY_GATE_{blocked}",
+    }
+
+
+_GATE_NAMES = ("측정 신뢰", "신호 우위", "전진 모의 운용", "증권사 모의투자(VTS)", "실계좌 위험 한도")
+_NEXT_STEPS = (
+    "같은 기간의 분봉 재현 결과와 전진 모의 거래를 대조하고, 누락된 청산이나 월별 손익 차이를 확인하세요.",
+    "같은 시장과 기준 시각에 사용할 수 있는 신호 감사 결과를 확인하세요.",
+    "정책 적용 이력, 순자산 기록, 같은 기간의 지수 근거를 확인하고 모의 운용 표본을 쌓으세요.",
+    "증권사 모의투자의 매수·매도 대사 기록과 미해결 상태를 확인하세요.",
+    "소유자가 정한 해당 시장의 위험 한도 설정을 확인하세요.",
+)
+
+
+def _format_number(value: Any, unit: str = "") -> str:
+    return f"{value:.2f}{unit}" if _number(value) is not None else "미확인"
+
+
+def _markdown(report: dict) -> str:
+    gates = report["gates"]
+    replays = gates["0"]["actual"]["replays"]
+    sample = next((r for r in replays if r.get("status") == FAIL and "reconciliation" in r),
+                  next((r for r in replays if "reconciliation" in r), {}))
+    reconciliation = sample.get("reconciliation") or {}
+    forward = gates["2"]["actual"]
+    metrics = (forward["promotion"] or {}).get("measured") or {}
+    vts = gates["3"]["actual"]
+    estimated = forward["estimated_63_sessions_date"]
+    pf = "이익만 관측" if metrics.get("profit_factor_unbounded") else _format_number(metrics.get("profit_factor"))
+    notes = (
+        f"재현 {len(replays)}개, 청산 일치율 {_format_number(reconciliation.get('match_rate_pct'), '%')}, "
+        f"기간 손익 차이 {_format_number(reconciliation.get('period_pnl_difference_pct_points'), '%p')}",
+        f"감사 판정 {gates['1']['actual']['verdict'] or '미확인'}",
+        f"기록 {forward['sessions'] if forward['sessions'] is not None else '미확인'}세션, "
+        f"청산 {forward['closed_trades'] if forward['closed_trades'] is not None else '미확인'}건, "
+        f"순수익 {_format_number(metrics.get('total_return_pct'), '%')}, "
+        f"노출 보정 초과 {_format_number(metrics.get('exposure_adjusted_excess_pct'), '%p')}, "
+        f"손익비 {pf}, 최대 낙폭 {_format_number(metrics.get('max_drawdown_pct'), '%')}, "
+        f"손절 비율 {_format_number(metrics.get('stop_exit_share_pct'), '%')}",
+        f"왕복 {vts.get('roundtrips') if vts.get('roundtrips') is not None else '미확인'}건, "
+        f"기록 {vts.get('receipt_status') or '미확인'}",
+        "해당 시장의 한도 확인" if gates["4"]["actual"]["configured"] else "해당 시장의 한도 미확인",
+    )
+    market = "한국" if report["market"] == "KR" else "미국"
+    lines = [
+        f"# {market} 자동매매 준비도", "", f"분석 기준 시각 `{report['as_of']}`", "",
+        f"**전체 판정 `{report['verdict']}`**", "",
+        "| 관문 | 판정 | 확인한 내용 |", "| --- | --- | --- |",
+    ]
+    for index, (name, note) in enumerate(zip(_GATE_NAMES, notes, strict=True)):
+        status = gates[str(index)]["status"]
+        lines.append(f"| {index} {name} | {status} | {note} |")
+    lines.extend([
+        "", f"63세션 도달 예상일은 {estimated or '미확인'}입니다.", "",
+        "PASS는 기준 충족, FAIL은 기준 미달, UNKNOWN은 판정 보류, NOT_AVAILABLE은 근거 없음입니다.", "",
+        "## 다음에 할 일", "",
+    ])
+    first_block = next((index for index, gate in enumerate(gates.values()) if gate["status"] != PASS), None)
+    if first_block is not None:
+        lines.append(f"- 관문 {first_block}부터 확인하세요. {_NEXT_STEPS[first_block]}")
+    lines.extend([
+        "- 거래별 미일치와 적용 기준은 같은 폴더의 `readiness.json`에서 확인할 수 있습니다.",
+        "", "이 보고서는 근거 확인용입니다. 주문 권한과 운용 모드는 별도 운영 절차에서 관리합니다.", "",
+    ])
+    return "\n".join(lines)
+
+
+def write_readiness_report(report: dict, output_dir: Path) -> None:
+    """Publish complete files in a fresh output directory."""
+    files = {
+        "readiness.json": (json.dumps(report, ensure_ascii=False, indent=2, allow_nan=False) + "\n").encode("utf-8"),
+        "readiness.ko.md": _markdown(report).encode("utf-8"),
+    }
+    output_dir = Path(output_dir)
+    output_dir.mkdir(parents=True, exist_ok=False)
+    written = []
+    try:
+        for name, payload in files.items():
+            path = output_dir / name
+            atomic_write_bytes(path, payload)
+            written.append(path)
+    except OSError:
+        for path in written:
+            path.unlink(missing_ok=True)
+        output_dir.rmdir()
+        raise
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--market", choices=tuple(MARKET_ZONES), required=True)
+    parser.add_argument("--archive", type=Path, required=True)
+    parser.add_argument("--runtime", type=Path, required=True)
+    parser.add_argument("--as-of", required=True, help="ISO timestamp with UTC offset")
+    parser.add_argument("--output-dir", type=Path, required=True, help="new report directory")
+    parser.add_argument("--replay", type=Path, action="append", default=[], help="local replay JSON, repeatable")
+    parser.add_argument("--signal-audit", type=Path)
+    parser.add_argument("--criteria", type=Path)
+    parser.add_argument("--live-limits", type=Path, help="local report-only F3 limits JSON")
+    args = parser.parse_args(argv)
+    output = args.output_dir.resolve()
+    if any(output.is_relative_to(path.resolve()) for path in (args.archive, args.runtime)):
+        parser.error("output directory must be outside the archive and runtime inputs")
+    if output.exists():
+        parser.error("output directory already exists")
+    try:
+        report = build_readiness_report(
+            market=args.market, archive=args.archive, runtime=args.runtime, as_of=args.as_of,
+            replay_paths=args.replay, signal_audit_path=args.signal_audit, criteria_path=args.criteria,
+            live_limits_path=args.live_limits,
+        )
+        write_readiness_report(report, output)
+    except (OSError, ValueError) as exc:
+        parser.error(str(exc))
+    print(report["verdict"])
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

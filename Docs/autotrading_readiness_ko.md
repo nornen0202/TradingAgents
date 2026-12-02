@@ -1,0 +1,68 @@
+# 자동매매 준비도 보고서
+
+`autotrading_readiness`는 한국 또는 미국 시장의 준비도를 관문 0~4 순서로 보여 줍니다. 과거 재현이 실제 운영 중 쌓인 모의 운용(shadow) 기록과 얼마나 맞는지부터 실계좌 위험 한도 설정 여부까지 확인합니다. 이 명령의 권한은 입력을 읽고 보고서를 쓰는 데 한정됩니다. 주문 권한과 계정 모드는 운영 절차에서 관리합니다.
+
+## PowerShell 실행
+
+저장소 루트에서 실행합니다. `--as-of`에 분석 기준 시각을 입력하며 `Z` 또는 UTC 오프셋을 포함합니다. 예제의 날짜와 시각을 분석할 때의 값으로 바꿉니다. `G:\TradingAgentsData\archive`와 `H:\TradingAgentsRuntime\runtime\local-automation`은 읽기 전용 입력입니다. 결과는 날짜별 연구 폴더 아래 시장별 새 디렉터리에 저장됩니다. 같은 시장과 날짜로 다시 실행할 때는 새 출력 디렉터리를 지정합니다.
+
+```powershell
+$archive = 'G:\TradingAgentsData\archive'
+$runtime = 'H:\TradingAgentsRuntime\runtime\local-automation'
+$asOf = '2026-12-03T02:30:00+09:00'
+$outputRoot = 'G:\TradingAgentsData\research\readiness-20261203'
+
+foreach ($market in @('KR', 'US')) {
+    python -m tradingagents.execution.autotrading_readiness `
+        --market $market --archive $archive --runtime $runtime --as-of $asOf `
+        --output-dir (Join-Path $outputRoot $market)
+}
+```
+
+재현과 신호 감사 결과를 함께 평가하려면 다음 예제처럼 해당 시장의 기존 JSON 파일을 지정합니다. `$replay`와 `$signalAudit`는 실제 산출물 경로로 바꿉니다. 재현 결과가 여러 개면 `--replay`를 반복합니다. 별도 승격 기준은 `--criteria PATH`로 관문 2에 적용합니다. 소유자가 정한 실계좌 한도 파일은 `--live-limits PATH`로 넘깁니다.
+
+```powershell
+$replay = 'G:\TradingAgentsData\research\replay-20261203\kr-minute.json'
+$signalAudit = 'G:\TradingAgentsData\research\signal-alpha-20261203\signal_alpha.json'
+
+python -m tradingagents.execution.autotrading_readiness `
+    --market KR --archive $archive --runtime $runtime --as-of $asOf `
+    --replay $replay --signal-audit $signalAudit `
+    --output-dir (Join-Path $outputRoot 'KR-with-evidence')
+```
+
+| 결과 파일 | 읽는 방법 |
+| --- | --- |
+| `readiness.ko.md` | 관문별 상태, 처음 막힌 관문, 다음에 확인할 근거를 한 쪽으로 확인합니다. |
+| `readiness.json` | 관문별 실제값·기준값·차단 이유와 대사 미일치 목록을 확인합니다. `code_revision`의 Git HEAD와 작업 트리 변경 여부, 입력 근거 해시로 보고서의 출처를 확인할 수 있습니다. |
+
+## 관문별 기준
+
+| 관문 | 확인할 내용 | 기본 통과 기준 |
+| --- | --- | --- |
+| 0 측정 신뢰 | 재현의 `evidence_class`, 분봉 커버리지, shadow 원장과 재현 청산의 대사, `experiment_manifest` | 분봉 재현 커버리지 80% 이상, 청산 일치율 90% 이상, 매월 손익 차이 절댓값 0.5%p 이하, 재현 코드 리비전과 정책 해시 확인. 분봉 재현이 없으면 분봉 근거는 `NOT_AVAILABLE`입니다. |
+| 1 신호 우위 | 같은 시장의 C1 감사 JSON에 있는 `gate.verdict` | C1 판정 `PASS`. `FAIL`, `INCONCLUSIVE`도 원본 판정으로 표시하며 감사 파일이 없으면 `NOT_AVAILABLE`입니다. [신호 수준 알파 감사](signal_alpha_audit_ko.md) |
+| 2 전진 shadow | 유효 시즌 이후 거래일 수, 청산 건수와 사유, 비용 차감 수익, 지수와 노출 보정 초과수익, 손익비(PF), 최대 낙폭(MDD) | 거래일 63일 이상, 초기 자본의 1% 이상을 사용한 청산 40건 이상과 전체 청산 기록, 순수익률 0% 초과, 지수 대비 및 노출 보정 초과수익 각각 0%p 초과, PF 1.15 이상, 지수 자체 및 노출을 맞춘 지수보다 MDD가 깊지 않을 것, 손절 청산 60% 이하, 신호 감사 `PASS`. [실계좌 전환 관문](benchmark_lanes_promotion_ko.md#실계좌-전환-관문-satellite_promotion) |
+| 3 VTS | 같은 시장의 한국투자증권 모의투자 왕복 기록, 미해결 `UNKNOWN` 수와 대사 상태 | 같은 종목의 매수 1주와 후속 매도 1주를 확인하는 증권사 체결 근거가 있고 미해결 대사 이슈가 없을 것. VTS 기록 파일이 없으면 `NOT_STARTED`이고, 파일은 있으나 이 시장의 기록이 없으면 `UNKNOWN`입니다. |
+| 4 실계좌 위험 한도 | `--live-limits`로 넘긴 시장별 한도 설정 | 해당 시장의 한도 설정 확인. 기본 상태는 `LIMITS_NOT_SET`입니다. [실계좌 위험 한도](live_guardrails_ko.md) |
+
+상태가 `PASS`인 관문은 해당 보고서의 기준을 충족했습니다. `FAIL`은 확인된 기준 미달이고, `UNKNOWN`은 입력이 불완전하거나 판정이 아직 불확실한 상태입니다. `NOT_AVAILABLE`은 쓸 수 있는 증거가 없다는 뜻입니다. 뒤 관문의 수치와 개별 상태는 계속 계산합니다. 전체 `BLOCKED_BY_GATE_<n>`의 번호는 처음 `PASS`에 이르지 못한 관문입니다.
+
+## 근거와 해석
+
+- **재현 대사.** 지정한 재현 기간에 닫힌 거래를 종목과 시장 현지 진입 세션 날짜로 1대1 대사합니다. 같은 키로 여러 건이 닫히면 양쪽 건수만큼 짝을 제한합니다. 일치율의 분자는 일치 건수이고, 분모는 일치 건수와 양쪽 미일치 건수의 합입니다. 두 기록이 모두 비면 일치율은 미확정입니다. 월별 손익은 각 기록의 비교 기간 시작 평가액을 기준으로 비용 차감 청산 손익을 퍼센트로 나타냅니다. 두 기록의 차이는 퍼센트포인트(%p)로 비교합니다. 종목과 진입일이 같아도 체결 시각·수량·가격·청산 사유가 다를 수 있습니다. 월별 이익과 손실 합계에는 거래별 차이가 상쇄될 수 있습니다.
+- **시즌 기준.** `--archive` 아래 `paper/autotrader.sqlite`의 shadow 거래와 자산 기록을 읽기 전용으로 조회합니다. `--runtime` 아래 `autotrader/enabled.json`의 `season_started_at`을 기준으로 삼으며, 기간 안에 적용 정책 해시가 바뀌었으면 마지막 변경 시각을 기준으로 다시 셉니다. 첫 세션은 적용 시각에 개장했거나 그 뒤에 처음 개장한 정규장입니다. 시작 평가액은 직전 거래 세션에 관측한 순자산을 사용하며 계좌의 첫 세션에서는 초기 자본을 사용합니다. 전진 성과의 비교 지수는 KR `069500`, US `SPY`입니다. 지수 수치는 외부에서 가져오지 않고, 유효 시즌 첫 세션부터 마지막 완료 세션(기준 시각까지 마감한 마지막 정규장)까지와 정확히 같은 기간을 다룬 해당 시장의 재현 JSON에서만 읽습니다. 그런 재현이 없으면 `BENCHMARK_UNAVAILABLE`이 되어 관문 2는 `UNKNOWN`입니다. 먼저 한 번 실행해 `readiness.json`의 관문 2 `actual.period`에서 두 날짜를 확인하고, `autotrader_replay`([실행 방법](benchmark_lanes_promotion_ko.md))의 `--start`와 `--end`에 그대로 넣어 재현을 만든 뒤 `--replay`로 넘깁니다. 기준 시각 뒤의 관측은 평가에서 제외됩니다. 시작 평가액은 직전 거래 세션 날짜의 자산 행에서 고릅니다. 운영 원장은 틱마다 현지 날짜로 행을 쓰므로 주말·휴일 행이 있어도 영향을 주지 않습니다.
+- **원장 읽기.** 원장은 쓰지 않고 읽기 전용 불변 모드(`mode=ro&immutable=1`)로 엽니다. 이 방식은 WAL과 롤백 저널을 읽지 않으므로, 원장 옆에 비어 있지 않은 `-wal` 또는 `-journal` 파일이 있으면 아직 반영되지 않은 쓰기가 있을 수 있어 계산하지 않고 판정을 보류합니다(관문 0·2 `UNKNOWN`, 사유 `LEDGER_WRITE_PENDING`). 운영 쓰기가 끝나 두 파일이 비거나 없어진 뒤 다시 실행합니다. 읽는 동안 원장이나 WAL이 바뀐 경우도 `LEDGER_CHANGED_DURING_READ`로 보류합니다. 원장 파일의 해시는 `readiness.json`의 `input_hashes`에 남습니다.
+- **정책 변경 근거.** 운영 코드에는 정책 이력 기록기가 없습니다. 이미 확보한 정책 이력이 있으면 보고서 입력용 `autotrader/policy-history.json`에서 읽을 수 있습니다. `changes` 목록의 각 항목은 시간대가 포함된 `effective_at`과 `policy_hash`를 사용하며 `market`을 지정하면 해당 시장에만 적용합니다. 시즌 시작 시각 또는 그 이전의 해시로 시작 정책을 확인할 수 있어야 합니다. 기준 시각 이후의 변경은 평가에서 제외합니다. 정책 연속성에 `UNKNOWN`이 표시되면 계산 가능한 전진 수치는 잠정값으로 읽습니다. 현재 `enabled.json`의 정책이 이력의 마지막 해시와 같은지는 자동으로 대조하지 않습니다. 운영 정책 파일에는 해시가 없고 이력 기록기도 없기 때문입니다. 정책을 바꿀 때마다 `policy-history.json`에 직접 기록하는 절차가 필요하며, 기록되지 않은 변경은 이 보고서가 탐지하지 못합니다.
+- **전진 성과.** 평균 투자 비중이 5%이고 지수 수익률이 -20%이면 같은 비중의 지수 수익률은 -1%입니다. 이때 shadow 순수익률이 -2%라면 노출 보정 초과수익률은 -1%p입니다. 단순 지수 대비 차이가 양수여도 이 기준에서는 미달입니다. 63세션 예상일은 거래소 달력과 현재 표본에 따른 추정치이며 앞으로 정규장 기록이 정상적으로 쌓이고 정책이 유지된다고 가정합니다.
+- **신호 감사.** C1 파일의 시장과 분석 기준 시각(`parameters.as_of`)이 현재 보고서에서 쓸 수 있는 범위인지 확인합니다. C1의 `PASS`는 분석한 후보 안에서 측정한 비용 차감 성과에 대한 판정입니다. 표본 구성, 가격 가정, 보유 기간을 바꾼 성과는 별도의 검증이 필요합니다. [신호 수준 알파 감사](signal_alpha_audit_ko.md)
+- **VTS 기록.** 아카이브의 `paper/kis-roundtrip-validation.json`과 런타임의 `kis-validation/roundtrip-status.json`에서 `checked_at`이 기준 시각까지인 같은 시장의 최신 기록을 읽습니다. VTS 왕복은 모의 주문과 대사의 증거이며 시장·전략의 운용 성과는 별도로 평가합니다.
+- **실계좌 위험 한도 입력.** `--live-limits`는 F3의 `LiveRiskLimits` 필드를 최상위에 담은 JSON을 읽습니다. `effective_at`에는 시간대가 포함된 적용 시각을 지정합니다. 보고서 기준 시각까지 적용된 한도를 확인하며, 허용 시장과 해당 통화의 자본 상한이 필요합니다. 금액과 비율은 정수 또는 십진수 문자열로 지정합니다. 낙폭 한도 `max_drawdown_pct`는 음수이며 `max_daily_new_buys`는 0 이상의 정수입니다. 이 관문은 한도 설정을 확인하며 계좌 상태와 주문에 대한 한도 적용은 별도 평가입니다. [실계좌 위험 한도](live_guardrails_ko.md)
+
+## 해석 한계
+
+- 관문 0의 일치율에는 최소 표본이 없습니다. 청산 한 건이 일치하면 일치율은 100%입니다. 재현 `experiment_manifest`의 `policy_sha256`이 있는지만 확인하며 shadow 정책의 해시와 같은지는 대조하지 않습니다.
+- 재현 JSON은 생성 시각을 확인할 수 없습니다(`experiment_manifest`에 `as_of`가 없습니다). 과거 기준 시각으로 실행할 때 그 시각 이후의 코드나 가격으로 만든 재현이 근거로 들어갈 수 있습니다.
+- C3 분봉 재현의 `evidence_class`와 `minute_coverage_pct`는 필드 이름과 단위(비율인지 퍼센트인지)를 C3 병합 뒤 확인해야 합니다. 이름이 다르면 `UNKNOWN` 또는 `FAIL`이 되고 `PASS`가 되지는 않습니다.
+- 시각을 읽을 수 없는 거래 행이 하나라도 있으면 관문 0과 2는 `UNKNOWN`으로 남습니다(fail-closed).
+- 이 보고서는 모두 읽기 전용 근거로 만든 점검표입니다. `PASS`는 해당 기준을 충족했다는 뜻이며 수익성이나 자동매매 허가를 뜻하지 않습니다.
