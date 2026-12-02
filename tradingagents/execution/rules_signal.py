@@ -10,6 +10,8 @@ so a replay can never peek at the session it is trading:
 * :func:`market_exposure_state` - a price-only simplification of PRISM's Market
   Pulse: the benchmark index's position against its 120-day line and its
   drawdown from the recent high decide how many slots new entries may use.
+* :func:`pure_rules_trade_plan` - a replay-only trend entry, ATR stop and sizing
+  plan, calculated before the session opens.
 
 Bars are duck-typed: anything with ``open``, ``high``, ``low`` and ``close``.
 """
@@ -24,6 +26,13 @@ MIN_HISTORY_SESSIONS = 61
 MAX_EXTENSION_ABOVE_MA20_PCT = 15.0
 DEFAULT_RULE_STOP_PCT = 6.0
 MAX_RULE_STOP_PCT = 7.0
+PURE_RULES_PARAMETERS = {
+    "atr_sessions": 14,
+    "atr_stop_multiple": 2.0,
+    "max_stop_pct": MAX_RULE_STOP_PCT,
+    "target_reward_risk": 2.0,
+    "slot_risk_pct": 2.0,
+}
 
 # Exposure thresholds.
 EXPOSURE_MA_SESSIONS = 120
@@ -48,6 +57,15 @@ class ExposureState:
     slot_ratio: float
     reasons: tuple[str, ...] = field(default_factory=tuple)
     metrics: Mapping[str, float] = field(default_factory=dict)
+
+
+@dataclass(frozen=True)
+class RulesTradePlan:
+    reference_price: float
+    score: float
+    stop_price: float
+    target_price: float
+    slot_fraction: float
 
 
 def _prior_closes(bars: Mapping[date, Any], as_of: date) -> list[tuple[date, float]]:
@@ -96,6 +114,30 @@ def trend_entry_signal(bars: Mapping[date, Any], as_of: date) -> RulesSignal:
     if ma20 < last:
         stop_pct = max(3.0, min(MAX_RULE_STOP_PCT, (last - ma20 * 0.99) / last * 100.0))
     return RulesSignal(not reasons, score, round(stop_pct, 3), tuple(reasons), metrics)
+
+
+def pure_rules_trade_plan(
+    bars: Mapping[date, Any], as_of: date, *, min_stop_pct: float,
+) -> RulesTradePlan | None:
+    """Use validated prior OHLC only. Actual whole shares depend on the opening fill."""
+    signal = trend_entry_signal(bars, as_of)
+    if not signal.eligible:
+        return None
+    periods = int(PURE_RULES_PARAMETERS["atr_sessions"])
+    recent = [bars[day] for day in sorted(bars) if day < as_of][-(periods + 1):]
+    ranges = [max(bar.high - bar.low, abs(bar.high - prev.close), abs(bar.low - prev.close))
+              for prev, bar in zip(recent, recent[1:])]
+    atr = _mean(ranges)
+    price = signal.metrics["close"]
+    stop_pct = min(PURE_RULES_PARAMETERS["max_stop_pct"], max(
+        min_stop_pct, signal.stop_distance_pct, 100 * PURE_RULES_PARAMETERS["atr_stop_multiple"] * atr / price))
+    return RulesTradePlan(
+        reference_price=price,
+        score=signal.score,
+        stop_price=price * (1 - stop_pct / 100),
+        target_price=price * (1 + stop_pct * PURE_RULES_PARAMETERS["target_reward_risk"] / 100),
+        slot_fraction=min(1.0, PURE_RULES_PARAMETERS["slot_risk_pct"] / stop_pct),
+    )
 
 
 def market_exposure_state(

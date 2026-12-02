@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import date, datetime, timedelta
+import hashlib
 import json
 import sqlite3
 from zoneinfo import ZoneInfo
@@ -8,15 +9,18 @@ from zoneinfo import ZoneInfo
 import pytest
 
 from tradingagents.atomic_io import atomic_write_json
-from tradingagents.execution.autotrader_replay import Bar, replay_autotrader
-from tradingagents.execution.lane_comparison import compare_lanes, write_comparison_report
+from tradingagents.execution import autotrader_replay
+from tradingagents.execution.autotrader_replay import Bar, archived_bars_loader, replay_autotrader
+from tradingagents.execution.lane_comparison import _paired_interval, compare_lanes, main, write_comparison_report
 from tradingagents.execution.prism_autotrader import (
+    ENTRY_MODES,
     AutotraderPolicy,
+    PrismAutoTrader,
     initialize_autotrader_db,
     load_autotrader_policy,
     summarize_profit_capture,
 )
-from tradingagents.execution.rules_signal import llm_veto_reason, market_exposure_state, trend_entry_signal
+from tradingagents.execution.rules_signal import llm_veto_reason, market_exposure_state, pure_rules_trade_plan, trend_entry_signal
 from tradingagents.execution.satellite_promotion import (
     LaneRecord,
     PromotionCriteria,
@@ -114,6 +118,22 @@ def test_llm_veto_listens_only_to_explicit_objections():
     assert llm_veto_reason({}) is None
 
 
+def test_atr_widens_price_only_stop_and_target_and_reduces_size():
+    gentle = _trend(10_000, 0.4)
+    volatile = {day: Bar(bar.open, bar.close * 1.02, bar.close * 0.95, bar.close)
+                for day, bar in gentle.items()}
+    first = pure_rules_trade_plan(gentle, DAYS[0], min_stop_pct=2.0)
+    second = pure_rules_trade_plan(volatile, DAYS[0], min_stop_pct=2.0)
+    assert first is not None and second is not None
+    assert second.stop_price == pytest.approx(9300) and second.stop_price < first.stop_price
+    assert second.target_price == pytest.approx(11_400) and second.target_price > first.target_price
+    assert second.slot_fraction == pytest.approx(2.0 / 7.0) and second.slot_fraction < first.slot_fraction
+    assert pure_rules_trade_plan({}, DAYS[0], min_stop_pct=2.0) is None
+    volatile[DAYS[0]] = Bar(1, 1, 1, 1)
+    volatile[DAYS[1]] = Bar(100_000, 100_000, 100_000, 100_000)
+    assert pure_rules_trade_plan(volatile, DAYS[0], min_stop_pct=2.0) == second
+
+
 # --- policy and storage ---------------------------------------------------------------------------
 
 def test_new_policy_fields_default_to_current_behaviour_and_load_from_enabled_json(tmp_path):
@@ -121,6 +141,8 @@ def test_new_policy_fields_default_to_current_behaviour_and_load_from_enabled_js
     assert (policy.entry_mode, policy.loss_reentry_cooldown_hours, policy.exposure_mode) == ("llm_gate", 0, "off")
     with pytest.raises(ValueError):
         AutotraderPolicy(entry_mode="vibes")
+    with pytest.raises(ValueError):
+        AutotraderPolicy(entry_mode="pure_rules")  # only the research replay accepts this mode
     with pytest.raises(ValueError):
         AutotraderPolicy(exposure_mode="sometimes")
     lane = tmp_path / "autotrader"
@@ -180,8 +202,67 @@ def test_entry_modes_buy_different_names_from_the_same_reports(lane_archive):
                                               bars_loader=loader, policy=AutotraderPolicy(entry_mode=mode)))
               for mode in ("llm_gate", "rules_only", "rules_llm_veto")}
     assert bought["llm_gate"] == {"111111", "333333"}       # follows the LLM, buys the downtrend too
-    assert bought["rules_only"] == {"111111", "222222"}     # ignores the LLM entirely
+    assert bought["rules_only"] == {"111111", "222222"}     # trend rule alone screens entry
     assert bought["rules_llm_veto"] == {"111111"}           # rules decide, LLM objection blocks 222222
+
+
+def test_pure_rules_uses_no_llm_report_fields(tmp_path, monkeypatch):
+    root = tmp_path / "archive"
+    _run(root, datetime(2026, 11, 22, 18, 0, tzinfo=SEOUL), [
+        dict(_cand("444444", 50_000, stance="BEARISH", action="AVOID", risk="EXIT"),
+             stop_loss=39_999, target_price=40_000, conditional_entry_plan={"pullback_high": 1.0}),
+        _cand("111111", 10_000),
+    ])
+    universe = tmp_path / "universe.json"
+    universe.write_text('["444444", "444444.KS", "555555"]', encoding="utf-8")
+
+    def forbidden(*args, **kwargs):
+        pytest.fail("pure_rules accessed the LLM report pipeline")
+
+    monkeypatch.setattr(autotrader_replay, "_copy_runs", forbidden)
+    monkeypatch.setattr(PrismAutoTrader, "_latest_market_run", forbidden)
+    bars = {"111111": {**_trend(10_000, 0.4), **_flat_window(10_000)},
+            "444444": {**_trend(10_000, 0.4), DAYS[0]: Bar(10_000, 12_000, 9_950, 10_000)},
+            "555555": {**_trend(10_000, 0.4), DAYS[0]: Bar(10_000, 12_000, 9_000, 10_000)}}
+    policy = AutotraderPolicy(kr_initial_capital=100_000, max_slots=2, max_same_sector=2,
+                              fee_bps=0, slippage_bps=0, kr_sell_tax_bps=0)
+    summary = replay_autotrader(root, "KR", DAYS[0], DAYS[0], sessions=SESSIONS[:1], bars_loader=_loader(bars),
+                                policy=policy, entry_mode="pure_rules", universe_path=universe)
+    assert _bought(summary) == {"444444", "555555"}
+    assert summary["source_runs"] == 0
+    manifest = summary["experiment_manifest"]
+    assert manifest["runs"] == []
+    assert manifest["parameters"]["universe"]["tickers"] == ["444444", "555555"]
+    assert manifest["parameters"]["universe"]["file_sha256"] == hashlib.sha256(universe.read_bytes()).hexdigest()
+    winner, loser = sorted(summary["trades"], key=lambda trade: trade["ticker"])
+    plan = pure_rules_trade_plan(_trend(10_000, 0.4), DAYS[0], min_stop_pct=policy.min_stop_distance_pct)
+    assert winner["quantity"] == loser["quantity"] == int(50_000 * plan.slot_fraction / 10_000) == 2
+    assert winner["sell_price"] == pytest.approx(plan.target_price)
+    assert loser["sell_price"] == 9_000 and "손절" in loser["exit_reason"]
+    assert all(trade["opened_at"].endswith("09:01:00+09:00") for trade in summary["trades"])
+    assert summary["average_exposure_pct"] == 0 and summary["exposure_adjusted_return_pct"] is None
+
+
+def test_default_pure_rules_universe_is_frozen_before_first_open(lane_archive):
+    available = {**_trend(10_000, 0.4), **_flat_window(10_000)}
+    stale = {day: bar for day, bar in available.items() if day != HISTORY[-1]}
+    table = {"005930": available, "000660": stale,
+             "005380": _flat_window(10_000), "035420": {None: Bar(100, 101, 99, 100),
+                 DAYS[-1] + timedelta(days=1): Bar(100, 101, 99, 100), HISTORY[-1]: Bar(100, 1, 99, 100)},
+             "111111": available}
+
+    # Deliberately ignore requested loader dates to exercise local validation.
+    summary = replay_autotrader(lane_archive, "KR", DAYS[0], DAYS[0], sessions=SESSIONS[:1],
+                                bars_loader=lambda market, ticker, start, end: table.get(ticker, {}),
+                                entry_mode="pure_rules")
+    assert _bought(summary) == {"005930"}
+    receipt = summary["experiment_manifest"]["parameters"]["universe"]
+    assert receipt["tickers"] == ["000660", "005930"]
+    assert receipt["eligibility_before"] == DAYS[0].isoformat()
+    summary = replay_autotrader(lane_archive, "KR", DAYS[0], DAYS[0], sessions=SESSIONS[:1],
+                                bars_loader=_loader({}), entry_mode="pure_rules")
+    assert summary["experiment_manifest"]["parameters"]["universe"]["tickers"] == []
+    assert not _bought(summary) and summary["total_return_pct"] == 0
 
 
 def test_live_exposure_cap_blocks_new_entries_in_a_correction(lane_archive):
@@ -275,8 +356,97 @@ def test_lane_comparison_report_answers_whether_the_llm_adds_value(lane_archive,
     assert lanes["rules_only"]["excess_vs_rules_only_pct"] is None
     assert lanes["llm_gate"]["excess_vs_rules_only_pct"] == pytest.approx(
         lanes["llm_gate"]["total_return_pct"] - lanes["rules_only"]["total_return_pct"], abs=1e-3)
+    assert 0 < lanes["llm_gate"]["average_exposure_pct"] < 100
+    assert all(pair["status"] == "insufficient_sessions" and pair["ci95_pct"] is None
+               for pair in comparison["paired_daily_return_differences"])
     assert all(not lane["promotion"]["eligible"] for lane in lanes.values())  # replay never promotes
     paths = write_comparison_report(comparison, tmp_path / "out")
     text = paths["markdown"].read_text(encoding="utf-8")
     assert "진입 방식별 비교" in text and "규칙 + LLM 거부권" in text and "069500" in text
+    assert "평균 투자 비중" in text and "20거래일 블록 95% 구간" in text
     assert json.loads(paths["json"].read_text(encoding="utf-8"))["schema"] == "tradingagents.lane-comparison/v1"
+
+
+def test_pure_control_uses_only_reports_known_before_each_open(tmp_path):
+    archive = tmp_path / "archive"
+    _run(archive, SESSIONS[0][1], [_cand("111111", 10_000)])  # exactly at the open: it missed that session
+    loader = _loader(_lane_bars())
+    policy = AutotraderPolicy(session_entry_ttl_hours=30)
+    kwargs = dict(bars_loader=loader, policy=policy, sessions=SESSIONS[:2])
+    legacy = compare_lanes(archive, "KR", DAYS[0], DAYS[1], lanes=("llm_gate",), **kwargs)
+    study = compare_lanes(archive, "KR", DAYS[0], DAYS[1], lanes=("llm_gate", "pure_rules"), **kwargs)
+    assert legacy["lanes"]["llm_gate"]["daily_returns_pct"][str(DAYS[0])] < 0
+    report_lane = study["lanes"]["llm_gate"]
+    assert report_lane["daily_returns_pct"][str(DAYS[0])] == 0
+    assert report_lane["daily_returns_pct"][str(DAYS[1])] < 0
+    assert report_lane["experiment_manifest"]["parameters"]["report_cutoff"] == "before_open"
+    assert study["lanes"]["pure_rules"]["experiment_manifest"]["runs"] == []
+    assert [(p["lane"], p["reference_lane"]) for p in study["paired_daily_return_differences"]] == [
+        ("llm_gate", "pure_rules")]
+
+
+def test_adding_control_preserves_legacy_fills_when_reports_were_known_at_open(lane_archive):
+    kwargs = dict(bars_loader=_loader(_lane_bars()), sessions=SESSIONS[:2])
+    legacy = compare_lanes(lane_archive, "KR", DAYS[0], DAYS[1], **kwargs)
+    study = compare_lanes(lane_archive, "KR", DAYS[0], DAYS[1], lanes=(*ENTRY_MODES, "pure_rules"), **kwargs)
+    assert set(legacy["lanes"]) == set(ENTRY_MODES)
+    assert len(study["paired_daily_return_differences"]) == 6
+    for lane in ENTRY_MODES:
+        assert {k: v for k, v in legacy["lanes"][lane].items() if k != "experiment_manifest"} == {
+            k: v for k, v in study["lanes"][lane].items() if k != "experiment_manifest"}
+
+
+def test_paired_bootstrap_preserves_blocks_and_repeats_for_a_fixed_seed():
+    days = [(DAYS[0] + timedelta(days=i)).isoformat() for i in range(67)]
+    # Every 20-session block has exactly the same sum. An iid resample would have a nonzero spread.
+    right = {day: i / 4 for i, day in enumerate(days[:60])}
+    left = {day: right[day] + i % 20 for i, day in enumerate(right)}
+    assert _paired_interval(left, right) == {"paired_sessions": 60, "mean_daily_difference_pct": 9.5,
+                                              "ci95_pct": [9.5, 9.5], "status": "ok"}
+    left = {day: float(i // 20) for i, day in enumerate(days)}
+    right = dict.fromkeys(reversed(days), 0.0)
+    first = _paired_interval(left, right)
+    assert first == _paired_interval(left, right)
+    assert first["ci95_pct"][0] < first["mean_daily_difference_pct"] < first["ci95_pct"][1]
+    assert _paired_interval(right, left)["ci95_pct"] == [-value for value in reversed(first["ci95_pct"])]
+    left.pop(days[5])
+    assert _paired_interval(left, right)["status"] == "incomplete_pairs"
+    assert _paired_interval({}, {})["status"] == "insufficient_sessions"
+
+
+def test_archived_bars_admits_only_valid_dated_rows_and_drops_conflicts(tmp_path):
+    path = tmp_path / "daily.json"
+    row = {"ticker": "005930", "open": 100, "high": 102, "low": 99, "close": 101}
+    atomic_write_json(path, {"market": "KR", "price_basis": "unadjusted", "rows": [
+        dict(row, date=str(DAYS[0])), dict(row, ticker="005930.KS", date=str(DAYS[0])),
+        dict(row, date=str(DAYS[1])), dict(row, date=str(DAYS[1]), close=102), dict(row, date=str(DAYS[1])),
+        dict(row, date=str(DAYS[2])), dict(row, date=str(DAYS[3]), close=200),
+        row, dict(row, date="2026-02-30"), dict(row, date="20261126"),
+    ]})
+    load = archived_bars_loader(path, "KR")
+    assert load("KR", "005930.KS", DAYS[0], DAYS[1]) == {DAYS[0]: Bar(100, 102, 99, 101)}
+    assert load("KR", "005930", DAYS[3], DAYS[3]) == {}
+    assert load("KR", "005930", DAYS[0], DAYS[2]) == dict.fromkeys((DAYS[0], DAYS[2]), Bar(100, 102, 99, 101))
+    assert load("US", "005930", DAYS[0], DAYS[-1]) == {}
+
+
+def test_opt_in_comparison_cli_uses_the_local_archive_price_panel(tmp_path, monkeypatch):
+    def forbidden():
+        pytest.fail("offline comparison initialized KIS")
+
+    monkeypatch.setattr(autotrader_replay, "_real_kis_client", forbidden)
+    archive, out_dir = tmp_path / "archive", tmp_path / "out"
+    table = {"005930": {**_trend(10_000, 0.4), **_flat_window(10_000)},
+             "069500": _flat_window(100)}
+    rows = [{"ticker": ticker, "date": str(day), "open": b.open, "high": b.high, "low": b.low, "close": b.close}
+            for ticker, bars in table.items() for day, b in bars.items()]
+    atomic_write_json(archive / "replay" / "daily-bars-kr.json", {"market": "KR", "price_basis": "unadjusted", "rows": rows})
+    assert main(["--archive-dir", str(archive), "--market", "KR", "--start", str(DAYS[0]), "--end", str(DAYS[1]),
+                 "--include-pure-rules", "--out-dir", str(out_dir)]) == 0
+    result = json.loads(next(out_dir.glob("*-pure-rules.json")).read_text(encoding="utf-8"))
+    assert set(result["lanes"]) == {*ENTRY_MODES, "pure_rules"}
+    pure = result["lanes"]["pure_rules"]
+    assert pure["experiment_manifest"]["parameters"]["universe"]["tickers"] == ["005930"]
+    assert pure["average_exposure_pct"] > 0
+    assert pure["exposure_adjusted_return_pct"] < 0  # fills pay slippage and fees even on flat closes
+    assert "순수 규칙(고정 유니버스)" in next(out_dir.glob("*.md")).read_text(encoding="utf-8")

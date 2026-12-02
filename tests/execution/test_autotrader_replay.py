@@ -2,11 +2,14 @@ from __future__ import annotations
 
 from datetime import date, datetime
 import json
+from pathlib import Path
+import subprocess
 from zoneinfo import ZoneInfo
 
 import pytest
 
 from tradingagents.atomic_io import atomic_write_json
+from tradingagents.execution import autotrader_replay
 from tradingagents.execution.autotrader_replay import Bar, replay_autotrader, write_replay_report
 from tradingagents.execution.prism_autotrader import AutotraderPolicy
 
@@ -72,6 +75,8 @@ def test_replay_uses_live_rules_for_fills_stops_targets_and_costs(archive):
     assert summary["benchmark"]["ticker"] == "069500"
     assert summary["benchmark"]["total_return_pct"] == pytest.approx((103.5 / 100 - 1) * 100, abs=1e-3)
     assert len(summary["equity_curve"]) == 4 and summary["max_drawdown_pct"] <= 0
+    assert summary["mfe_measurement"] == {"method": "daily_sampled_lower_bound", "is_lower_bound": True,
+                                          "observed_prices": ["open", "low", "target_if_reached", "close"]}
 
 
 def test_gap_above_entry_band_cancels_instead_of_chasing(archive):
@@ -90,6 +95,7 @@ def test_report_is_written_in_korean(tmp_path, archive):
     paths = write_replay_report(summary, tmp_path / "out")
     text = paths["markdown"].read_text(encoding="utf-8")
     assert "자동매매 규칙 재현 백테스트" in text and "비교 지수 069500: 가격 없음" in text
+    assert "최대 유리 변동(MFE)" in text and "하한" in text
     assert json.loads(paths["json"].read_text(encoding="utf-8"))["schema"] == "tradingagents.autotrader-replay/v1"
     assert len(summary["open_positions"]) == 2  # still held at the end, marked at the last close
 
@@ -178,3 +184,30 @@ def test_experiment_manifest_reproduces_identical_inputs(archive):
     assert changed["experiment_manifest"]["price_inputs"]["111111"] != manifest["price_inputs"]["111111"]
     other_policy = replay_autotrader(archive, "KR", DAYS[0], DAYS[-1], policy=AutotraderPolicy(max_slots=3, max_same_sector=2), **kwargs)
     assert other_policy["experiment_manifest"]["policy_sha256"] != manifest["policy_sha256"]
+
+
+def test_experiment_manifest_gets_revision_from_the_source_checkout(archive, tmp_path, monkeypatch):
+    monkeypatch.delenv("TRADINGAGENTS_SOURCE_SHA", raising=False)
+    root = Path(autotrader_replay.__file__).resolve().parents[2]
+    head = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
+    dirty = bool(subprocess.check_output(["git", "status", "--porcelain", "--untracked-files=normal"], cwd=root).strip())
+    monkeypatch.chdir(tmp_path)
+    summary = replay_autotrader(archive, "KR", DAYS[0], DAYS[0], sessions=SESSIONS[:1], bars_loader=_loader({}))
+    manifest = summary["experiment_manifest"]
+    assert manifest["code_revision"] == head and manifest["code_revision_dirty"] is dirty
+    assert manifest["code_revision_reason"] is None
+    assert len(manifest["sessions_sha256"]) == 64
+
+
+def test_revision_failure_reasons_and_environment_override(monkeypatch):
+    monkeypatch.delenv("TRADINGAGENTS_SOURCE_SHA", raising=False)
+
+    def unavailable(*args, **kwargs):
+        raise FileNotFoundError("git unavailable")
+
+    monkeypatch.setattr(autotrader_replay.subprocess, "run", unavailable)
+    revision = autotrader_replay._code_revision()
+    assert revision["code_revision"] == "unknown" and revision["code_revision_dirty"] is None
+    assert "git rev-parse" in revision["code_revision_reason"] and "git status" in revision["code_revision_reason"]
+    monkeypatch.setenv("TRADINGAGENTS_SOURCE_SHA", "a" * 40)
+    assert autotrader_replay._code_revision()["code_revision"] == "a" * 40
