@@ -71,9 +71,51 @@ python -m tradingagents.execution.lane_comparison `
 
 ## 실계좌 전환 관문 (`satellite_promotion`)
 
-기본 기준은 63거래일 이상, 자본의 1% 이상을 쓴 청산 20건 이상, 비용 차감 후 지수 ETF 초과, 최대 낙폭이 지수 ETF보다 얕을 것, 그리고 재현이 아닌 전진(shadow) 기록일 것입니다. 재현 리포트는 항상 `REPLAY_EVIDENCE_ONLY`로 미통과입니다.
+관문은 같은 시장의 전진(shadow) 성과와 신호 감사 자료를 바탕으로 `eligible`을 보고합니다. `eligible`과 `allocation`은 검토용 결과입니다. 재현 레인에는 항상 `REPLAY_EVIDENCE_ONLY`가 붙으며, 과거 기준 파일의 `require_forward_record` 값과 관계없이 전진 기록이 필요합니다.
 
-전략에 맡길 비중과 코어 ETF를 둘 계좌는 투자자가 정합니다. 기본값은 비어 있고, 이때 결과는 `allocation.status = NOT_SET`입니다. 정하려면 JSON 파일을 만들어 `--criteria`로 넘깁니다.
+| 항목 | 기본 통과 기준 |
+|---|---|
+| 전진 표본 | 거래일 63일 이상, 초기 자본의 1% 이상을 쓴 청산 거래 40건 이상, 전체 청산 기록 |
+| 비용 차감 수익 | 절대 수익률 0% 초과, 지수 ETF 대비 초과수익 0%p 초과 |
+| 노출 보정 초과수익 | 레인 순수익률 − (평균 투자 비중 ÷ 100 × 지수 수익률)이 `min_exposure_adjusted_excess_pct`(0.0%p)를 엄격히 초과 |
+| 손익비 | 전체 청산 거래의 이익 합계 ÷ 손실 절댓값 합계가 1.15 이상 |
+| 최대 낙폭 | 지수 ETF 자체의 낙폭과 평균 투자 비중만큼 보유한 지수 ETF의 낙폭 각각보다 깊지 않을 것 |
+| 손절 청산 비율 | 전체 청산 거래 중 손절 청산이 `max_stop_exit_share_pct`(60.0%) 이하 |
+| 신호 감사 | 레인과 동일한 시장의 C1 판정이 `required_signal_verdict`(`PASS`)와 일치 |
+
+예를 들어 지수 -20%, 평균 투자 비중 5%, 레인 순수익률 -2%이면 같은 비중으로 지수를 보유했을 때의 수익률은 -1%입니다. 레인의 노출 보정 초과수익은 -1%p이므로 `EXPOSURE_ADJUSTED_EXCESS_TOO_LOW`가 기록됩니다.
+
+다만 기본값(0.0%p)에서 이 조건이 추가로 막는 레인은 없습니다. 위 예시도 `NOT_PROFITABLE_IN_ABSOLUTE_TERMS`로 함께 차단됩니다. 레인 순수익률을 R, 지수 수익률을 B, 평균 투자 비중을 e(0~1)라 하면, 기본 기준이 R > 0과 R > B를 이미 요구하므로 B ≤ 0일 때 e·B ≤ 0 < R이고 B > 0일 때 R > B ≥ e·B입니다. 두 기준을 통과한 레인은 노출 보정 초과수익도 양수입니다. 이 조건은 `min_exposure_adjusted_excess_pct`를 0보다 크게 두거나 앞의 두 기준을 완화했을 때 의미가 있으며, 그 값은 소유자가 정합니다.
+
+손절 비율은 전체 청산 거래 중 손절 청산의 비중입니다. 청산 사유는 운영이 실제로 만드는 문자열(`prism_autotrader.py`의 `risk_exit_reason`)과 정형 코드로 분류합니다. 비율이 상한을 초과하면 `STOP_EXIT_SHARE_TOO_HIGH`가 기록됩니다.
+
+| 분류 | 인식하는 사유 |
+|---|---|
+| 손절로 셈 | 정형 코드 `STOP_LOSS`·`STOP`(대소문자 무시), `AI 리스크 청산 (STOP_LOSS)`, 접두어 `손절가 도달 (`, `절대 손절 한도 도달 (` |
+| 손절이 아님 | 정형 코드 `TARGET`, `AI 리스크 청산 (EXIT)`, `주도주 본전 보호선 이탈`, 접두어 `목표가 달성 (`, `주도주 고점 대비 -`(트레일링 청산), `N일 보유 손실 시간청산 (` 형태 |
+| 그 밖 | 모르는 사유가 한 건이라도 있거나 거래·사유가 없거나 전체 청산 기록이 아니면 비율을 계산하지 않고 `STOP_EXIT_SHARE_UNAVAILABLE`(`UNKNOWN`)로 차단합니다(fail-closed). |
+
+운영이 새 청산 사유를 만들면 `satellite_promotion.py`의 `_STOP_EXIT_*`, `_NON_STOP_EXIT_*` 상수에 분류를 추가해야 합니다. 본전 보호·트레일링·시간 청산을 손절로 셀지는 소유자가 정할 수 있는 해석 문제이며, 현재는 이름에 손절이 들어간 사유만 손절로 셉니다.
+
+Python 호출에서 `evaluate_satellite_promotion(record, criteria, signal_audit_path=path)`로 C1 신호 감사에서 생성한 `signal_alpha.json`을 넘깁니다. 시장은 JSON의 `parameters.market`, 판정은 `gate.verdict`에서 읽습니다. 호출자는 평가에 사용할 기간과 기준일에 맞는 감사 파일을 선택합니다. 직접 만든 `LaneRecord`에는 `market`과 거래별 `trade_exit_reasons`를 채웁니다. `lane_comparison` 명령은 각 재현 레인의 관문 결과를 감사 파일 없이 보고합니다. 감사 파일의 `schema`, `parameters.as_of`, `start`, `end`는 판정에 쓰지 않고 `measured.signal_audit`에 기록만 하므로 기간 불일치를 나중에 추적할 수 있습니다. [C1 신호 감사](signal_alpha_audit_ko.md)
+
+`lane_record_from_metrics`는 넘긴 거래 목록의 길이가 `metrics["closed_trades"]`와 같을 때만 전체 청산 기록(`trades_complete`)으로 봅니다. 시즌처럼 범위로 거른 거래를 넘길 때는 `closed_trades`도 같은 범위의 개수로 맞춰야 합니다. 전체 원장의 개수와 다르면 `TRADE_HISTORY_INCOMPLETE`와 `STOP_EXIT_SHARE_UNAVAILABLE`로 차단됩니다. 이전에는 목록을 직접 넘기면 개수를 비교하지 않았습니다. `compute_performance_metrics`의 결과에는 `market`이 없으므로 `LaneRecord.market`은 호출자가 채웁니다.
+
+| 신호 감사 상태 | 차단 코드 |
+|---|---|
+| 경로 생략 또는 파일 부재 | `SIGNAL_AUDIT_NOT_AVAILABLE` |
+| 파일 읽기 실패, JSON 오류, 계약 필드 누락 또는 잘못된 값 | `SIGNAL_AUDIT_UNREADABLE` |
+| 레인 시장 미확인 | `SIGNAL_AUDIT_MARKET_UNKNOWN` |
+| 감사와 레인 시장 불일치 | `SIGNAL_AUDIT_MARKET_MISMATCH` |
+| 감사 판정과 요구값 불일치 | `SIGNAL_AUDIT_VERDICT_MISMATCH` |
+
+평균 투자 비중을 알 수 없으면 기존 `EXPOSURE_UNAVAILABLE`로, 비교 지수의 수익률이 없으면 `BENCHMARK_UNAVAILABLE`로 차단합니다. 비유한 지표는 기존 `NON_FINITE_METRICS`로 차단합니다. 각 차단 사유는 `code`, `message`, 실제값 `actual`, 기준값 `threshold`, 상태 `status`를 기록합니다. 자료가 불충분한 조건은 `UNKNOWN`, 감사 파일 부재는 `NOT_AVAILABLE`, 확인한 값이 기준에 미달하면 `FAIL`입니다.
+
+보고서 스키마 라벨은 `tradingagents.satellite-promotion/v1`을 유지합니다. 새 보고서와 옛 보고서는 `criteria`에 새 키(`require_exposure_adjusted_excess` 등)가 있는지로 구분합니다. 라벨은 같지만 변화가 추가만 있는 것은 아닙니다. (1) 비유한 입력이 있으면 `measured`의 `sessions`, `total_return_pct` 등이 NaN이 아니라 `null`이 되고 `sized_closed_trades`도 `null`일 수 있습니다. (2) `EXPOSURE_UNAVAILABLE`과 `BENCHMARK_DRAWDOWN_UNAVAILABLE`이 나오는 조건이 넓어졌습니다(더 엄격한 방향). (3) 기본 기준(청산 40건, 손절 비율, 신호 감사 PASS 필수)이 바뀌어 같은 라벨 아래에서 `eligible`의 의미가 달라졌습니다. 이 보고서를 읽는 코드는 `lane_comparison.py` 하나뿐이고 `eligible`, `blockers[].code`·`message`, `measured.excess_return_pct`만 사용하므로 호환됩니다. `code_revision`에는 평가 코드의 Git HEAD(`head`), 변경 여부(`dirty`), 확인하지 못한 이유(`reason`)가 들어갑니다. `.git`이 없거나 확인에 실패하면 `head`와 `dirty`는 `null`이고, 환경 변수 `TRADINGAGENTS_SOURCE_SHA`가 있으면 그 값을 `head`로 쓰며 체크아웃 HEAD와 다르면 `dirty`는 `null`입니다. 프로세스마다 한 번만 계산합니다. `input_hashes`에는 레인 기록과 적용된 기준을 정렬된 JSON으로 직렬화한 SHA-256, 읽은 감사 파일 원본의 SHA-256을 기록합니다. 확인할 수 없는 리비전이나 파일 해시는 `null`입니다.
+
+기존의 평면 criteria JSON을 그대로 읽으며 저장된 값은 유지합니다. 예를 들어 `min_closed_trades: 20`이 명시되어 있으면 20건을 적용합니다. 생략한 항목에는 현재 기본값을 적용하고 생소한 키는 건너뜁니다. `require_exposure_adjusted_excess: false`, `max_stop_exit_share_pct: null`, `required_signal_verdict: null`은 각각 해당 보고서 조건을 끕니다.
+
+전략에 맡길 비중과 코어 ETF를 둘 계좌는 투자자가 정합니다. 기본값은 비어 있고, 이때 결과는 `allocation.status = NOT_SET`입니다. 정하려면 아래와 같이 criteria JSON을 만들고 `--criteria`로 넘깁니다. 이 비중은 형식을 보이는 예시입니다.
 
 ```json
 {
@@ -81,8 +123,6 @@ python -m tradingagents.execution.lane_comparison `
   "core_account": "ISA"
 }
 ```
-
-위 숫자는 예시일 뿐 권고값이 아닙니다.
 
 ## 후속 로드맵
 

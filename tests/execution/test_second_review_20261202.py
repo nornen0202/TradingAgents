@@ -349,14 +349,11 @@ from tradingagents.execution.satellite_promotion import (  # noqa: E402
 def _lane(**overrides):
     base = dict(name="x", evidence="forward", sessions=70, initial_capital=10_000_000.0, total_return_pct=12.0,
                 max_drawdown_pct=-4.0, benchmark_ticker="069500", benchmark_return_pct=8.0,
-                benchmark_max_drawdown_pct=-9.0, trade_notionals=tuple([500_000.0] * 22),
-                trade_net_pnls=tuple([60_000.0] * 14 + [-30_000.0] * 8), average_exposure_pct=60.0)
+                benchmark_max_drawdown_pct=-9.0, trade_notionals=(500_000.0,) * 40,
+                trade_net_pnls=(60_000.0,) * 24 + (-30_000.0,) * 16, average_exposure_pct=60.0,
+                trade_exit_reasons=("TARGET",) * 24 + ("STOP_LOSS",) * 16, market="KR")
     base.update(overrides)
     return LaneRecord(**base)
-
-
-def _codes(record):
-    return {b["code"] for b in evaluate_satellite_promotion(record)["blockers"]}
 
 
 def test_losing_less_than_a_falling_index_is_not_a_promotion():
@@ -364,9 +361,17 @@ def test_losing_less_than_a_falling_index_is_not_a_promotion():
     assert not verdict["eligible"] and "NOT_PROFITABLE_IN_ABSOLUTE_TERMS" in {b["code"] for b in verdict["blockers"]}
 
 
-def test_profit_factor_and_exposure_adjusted_excess_are_required():
+def test_profit_factor_and_exposure_adjusted_excess_are_required(tmp_path):
+    signal_audit_path = tmp_path / "signal_alpha.json"
+    signal_audit_path.write_text(json.dumps({"parameters": {"market": "KR"}, "gate": {"verdict": "PASS"}}),
+                                 encoding="utf-8")
+
+    def _codes(record):
+        verdict = evaluate_satellite_promotion(record, signal_audit_path=signal_audit_path)
+        return {blocker["code"] for blocker in verdict["blockers"]}
+
     assert _codes(_lane()) == set()
-    assert _codes(_lane(trade_net_pnls=tuple([30_000.0] * 11 + [-30_000.0] * 11))) == {"PROFIT_FACTOR_TOO_LOW"}
+    assert _codes(_lane(trade_net_pnls=(30_000.0,) * 20 + (-30_000.0,) * 20)) == {"PROFIT_FACTOR_TOO_LOW"}
     assert _codes(_lane(trade_net_pnls=())) == {"PROFIT_FACTOR_UNAVAILABLE"}
     # A lane only 20% invested whose drawdown (-5%) is shallower than the whole index (-20%) looks safe, but
     # the index diluted to that exposure would have fallen only 4%: the cash explains the edge, not skill.
@@ -385,7 +390,7 @@ def test_forward_adapter_refuses_a_truncated_trade_list():
     assert not record.trades_complete and record.average_exposure_pct == 40.0
     assert "TRADE_HISTORY_INCOMPLETE" in {b["code"] for b in evaluate_satellite_promotion(record)["blockers"]}
     full = lane_record_from_metrics(metrics, benchmark_ticker="069500", benchmark_return_pct=1.0,
-                                    benchmark_max_drawdown_pct=-1.0, trades=metrics["recent_trades"] * 2)
+                                    benchmark_max_drawdown_pct=-1.0, trades=metrics["recent_trades"] + metrics["recent_trades"][:30])
     assert full.trades_complete
 
 
