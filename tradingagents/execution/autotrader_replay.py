@@ -26,6 +26,7 @@ from dataclasses import asdict, dataclass, replace
 from datetime import date, datetime, timedelta, timezone
 import hashlib
 import json
+import re
 import math
 import os
 from pathlib import Path
@@ -100,14 +101,41 @@ def _copy_runs(archive_dir: Path, scratch: Path, market: str, start: date, end: 
         local_day = finished.astimezone(ZoneInfo(MARKET_ZONES[market])).date()
         if not start - timedelta(days=3) <= local_day <= end:
             continue
-        target = scratch / "runs" / run_dir.parent.name / run_dir.name
-        (target / "portfolio-private").mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(manifest_path, target / "run.json")
-        shutil.copyfile(candidates, target / "portfolio-private" / "portfolio_candidates.json")
+        _copy_one_run(manifest_path, scratch)
         copied.append({"run_id": manifest.get("run_id") or run_dir.name, "finished_at": finished.isoformat(),
                        "manifest_sha256": hashlib.sha256(manifest_path.read_bytes()).hexdigest(),
                        "candidates_sha256": hashlib.sha256(candidates.read_bytes()).hexdigest()})
+        # A republished overlay is only tradable through the full analysis it descends from, which may
+        # have finished before the window; the trader reads that run to date the analysis.
+        _copy_lineage(runs_root, scratch, manifest)
     return copied
+
+
+def _copy_one_run(manifest_path: Path, scratch: Path) -> None:
+    run_dir = manifest_path.parent
+    target = scratch / "runs" / run_dir.parent.name / run_dir.name
+    (target / "portfolio-private").mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(manifest_path, target / "run.json")
+    candidates = run_dir / "portfolio-private" / "portfolio_candidates.json"
+    if candidates.is_file():
+        shutil.copyfile(candidates, target / "portfolio-private" / "portfolio_candidates.json")
+
+
+def _copy_lineage(runs_root: Path, scratch: Path, manifest: Mapping[str, Any]) -> None:
+    current = manifest
+    for _ in range(64):
+        mode = str((current.get("settings") or {}).get("run_mode") or "full").strip().lower()
+        source = str(current.get("overlay_source_run_id") or "").strip()
+        if mode not in {"overlay_only", "selective_rerun_only"} or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,200}", source):
+            return
+        found = next(iter(runs_root.glob(f"*/{source}/run.json")), None)
+        if found is None:
+            return
+        _copy_one_run(found, scratch)
+        try:
+            current = json.loads(found.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return
 
 
 def _max_drawdown(values: Iterable[float]) -> float:
