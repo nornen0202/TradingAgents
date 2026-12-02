@@ -72,8 +72,7 @@ def _audit(archive, output, *, fetch=_prices, cutoff=CUTOFF, snapshot=None):
 def test_original_run_cohorts_and_costed_returns_replay(archive, tmp_path):
     result = _audit(archive, tmp_path / "report")
     assert len(result["records"]) == 15
-    assert len(result["cohorts"]) == 3
-    assert all(len(keys) == 5 for keys in result["cohorts"].values())
+    assert sorted(map(len, result["cohorts"].values())) == [1, 5, 5, 5]
     assert result["archive_inventory"]["동일 원판단 중복"] == 1
     assert result["archive_inventory"]["재시도에서 복사·재발행된 행"] == 1
     assert result["archive_inventory"]["오버레이 실행"] == 1
@@ -271,6 +270,94 @@ def test_complete_original_cohort_ignores_proven_copies_and_skips(tmp_path):
     assert first[GATE_METRIC] == pytest.approx(1.10 * .999 / 1.001 - 1.02)
     assert data["gate"]["by_horizon"]["5"]["n"] == 2
     assert data["cohort_diagnostics"][source]["evidence_gaps"] == []
+
+
+def test_compatible_copies_keep_all_run_memberships_and_gate(tmp_path):
+    days = [slot[0] for slot in exchange_sessions("US", date(2024, 1, 3), date(2024, 3, 6))][:40]
+
+    def prices(symbol, first, last):
+        close = {"AAA": 130., "BBB": 110., "CCC": 100., "SPY": 100.}[symbol]
+        return pd.DataFrame({"Open": 100., "Close": close}, index=pd.bdate_range(first, last))
+
+    def audit(name, copy_indices=(), copy_label="a_full"):
+        archive = tmp_path / name / "archive"
+        for day in days:
+            rows = _rows(day)[:3]
+            for row, rating in zip(rows, ("HOLD", "BUY", "HOLD")):
+                row["decision"]["rating"] = rating
+            _run(archive, day, "b_full", rows, declared_count=3)
+            if copy_indices:
+                _run(archive, day, copy_label, [rows[index] for index in copy_indices],
+                     declared_count=len(copy_indices))
+        return run_signal_alpha_audit(archive, "US", days[0], days[-1], CUTOFF,
+                                       tmp_path / name / "report", fetch=prices)
+
+    base = audit("base")
+    assert len(base["records"]) == 120
+    assert base["gate"]["verdict"] == "FAIL"
+    expected_excess = 1.10 * .999 / 1.001 - 1 - (.30 + .10) / 3
+    for gate in base["gate"]["by_horizon"].values():
+        assert gate["n"] == 40
+        assert gate["ci95"] == pytest.approx([expected_excess, expected_excess])
+
+    for label, indices in (("a_full", (0,)), ("z_full", (1,)), ("a_full", (0, 1)),
+                           ("a_full", (0, 1, 2)), ("z_full", (0, 1, 2))):
+        result = audit(f"{label}-{indices}", indices, label)
+        assert result["gate"] == base["gate"]
+        assert result["input_hashes"]["price_panels_sha256"] == base["input_hashes"]["price_panels_sha256"]
+        assert len(result["records"]) == 120
+        assert [row["dedup_key"] for row in result["records"]] == [row["dedup_key"] for row in base["records"]]
+        for original, keys in base["cohorts"].items():
+            copy = original.replace("b_full", label)
+            assert result["cohorts"][original] == keys
+            assert result["cohorts"][copy] == [keys[index] for index in indices]
+            assert result["cohort_diagnostics"][original]["by_horizon"]["5"]["candidate_return"] == pytest.approx(.40 / 3)
+        for row in result["records"]:
+            assert row["returns"]["5"]["candidate_count"] == 3
+            assert row["returns"]["5"]["candidate_return"] == pytest.approx(.40 / 3)
+            assert len(row["candidate_sources"]) == (2 if TICKERS.index(row["ticker"]) in indices else 1)
+            assert len(row["candidate_reference_sources"]) == (2 if len(indices) == 3 else 1)
+
+
+@pytest.mark.parametrize("second_label", ["a_full", "z_full"])
+def test_incompatible_partial_overlap_withholds_shared_signal(tmp_path, second_label):
+    archive = tmp_path / "archive"
+    first, shared, last = _rows(DAYS[0])[:3]
+    first["decision"]["rating"] = "HOLD"
+    source = _run(archive, DAYS[0], "b_full", [first, shared], declared_count=2)
+    other = _run(archive, DAYS[0], second_label, [shared, last], declared_count=2)
+    result = _audit(archive, tmp_path / "partial")
+
+    assert len(result["records"]) == 3
+    by_ticker = {row["ticker"]: row for row in result["records"]}
+    signal = by_ticker["BBB"]
+    assert signal["candidate_sources"] == sorted([source, other])
+    assert signal["candidate_reference_sources"] == []
+    assert result["cohorts"][source] == [by_ticker["AAA"]["dedup_key"], signal["dedup_key"]]
+    assert result["cohorts"][other] == [signal["dedup_key"], by_ticker["CCC"]["dedup_key"]]
+    assert result["cohort_diagnostics"][source]["by_horizon"]["5"]["candidate_return"] == pytest.approx(.09)
+    assert result["cohort_diagnostics"][other]["by_horizon"]["5"]["candidate_return"] == pytest.approx(.04)
+    for horizon in ("5", "20"):
+        scored = signal["returns"][horizon]
+        assert scored["raw_return"] == pytest.approx(.08)
+        assert scored["market_excess"] == pytest.approx(.06)
+        assert scored["candidate_status"] == "AMBIGUOUS_COHORT_MEMBERSHIP"
+        assert scored[GATE_METRIC] is None
+        assert result["gate"]["by_horizon"][horizon]["n"] == 0
+    assert result["gate"]["verdict"] == "INCONCLUSIVE"
+
+
+def test_contained_claim_with_missing_evidence_cannot_choose_reference(tmp_path):
+    archive = tmp_path / "archive"
+    rows = _rows(DAYS[0])[:3]
+    source = _run(archive, DAYS[0], "b_full", rows, declared_count=3)
+    other = _run(archive, DAYS[0], "a_full", [rows[1]], declared_count=2)
+    data = _audit(archive, tmp_path / "missing-claim")
+
+    shared = next(row for row in data["records"] if row["ticker"] == "BBB")
+    assert shared["returns"]["5"]["candidate_status"] == "AMBIGUOUS_COHORT_MEMBERSHIP"
+    assert data["cohort_diagnostics"][source]["by_horizon"]["5"]["candidate_status"] == "SCORED"
+    assert data["cohort_diagnostics"][other]["by_horizon"]["5"]["candidate_status"] == "INCOMPLETE_COHORT_EVIDENCE"
 
 
 def test_unidentified_roster_gaps_are_reported_without_guessing_tickers(tmp_path):
