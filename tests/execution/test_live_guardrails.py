@@ -24,7 +24,7 @@ AS_OF = SESSION_OPEN + timedelta(hours=1)
 PREVIOUS_SESSION = SESSION_OPEN - timedelta(days=1)
 
 # 보고서 전용 소비 모듈만 여기에 추가한다
-REPORT_ONLY_CONSUMERS = frozenset()
+REPORT_ONLY_CONSUMERS = frozenset({"tradingagents/execution/autotrading_readiness.py"})
 
 
 @pytest.fixture
