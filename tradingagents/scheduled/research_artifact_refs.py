@@ -21,6 +21,7 @@ from tradingagents.atomic_io import interprocess_file_lock
 SCHEMA = "tradingagents.immutable-research-artifact/v1"
 KEYS = frozenset({"report_markdown", "final_state_json", "graph_log_json"})
 _MAX_BYTES = 64 * 1024 * 1024
+_BLOB_CACHE_BYTES = 128 * 1024 * 1024
 _SHA = re.compile(r"[0-9a-f]{64}")
 _OVERLAY_ANALYSIS_FIELDS = frozenset({"intraday_snapshot_attempts", "latest_intraday_snapshot_attempt",
                                      "intraday_snapshot_latest_attempt"})
@@ -59,15 +60,30 @@ def _json(raw):
 
 
 def _safe(root, relative, *, must_exist=True):
+    return _safe_verified(root, relative, must_exist=must_exist)
+
+
+def _safe_verified(root, relative, *, must_exist=True, verified=None):
+    """Return a bounded evidence path.
+
+    ``verified`` is one operation's set of parent directories already proven not
+    to be links/reparse points. Network/USB metadata calls dominate the lightweight
+    refresh, so a directory is checked once per operation; the file itself and the
+    boundary check are always evaluated.
+    """
     if (not isinstance(relative, str) or not relative or "\\" in relative or ":" in relative
             or PurePosixPath(relative).is_absolute() or ".." in PurePosixPath(relative).parts):
         raise ValueError("Research evidence path must remain relative")
     root = Path(root).absolute()
     path = root.joinpath(*PurePosixPath(relative).parts)
     for part in [*reversed(path.parents), path]:
+        if verified is not None and part is not path and part in verified:
+            continue
         if part.exists() or part.is_symlink():
             if part.is_symlink() or getattr(part.lstat(), "st_file_attributes", 0) & 0x400:
                 raise ValueError("Research evidence reparse path is forbidden")
+            if verified is not None and part is not path:
+                verified.add(part)
     if not path.resolve().is_relative_to(root.resolve()) or (must_exist and not path.is_file()):
         raise ValueError("Research evidence is missing or outside its boundary")
     return path
@@ -102,6 +118,32 @@ class ResearchArtifactStore:
                        datetime.now(timezone.utc))
         self._manifests = {}
         self._saved_manifests = {}
+        # One-operation caches. They are never persisted or shared, so a later
+        # operation re-verifies every path and byte from disk.
+        self._verified_dirs = set()
+        self._published = set()
+        self._files = {}
+        self._blobs = {}
+        self._blob_bytes = 0
+        self._blob_json = {}
+
+    def _safe(self, root, relative, *, must_exist=True):
+        return _safe_verified(root, relative, must_exist=must_exist, verified=self._verified_dirs)
+
+    def _file_object(self, path):
+        key = str(path)
+        value = self._blob_json.get(("file", key))
+        if value is None:
+            value = self._blob_json[("file", key)] = _json(self._file(path))
+        return value
+
+    def _file(self, path):
+        """Read a source file once per operation (stat-checked by ``_read``)."""
+        key = str(path)
+        raw = self._files.get(key)
+        if raw is None:
+            raw = self._files[key] = _read(path)
+        return raw
 
     @classmethod
     def from_run_dir(cls, run_dir, *, now):
@@ -113,13 +155,29 @@ class ResearchArtifactStore:
     def _blob(self, digest):
         if not isinstance(digest, str) or not _SHA.fullmatch(digest):
             raise ValueError("Invalid research blob digest")
-        raw = _read(_safe(self.root, f"sha256/{digest[:2]}/{digest}"))
+        raw = self._blobs.get(digest)
+        if raw is not None:
+            return raw
+        raw = _read(self._safe(self.root, f"sha256/{digest[:2]}/{digest}"))
         if hashlib.sha256(raw).hexdigest() != digest:
             raise ValueError("Immutable research blob changed")
+        if self._blob_bytes + len(raw) <= _BLOB_CACHE_BYTES:
+            self._blobs[digest] = raw
+            self._blob_bytes += len(raw)
         return raw
+
+    def _blob_object(self, digest):
+        value = self._blob_json.get(digest)
+        if value is None:
+            value = self._blob_json[digest] = _json(self._blob(digest))
+        return value
 
     def _publish(self, raw):
         digest = hashlib.sha256(raw).hexdigest()
+        if digest in self._published:
+            # Written or byte-compared earlier in this same operation; blobs are
+            # immutable and never garbage-collected here.
+            return digest
         relative = f"sha256/{digest[:2]}/{digest}"
         # Initialize the snapshot boundary under an archive-level lock. On
         # Windows, resolving a missing root while a peer creates it can produce
@@ -153,6 +211,7 @@ class ResearchArtifactStore:
                     temporary.rename(target)
                 finally:
                     temporary.unlink(missing_ok=True)
+        self._published.add(digest)
         return digest
 
     def _validate_manifest(self, manifest, run_id):
@@ -194,7 +253,7 @@ class ResearchArtifactStore:
         relative = self._run_relative(source_run_dir)
         source_run_dir = self.archive / relative
         if relative not in self._manifests:
-            raw = _read(_safe(self.archive, f"{relative}/run.json"))
+            raw = _read(self._safe(self.archive, f"{relative}/run.json"))
             manifest = _json(raw)
             self._validate_manifest(manifest, source_run_dir.name)
             if source_run_dir.parent.name != str(manifest["started_at"])[:4]:
@@ -236,10 +295,11 @@ class ResearchArtifactStore:
             if _instant(value["source_finished_at"]) > _instant(manifest["started_at"]):
                 raise ValueError("Referenced source was unavailable when overlay started")
             return deepcopy(value)
-        artifact = _safe(source_run_dir, value)
+        artifact = self._safe(source_run_dir, value)
         analysis_relative = row["artifacts"].get("analysis_json")
-        analysis_raw = _read(_safe(source_run_dir, analysis_relative))
-        analysis = _json(analysis_raw)
+        analysis_path = self._safe(source_run_dir, analysis_relative)
+        analysis_raw = self._file(analysis_path)
+        analysis = self._file_object(analysis_path)
         proof = self._proof(manifest, row, analysis)
         for relative in (value, analysis_relative):
             if not PurePosixPath(relative).is_relative_to(PurePosixPath("tickers") / row["ticker"]):
@@ -262,7 +322,7 @@ class ResearchArtifactStore:
         if (not isinstance(relative, str) or
                 not PurePosixPath(relative).is_relative_to(PurePosixPath("tickers") / str(row.get("ticker")))):
             raise ValueError("Consuming analysis escaped its ticker")
-        return _safe(self.archive, f"{self._run_relative(run_dir)}/{relative}")
+        return self._safe(self.archive, f"{self._run_relative(run_dir)}/{relative}")
 
     def read_owned(self, reference, *, key, run_dir, row, market, analysis=None):
         """Bind saved original research to this consumer's current local owner."""
@@ -281,7 +341,7 @@ class ResearchArtifactStore:
                        for field in ("started_at", "finished_at", "analysis_date", "trade_date"))
                 or any(row.get(field) != proof.get(field) for field in ("analysis_date", "trade_date"))):
             raise ValueError("Research reference differs from the consuming original clocks")
-        original = _json(self._blob(reference.get("analysis_sha256")))
+        original = self._blob_object(reference.get("analysis_sha256"))
         def thesis(value):
             return json.dumps({name: item for name, item in value.items() if name not in _OVERLAY_ANALYSIS_FIELDS},
                               sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False)
@@ -315,7 +375,7 @@ class ResearchArtifactStore:
                     or "\\" in relative or ":" in relative or ".." in PurePosixPath(relative).parts
                     or not PurePosixPath(relative).is_relative_to(PurePosixPath("tickers") / ticker)):
                 raise ValueError("Research reference original owner path differs")
-        analysis = _json(self._blob(reference.get("analysis_sha256")))
+        analysis = self._blob_object(reference.get("analysis_sha256"))
         if self._proof(manifest, row, analysis) != reference.get("research"):
             raise ValueError("Research reference original clocks differ")
         raw = self._blob(reference.get("artifact_sha256"))
