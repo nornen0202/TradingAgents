@@ -6,7 +6,9 @@ earned. This module answers that question with the *same* code that trades the
 shadow lane: it copies the archived ``run.json`` and
 ``portfolio_candidates.json`` files into a scratch archive, steps a fake clock
 through each exchange session and lets :class:`PrismAutoTrader` queue, fill and
-exit exactly as it would live. Only the price source is historical daily bars.
+exit using the same policy. The default uses historical daily bars. Minute
+mode reads the C2 archive and resolves fills at the next regular minute open
+after a five-minute check.
 
 Intraday path per session (conservative for a long-only book):
 
@@ -28,6 +30,7 @@ from __future__ import annotations
 from contextlib import closing
 from dataclasses import asdict, dataclass, replace
 from datetime import date, datetime, timedelta, timezone
+from functools import partial
 import hashlib
 import json
 import re
@@ -44,7 +47,9 @@ from zoneinfo import ZoneInfo
 from tradingagents.atomic_io import atomic_write_json
 from tradingagents.charting.bars import finite
 from tradingagents.dataflows.intraday.us_symbols import canonical_symbol
+from tradingagents.dataflows.minute_store import load_minute_bars
 
+from .minute_replay import CHECK_INTERVAL, MIN_COVERAGE, MinuteBarsLoader, MinuteReplay, summarize_exits
 from .prism_autotrader import (
     DEFAULT_MARKET_REGIME,
     ENTRY_MODES,
@@ -57,6 +62,7 @@ from .prism_autotrader import (
 from .rules_signal import PURE_RULES_PARAMETERS, pure_rules_trade_plan
 
 REPLAY_SCHEMA = "tradingagents.autotrader-replay/v1"
+PRICE_MODES = ("daily", "minute")
 BENCHMARKS = {"KR": "069500", "US": "SPY"}  # KODEX 200, SPDR S&P 500
 PURE_RULES = "pure_rules"
 # Individual securities in the repo's published 2019 ETF cohort (research_sources.UNIVERSE).
@@ -146,10 +152,29 @@ def _rules_universe(path: Path | None, market: str) -> tuple[tuple[str, ...], st
 class _SessionReplayTrader(PrismAutoTrader):
     """Keep research inputs out of the production policy and candidate code."""
 
-    def __init__(self, *args: Any, clock_state: Mapping[str, Any], pure_rules: bool, **kwargs: Any) -> None:
+    def __init__(
+        self, *args: Any, clock_state: Mapping[str, Any], pure_rules: bool,
+        minute: MinuteReplay | None, **kwargs: Any,
+    ) -> None:
         self._clock_state = clock_state
         self._pure_rules = pure_rules
+        self._minute = minute
         super().__init__(*args, **kwargs)
+
+    def _entry_observation_due(self, ticker: str) -> bool:
+        if self._minute is None:
+            return super()._entry_observation_due(ticker)
+        if self._minute.uses_minute(ticker):
+            return self._clock_state["now"] in self._minute.checks
+        return self._clock_state["phase"] is not None
+
+    def _shadow_fill(self, ticker: str, side: str, price: float, now: datetime) -> tuple[float, datetime] | None:
+        if self._minute is None:
+            return super()._shadow_fill(ticker, side, price, now)
+        return self._minute.fill(ticker, side, price, now)
+
+    def _defer_shadow_buys(self, now: datetime) -> bool:
+        return self._minute is not None and now in self._minute.checks
 
     def _report_time(self, now: datetime) -> datetime:
         return min(now, self._clock_state["opened"] - timedelta(microseconds=1))
@@ -167,7 +192,7 @@ class _SessionReplayTrader(PrismAutoTrader):
 
 def _queue_pure_rules_entries(
     trader: PrismAutoTrader, market: str, day: date, opened: datetime, previous_day: date,
-    universe: tuple[str, ...], history: BarsLoader,
+    universe: tuple[str, ...], history: BarsLoader, *, minute: MinuteReplay | None = None,
 ) -> None:
     policy = trader.policy
     source = f"{PURE_RULES}:{previous_day.isoformat()}"
@@ -188,8 +213,10 @@ def _queue_pure_rules_entries(
             # The shared queue orders ties by creation time. Use ticker order
             # for plans whose trend scores are equal.
             created = (opened + timedelta(microseconds=offset)).isoformat()
-            # The shared simulator polls at open + 1 minute. Expire the plan before
-            # the next tick so a missing opening quote cannot fill later in the day.
+            # Opening-only control. Minute plans must survive their first policy
+            # check at open+5m; fallback names keep the daily open+1m window.
+            expiry = (opened + CHECK_INTERVAL + timedelta(microseconds=1) if minute and minute.uses_minute(ticker)
+                      else opened + timedelta(minutes=2))
             conn.execute(
                 "INSERT INTO autotrader_pending_entries (intent_id, market, ticker, display_name, mode, "
                 "reference_price, max_entry_price, stop_loss, target_price, slot_fraction, buy_score, regime, "
@@ -197,22 +224,25 @@ def _queue_pure_rules_entries(
                 "VALUES (?,?,?,?,'shadow',?,?,?,?,?,?,?,?,?,'QUEUED',?,?,?)",
                 (intent, market, ticker, ticker, plan.reference_price, band, plan.stop_price, plan.target_price,
                  plan.slot_fraction, plan.score, DEFAULT_MARKET_REGIME, source, source, created,
-                 (opened + timedelta(minutes=2)).isoformat(), opened.isoformat()),
+                 expiry.isoformat(), opened.isoformat()),
             )
 
 
 def _sessions(market: str, start: date, end: date) -> list[tuple[date, datetime, datetime]]:
-    from tradingagents.calendar_access import get_exchange_calendar
-    from tradingagents.scheduled.market_calendar import default_calendar_name, is_supplemental_market_holiday
+    from tradingagents.research_calendar import research_sessions
 
-    calendar = get_exchange_calendar(default_calendar_name(market))
-    rows = []
-    for day in calendar.sessions_in_range(start, end):
-        session_day = day.date()
-        if is_supplemental_market_holiday(market=market, session_date=session_day):
-            continue
-        rows.append((session_day, calendar.session_open(day).to_pydatetime(), calendar.session_close(day).to_pydatetime()))
-    return rows
+    return research_sessions(market, start, end)
+
+
+def _validate_minute_sessions(market: str, sessions: list[tuple[date, datetime, datetime]]) -> None:
+    zone = ZoneInfo(MARKET_ZONES[market])
+    for day, opened, closed in sessions:
+        for bound in (opened, closed):
+            if (bound.utcoffset() is None or bound.second or bound.microsecond
+                    or bound.astimezone(zone).date() != day):
+                raise ValueError("Minute replay session bounds must be aware, local to the session date and minute-aligned")
+        if opened >= closed:
+            raise ValueError("Minute replay requires a positive session duration")
 
 
 def _copy_runs(
@@ -392,6 +422,8 @@ def replay_autotrader(
     entry_mode: str | None = None,
     universe_path: Path | None = None,
     reports_at_open: bool = False,
+    price_mode: str = "daily",
+    minute_bars_loader: MinuteBarsLoader | None = None,
 ) -> dict[str, Any]:
     """Run the shadow autotrader over archived runs and return a scored summary.
 
@@ -400,12 +432,21 @@ def replay_autotrader(
     supplies the comparison index (dividend- and split-adjusted); it defaults to ``bars_loader``.
     ``policy_source`` records which policy file the values came from, so a silent fallback to defaults shows.
     ``entry_mode="pure_rules"`` queues price-only signals for the next open. ``reports_at_open`` freezes
-    the available reports before each open when comparing against that control.
+    the available reports before each open when comparing against that control. Minute mode always
+    freezes reports before the open and takes one C2 series per ticker and local date.
     """
     market = market.upper()
     base_policy = policy or AutotraderPolicy()
     entry_mode = base_policy.entry_mode if entry_mode is None else entry_mode
     pure_rules = entry_mode == PURE_RULES
+    if price_mode not in PRICE_MODES:
+        raise ValueError(f"Unsupported replay price_mode: {price_mode}")
+    minute = None
+    if price_mode == "minute":
+        if minute_bars_loader is None:
+            raise ValueError("minute price mode requires a minute_bars_loader")
+        minute = MinuteReplay(market, minute_bars_loader)
+    reports_at_open = reports_at_open or minute is not None
     strict_replay = pure_rules or reports_at_open
     if entry_mode not in ENTRY_MODES and not pure_rules:
         raise ValueError(f"Unsupported replay entry_mode: {entry_mode}")
@@ -424,6 +465,8 @@ def replay_autotrader(
     first_day, last_day = days[0], days[-1]
     if strict_replay and (days != sorted(set(days)) or not start <= first_day <= last_day <= end):
         raise ValueError("Replay sessions must be unique, ordered and within the requested range")
+    if minute:
+        _validate_minute_sessions(market, sessions)
     warmup_start = first_day - timedelta(days=RULES_HISTORY_CALENDAR_DAYS + 10)
     allowed_days, previous_day = set(days), None
     if strict_replay:
@@ -434,9 +477,13 @@ def replay_autotrader(
     owned = work_dir is None
     scratch = Path(work_dir or tempfile.mkdtemp(prefix="autotrader-replay-"))
     try:
+        db_path = scratch / "paper" / "autotrader.sqlite"
+        if minute and scratch.resolve().is_relative_to(Path(archive_dir).resolve()):
+            raise ValueError("minute replay requires a scratch directory outside the input archive")
+        if minute and db_path.exists():
+            raise ValueError("minute replay requires a fresh replay ledger")
         runs = [] if pure_rules else _copy_runs(
             Path(archive_dir), scratch, market, start, end, before=sessions[-1][1] if reports_at_open else None)
-        db_path = scratch / "paper" / "autotrader.sqlite"
         if pure_rules and db_path.exists():
             raise ValueError("pure_rules requires a fresh replay ledger")
         clock: dict[str, Any] = {"now": sessions[0][1], "phase": "open", "day": sessions[0][0],
@@ -489,6 +536,11 @@ def replay_autotrader(
                     "AND target_price IS NOT NULL AND target_price > 0", (market,))}
 
         def quote(_market: str, ticker: str, _now: datetime) -> float | None:
+            if minute:
+                if minute.uses_minute(ticker):
+                    return minute.observation(ticker, _now)
+                if clock["phase"] is None:
+                    return None
             bar = bars_for(ticker).get(clock["day"])
             if bar is None:
                 return None
@@ -514,7 +566,7 @@ def replay_autotrader(
             clock["mid_quoted"].add(name)
             return bar.low
 
-        options = {"clock_state": clock, "pure_rules": pure_rules} if strict_replay else {}
+        options = {"clock_state": clock, "pure_rules": pure_rules, "minute": minute} if strict_replay else {}
         trader_type = _SessionReplayTrader if options else PrismAutoTrader
         trader = trader_type(
             scratch, scratch / "state", policy=policy, clock=lambda: clock["now"],
@@ -535,15 +587,25 @@ def replay_autotrader(
         equity: list[tuple[str, float]] = []
         held_at_close: list[bool] = []
         exposure_shares: list[float] = []
+        last_trade_id = 0
+        last_marks: dict[str, float] = {}
         for day, opened, closed in sessions:
             clock.update(day=day, opened=opened)
+            if minute:
+                minute.start_session(day, opened, closed)
             if pure_rules and previous_day is not None:
-                _queue_pure_rules_entries(trader, market, day, opened, previous_day, universe, history)
+                _queue_pure_rules_entries(trader, market, day, opened, previous_day, universe, history, minute=minute)
             previous_day = day
             midday = opened + (closed - opened) / 2
             afternoon = midday + (closed - midday) / 2
-            for phase, at in (("open", opened + timedelta(minutes=1)), ("mid", midday), ("high", afternoon),
-                              ("close", closed - timedelta(minutes=1))):
+            ticks = (("open", opened + timedelta(minutes=1)), ("mid", midday), ("high", afternoon),
+                     ("close", closed - timedelta(minutes=1)))
+            if minute:
+                # The shared ledger settles a minute order one minute after its check.
+                # Align the fallback ticks to whole minutes so none can interleave.
+                phases = {at.replace(second=0, microsecond=0): phase for phase, at in ticks if opened <= at < closed}
+                ticks = tuple((phases.get(at), at) for at in sorted(phases.keys() | minute.checks))
+            for phase, at in ticks:
                 clock.update(now=at, phase=phase)
                 if phase == "mid":
                     clock["mid_held"], clock["mid_quoted"] = held(), set()
@@ -553,14 +615,29 @@ def replay_autotrader(
             with closing(sqlite3.connect(db_path)) as conn:
                 cash = float(conn.execute("SELECT cash FROM autotrader_accounts WHERE market=?", (market,)).fetchone()[0])
                 positions = conn.execute(
-                    "SELECT ticker, quantity, current_price FROM autotrader_positions WHERE market=? AND mode='shadow'",
+                    "SELECT ticker, quantity, current_price, buy_price, opened_at "
+                    "FROM autotrader_positions WHERE market=? AND mode='shadow'",
                     (market,)).fetchall()
-            value = cash
+                if minute:
+                    for trade_id, *trade in conn.execute(
+                        "SELECT id, ticker, buy_price, opened_at, sell_price, closed_at FROM autotrader_trades "
+                        "WHERE market=? AND mode='shadow' AND id>? ORDER BY id", (market, last_trade_id),
+                    ):
+                        minute.observe_holding(*trade)
+                        last_trade_id = trade_id
             marked = 0.0
-            for ticker, quantity, current in positions:
-                bar = bars_for(str(ticker)).get(day)
-                marked += int(quantity) * (bar.close if bar else float(current))
-            value += marked
+            last_marks = {}
+            for ticker, quantity, current, buy_price, opened_at in positions:
+                bar = bars_for(ticker).get(day)
+                observed = minute.close_mark(ticker) if minute else None
+                close_price = observed if observed is not None else bar.close if bar else float(current)
+                last_marks[ticker] = close_price
+                marked += int(quantity) * close_price
+                if minute:
+                    minute.observe_holding(ticker, buy_price, opened_at)
+            if minute:
+                minute.finish_session()
+            value = cash + marked
             equity.append((day.isoformat(), value))
             exposure_shares.append(marked / value if value > 0 else 0.0)
             # Exposure means a position was actually held at the close; a flat
@@ -579,6 +656,11 @@ def replay_autotrader(
                 "WHERE market=? AND mode='shadow' ORDER BY opened_at", (market,))]
             pending = {str(r[0]): int(r[1]) for r in conn.execute(
                 "SELECT status, COUNT(*) FROM autotrader_pending_entries WHERE market=? GROUP BY status", (market,))}
+        if minute:
+            for row in [*trades, *open_positions]:
+                minute.annotate(row)
+            for position in open_positions:
+                position["current_price"] = last_marks[position["ticker"]]
         recorded_runs = {run["run_id"] for run in runs}
         lineage_inputs = {
             path.relative_to(scratch).as_posix(): hashlib.sha256(path.read_bytes()).hexdigest()
@@ -611,8 +693,7 @@ def replay_autotrader(
     sell_drag = (policy.slippage_bps + policy.fee_bps + (policy.kr_sell_tax_bps if market == "KR" else 0.0)) / 10_000.0
     exit_cost = 0.0
     for position in open_positions:
-        bar = bars_for(str(position["ticker"])).get(days[-1])
-        exit_cost += int(position["quantity"]) * (bar.close if bar else float(position["current_price"])) * sell_drag
+        exit_cost += int(position["quantity"]) * last_marks[position["ticker"]] * sell_drag
     liquidated = final - exit_cost
     exposure_pct = sum(exposure_shares) / len(exposure_shares) * 100.0
     total_return_pct = (final / capital - 1.0) * 100.0
@@ -625,7 +706,7 @@ def replay_autotrader(
                   "source_stale_since": os.getenv("TRADINGAGENTS_SOURCE_STALE_SINCE", "").strip() or None}
     if pure_rules:
         parameters.update(universe=universe_receipt, pure_rules=dict(PURE_RULES_PARAMETERS))
-    return {
+    summary = {
         "schema": REPLAY_SCHEMA,
         "market": market,
         "period": {"start": days[0].isoformat(), "end": days[-1].isoformat(), "sessions": len(days)},
@@ -671,20 +752,57 @@ def replay_autotrader(
         "trades": trades,
         "equity_curve": [{"date": d, "equity": round(v, 4)} for d, v in equity],
         "assumptions": [
-            "가격은 일봉(시가·저가·종가)만 사용합니다. 장중 5분 점검은 시가, 장중 저가(보유 종목만), 종가 세 번으로 근사합니다.",
-            "손절은 장중 저가에 체결된 것으로 계산해 손실을 크게 잡고, 같은 날 저가 손절이 먼저 검사됩니다. 손절에 걸리지 않은 보유 종목은 당일 고가가 목표가에 닿으면 목표가에 체결된 것으로 인정합니다(고가에 체결로 계산하지 않음).",
+            *([
+                "개장 5분 후부터 5분마다 직전 완성봉 종가를 정책에 전달합니다. 체결에는 점검 1분 뒤 시작하는 정규장 봉의 시가를 씁니다.",
+                "정규장 완성봉이 전혀 없는 종목·날짜에는 일봉 시가·저가·목표가·종가 근사를 적용합니다. 일부만 있는 날의 누락 점검이나 체결은 건너뜁니다.",
+            ] if minute else [
+                "가격은 일봉(시가·저가·종가)만 사용합니다. 장중 5분 점검은 시가, 장중 저가(보유 종목만), 종가 세 번으로 근사합니다.",
+                "손절은 장중 저가에 체결된 것으로 계산해 손실을 크게 잡고, 같은 날 저가 손절이 먼저 검사됩니다. 손절에 걸리지 않은 보유 종목은 당일 고가가 목표가에 닿으면 목표가에 체결된 것으로 인정합니다(고가에 체결로 계산하지 않음).",
+            ]),
             "전략 일봉은 비수정 가격을 씁니다. 일봉에서 분할로 의심되는 급변이 있으면 price_basis에 표시합니다. "
             + ("비교 지수는 수정주가(배당·분할 반영)로 계산합니다." if benchmark_loader
                else "비교 지수는 전략과 같은 가격 기준으로 계산합니다."),
             "기말 보유분의 매도 슬리피지·수수료·세금을 반영한 수익률을 liquidated_total_return_pct로 함께 기록합니다. 승격 판단은 둘 중 보수적인 값을 씁니다.",
             "수수료·슬리피지·한국 매도세는 실제 shadow 정책 값을 그대로 씁니다.",
-            ("순수 규칙은 직전 정규장까지의 일봉으로 판단하고 다음 정규장 시가에만 진입합니다. 보고서 입력은 없습니다."
-             if pure_rules else "보고서는 당시 아카이브에 저장된 것만 쓰며, 이후 수정된 결과를 미리 보지 않습니다."),
-            "일봉 근사입니다. 정오 저가 손절은 오후에 생긴 저가를 정오에 당겨 쓰므로, 재투자 가능한 전체 포트폴리오 수익률의 하한이 아닙니다. 장중 인과성이 필요한 성과는 분봉 재생으로 따로 검증해야 합니다.",
+            (("순수 규칙은 직전 정규장까지의 일봉으로 판단하고 다음 정규장 첫 점검에서만 진입을 결정합니다."
+              if pure_rules else "각 정규장 개장 전에 완료된 보고서를 그날의 판단에 사용합니다.")
+             if minute else
+             ("순수 규칙은 직전 정규장까지의 일봉으로 판단하고 다음 정규장 시가에만 진입합니다. 보고서 입력은 없습니다."
+              if pure_rules else "보고서는 당시 아카이브에 저장된 것만 쓰며, 이후 수정된 결과를 미리 보지 않습니다.")),
+            ("분봉이 있는 날에도 점검 사이 가격 접촉을 놓칠 수 있습니다. 일봉으로 근사한 날의 저가·고가는 장중 순서를 보장하지 않습니다."
+             if minute else
+             "일봉 근사입니다. 정오 저가 손절은 오후에 생긴 저가를 정오에 당겨 쓰므로, 재투자 가능한 전체 포트폴리오 수익률의 하한이 아닙니다. 장중 인과성이 필요한 성과는 분봉 재생으로 따로 검증해야 합니다."),
             "비교 지수는 요청 구간의 첫날 시가와 마지막 날 종가가 모두 있을 때만 수익률을 냅니다. 지수 추종 비용은 반영하지 않습니다.",
         ],
         "evidence_class": "DAILY_BAR_APPROXIMATION_RESEARCH_ONLY",
     }
+    if minute:
+        _add_minute_evidence(summary, minute)
+    return summary
+
+
+def _add_minute_evidence(summary: dict[str, Any], minute: MinuteReplay) -> None:
+    coverage = minute.coverage()
+    ratio = coverage["ratio"]
+    summary.update(
+        price_mode="minute",
+        minute_coverage=coverage,
+        evidence_class=("MINUTE_REPLAY_RESEARCH_ONLY" if ratio is not None and ratio >= MIN_COVERAGE
+                        else "MINUTE_PARTIAL_RESEARCH_ONLY"),
+        exit_reason_breakdown=summarize_exits(summary["trades"]),
+        mfe_measurement={
+            "method": "minute_ohlc_while_held",
+            "is_lower_bound": True,
+            "observed_prices": ["buy_fill", "held_minute_high", "held_minute_low", "sell_fill"],
+            "fallback_excursions": None,
+        },
+    )
+    manifest = summary["experiment_manifest"]
+    manifest["minute_price_inputs"] = minute.inputs
+    manifest["parameters"].update(
+        price_mode="minute", minute_check_interval=5, completed_bar_start_offset_minutes=-1,
+        fill_bar_start_offset_minutes=1, minimum_minute_coverage_ratio=MIN_COVERAGE,
+    )
 
 
 def _real_kis_client() -> Any:
@@ -755,19 +873,70 @@ def kis_bars_loader(client: Any | None = None, *, adjusted: bool = False) -> Bar
     return load
 
 
-def _cli_bars(archive_dir: Path, market: str, daily_bars: Path | None, pure_rules: bool) -> tuple[BarsLoader, BarsLoader | None]:
-    if daily_bars is not None or pure_rules:
+def _cli_bars(
+    archive_dir: Path, market: str, daily_bars: Path | None, pure_rules: bool, *, offline: bool = False,
+) -> tuple[BarsLoader, BarsLoader | None]:
+    if daily_bars is not None or pure_rules or offline:
         path = daily_bars or archive_dir / "replay" / f"daily-bars-{market.lower()}.json"
         return archived_bars_loader(path, market), None
     client = _real_kis_client()
     return kis_bars_loader(client), kis_bars_loader(client, adjusted=True)
 
 
+def _replay_stem(summary: Mapping[str, Any]) -> str:
+    mode_suffix = "-pure-rules" if summary.get("policy", {}).get("entry_mode") == PURE_RULES else ""
+    return f"autotrader-replay-{summary['market'].lower()}-{summary['period']['start']}-{summary['period']['end']}{mode_suffix}"
+
+
+def _coverage_text(summary: Mapping[str, Any]) -> str:
+    coverage = summary["minute_coverage"]
+    ratio = coverage["ratio"]
+    percent = f"{ratio:.1%}" if ratio is not None else "표본 없음"
+    return f"{coverage['covered_checks']}/{coverage['expected_checks']} ({percent})"
+
+
+def _metric(value: float | None, format_spec: str) -> str:
+    return "-" if value is None else format(value, format_spec)
+
+
+def _minute_report_lines(summary: Mapping[str, Any]) -> list[str]:
+    coverage = summary["minute_coverage"]
+    return [
+        "",
+        "## 분봉 증거",
+        "",
+        f"- 완성봉과 체결봉이 모두 있는 점검 {_coverage_text(summary)}",
+        f"- 완성봉이 있는 점검 {coverage['checks_with_completed_bar']}회, 체결봉이 있는 점검 {coverage['checks_with_next_open']}회",
+        f"- 일봉으로 근사한 종목·거래일 {coverage['daily_fallback_ticker_sessions']}/{coverage['ticker_sessions']}",
+        f"- 다음 봉 시가 부족으로 체결하지 못한 신호 {coverage['signals_without_next_open']}회",
+        f"- 체결 시 가용 현금 부족으로 미체결된 매수 {summary['pending_entry_outcomes'].get('UNFILLED_INSUFFICIENT_CASH', 0)}건",
+        f"- 증거 등급 `{summary['evidence_class']}`",
+        "- MFE와 MAE는 보유 시간 안에 끝난 봉의 고가·저가와 체결가로 계산합니다. 보유 중 일봉으로 근사한 날이 있으면 두 값을 생략합니다.",
+        "",
+        "## 청산 사유별 손익",
+        "",
+        f"| 사유 | 청산 수 | 순손익 ({'원' if summary['market'] == 'KR' else 'USD'}) | 수수료·세금 | 평균 보유(분) |",
+        "|---|---:|---:|---:|---:|",
+        *[f"| {row['exit_reason']} | {row['closed_trades']} | {row['net_pnl']:+,.2f} | "
+          f"{row['fee_and_tax']:,.2f} | {row['average_holding_minutes']:,.1f} |"
+          for row in summary["exit_reason_breakdown"]],
+        "",
+        "## 청산 거래",
+        "",
+        "| 종목 | 수량 | 매수가 | 매도가 | 순수익률 | 보유(분) | MFE(%) | MAE(%) | 가격 증거 | 사유 |",
+        "|---|---:|---:|---:|---:|---:|---:|---:|---|---|",
+        *[f"| {t['ticker']} | {t['quantity']} | {t['buy_price']:,.2f} | {t['sell_price']:,.2f} | "
+          f"{t['return_pct']:+.2f}% | {t['holding_minutes']:,.1f} | {_metric(t['max_favorable_pct'], '+.2f')} | "
+          f"{_metric(t['max_adverse_pct'], '+.2f')} | {t['price_evidence']} | {t['exit_reason']} |"
+          for t in summary["trades"]],
+    ]
+
+
 def write_replay_report(summary: Mapping[str, Any], out_dir: Path) -> dict[str, Path]:
     """Persist the JSON summary and a short Korean markdown read-out."""
     out_dir = Path(out_dir)
-    mode_suffix = "-pure-rules" if summary.get("policy", {}).get("entry_mode") == PURE_RULES else ""
-    stem = f"autotrader-replay-{summary['market'].lower()}-{summary['period']['start']}-{summary['period']['end']}{mode_suffix}"
+    is_minute = summary.get("price_mode") == "minute"
+    stem = _replay_stem(summary) + ("-minute" if is_minute else "")
     json_path = out_dir / f"{stem}.json"
     atomic_write_json(json_path, dict(summary))
     bench = summary["benchmark"]
@@ -787,15 +956,48 @@ def write_replay_report(summary: Mapping[str, Any], out_dir: Path) -> dict[str, 
         "",
         "## 가정",
         *[f"- {item}" for item in summary["assumptions"]],
-        *([f"- {MFE_NOTE}"] if summary.get("mfe_measurement", {}).get("is_lower_bound") else []),
-        "",
-        "## 청산 거래",
-        "| 종목 | 수량 | 매수가 | 매도가 | 수익률 | 보유일 | 사유 |",
-        "|---|---:|---:|---:|---:|---:|---|",
-        *[f"| {t['ticker']} | {t['quantity']} | {t['buy_price']:,.2f} | {t['sell_price']:,.2f} | "
-          f"{t['return_pct']:+.2f}% | {t['holding_days']} | {t['exit_reason']} |" for t in summary["trades"]],
     ]
+    if is_minute:
+        lines.extend(_minute_report_lines(summary))
+    else:
+        if summary.get("mfe_measurement", {}).get("is_lower_bound"):
+            lines.append(f"- {MFE_NOTE}")
+        lines.extend([
+            "",
+            "## 청산 거래",
+            "| 종목 | 수량 | 매수가 | 매도가 | 수익률 | 보유일 | 사유 |",
+            "|---|---:|---:|---:|---:|---:|---|",
+            *[f"| {t['ticker']} | {t['quantity']} | {t['buy_price']:,.2f} | {t['sell_price']:,.2f} | "
+              f"{t['return_pct']:+.2f}% | {t['holding_days']} | {t['exit_reason']} |" for t in summary["trades"]],
+        ])
     md_path = out_dir / f"{stem}.md"
+    md_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return {"json": json_path, "markdown": md_path}
+
+
+def _write_price_comparison(summaries: Mapping[str, Any], out_dir: Path) -> dict[str, Path]:
+    daily, minute = (summaries[mode] for mode in PRICE_MODES)
+    stem = _replay_stem(daily) + "-compare-modes"
+    json_path, md_path = (out_dir / f"{stem}.{ext}" for ext in ("json", "md"))
+    atomic_write_json(json_path, {"schema": "tradingagents.autotrader-price-comparison/v1", "modes": dict(summaries)})
+    lines = [
+        f"# 일봉·분봉 재생 비교 ({daily['market']}, {daily['period']['start']} ~ {daily['period']['end']})",
+        "",
+        "두 모드에 같은 정규장, 정책, 일봉 패널과 개장 전에 완료된 판단을 적용했습니다.",
+        "",
+        "| 지표 | 일봉 | 분봉 |",
+        "|---|---:|---:|",
+        *[f"| {label} | {_metric(daily[key], spec)} | {_metric(minute[key], spec)} |" for label, key, spec in (
+            ("기말 수익률(%)", "total_return_pct", "+.2f"),
+            ("기말 보유분 매도 비용 반영 수익률(%)", "liquidated_total_return_pct", "+.2f"),
+            ("최대 낙폭(%)", "max_drawdown_pct", ".2f"),
+            ("청산 거래 수", "closed_trades", ",d"),
+            ("실현 손익", "realized_pnl", "+,.2f"),
+            ("수수료·세금", "costs_paid", ",.2f"),
+        )],
+        f"| 증거 등급 | `{daily['evidence_class']}` | `{minute['evidence_class']}` |",
+        *_minute_report_lines(minute),
+    ]
     md_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return {"json": json_path, "markdown": md_path}
 
@@ -812,19 +1014,50 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--entry-mode", choices=(*ENTRY_MODES, PURE_RULES), help="Override the replay entry mode")
     parser.add_argument("--universe", type=Path, help="JSON ticker list for pure_rules")
     parser.add_argument("--daily-bars", type=Path, help="Replay a local unadjusted daily price panel")
+    parser.add_argument("--price-mode", choices=PRICE_MODES, default="daily")
+    parser.add_argument("--minute-store", type=Path, help="Root of the read-only C2 minute bar store")
+    parser.add_argument("--compare-modes", action="store_true", help="Compare daily and minute with the same before-open cutoff")
     parser.add_argument("--out-dir", type=Path, required=True)
     args = parser.parse_args(argv)
     pure_rules = args.entry_mode == PURE_RULES
     if args.universe is not None and not pure_rules:
         parser.error("--universe requires --entry-mode pure_rules")
+    uses_minute = args.price_mode == "minute" or args.compare_modes
+    if uses_minute and args.minute_store is None:
+        parser.error("--minute-store is required for minute replay or --compare-modes")
+    if uses_minute and any(args.out_dir.resolve().is_relative_to(root.resolve())
+                           for root in (args.archive_dir, args.minute_store)):
+        parser.error("--out-dir must be outside the input archive and minute store")
     policy, source = None, None
     if args.state_dir:
         policy, source = load_replay_policy(args.state_dir)
     try:
-        bars, benchmark = _cli_bars(args.archive_dir, args.market, args.daily_bars, pure_rules)
-        summary = replay_autotrader(args.archive_dir, args.market, args.start, args.end, bars_loader=bars,
-                                    benchmark_loader=benchmark, policy=policy, policy_source=source,
-                                    entry_mode=args.entry_mode, universe_path=args.universe)
+        bars, benchmark = _cli_bars(args.archive_dir, args.market, args.daily_bars, pure_rules, offline=uses_minute)
+        minute_loader = partial(load_minute_bars, args.minute_store) if uses_minute else None
+        options = dict(bars_loader=bars, benchmark_loader=benchmark, policy=policy, policy_source=source,
+                       entry_mode=args.entry_mode, universe_path=args.universe, minute_bars_loader=minute_loader)
+        if args.compare_modes:
+            market = args.market.upper()
+            sessions = _sessions(market, args.start, args.end)
+            if not sessions:
+                raise ValueError("No exchange sessions in the requested range")
+            with tempfile.TemporaryDirectory(prefix="autotrader-price-compare-") as temp:
+                snapshot = Path(temp)
+                if not pure_rules:
+                    _copy_runs(args.archive_dir, snapshot, market, args.start, args.end, before=sessions[-1][1])
+                if args.universe is not None:
+                    options["universe_path"] = Path(shutil.copyfile(args.universe, snapshot / "universe.json"))
+                summaries = {
+                    mode: replay_autotrader(snapshot, market, args.start, args.end, price_mode=mode,
+                                            sessions=sessions, reports_at_open=True, **options)
+                    for mode in PRICE_MODES
+                }
+            paths = _write_price_comparison(summaries, args.out_dir)
+            print(json.dumps({mode: {"total_return_pct": summary["total_return_pct"],
+                                     "evidence_class": summary["evidence_class"]} for mode, summary in summaries.items()}
+                             | {"report": str(paths["markdown"])}, ensure_ascii=False))
+            return 0
+        summary = replay_autotrader(args.archive_dir, args.market, args.start, args.end, price_mode=args.price_mode, **options)
     except (OSError, ValueError) as exc:
         parser.error(str(exc))
     paths = write_replay_report(summary, args.out_dir)

@@ -9,9 +9,8 @@ from zoneinfo import ZoneInfo
 
 import pandas as pd
 
-from tradingagents.calendar_access import get_exchange_calendar
 from tradingagents.dataflows.integrity import session_date
-from tradingagents.scheduled.market_calendar import default_calendar_name, is_supplemental_market_holiday
+from tradingagents.research_calendar import research_sessions
 
 DIRECTION = {"BUY": 1, "OVERWEIGHT": 1, "SELL": -1, "UNDERWEIGHT": -1}
 EXPOSURE = {"BUY": 1.0, "OVERWEIGHT": .5, "HOLD": 0.0, "SELL": 0.0, "UNDERWEIGHT": 0.0, "NO_TRADE": 0.0}
@@ -22,14 +21,8 @@ TERMINAL_SCORES = {"SCORED", "NO_DIRECTION", "NO_NEW_EXPOSURE", "REVIEW"}
 
 def exchange_sessions(market, start, end):
     """Yield verified regular-session dates and clocks for an inclusive date range."""
-    name = default_calendar_name(market)
-    calendar = get_exchange_calendar(name)
-    if start < calendar.first_session.date() or end > calendar.last_session.date():
-        calendar = get_exchange_calendar(name, start=f"{start.year - 1}-12-01", end=f"{end.year + 1}-01-31")
-    for label in calendar.sessions_in_range(start.isoformat(), end.isoformat()):
-        if not is_supplemental_market_holiday(market=market, session_date=label.date()):
-            yield (label.date().isoformat(), calendar.session_open(label).to_pydatetime(),
-                   calendar.session_close(label).to_pydatetime())
+    for day, opening, closing in research_sessions(market, start, end):
+        yield day.isoformat(), opening, closing
 
 
 def evaluation_sessions(market, day, count, *, published_at=None):
