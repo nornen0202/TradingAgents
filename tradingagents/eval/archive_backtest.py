@@ -37,7 +37,26 @@ def _run_ids(root, start, end):
                 yield path.name, path
 
 
-def _judgments(archive, start, end, cutoff, *, full_market=None):
+def _judgment_ticker(row, market, *, strict=False):
+    if strict and not isinstance(row.get("ticker"), str):
+        raise VendorInputError("Ticker is missing or invalid.")
+    ticker = safe_symbol(row["ticker"])
+    return ticker.replace(".", "-") if strict and market == "US" else ticker
+
+
+def _candidate_gap(gaps, reason, row, market):
+    if gaps is None or row.get("status") == "skipped":
+        return
+    try:
+        ticker = _judgment_ticker(row, market, strict=True)
+    except (KeyError, VendorInputError):
+        ticker = None
+    if market == "KR" and ticker is not None and re.fullmatch(r"\d{6}", ticker):
+        ticker = None
+    gaps[reason, ticker] += 1
+
+
+def _judgments(archive, start, end, cutoff, *, full_market=None, candidate_evidence=None):
     """Extract verified judgments, with complete original-run cohorts for a full-market audit."""
     root = (archive / "runs").resolve()
     if not root.is_dir():
@@ -45,6 +64,7 @@ def _judgments(archive, start, end, cutoff, *, full_market=None):
     inventory = Counter()
     sources = []
     judgments = {}
+    claims = defaultdict(set)
     for run_id, path in _run_ids(root, start, end):
         if "overlay" in run_id.lower():
             inventory["오버레이 실행"] += 1
@@ -64,7 +84,8 @@ def _judgments(archive, start, end, cutoff, *, full_market=None):
         if mode == "overlay_only":
             inventory["오버레이 실행"] += 1
             continue
-        market = str((manifest.get("settings") or {}).get("market") or "").upper()
+        settings = manifest.get("settings") or {}
+        market = str(settings.get("market") or "").upper()
         if market not in MARKETS:
             inventory["시장 미확인 실행"] += 1
             continue
@@ -79,9 +100,25 @@ def _judgments(archive, start, end, cutoff, *, full_market=None):
         sources.append({"run_id": run_id, "market": market, "manifest_sha256": hashlib.sha256(raw).hexdigest()})
         zone = ZoneInfo(MARKETS[market][0])
         finalization = (manifest.get("research_recovery") or {}).get("finalization_only") is True
-        for row in manifest.get("tickers", []):
+        gaps = None
+        ticker_rows = manifest.get("tickers", [])
+        is_full = (settings.get("run_mode") or manifest.get("run_mode")) == "full"
+        if candidate_evidence is not None and is_full and not finalization:
+            evidence = candidate_evidence.setdefault(run_id, {"gaps": Counter(), "overlaps_date_range": False})
+            evidence["overlaps_date_range"] |= started.astimezone(zone).date() <= end and ended.astimezone(zone).date() >= start
+            gaps = evidence["gaps"]
+            if not isinstance(manifest.get("tickers"), list):
+                gaps["TICKER_ROSTER_UNVERIFIED", None] += 1
+                ticker_rows = []
+            summary = manifest.get("summary")
+            if isinstance(summary, dict) and type(summary.get("total_tickers")) is int:
+                declared = summary["total_tickers"]
+                if declared != len(ticker_rows):
+                    gaps["TICKER_ROW_COUNT_MISMATCH", None] += abs(declared - len(ticker_rows))
+        for row in ticker_rows:
             if not isinstance(row, dict):
                 inventory["판단 형식 결측"] += 1
+                _candidate_gap(gaps, "INVALID_TICKER_ROW", {}, market)
                 continue
             kind, _ = research_origin(manifest, row)
             if kind == "overlay_only":
@@ -93,18 +130,25 @@ def _judgments(archive, start, end, cutoff, *, full_market=None):
             finished = aware_datetime(row.get("finished_at"))
             if finished is None:
                 inventory["원판단 완료 시각 결측"] += 1
+                _candidate_gap(gaps, "COMPLETION_TIME_UNVERIFIED", row, market)
                 continue
             day = finished.astimezone(zone).date()
-            if (full_market is None and not start <= day <= end) or finished > cutoff:
+            if finished > cutoff:
+                _candidate_gap(gaps, "COMPLETION_TIME_UNVERIFIED", row, market)
+                continue
+            if full_market is None and not start <= day <= end:
                 continue
             if row.get("status") != "success":
                 inventory["판단 생성 실패 행"] += 1
+                _candidate_gap(gaps, "ANALYSIS_UNVERIFIED", row, market)
                 continue
             if full_market is not None and kind != "full":
                 inventory["원분석 출처 미확인 행"] += 1
                 continue
             decision = _decision(row)
             began = aware_datetime(row.get("started_at"))
+            metrics = row.get("metrics") or {}
+            quality_flags = row.get("quality_flags") or []
             try:
                 reference = _day(row["trade_date"])
             except (KeyError, ValueError):
@@ -112,24 +156,23 @@ def _judgments(archive, start, end, cutoff, *, full_market=None):
             if (not isinstance(decision, dict) or not isinstance(decision.get("rating"), str)
                     or decision["rating"] not in _GRADES
                     or reference is None or reference > day or began is None or not started <= began <= finished <= ended
-                    or "decision_unvalidated" in (row.get("quality_flags") or [])
-                    or (row.get("metrics") or {}).get("llm_fallback_calls")):
+                    or not isinstance(quality_flags, (list, tuple, str)) or "decision_unvalidated" in quality_flags
+                    or not isinstance(metrics, dict) or metrics.get("llm_fallback_calls")):
                 inventory["원판단·아티팩트 검증 실패 행"] += 1
+                _candidate_gap(gaps, "JUDGMENT_UNVERIFIED", row, market)
                 continue
             try:
-                if full_market is not None and not isinstance(row.get("ticker"), str):
-                    raise VendorInputError("Ticker is missing or invalid.")
-                ticker = safe_symbol(row["ticker"])
+                ticker = _judgment_ticker(row, market, strict=full_market is not None)
             except (KeyError, VendorInputError):
                 inventory["티커 결측·형식 오류"] += 1
+                _candidate_gap(gaps, "TICKER_UNVERIFIED", row, market)
                 continue
             if market == "KR" and re.fullmatch(r"\d{6}", ticker):
                 # A bare code has no historical KOSPI/KOSDAQ qualification.
                 inventory["거래소 접미사 결측 행"] += 1
+                _candidate_gap(gaps, "TICKER_UNVERIFIED", row, market)
                 continue
             rating = decision["rating"]
-            if full_market == "US":
-                ticker = ticker.replace(".", "-")
             key = market, ticker, finished
             try:
                 decision_digest = _digest(decision)
@@ -137,6 +180,7 @@ def _judgments(archive, start, end, cutoff, *, full_market=None):
                 if full_market is None:
                     raise
                 inventory["원판단·아티팩트 검증 실패 행"] += 1
+                _candidate_gap(gaps, "JUDGMENT_UNVERIFIED", row, market)
                 continue
             judgment = {
                 "market": market, "ticker": ticker, "source": run_id, "rating": _rating(_LEGACY_GRADES.get(rating, rating)),
@@ -157,6 +201,8 @@ def _judgments(archive, start, end, cutoff, *, full_market=None):
                     batch_metrics=manifest.get("batch_metrics"),
                     ticker_phase_finished_at=manifest.get("ticker_phase_finished_at") or ended.isoformat(),
                 )
+            if gaps is not None:
+                claims[key].add(run_id)
             if key in judgments:
                 if judgments[key] and judgment["original_decision_sha256"] == judgments[key]["original_decision_sha256"]:
                     inventory["동일 원판단 중복"] += 1
@@ -167,6 +213,10 @@ def _judgments(archive, start, end, cutoff, *, full_market=None):
                     judgments[key] = None
             else:
                 judgments[key] = judgment
+    for key, run_ids in claims.items():
+        if judgments[key] is None:
+            for run_id in run_ids:
+                candidate_evidence[run_id]["gaps"]["CONFLICTING_JUDGMENTS", key[1]] += 1
     rows = [judgment for _, judgment in sorted(judgments.items()) if judgment is not None]
     inventory["채택 원판단"] = len(rows)
     inventory["재시도에서 새로 완료된 원판단"] = sum(row["retry_new_judgment"] for row in rows)

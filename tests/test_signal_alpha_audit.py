@@ -29,7 +29,7 @@ def _rows(day, *, first_rating="BUY", tickers=TICKERS):
     ]
 
 
-def _run(archive, day, label, rows, *, market="US", mode="full", retry=False, completed=None):
+def _run(archive, day, label, rows, *, market="US", mode="full", retry=False, completed=None, declared_count=None):
     run_id = f"{day.replace('-', '')}T130000_{label}"
     folder = archive / "runs" / day[:4] / run_id
     folder.mkdir(parents=True)
@@ -38,6 +38,8 @@ def _run(archive, day, label, rows, *, market="US", mode="full", retry=False, co
                 "tickers": rows, "batch_metrics": {"market_regime": "constructive"}}
     if retry:
         manifest["research_recovery"] = {"source_run_id": "original"}
+    if declared_count is not None:
+        manifest["summary"] = {"total_tickers": declared_count}
     (folder / "run.json").write_text(json.dumps(manifest), encoding="utf-8")
     return run_id
 
@@ -206,6 +208,90 @@ def test_opening_bell_and_out_of_range_cohort_member(tmp_path):
     assert row["retry_new_judgment"] is True
     assert row["entry_session"] == "2024-11-15"
     assert row["returns"]["1"]["candidate_return"] == pytest.approx(.09)
+
+
+@pytest.mark.parametrize("defect, reason", [
+    ("missing_clock", "COMPLETION_TIME_UNVERIFIED"),
+    ("invalid_rating", "JUDGMENT_UNVERIFIED"),
+    ("conflict", "CONFLICTING_JUDGMENTS"),
+    ("cross_run_conflict", "CONFLICTING_JUDGMENTS"),
+])
+def test_incomplete_original_cohort_cannot_enter_candidate_metrics(tmp_path, defect, reason):
+    archive = tmp_path / "archive"
+    rows = _rows(DAYS[0])
+    if defect == "missing_clock":
+        rows[-1].pop("finished_at")
+    elif defect == "invalid_rating":
+        rows[-1]["decision"]["rating"] = "INVALID"
+    else:
+        conflict = {**rows[-1], "decision": {"rating": "BUY"}}
+        if defect == "cross_run_conflict":
+            _run(archive, DAYS[0], "other_full", [conflict])
+        else:
+            rows.append(conflict)
+    source = _run(archive, DAYS[0], "full", rows)
+
+    data = _audit(archive, tmp_path / "incomplete")
+    assert len(data["records"]) == 4
+    first = data["records"][0]["returns"]["5"]
+    assert first["raw_return"] == pytest.approx(.10)
+    assert first["market_excess"] == pytest.approx(.08)
+    assert first["candidate_status"] == "INCOMPLETE_COHORT_EVIDENCE"
+    assert first["candidate_count"] == 5
+    assert first["candidate_priced_count"] == 4
+    assert first[GATE_METRIC] is None
+    assert data["gate"]["by_horizon"]["5"]["n"] == 0
+    assert data["gate"]["by_horizon"]["20"]["n"] == 0
+    assert data["summary"]["5"]["selected"]["net_market_excess"]["n"] == 2
+    diagnostics = data["cohort_diagnostics"][source]
+    assert diagnostics["candidate_tickers"] == list(TICKERS)
+    assert diagnostics["evidence_gaps"] == [{"reason": reason, "ticker": "EEE", "count": 1}]
+    assert diagnostics["by_horizon"]["5"]["candidate_status"] == "INCOMPLETE_COHORT_EVIDENCE"
+    if defect == "cross_run_conflict":
+        other = next(item for key, item in data["cohort_diagnostics"].items() if key != source)
+        assert other["candidate_tickers"] == ["EEE"]
+        assert other["candidate_verified_count"] == 0
+
+
+def test_complete_original_cohort_ignores_proven_copies_and_skips(tmp_path):
+    archive = tmp_path / "archive"
+    rows = _rows(DAYS[0])
+    copies = [
+        rows[-1],
+        {"ticker": "COPY", "research_reuse": {"source_run_id": "prior"}},
+        {"ticker": "OVER", "overlay_research_source": {"source_run_id": "prior"}},
+        {"ticker": "SKIP", "status": "skipped"},
+    ]
+    source = _run(archive, DAYS[0], "full", rows + copies, declared_count=len(rows + copies))
+    data = _audit(archive, tmp_path / "complete")
+    assert len(data["records"]) == 5
+    first = data["records"][0]["returns"]["5"]
+    assert first["candidate_status"] == "SCORED"
+    assert first["candidate_count"] == first["candidate_verified_count"] == first["candidate_priced_count"] == 5
+    assert first[GATE_METRIC] == pytest.approx(1.10 * .999 / 1.001 - 1.02)
+    assert data["gate"]["by_horizon"]["5"]["n"] == 2
+    assert data["cohort_diagnostics"][source]["evidence_gaps"] == []
+
+
+def test_unidentified_roster_gaps_are_reported_without_guessing_tickers(tmp_path):
+    archive = tmp_path / "archive"
+    rows = _rows(DAYS[0])
+    rows[-1]["ticker"] = None
+    source = _run(archive, DAYS[0], "full", rows, declared_count=6)
+    output = tmp_path / "unknown"
+    data = _audit(archive, output)
+
+    diagnosis = data["cohort_diagnostics"][source]
+    assert diagnosis["candidate_tickers"] == list(TICKERS[:-1])
+    assert diagnosis["unidentified_evidence_count"] == 2
+    assert diagnosis["evidence_gaps"] == [
+        {"reason": "TICKER_ROW_COUNT_MISMATCH", "ticker": None, "count": 1},
+        {"reason": "TICKER_UNVERIFIED", "ticker": None, "count": 1},
+    ]
+    assert data["summary"]["20"]["candidate_outcomes"] == {"INCOMPLETE_COHORT_EVIDENCE": 4}
+    report = (output / "signal_alpha.ko.md").read_text(encoding="utf-8")
+    assert "| TICKER_UNVERIFIED | 1 |" in report
+    assert "| 20 | INCOMPLETE_COHORT_EVIDENCE | 1 |" in report
 
 
 def test_bootstrap_reproducibility_and_fixed_gate():

@@ -153,7 +153,7 @@ def _price_inputs(rows, market, cutoff, benchmark, snapshot_file, fetch):
     return {"identity": identity, "panels": panels, "panels_sha256": _digest(panels)}, frames
 
 
-def _measure(rows, cohorts, frames, benchmark, buy_cost, sell_cost):
+def _measure(rows, cohorts, evidence, frames, benchmark, buy_cost, sell_cost):
     @lru_cache(maxsize=16_384)
     def window_return(symbol, entry, last):
         bars = frames.get(symbol)
@@ -179,12 +179,30 @@ def _measure(rows, cohorts, frames, benchmark, buy_cost, sell_cost):
                 result.update(status="SCORED", raw_return=raw, net_return=net,
                               market_excess=None if base is None else raw - base,
                               net_market_excess=None if base is None else net - base)
-    for cohort in cohorts.values():
+    diagnostics = {}
+    for source, cohort in cohorts.items():
         counts = Counter(row["ticker"] for row in cohort)
+        gaps = evidence[source]["gaps"]
+        tickers = sorted(counts.keys() | {ticker for _, ticker in gaps if ticker is not None})
+        coverage = {
+            "candidate_tickers": tickers,
+            "candidate_count": len(tickers),
+            "candidate_verified_count": len(counts),
+            "unidentified_evidence_count": sum(count for (_, ticker), count in gaps.items() if ticker is None),
+            "evidence_gaps": [
+                {"reason": reason, "ticker": ticker, "count": gaps[reason, ticker]}
+                for reason, ticker in sorted(gaps, key=lambda gap: (gap[0], gap[1] or ""))
+            ],
+            "by_horizon": {},
+        }
+        diagnostics[source] = coverage
         for horizon in map(str, HORIZONS):
             outcomes = [row["returns"][horizon] for row in cohort]
             eligible = [result["raw_return"] for result in outcomes if result["status"] == "SCORED"]
-            if len(counts) < 2:
+            priced = {row["ticker"] for row, result in zip(cohort, outcomes) if result["status"] == "SCORED"}
+            if gaps:
+                status = "INCOMPLETE_COHORT_EVIDENCE"
+            elif len(counts) < 2:
                 status = "TOO_FEW_CANDIDATES"
             elif len(counts) != len(cohort):
                 status = "MULTIPLE_JUDGMENTS_PER_TICKER"
@@ -195,12 +213,15 @@ def _measure(rows, cohorts, frames, benchmark, buy_cost, sell_cost):
             else:
                 status = "SCORED"
             baseline = mean(eligible) if status == "SCORED" else None
+            outcome = {"candidate_status": status, "candidate_priced_count": len(priced)}
+            coverage["by_horizon"][horizon] = outcome
             for result in outcomes:
-                result.update(candidate_status=status, candidate_count=len(counts), candidate_priced_count=len(eligible),
+                result.update(outcome, candidate_count=len(tickers), candidate_verified_count=len(counts),
                               candidate_return=baseline, candidate_excess=None, net_candidate_excess=None)
                 if baseline is not None:
                     result.update(candidate_excess=result["raw_return"] - baseline,
                                   net_candidate_excess=result["net_return"] - baseline)
+    return diagnostics
 
 
 class _Bootstrap:
@@ -294,6 +315,7 @@ def _summarize(rows, bootstrap, *, include_daily=False):
                 for field in EXCESS_FIELDS}
         stats[horizon] = {
             "outcomes": dict(Counter(row["returns"][horizon]["status"] for row in rows)),
+            "candidate_outcomes": dict(Counter(row["returns"][horizon]["candidate_status"] for row in rows)),
             "by_rating": by_rating,
             "selected": {field: bootstrap.cell(selected[field]) for field in EXCESS_FIELDS},
             "selected_minus_rest": {field: bootstrap.cell(selected[field], rest[field]) for field in EXCESS_FIELDS},
@@ -355,10 +377,14 @@ def run_signal_alpha_audit(archive, market, start, end, as_of, output_dir, *, pr
     if output.exists():
         raise ValueError("Output directory must be new.")
     revision = _code_revision()
-    judgments, inventory, sources = _judgments(archive, start, end, cutoff, full_market=market)
+    evidence = {}
+    judgments, inventory, sources = _judgments(archive, start, end, cutoff, full_market=market,
+                                               candidate_evidence=evidence)
     first_day, last_day = start.isoformat(), end.isoformat()
     rows = [row for row in judgments if first_day <= row["decision_date"] <= last_day]
-    cohorts = {row["source"]: [] for row in rows}
+    cohorts = {source: [] for source, coverage in evidence.items() if coverage["overlaps_date_range"] and coverage["gaps"]}
+    for row in rows:
+        cohorts.setdefault(row["source"], [])
     for row in judgments:
         if row["source"] in cohorts:
             cohorts[row["source"]].append(row)
@@ -371,7 +397,7 @@ def run_signal_alpha_audit(archive, market, start, end, as_of, output_dir, *, pr
     policy = AutotraderPolicy()
     buy_bps = policy.fee_bps + policy.slippage_bps
     sell_bps = buy_bps + (policy.kr_sell_tax_bps if market == "KR" else 0)
-    _measure(members, cohorts, frames, benchmark, buy_bps / 10_000, sell_bps / 10_000)
+    cohort_diagnostics = _measure(members, cohorts, evidence, frames, benchmark, buy_bps / 10_000, sell_bps / 10_000)
 
     labels = [label for label, _, _ in sessions]
     bootstrap = _Bootstrap(labels[bisect_left(labels, first_day):bisect_left(labels, last_day) + 1])
@@ -395,6 +421,7 @@ def run_signal_alpha_audit(archive, market, start, end, as_of, output_dir, *, pr
                        "numpy_version": version("numpy"), "pandas_version": version("pandas")},
         "archive_inventory": inventory, "archive_inputs": sources,
         "cohorts": {source: [row["dedup_key"] for row in cohort] for source, cohort in cohorts.items()},
+        "cohort_diagnostics": cohort_diagnostics,
         "gate": _gate(summary), "summary": summary, "churn": _churn(rows, bootstrap),
         "by_month": {key: _summarize(group, bootstrap) for key, group in sorted(monthly.items())},
         "by_market_regime": {key: _summarize(group, bootstrap) for key, group in sorted(regimes.items())},
@@ -436,7 +463,27 @@ def _report(data):
                      f"{cell['status']} | {cell['verdict']} |")
     lines.extend([
         "", "두 기간 모두 하한이 0 이상이면 PASS, 어느 한 기간의 상한이 0 미만이면 FAIL이다.",
-        "그 외는 INCONCLUSIVE다.", "", "## 전체 지표", "",
+        "그 외는 INCONCLUSIVE다.", "", "## 후보 비교 검증", "",
+        "| 거래일 | 후보 비교 상태 | 실행 수 |",
+        "|---:|---|---:|",
+    ])
+    diagnostics = data["cohort_diagnostics"]
+    for horizon in map(str, HORIZONS):
+        counts = Counter(run["by_horizon"][horizon]["candidate_status"] for run in diagnostics.values())
+        for status, count in sorted(counts.items()):
+            lines.append(f"| {horizon} | {status} | {count} |")
+    missing = [run for run in diagnostics.values() if run["evidence_gaps"]]
+    if missing:
+        reasons = Counter()
+        for run in missing:
+            for gap in run["evidence_gaps"]:
+                reasons[gap["reason"]] += gap["count"]
+        lines.extend(["", f"후보 증거 결측 실행 {len(missing)}건", "",
+                      "| 사유 | 건수 |", "|---|---:|"])
+        lines.extend(f"| {reason} | {count} |" for reason, count in sorted(reasons.items()))
+    lines.extend([
+        "", "실행별 후보 티커와 확인·정산 개수는 JSON의 `cohort_diagnostics`에 기록한다.",
+        "", "## 전체 지표", "",
         "| 거래일 | 등급 | 후보 대비 평균 | 중앙값 | 표본 | 상태 |",
         "|---:|---|---:|---:|---:|---|",
     ])
@@ -468,8 +515,8 @@ def _report(data):
     lines.extend([
         "", "## 해석 한계", "",
         "- 각 종목은 원판단 이후 첫 정규장 시가로 진입하고 그 세션을 1거래일로 센다.",
-        "- 후보 비교는 같은 실행의 유효한 원분석 종목을 동일 가중한다. 종목별 진입 세션이 다를 수 있다.",
-        "  후보가 2개 미만이거나 해당 기간 수익률에 결측이 있으면 후보 대비 지표를 비운다.",
+        "- 같은 실행의 원분석 후보 전체가 확인될 때 동일 가중 평균을 계산한다. 종목별 진입 세션이 다를 수 있다.",
+        "  후보 증거 또는 해당 기간 가격이 결측이면 후보 비교와 게이트 표본에서 제외한다.",
         "- 비용 차감 지표의 비교 대상은 세전·비용 차감 전 수익률이다. 조건부 행동과 손절·목표·슬롯은 체결에 반영하지 않는다.",
         "- 점수가 기록된 원분석만 순위 통계에 들어간다. 배치에서 추정한 국면은 모델 판단 분포의 영향을 받는다.",
         "- 20거래일 블록 구간은 날짜 의존성을 근사한다. 표본이 30개 미만이면 INSUFFICIENT이며",
