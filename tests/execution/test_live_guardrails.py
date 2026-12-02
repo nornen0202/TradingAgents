@@ -515,6 +515,14 @@ def test_kill_switch_and_buy_block_at_loss_boundaries(
     assert reason in reason_codes(decision)
 
 
+@pytest.mark.parametrize("current", [0, -500])
+def test_total_loss_still_reports_both_halt_reasons(limits, curve, current):
+    wiped = with_equity(curve, prior=10_000, opening=10_000, current=current)
+    decision = evaluate_kill_switch(limits, wiped, as_of=AS_OF)
+    assert decision.status == "HALT_TO_SHADOW"
+    assert reason_codes(decision) == {"DAILY_LOSS_LIMIT", "DRAWDOWN_LIMIT"}
+
+
 def test_kill_switch_holds_just_above_daily_loss_boundary(limits, curve):
     healthy_curve = with_equity(curve, prior=10_000, opening=10_000, current="9800.01")
     decision = evaluate_kill_switch(limits, healthy_curve, as_of=AS_OF)

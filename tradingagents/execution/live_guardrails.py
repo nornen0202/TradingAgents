@@ -176,8 +176,6 @@ def _equity_metrics(
         raise ValueError("session_open_at must fall on the as_of trading day in the market time zone")
     if cutoff - previous > timedelta(seconds=max_age_seconds):
         raise ValueError(f"latest equity point is older than {max_age_seconds} seconds")
-    if current <= 0:
-        raise ValueError("latest equity must be positive")
 
     daily_loss_pct = max(Fraction(0), 100 * (opening - current) / opening)
     drawdown_pct = 100 * (current - peak) / peak
@@ -430,6 +428,8 @@ def evaluate_new_entry(
 
     risk_per_share = entry - stop * (1 - stop_buffer / 100)
     risk_base = min(capital, kill.latest_equity)
+    if risk_base <= 0:  # Unreachable while a loss limit holds; kept so sizing never uses a nonpositive base.
+        return _block("INVALID_EQUITY_CURVE", message="latest equity must be positive to size a buy")
     return _size_entry(
         quantity, step, entry, risk_per_share, capital, risk_base, gross, symbol, risk_pct, weight_pct
     )
