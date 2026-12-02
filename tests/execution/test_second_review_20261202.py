@@ -144,6 +144,62 @@ def test_unverified_selective_rerun_claims_nothing(tmp_path, monkeypatch):
     assert receipt["entries_queued"] == [] and receipt["entries_executed"] == []
 
 
+def _selective_receipt(tmp_path, monkeypatch, *, verified=True, finished=None, targets=("111111.KS",), error=False):
+    import tradingagents.scheduled.research_refresh as refresh
+
+    _selective_setup(tmp_path)
+    run = tmp_path / "archive" / "runs" / "2026" / "20261201T010000_kr_selective"
+    manifest = json.loads((run / "run.json").read_text(encoding="utf-8"))
+    manifest["research_refresh"] = {"plan": {"targets": list(targets)}}
+    if finished == "missing":
+        manifest.pop("finished_at")
+    elif finished is not None:
+        manifest["finished_at"] = finished
+    atomic_write_json(run / "run.json", manifest)
+
+    def verifier(*a, **k):
+        if error:
+            raise ValueError("artifact digest mismatch")
+        return verified
+    monkeypatch.setattr(refresh, "verified_revision", verifier)
+    trader, _clock, db = _trader(tmp_path, NOW, 101.0)
+    return trader.tick_market("KR"), db
+
+
+@pytest.mark.parametrize("case", [
+    {"finished": "2026-12-01T10:40:00+09:00"},   # finished after the evaluation clock: a future analysis
+    {"finished": "missing"},                      # no finish time
+    {"finished": "not-a-date"},                   # malformed
+    {"finished": "2026-12-01T01:30:00"},          # no timezone
+    {"error": True},                              # the verifier itself fails
+    {"verified": False},
+    {"targets": ()},                              # a verified revision that targeted nothing
+])
+def test_unverifiable_or_future_selective_revisions_open_no_entry(tmp_path, monkeypatch, case):
+    receipt, db = _selective_receipt(tmp_path, monkeypatch, **case)
+    assert receipt["entries_queued"] == [] and receipt["entries_executed"] == []
+    assert _rows(db, "SELECT COUNT(*) FROM autotrader_pending_entries") == [(0,)]
+
+
+def test_a_failed_newer_revision_cannot_borrow_an_older_revisions_identity(tmp_path, monkeypatch):
+    import tradingagents.scheduled.research_refresh as refresh
+
+    cands = [_buy_now("111111.KS")]
+    _run(tmp_path, "20261130T000000_kr_full", NOW - timedelta(hours=30), candidates=cands)
+    for name, finished in (("20261201T000000_kr_selective_a", NOW - timedelta(minutes=30)),
+                           ("20261201T010000_kr_selective_b", NOW - timedelta(minutes=1))):
+        parent = "20261130T000000_kr_full" if name.endswith("_a") else "20261201T000000_kr_selective_a"
+        run = _run(tmp_path, name, finished, mode="selective_rerun_only", source=parent, candidates=cands)
+        manifest = json.loads((run / "run.json").read_text(encoding="utf-8"))
+        manifest["research_refresh"] = {"plan": {"targets": ["111111.KS"]}}
+        atomic_write_json(run / "run.json", manifest)
+    # Revision a verifies; the newer revision b (with the corrupted artifact) does not.
+    monkeypatch.setattr(refresh, "verified_revision", lambda archive, manifest, **k: manifest["run_id"].endswith("_a"))
+    trader, _clock, _db = _trader(tmp_path, NOW, 101.0)
+    receipt = trader.tick_market("KR")
+    assert receipt["entries_queued"] == [] and receipt["entries_executed"] == []
+
+
 def test_overlay_still_supplies_risk_exits_after_the_entry_window_closed(tmp_path):
     full = NOW - timedelta(hours=25)
     _run(tmp_path, "20261130T000000_kr_full", full)

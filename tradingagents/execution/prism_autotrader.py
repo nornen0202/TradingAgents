@@ -1026,14 +1026,19 @@ class PrismAutoTrader:
             if mode not in _REPUBLISHING_RUN_MODES:
                 return (run_id, instant(current.get("finished_at"))), overrides
             if mode == "selective_rerun_only":
+                # A revision that does not verify vouches for nothing, and the report built on it cannot
+                # borrow an ancestor's identity either: no entry is opened from this lineage at all.
                 try:
                     from tradingagents.scheduled.research_refresh import verified_revision
 
-                    if verified_revision(self.archive_dir, current, market=market, now=now):
-                        for target in (((current.get("research_refresh") or {}).get("plan") or {}).get("targets") or []):
-                            overrides.setdefault(str(target).strip().upper(), (run_id, instant(current.get("finished_at"))))
+                    verified = bool(verified_revision(self.archive_dir, current, market=market, now=now))
                 except Exception:
-                    pass
+                    verified = False
+                finished = instant(current.get("finished_at"))
+                if not verified or finished is None or finished > now:
+                    return None, {}
+                for target in (((current.get("research_refresh") or {}).get("plan") or {}).get("targets") or []):
+                    overrides.setdefault(str(target).strip().upper(), (run_id, finished))
             source = str(current.get("overlay_source_run_id") or "").strip()
             if not _SAFE_RUN_ID.fullmatch(source) or source in seen:
                 return None, overrides
