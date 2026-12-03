@@ -68,6 +68,47 @@ def _identity_failures(source, directory):
     return failures
 
 
+def _has_unvalidated_decision(payload):
+    flags = payload.get("quality_flags", [])
+    if not isinstance(flags, list) or any(not isinstance(flag, str) for flag in flags):
+        raise ValueError("Recovery research quality flags are malformed")
+    return "decision_unvalidated" in flags
+
+
+def _retryable_research_failures(source, directory):
+    """Bind ticker-local omissions to the original artifacts for lineage checks."""
+    failures = _identity_failures(source, directory)
+    if source["status"] == "success":
+        # Successful identity-repair sources keep their existing admission contract.
+        return failures
+    for row in source["tickers"]:
+        if row.get("status") != "success" or row["ticker"] in failures or not _has_unvalidated_decision(row):
+            continue
+        ticker = row["ticker"]
+        relative = row["artifacts"].get("analysis_json")
+        expected = Path("tickers", ticker, "analysis.json")
+        if not isinstance(relative, str) or Path(relative) != expected:
+            raise ValueError(f"Unvalidated decision artifact path is invalid: {ticker}")
+        path = (directory / relative).resolve()
+        if not path.is_relative_to(directory) or not path.is_file():
+            raise ValueError(f"Unvalidated decision artifact is missing or escapes source: {ticker}")
+        raw = path.read_bytes()
+        analysis = json.loads(raw)
+        if (not isinstance(analysis, dict) or not _has_unvalidated_decision(analysis)
+                or analysis.get("status") != "success" or analysis.get("ticker") != ticker
+                or "research_reuse" in row
+                or any(analysis.get(key) != row.get(key) for key in (
+                    "decision", "started_at", "finished_at", "analysis_date", "trade_date"))
+                or not _instant(source["started_at"]) <= _instant(row["started_at"])
+                <= _instant(row["finished_at"]) <= _instant(source["finished_at"])
+                or row.get("trade_date") != source.get("daily_thesis_trade_date")
+                or not _research_date(row["trade_date"]) <= _research_date(row["analysis_date"])
+                == _market_date(row["started_at"], source["settings"])):
+            raise ValueError(f"Unvalidated decision proof does not match source research: {ticker}")
+        failures[ticker] = {"reason": "decision_unvalidated", "analysis_sha256": hashlib.sha256(raw).hexdigest()}
+    return failures
+
+
 def _load_one_terminal_source(*, archive_dir: Path, source_run_id: str, now: datetime, completed_head=False):
     if not isinstance(source_run_id, str) or not re.fullmatch(r"\d{8}T\d{6}_[A-Za-z0-9_-]+", source_run_id):
         raise ValueError("Invalid recovery source run ID")
@@ -251,12 +292,13 @@ def verified_completed_recovery(archive_dir, manifest, *, now):
                 or (manifest["active_universe"].get("coverage") or {}).get("complete") is not True):
             return False
         for row in rows:
-            if row.get("status") != "success":
+            if row.get("status") != "success" or _has_unvalidated_decision(row):
                 return False
             if "research_reuse" not in row:
                 _artifact_hashes(directory, row)
                 analysis = _read(directory / row["artifacts"]["analysis_json"])
                 if (analysis.get("ticker") != row["ticker"] or analysis.get("status") != "success"
+                        or _has_unvalidated_decision(analysis)
                         or any(analysis.get(key) != row.get(key) for key in ("started_at", "finished_at", "analysis_date", "trade_date"))
                         or not _instant(manifest["started_at"]) <= _instant(row["started_at"])
                         <= _instant(row["finished_at"]) <= _instant(manifest["finished_at"])
@@ -466,7 +508,7 @@ def _cohort_plan(source, source_dir, *, settings, holding_tickers, account_statu
         raise ValueError("New account holdings require a new full universe selection")
     if settings["ticker_universe_mode"] != "config_only" and account_status != "loaded":
         raise ValueError("Recovery requires a current loaded account snapshot")
-    invalid = _identity_failures(source, source_dir)
+    invalid = _retryable_research_failures(source, source_dir)
     success = [r for r in rows if r.get("status") == "success" and r["ticker"] not in invalid]
     retry = [r["ticker"] for r in rows if r.get("status") in {"failed", "skipped"} or r["ticker"] in invalid]
     summary = source.get("summary") or {}
@@ -513,6 +555,9 @@ def copy_recovered_research(plan: dict, *, run_dir: Path):
     if (plan.get("source_selection_sha256") and hashlib.sha256((source_dir / "universe_selection.json").read_bytes()).hexdigest()
             != plan["source_selection_sha256"]):
         raise ValueError("Recovery source selection changed after validation")
+    if (plan.get("invalid_research")
+            and _retryable_research_failures(source, source_dir) != plan["invalid_research"]):
+        raise ValueError("Recovery invalid-research proof changed after validation")
     prepared = []
     for row in plan["successful_rows"]:
         artifacts = row.get("artifacts") or {}
@@ -541,7 +586,7 @@ def copy_recovered_research(plan: dict, *, run_dir: Path):
                 or analysis.get("trade_date") != plan["trade_date"]
                 or analysis.get("analysis_date") != row.get("analysis_date")
                 or analysis.get("metrics", {}).get("llm_fallback_calls") != 0
-                or "decision_unvalidated" in analysis.get("quality_flags", [])):
+                or _has_unvalidated_decision(row) or _has_unvalidated_decision(analysis)):
             raise ValueError(f"Recovery research integrity failed: {row['ticker']}")
         owner = plan.get("research_owners", {}).get(row["ticker"], source)
         if (analysis.get("started_at") != row.get("started_at") or analysis.get("finished_at") != row.get("finished_at")

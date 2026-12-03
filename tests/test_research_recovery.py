@@ -153,6 +153,116 @@ def test_recovery_copies_original_bytes_and_times_without_recounting_calls(recov
     assert (recovery["root"] / "run.json").read_bytes() == source_bytes
 
 
+@pytest.fixture
+def partial_with_unvalidated_decision(recovery):
+    source, root = recovery["source"], recovery["root"]
+    config = recovery["config"]
+    tickers = ["AAPL", "ETN", "NVDA", "COST"]
+    config = replace(config, run=replace(config.run, tickers=tickers))
+    recovery["config"] = config
+    original = source["tickers"][0]
+    cost = deepcopy(original)
+    cost.update(ticker="COST", quality_flags=["decision_unvalidated"], decision=json.dumps({
+        "rating": "NO_TRADE", "portfolio_stance": "NEUTRAL", "entry_action": "WAIT",
+        "risk_action_reason_codes": ["STRUCTURED_DECISION_INVALID"],
+    }))
+    cost["artifacts"] = {key: relative.replace("AAPL", "COST") for key, relative in original["artifacts"].items()}
+    for key, relative in cost["artifacts"].items():
+        data = (root / original["artifacts"][key]).read_text(encoding="utf-8").replace("AAPL", "COST")
+        path = root / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        if key == "analysis_json":
+            write(path, {**json.loads(data), "decision": cost["decision"], "quality_flags": cost["quality_flags"]})
+        elif key == "final_state_json":
+            write(path, {**json.loads(data), "final_trade_decision": cost["decision"]})
+        else:
+            path.write_text(data, encoding="utf-8")
+    failed = [{"ticker": ticker, "status": "failed", "error": "model timeout"} for ticker in ("ETN", "NVDA")]
+    source.update(settings=runner._settings_snapshot(config), tickers=[original, *failed, cost])
+    source["active_universe"].update(active_count=4, selected_tickers=tickers, expected_watchlist_tickers=tickers)
+    source["summary"].update(total_tickers=4, successful_tickers=2, failed_tickers=2)
+    write(root / "run.json", source)
+    return recovery
+
+
+def test_partial_recovery_retries_unvalidated_cost_and_preserves_valid_research(partial_with_unvalidated_decision, monkeypatch):
+    fixture = partial_with_unvalidated_decision
+    source, root = fixture["source"], fixture["root"]
+    before = {path: path.read_bytes() for path in root.rglob("*") if path.is_file()}
+    retried = []
+
+    def analyze(**kwargs):
+        ticker = kwargs["ticker"]
+        retried.append(ticker)
+        assert kwargs["trade_date_override"] == source["daily_thesis_trade_date"]
+        if ticker == "COST":
+            return _offline_successful_worker(fixture, ticker, kwargs["run_dir"])
+        return {"ticker": ticker, "status": "failed", "decision": None, "artifacts": {}}
+
+    monkeypatch.setattr(runner, "_run_single_ticker", analyze)
+    monkeypatch.setattr(runner, "_augment_run_tickers_with_scanner", lambda **_: pytest.fail("Recovery must preserve its selection"))
+    child = runner.execute_scheduled_run(fixture["config"], skip_site_build=True,
+        run_label="unvalidated-recovery-test", resume_from_run=source["run_id"])
+    assert retried == ["ETN", "NVDA", "COST"]
+    receipt = child["research_recovery"]
+    assert child["status"] == "partial_failure"
+    assert receipt["reused_tickers"] == ["AAPL"]
+    assert receipt["retry_tickers"] == retried
+    cost_path = root / source["tickers"][-1]["artifacts"]["analysis_json"]
+    assert receipt["invalid_research"] == {"COST": {
+        "reason": "decision_unvalidated", "analysis_sha256": hashlib.sha256(before[cost_path]).hexdigest(),
+    }}
+    directory = root.with_name(child["run_id"])
+    for relative in source["tickers"][0]["artifacts"].values():
+        assert (directory / relative).read_bytes() == before[root / relative]
+    assert (directory / "tickers/COST/analysis.json").read_bytes() != before[cost_path]
+    assert before == {path: path.read_bytes() for path in root.rglob("*") if path.is_file()}
+
+    now = datetime.now(timezone.utc)
+    next_plan = load(fixture, source_run_id=child["run_id"], now=now)
+    assert next_plan["retry_tickers"] == ["ETN", "NVDA"]
+    assert next_plan["research_owners"]["AAPL"]["run_id"] == source["run_id"]
+    assert next_plan["research_owners"]["COST"]["run_id"] == child["run_id"]
+    cost_path.write_bytes(before[cost_path] + b"\n")
+    with pytest.raises(ValueError, match="reuse membership changed"):
+        load(fixture, source_run_id=child["run_id"], now=now)
+
+
+@pytest.mark.parametrize("case", ["analysis_only", "manifest_only", "wrong_ticker", "wrong_clock", "wrong_decision", "escape"])
+def test_unvalidated_decision_requires_matching_contained_evidence(partial_with_unvalidated_decision, case):
+    fixture = partial_with_unvalidated_decision
+    row = fixture["source"]["tickers"][-1]
+    path = fixture["root"] / row["artifacts"]["analysis_json"]
+    analysis = json.loads(path.read_bytes())
+    if case == "analysis_only":
+        row["quality_flags"] = []
+    elif case == "manifest_only":
+        analysis["quality_flags"] = []
+    elif case == "wrong_ticker":
+        analysis["ticker"] = "AAPL"
+    elif case == "wrong_clock":
+        analysis["started_at"] = "2000-01-01T00:00:00+00:00"
+    elif case == "wrong_decision":
+        analysis["decision"] = {"rating": "BUY"}
+    else:
+        row["artifacts"]["analysis_json"] = "../analysis.json"
+    write(fixture["root"] / "run.json", fixture["source"])
+    write(path, analysis)
+    with pytest.raises(ValueError):
+        copy_recovered_research(load(fixture), run_dir=fixture["destination"])
+    assert not fixture["destination"].exists()
+
+
+def test_unvalidated_decision_artifact_is_rechecked_before_any_copy(partial_with_unvalidated_decision):
+    fixture = partial_with_unvalidated_decision
+    plan = load(fixture)
+    path = fixture["root"] / "tickers/COST/analysis.json"
+    path.write_bytes(path.read_bytes() + b"\n")
+    with pytest.raises(ValueError, match="proof changed after validation"):
+        copy_recovered_research(plan, run_dir=fixture["destination"])
+    assert not fixture["destination"].exists()
+
+
 def failed_holding_source(fixture):
     active = fixture["source"]["active_universe"]
     active.update(expected_holding_tickers=["XOM"], expected_watchlist_tickers=["AAPL"],
