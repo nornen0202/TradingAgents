@@ -46,7 +46,7 @@ def test_completed_repair_admits_without_modifying_sources_or_refreshing_clocks(
     assert runner._resolve_latest_full_overlay_baseline_manifest(archive, market="US", now=now+timedelta(days=5), write_discovery_index=False) is None
 
 
-@pytest.mark.parametrize("case", ["no_receipt", "source_hash", "source_label", "changed_reused_file", "changed_new_file",
+@pytest.mark.parametrize("case", ["no_receipt", "source_hash", "source_label", "changed_reused_file", "changed_new_file", "unvalidated_decision",
     "partial", "active", "future", "naive", "missing_date", "future_date", "selection", "model", "cohort", "noncanonical"])
 def test_invalid_recovery_never_enters_production(completed_recovery, case):
     fixture, child, directory = completed_recovery
@@ -61,6 +61,11 @@ def test_invalid_recovery_never_enters_production(completed_recovery, case):
     elif case == "changed_new_file":
         path = directory / child["tickers"][1]["artifacts"]["analysis_json"]
         value = json.loads(path.read_text()); value["ticker"] = "OTHER"; write(path, value)
+    elif case == "unvalidated_decision":
+        path = directory / child["tickers"][1]["artifacts"]["analysis_json"]
+        value = json.loads(path.read_text())
+        value["quality_flags"] = ["decision_unvalidated"]
+        write(path, value)
     elif case == "partial": child["status"] = "partial_failure"
     elif case == "active": write(directory / "attempt.json", {"status":"RUNNING"})
     elif case == "future": child["finished_at"] = (fixture["now"]+timedelta(days=1)).isoformat()
