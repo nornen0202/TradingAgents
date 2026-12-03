@@ -727,3 +727,43 @@ def test_blob_corruption_is_still_detected_by_a_fresh_operation(evidence):
     blob.write_bytes(b"{}")
     with pytest.raises(ValueError):
         ResearchArtifactStore(archive, now=NOW).read(reference, key="graph_log_json", ticker="AAPL", market="US")
+
+
+def test_prepared_context_recheck_hashes_files_concurrently_and_still_detects_changes(tmp_path, monkeypatch):
+    import hashlib
+    import threading
+    from tradingagents.portfolio import semantic_judge
+
+    run_dir = tmp_path / "archive" / "runs" / "2026" / "run1"
+    run_dir.mkdir(parents=True)
+    manifest = {"run_id": "run1", "tickers": []}
+    files = []
+    for index in range(6):
+        payload = f"payload-{index}".encode()
+        (run_dir / f"f{index}.json").write_bytes(payload)
+        files.append((f"f{index}.json", hashlib.sha256(payload).hexdigest()))
+    files.append(("missing.json", None))
+    prepared = semantic_judge.PreparedRuleOnlyContext(
+        semantic_judge._context_inputs(run_dir, manifest), tuple(files), (), "start", "end")
+
+    real = semantic_judge._file_digest_matches
+    rendezvous = threading.Barrier(3, timeout=10)
+    threads = set()
+
+    def overlapping(path, digest):
+        threads.add(threading.get_ident())
+        rendezvous.wait()
+        return real(path, digest)
+
+    monkeypatch.setattr(semantic_judge, "_file_digest_matches", overlapping)
+    assert semantic_judge._unchanged_prepared_context(prepared, run_dir, manifest) is True
+    assert len(threads) >= 3
+    monkeypatch.setattr(semantic_judge, "_file_digest_matches", real)
+
+    stamp = (run_dir / "f3.json").stat()
+    (run_dir / "f3.json").write_bytes(b"payload-X")
+    os.utime(run_dir / "f3.json", ns=(stamp.st_atime_ns, stamp.st_mtime_ns))
+    assert semantic_judge._unchanged_prepared_context(prepared, run_dir, manifest) is False
+    (run_dir / "f3.json").write_bytes(b"payload-3")
+    (run_dir / "missing.json").write_bytes(b"{}")
+    assert semantic_judge._unchanged_prepared_context(prepared, run_dir, manifest) is False
