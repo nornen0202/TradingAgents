@@ -9,7 +9,7 @@ import os
 from datetime import datetime, timezone
 from pathlib import Path
 import re
-from time import perf_counter
+from time import perf_counter, sleep
 from zoneinfo import ZoneInfo
 
 from tradingagents.atomic_io import atomic_write_json
@@ -84,9 +84,9 @@ def _append_attempt_history(state, market, receipt):
     except OSError:
         pass
 
-def refresh_due(archive, state, *, now, dry_run=False, clock=None, executor=None,
-                session_resolver=None):
-    """Caller owns the existing producer lock; no new worker or order lane."""
+def _refresh_pass(archive, state, *, now, dry_run=False, clock=None, executor=None,
+                  session_resolver=None):
+    """One admission and attempt pass. Caller owns the existing producer lock."""
     archive, state = Path(archive), Path(state)
     now = instant(now)
     if now is None:
@@ -215,4 +215,68 @@ def refresh_due(archive, state, *, now, dry_run=False, clock=None, executor=None
         atomic_write_json(path, receipt)
         _append_attempt_history(state, market, receipt)
         results.append({"target": target, "status": receipt["status"]})
+    return results
+
+
+MAX_CONTINUOUS_SECONDS = 900
+
+
+def continuous_budget_seconds(state):
+    """Opt-in seconds one invocation may keep refreshing back to back.
+
+    The one-minute scheduled launch costs a process start and, on average, half
+    a minute of waiting for the next trigger after each attempt ends. That idle
+    time lengthens the refresh cycle without making any observation fresher.
+    The budget lives in the already-explicit execution lane switch; absent or
+    invalid means the unchanged one-attempt-per-launch behaviour.
+    """
+    if not execution_lane_enabled(state):
+        return 0
+    try:
+        value = _read(Path(state) / "execution-refresh-enabled.json", {}).get("continuous_seconds", 0)
+    except (OSError, ValueError, AttributeError):
+        return 0
+    if not isinstance(value, int) or isinstance(value, bool) or not 0 < value <= MAX_CONTINUOUS_SECONDS:
+        return 0
+    return value
+
+
+def _seconds_to_next_slot(now):
+    return 60.25 - (now.timestamp() % 60)
+
+
+def refresh_due(archive, state, *, now, dry_run=False, clock=None, executor=None,
+                session_resolver=None, continuous_seconds=None, sleeper=sleep):
+    """Run the admission pass, then keep refreshing within the opt-in budget.
+
+    Each attempt still goes through the same cooldown, failure budget, session
+    gate, baseline admission and executor. Continuing stops at the first pass
+    without a completed attempt, so failures, waits and closed sessions return
+    to the scheduler exactly as before. A new attempt starts only while less
+    than the budget has elapsed since this invocation began.
+    """
+    clock = clock or (lambda: datetime.now(timezone.utc))
+    common = dict(archive=archive, state=state, dry_run=dry_run, clock=clock,
+                  executor=executor, session_resolver=session_resolver)
+    began = clock()
+    results = _refresh_pass(now=now, **common)
+    budget = continuous_budget_seconds(state) if continuous_seconds is None else continuous_seconds
+    if dry_run or not budget or budget <= 0:
+        return results
+    latest = results
+    while any(row.get("status") in _COMPLETED_ATTEMPTS for row in latest):
+        current = clock()
+        if (current - began).total_seconds() >= budget:
+            break
+        latest = _refresh_pass(now=current, **common)
+        if latest and all(row.get("status") == "REFRESH_COOLDOWN" for row in latest):
+            # A short attempt finished inside its launch slot. Wait for the
+            # next slot rather than ending the invocation and idling.
+            sleeper(_seconds_to_next_slot(current))
+            current = clock()
+            if (current - began).total_seconds() >= budget:
+                results.extend(latest)
+                break
+            latest = _refresh_pass(now=current, **common)
+        results.extend(latest)
     return results
