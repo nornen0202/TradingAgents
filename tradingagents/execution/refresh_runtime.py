@@ -5,6 +5,7 @@ baseline, fetches new observations and runs the existing execution engine.
 """
 from dataclasses import replace
 import json
+import os
 from datetime import datetime, timezone
 from pathlib import Path
 import re
@@ -202,6 +203,15 @@ def refresh_due(archive, state, *, now, dry_run=False, clock=None, executor=None
             diagnostics.get("fresh_rows")
             and receipt["market_data_age_at_finish_seconds"] is not None
             and receipt["market_data_age_at_finish_seconds"] < EXECUTION_MAX_DATA_AGE_SECONDS)
+        cache_dir = os.getenv("TRADINGAGENTS_QUOTE_CACHE_DIR", "").strip()
+        if cache_dir:
+            # Opt-in side-by-side measurement: how old the always-on WebSocket cache was at the same instant.
+            # It is recorded only; evidence_usable_at_finish above is still judged from the overlay alone.
+            from .kis_quote_collector import read_quote_cache
+            cached = read_quote_cache(Path(cache_dir), market.upper(), now=finished,
+                                      max_age_seconds=EXECUTION_MAX_DATA_AGE_SECONDS)
+            receipt["quote_cache_at_finish"] = {key: cached.get(key) for key in (
+                "status", "total", "fresh", "oldest_age_seconds", "newest_age_seconds", "written_at")}
         atomic_write_json(path, receipt)
         _append_attempt_history(state, market, receipt)
         results.append({"target": target, "status": receipt["status"]})
