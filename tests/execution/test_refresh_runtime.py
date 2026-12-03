@@ -434,3 +434,90 @@ def test_source_change_after_preflight_still_fails_under_original_attempt_budget
     receipt = (state / "execution-refresh/kr.json").read_text()
     assert "private source" not in receipt
     assert json.loads(receipt)["consecutive_failures"] == 1
+
+
+def _continuous_setup(tmp_path, monkeypatch, *, seconds_per_attempt, status="success"):
+    from tradingagents import local_automation
+    monkeypatch.setattr(local_automation, "require_storage_headroom", lambda *a: None)
+    archive, state = tmp_path / "archive", tmp_path / "state"
+    enable(state)
+    source(archive, AT - timedelta(minutes=20))
+    box = [AT]
+    calls = []
+
+    def execute(config, **kwargs):
+        calls.append(box[0])
+        box[0] += timedelta(seconds=seconds_per_attempt)
+        return {"status": status, "run_id": f"run-{len(calls)}"}
+
+    slept = []
+
+    def sleeper(seconds):
+        slept.append(seconds)
+        box[0] += timedelta(seconds=seconds)
+
+    return archive, state, box, calls, slept, execute, sleeper
+
+
+def test_continuous_budget_runs_attempts_back_to_back_without_waiting_for_the_next_launch(tmp_path, monkeypatch):
+    archive, state, box, calls, slept, execute, sleeper = _continuous_setup(
+        tmp_path, monkeypatch, seconds_per_attempt=70)
+    results = refresh.refresh_due(archive, state, now=AT, clock=lambda: box[0], session_resolver=open_kr,
+                                  executor=execute, continuous_seconds=200, sleeper=sleeper)
+    # Starts at 0, 70 and 140 s; the 210 s mark is past the 200 s budget.
+    assert [(call - AT).total_seconds() for call in calls] == [0, 70, 140]
+    assert [row["status"] for row in results] == ["COMPLETED"] * 3
+    assert slept == []
+
+
+def test_continuous_budget_waits_for_the_next_slot_after_a_short_attempt(tmp_path, monkeypatch):
+    archive, state, box, calls, slept, execute, sleeper = _continuous_setup(
+        tmp_path, monkeypatch, seconds_per_attempt=20)
+    refresh.refresh_due(archive, state, now=AT, clock=lambda: box[0], session_resolver=open_kr,
+                        executor=execute, continuous_seconds=100, sleeper=sleeper)
+    assert [(call - AT).total_seconds() for call in calls] == [0, 60.25]
+    assert slept[0] == pytest.approx(40.25)
+
+
+def test_continuous_budget_stops_at_the_first_failure_and_keeps_the_failure_budget(tmp_path, monkeypatch):
+    archive, state, box, calls, slept, execute, sleeper = _continuous_setup(
+        tmp_path, monkeypatch, seconds_per_attempt=70, status="failed")
+    results = refresh.refresh_due(archive, state, now=AT, clock=lambda: box[0], session_resolver=open_kr,
+                                  executor=execute, continuous_seconds=240, sleeper=sleeper)
+    assert len(calls) == 1 and [row["status"] for row in results] == ["FAILED"]
+    receipt = json.loads((state / "execution-refresh/kr.json").read_text())
+    assert receipt["consecutive_failures"] == 1
+
+
+def test_default_is_one_attempt_per_launch_and_dry_run_never_continues(tmp_path, monkeypatch):
+    archive, state, box, calls, slept, execute, sleeper = _continuous_setup(
+        tmp_path, monkeypatch, seconds_per_attempt=70)
+    refresh.refresh_due(archive, state, now=AT, clock=lambda: box[0], session_resolver=open_kr,
+                        executor=execute, sleeper=sleeper)
+    assert len(calls) == 1
+    assert refresh.refresh_due(archive, state, now=AT + timedelta(minutes=5), dry_run=True,
+                               session_resolver=open_kr, continuous_seconds=240,
+                               executor=lambda *a, **k: pytest.fail("dry run")) == [
+        {"target": "execution-freshness-kr", "status": "DUE"}]
+
+
+@pytest.mark.parametrize("settings,expected", [
+    ({"continuous_seconds": 240}, 240),
+    ({"continuous_seconds": 0}, 0),
+    ({"continuous_seconds": -5}, 0),
+    ({"continuous_seconds": 241}, 0),
+    ({"continuous_seconds": 900}, 0),
+    ({"continuous_seconds": True}, 0),
+    ({"continuous_seconds": "240"}, 0),
+    ({}, 0),
+])
+def test_budget_is_read_only_from_the_explicit_execution_lane_switch(tmp_path, settings, expected):
+    state = tmp_path / "state"
+    state.mkdir()
+    assert refresh.continuous_budget_seconds(state) == 0
+    (state / "execution-refresh-enabled.json").write_text(json.dumps({
+        "mode": refresh.EXECUTION_LANE_MODE, "enabled": True, "real_orders_enabled": False, **settings}))
+    assert refresh.continuous_budget_seconds(state) == expected
+    (state / "execution-refresh-enabled.json").write_text(json.dumps({
+        "mode": refresh.EXECUTION_LANE_MODE, "enabled": False, "real_orders_enabled": False, **settings}))
+    assert refresh.continuous_budget_seconds(state) == 0
