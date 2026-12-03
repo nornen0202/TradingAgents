@@ -81,3 +81,28 @@ def test_health_treats_exactly_120_seconds_as_stale_like_the_consumers(tmp_path)
     _history(state, [dict(row, market_data_age_at_finish_seconds=119.9) for row in rows])
     assert "EXECUTION_DATA_STALE_ON_ARRIVAL:KR" not in _keys(
         evaluate_health(archive, state, now=NOW, session_resolver=_open_kr))
+
+
+def test_quote_cache_age_is_recorded_beside_the_overlay_when_opted_in(tmp_path, monkeypatch):
+    from tradingagents import local_automation
+    from tradingagents.execution.kis_quote_collector import Quote, QuoteCache
+    from decimal import Decimal
+
+    monkeypatch.setattr(local_automation, "require_storage_headroom", lambda *a: None)
+    archive, state, cache_dir = tmp_path / "archive", tmp_path / "state", tmp_path / "quotes"
+    enable(state)
+    baseline_source(archive, AT - timedelta(minutes=20))
+    finished = AT + timedelta(seconds=150)
+    cache = QuoteCache(cache_dir, clock=lambda: finished)
+    cache.update(Quote("KR", "005930", Decimal("70000"), finished - timedelta(seconds=3), finished))
+    monkeypatch.setenv("TRADINGAGENTS_QUOTE_CACHE_DIR", str(cache_dir))
+
+    def execute(config, **kwargs):
+        _run_with_ages(archive, RUN_ID, finished, [150])
+        return {"status": "success", "run_id": RUN_ID}
+
+    refresh.refresh_due(archive, state, now=AT, clock=lambda: finished, session_resolver=open_kr, executor=execute)
+    receipt = json.loads((state / "execution-refresh/kr.json").read_text())
+    assert receipt["evidence_usable_at_finish"] is False  # still judged from the overlay alone
+    assert receipt["quote_cache_at_finish"]["status"] == "FRESH"
+    assert receipt["quote_cache_at_finish"]["oldest_age_seconds"] == 3.0
