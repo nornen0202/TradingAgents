@@ -483,7 +483,7 @@ def test_continuous_budget_stops_at_the_first_failure_and_keeps_the_failure_budg
     archive, state, box, calls, slept, execute, sleeper = _continuous_setup(
         tmp_path, monkeypatch, seconds_per_attempt=70, status="failed")
     results = refresh.refresh_due(archive, state, now=AT, clock=lambda: box[0], session_resolver=open_kr,
-                                  executor=execute, continuous_seconds=900, sleeper=sleeper)
+                                  executor=execute, continuous_seconds=240, sleeper=sleeper)
     assert len(calls) == 1 and [row["status"] for row in results] == ["FAILED"]
     receipt = json.loads((state / "execution-refresh/kr.json").read_text())
     assert receipt["consecutive_failures"] == 1
@@ -496,7 +496,7 @@ def test_default_is_one_attempt_per_launch_and_dry_run_never_continues(tmp_path,
                         executor=execute, sleeper=sleeper)
     assert len(calls) == 1
     assert refresh.refresh_due(archive, state, now=AT + timedelta(minutes=5), dry_run=True,
-                               session_resolver=open_kr, continuous_seconds=900,
+                               session_resolver=open_kr, continuous_seconds=240,
                                executor=lambda *a, **k: pytest.fail("dry run")) == [
         {"target": "execution-freshness-kr", "status": "DUE"}]
 
@@ -505,7 +505,8 @@ def test_default_is_one_attempt_per_launch_and_dry_run_never_continues(tmp_path,
     ({"continuous_seconds": 240}, 240),
     ({"continuous_seconds": 0}, 0),
     ({"continuous_seconds": -5}, 0),
-    ({"continuous_seconds": 901}, 0),
+    ({"continuous_seconds": 241}, 0),
+    ({"continuous_seconds": 900}, 0),
     ({"continuous_seconds": True}, 0),
     ({"continuous_seconds": "240"}, 0),
     ({}, 0),

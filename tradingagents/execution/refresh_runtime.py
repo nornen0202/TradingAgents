@@ -218,11 +218,14 @@ def _refresh_pass(archive, state, *, now, dry_run=False, clock=None, executor=No
     return results
 
 
-MAX_CONTINUOUS_SECONDS = 900
+# The scheduled task is limited to 10 minutes (tools/install_kis_execution_refresh_task.ps1).
+# A new attempt starts only inside this budget and normally takes 1-3 minutes, so
+# the invocation ends well before that limit rather than being killed mid-attempt.
+MAX_CONTINUOUS_SECONDS = 240
 
 
 def continuous_budget_seconds(state):
-    """Opt-in seconds one invocation may keep refreshing back to back.
+    """Opt-in seconds (1..240) one invocation may keep refreshing back to back.
 
     The one-minute scheduled launch costs a process start and, on average, half
     a minute of waiting for the next trigger after each attempt ends. That idle
