@@ -130,3 +130,43 @@ def test_multi_batch_reads_keep_logical_paths_and_rediscover_an_older_correction
     assert after[:-1] == before
     assert after[-1][0]["run_id"] == "01-old"
     assert after[-1][1] == logical_archive / "runs/2026/01-old"
+
+
+def test_settled_overlay_entries_are_not_stat_checked_again_but_recent_and_stale_ones_are(tmp_path, monkeypatch):
+    import time
+    write(tmp_path, "01-full")
+    paths = {name: write(tmp_path, name, "overlay_only") for name in ("02-old", "03-recent", "04-stale")}
+    discovery.full_manifests_desc(tmp_path)
+    index = tmp_path / ".run-mode-discovery.json"
+    cache = json.loads(index.read_text(encoding="utf-8"))
+    now = time.time()
+    entries = cache["entries"]
+    entries["2026/02-old/run.json"].update(seen_at=now - 3600, verified_at=now - 60)
+    entries["2026/03-recent/run.json"].update(seen_at=now - 30, verified_at=now - 30)
+    entries["2026/04-stale/run.json"].update(seen_at=now - 3 * 86400, verified_at=now - 2 * 86400)
+    index.write_text(json.dumps(cache), encoding="utf-8")
+    stats = []
+    original = discovery._signature
+    monkeypatch.setattr(discovery, "_signature", lambda path: stats.append(path) or original(path))
+    results = discovery.full_manifests_desc(tmp_path)
+    assert [m["run_id"] for m, _ in results] == ["01-full"]
+    assert paths["02-old"] not in stats
+    assert paths["03-recent"] in stats and paths["04-stale"] in stats
+    # Re-checked entries record the new verification time; settled ones keep theirs.
+    refreshed = json.loads(index.read_text(encoding="utf-8"))["entries"]
+    assert refreshed["2026/04-stale/run.json"]["verified_at"] >= now
+    assert refreshed["2026/02-old/run.json"]["verified_at"] == pytest.approx(now - 60, abs=1)
+
+
+def test_old_index_without_timestamps_is_stat_checked_then_upgraded(tmp_path, monkeypatch):
+    path = write(tmp_path, "02-overlay", "overlay_only")
+    cache = {"schema": discovery.SCHEMA, "entries": {
+        "2026/02-overlay/run.json": {"signature": discovery._signature(path), "mode": "overlay_only"}}}
+    (tmp_path / ".run-mode-discovery.json").write_text(json.dumps(cache), encoding="utf-8")
+    reads = []
+    original = Path.read_text
+    monkeypatch.setattr(Path, "read_text", lambda self, *a, **k: reads.append(self) or original(self, *a, **k))
+    discovery.full_manifests_desc(tmp_path)
+    assert path not in reads  # unchanged signature still avoids parsing
+    entry = json.loads((tmp_path / ".run-mode-discovery.json").read_text(encoding="utf-8"))["entries"]["2026/02-overlay/run.json"]
+    assert entry["seen_at"] > 0 and entry["verified_at"] > 0
