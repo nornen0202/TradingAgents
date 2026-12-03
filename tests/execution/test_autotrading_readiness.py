@@ -516,7 +516,8 @@ def test_vts_and_live_limits_are_reported_from_dated_evidence(
         "allowed_markets": ["KR"],
         "max_symbol_weight_pct": "10",
     })
-    criteria = _json(workspace / "criteria.json", {"min_sessions": 3, "min_closed_trades": 2})
+    criteria = _json(workspace / "criteria.json", {"min_sessions": 3, "min_closed_trades": 2,
+                                                   "min_exposure_adjusted_excess_pct": 0.0})
 
     report = _report(workspace, criteria_path=criteria, replay_paths=(_replay(workspace),),
                      signal_audit_path=_signal(workspace), live_limits_path=limits)
