@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from json import JSONDecodeError
@@ -73,29 +74,43 @@ def prepare_rule_only_context(run_dir, manifest):
                                    started_at, datetime.now(timezone.utc).isoformat())
 
 
+_RECHECK_WORKERS = 16
+
+
+def _file_digest_matches(path, digest):
+    with path.open("rb") as source:
+        return hashlib.file_digest(source, "sha256").hexdigest() == digest
+
+
 def _unchanged_prepared_context(prepared, run_dir, manifest):
+    """Re-hash every proven byte after the quote window, concurrently.
+
+    Each file is still read and hashed in full, so same-size edits that restore
+    the modification time remain detected. The checks are independent and wait
+    mostly on storage and the real-time scanner, so running them together
+    shortens the post-quote critical path that sets the age of a fresh quote.
+    """
     if prepared.inputs != _context_inputs(run_dir, manifest):
         return False
     try:
         archive = run_dir.parent.parent.parent.resolve()
         run_relative = run_dir.relative_to(run_dir.parent.parent.parent)
+        checks = []
         for relative, digest in prepared.files:
             path = _safe(archive, (run_relative / relative).as_posix(), must_exist=digest is not None)
             if digest is None:
                 if path.exists():
                     return False
                 continue
-            with path.open("rb") as source:
-                if hashlib.file_digest(source, "sha256").hexdigest() != digest:
-                    return False
+            checks.append((path, digest))
         for digest in prepared.blobs:
-            path = _safe(archive, f"research-snapshots/sha256/{digest[:2]}/{digest}")
-            with path.open("rb") as source:
-                if hashlib.file_digest(source, "sha256").hexdigest() != digest:
-                    return False
+            checks.append((_safe(archive, f"research-snapshots/sha256/{digest[:2]}/{digest}"), digest))
+        if len(checks) < 2:
+            return all(_file_digest_matches(path, digest) for path, digest in checks)
+        with ThreadPoolExecutor(max_workers=min(_RECHECK_WORKERS, len(checks))) as pool:
+            return all(pool.map(lambda item: _file_digest_matches(*item), checks))
     except (OSError, ValueError):
         return False
-    return True
 
 
 def build_semantic_verdicts(
