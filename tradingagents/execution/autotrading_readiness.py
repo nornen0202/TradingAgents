@@ -20,7 +20,9 @@ from tradingagents.atomic_io import atomic_write_bytes
 from tradingagents.calendar_access import get_exchange_calendar
 from tradingagents.scheduled.market_calendar import default_calendar_name, is_supplemental_market_holiday
 
+from .autotrader_replay import _benchmark_summary, archived_bars_loader
 from .live_guardrails import LiveRiskLimits
+from .policy_history import policy_sha256
 from .satellite_promotion import PromotionCriteria, evaluate_satellite_promotion, lane_record_from_metrics, load_promotion_criteria
 
 
@@ -32,6 +34,7 @@ MEASUREMENT_CRITERIA = {
     "min_minute_coverage_pct": 80.0,
     "min_match_rate_pct": 90.0,
     "max_monthly_pnl_difference_pct_points": 0.5,
+    "min_reconciled_trades": 20,  # matched plus unmatched closes; one matching close is not evidence of 100%
     "required_manifest_fields": ["code_revision", "policy_sha256"],
 }
 REPLAY_SCHEMA = "tradingagents.autotrader-replay/v1"
@@ -180,6 +183,7 @@ class Ledger:
     trades: tuple[dict[str, Any], ...] = ()
     curve: tuple[dict[str, Any], ...] = ()
     files: tuple[Path, ...] = ()
+    positions: tuple[dict[str, Any], ...] = ()
 
 
 def _ledger_hashes(path: Path) -> dict[Path, str]:
@@ -239,11 +243,15 @@ def _read_ledger(inputs: Inputs, path: Path, market: str) -> Ledger:
                 "SELECT session_date, observed_at, nav, positions_value FROM autotrader_equity_curve "
                 "WHERE market=? AND mode='shadow' ORDER BY session_date", (market,),
             )))
+            positions = tuple(map(dict, db.execute(
+                "SELECT ticker, opened_at FROM autotrader_positions WHERE market=? AND mode='shadow'", (market,),
+            )))
         if _ledger_hashes(path) != before:
             return Ledger(path, UNKNOWN, "LEDGER_CHANGED_DURING_READ", files=tuple(before))
     except (OSError, sqlite3.Error):
         return Ledger(path, UNKNOWN, "LEDGER_UNREADABLE", files=tuple(before))
-    return Ledger(path, PASS, "", dict(account) if account is not None else None, trades, curve, tuple(before))
+    return Ledger(path, PASS, "", dict(account) if account is not None else None, trades, curve, tuple(before),
+                  positions)
 
 
 @dataclass(frozen=True)
@@ -296,24 +304,46 @@ def _equity_points(ledger: Ledger, cutoff: datetime, zone: ZoneInfo) -> tuple[li
     return points, invalid
 
 
+def _no_activity_before(ledger: Ledger, previous: list[Equity], start: datetime, initial: float) -> bool:
+    """True when the shadow account provably held only its initial cash at ``start``."""
+    for row in (*ledger.trades, *ledger.positions):
+        opened = _instant(_object(row).get("opened_at"))
+        if opened is None or opened < start:
+            return False
+    return all(point.nav == initial and not point.positions for point in previous)
+
+
 def _baseline_nav(
     ledger: Ledger, points: list[Equity], start: datetime, first: date, zone: ZoneInfo,
     calendar: Calendar,
 ) -> float | None:
+    return _baseline(ledger, points, start, first, zone, calendar)[0]
+
+
+def _baseline(
+    ledger: Ledger, points: list[Equity], start: datetime, first: date, zone: ZoneInfo,
+    calendar: Calendar,
+) -> tuple[float | None, str | None]:
     previous = [point for point in points if point.observed <= start]
     if previous and previous[-1].observed == start and previous[-1].nav > 0:
-        return previous[-1].nav
+        return previous[-1].nav, "EQUITY_AT_SEASON_START"
     # Require the preceding exchange session, not a stale NAV from weeks ago. The shadow ledger writes a row on
     # every tick, so rows dated on weekends or holidays can follow that session's row and must not hide it.
     earlier = calendar.days(first - timedelta(days=14), first - timedelta(days=1))
     prior_session = [point for point in previous if earlier and point.day == earlier[-1] and point.nav > 0]
     if prior_session:
-        return prior_session[-1].nav
+        return prior_session[-1].nav, "EQUITY_AT_PRIOR_SESSION"
     account = ledger.account or {}
     opened, initial = _instant(account.get("started_at")), _number(account.get("initial_capital"))
-    if opened is not None and opened <= start and opened.astimezone(zone).date() == first and initial and initial > 0:
-        return initial
-    return None
+    if opened is None or opened > start or not initial or initial <= 0:
+        return None, None
+    if opened.astimezone(zone).date() == first:
+        return initial, "INITIAL_CAPITAL_FIRST_SESSION"
+    # The ledger began writing rows with the season: with no trade, position or other NAV before it, the
+    # account still held exactly its initial cash.
+    if _no_activity_before(ledger, previous, start, initial):
+        return initial, "INITIAL_CAPITAL_NO_PRIOR_ACTIVITY"
+    return None, None
 
 
 @dataclass(frozen=True)
@@ -364,6 +394,23 @@ def _read_season(policy: Artifact, history: Artifact, market: str, zone: ZoneInf
         if not hashes_at_config or hashes_at_config[-1] != config_hash:
             return Season(started, effective_start, current, UNKNOWN, "POLICY_HISTORY_CONFLICT")
     return Season(started, effective_start, current, PASS, "")
+
+
+def _check_current_policy(season: Season, policy: Artifact, cutoff: datetime) -> Season:
+    """Flag a policy file whose hash differs from the last recorded change, if it was saved by ``cutoff``.
+
+    A file saved after ``cutoff`` may postdate the evaluated period, so it is not compared.
+    """
+    if season.status != PASS or season.policy_hash is None or policy.status != PASS:
+        return season
+    try:
+        saved = datetime.fromtimestamp(policy.path.stat().st_mtime, timezone.utc)
+        current = policy_sha256(policy.path)
+    except (OSError, ValueError, TypeError):
+        return season
+    if saved > cutoff or current == season.policy_hash:
+        return season
+    return replace(season, status=UNKNOWN, reason="POLICY_CHANGE_UNRECORDED")
 
 
 @dataclass(frozen=True)
@@ -460,6 +507,7 @@ def _monthly_pnl(trades: Iterable[Trade], zone: ZoneInfo, capital: float) -> dic
 
 def _reconcile(
     replay: Replay, ledger: Ledger, points: list[Equity], cutoff: datetime, zone: ZoneInfo, calendar: Calendar,
+    min_trades: int,
 ) -> dict:
     if ledger.status != PASS:
         return {"status": ledger.status, "reasons": [ledger.reason]}
@@ -482,6 +530,9 @@ def _reconcile(
     elif rate < MEASUREMENT_CRITERIA["min_match_rate_pct"]:
         checks.append(FAIL)
         reasons.append("TRADE_MATCH_RATE_TOO_LOW")
+    elif union < min_trades:
+        checks.append(UNKNOWN)
+        reasons.append("RECONCILIATION_SAMPLE_TOO_SMALL")
 
     shadow_capital = _baseline_nav(ledger, points, calendar.opening(first), first, zone, calendar)
     replay_capital = _number(summary.get("initial_capital"))
@@ -511,7 +562,7 @@ def _reconcile(
             reasons.append("MONTHLY_PNL_DIFFERENCE_TOO_LARGE")
     return {
         "status": _combined(checks), "reasons": reasons,
-        "matched_trades": matched, "match_rate_pct": rate,
+        "matched_trades": matched, "match_rate_pct": rate, "reconciled_trades": union,
         "shadow_closed_trades": len(shadow), "replay_closed_trades": len(reproduced),
         "shadow_only": _unmatched(left - right), "replay_only": _unmatched(right - left),
         "shadow_invalid_trades": shadow_invalid, "replay_invalid_trades": replay_invalid,
@@ -521,7 +572,7 @@ def _reconcile(
 
 def _measurement_gate(
     replays: list[Replay], ledger: Ledger, points: list[Equity], cutoff: datetime,
-    zone: ZoneInfo, calendar: Calendar | None,
+    zone: ZoneInfo, calendar: Calendar | None, shadow_policy_hash: str | None, min_trades: int,
 ) -> dict:
     results, reasons = [], []
     for replay in replays:
@@ -535,8 +586,10 @@ def _measurement_gate(
         revision = _identifier(manifest.get("code_revision"))
         digest = _identifier(manifest.get("policy_sha256"))
         provenance = PASS if revision and digest else UNKNOWN
+        if provenance == PASS and shadow_policy_hash is not None and digest != shadow_policy_hash:
+            provenance = FAIL  # the replay scored a different policy than the shadow ran
         minute = _minute_check(summary)
-        reconciliation = _reconcile(replay, ledger, points, cutoff, zone, calendar)
+        reconciliation = _reconcile(replay, ledger, points, cutoff, zone, calendar, min_trades)
         results.append({
             **result,
             "status": _combined((minute["status"], reconciliation["status"], provenance)),
@@ -544,7 +597,9 @@ def _measurement_gate(
             "minute": minute, "reconciliation": reconciliation,
             "provenance": {"status": provenance, "code_revision": revision, "policy_sha256": digest},
         })
-        if provenance != PASS:
+        if provenance == FAIL:
+            reasons.append("REPLAY_POLICY_MISMATCH")
+        elif provenance != PASS:
             reasons.append("REPLAY_PROVENANCE_UNVERIFIED")
     # A supplied daily comparison can still diagnose discrepancies. When
     # minute evidence is supplied, use its own reconciliation and provenance.
@@ -559,7 +614,7 @@ def _measurement_gate(
             reasons.extend(result["reconciliation"]["reasons"])
     return _gate(
         _combined(result["status"] for result in preferred) if preferred else NOT_AVAILABLE,
-        MEASUREMENT_CRITERIA, {"replays": results}, [*(r.source.path for r in replays), *ledger.files],
+        {**MEASUREMENT_CRITERIA, "min_reconciled_trades": min_trades}, {"replays": results}, [*(r.source.path for r in replays), *ledger.files],
         *(reasons if replays else ["REPLAY_NOT_AVAILABLE"]),
     )
 
@@ -628,6 +683,25 @@ def _benchmark(
     return total, drawdown, paths
 
 
+def _panel_benchmark(
+    panel: Artifact | None, market: str, days: list[date],
+) -> tuple[float | None, float | None, list[Path], dict[str, Any] | None]:
+    """Index return over exactly ``days`` from the local unadjusted daily panel the replays also read."""
+    if panel is None or panel.status != PASS or not days:
+        return None, None, [], None
+    try:
+        loader = archived_bars_loader(panel.path, market)
+        block = _benchmark_summary(loader, market, BENCHMARKS[market], days)
+    except (OSError, ValueError, TypeError, KeyError, OverflowError):
+        return None, None, [panel.path], None
+    total, drawdown = _number(block.get("total_return_pct")), _number(block.get("max_drawdown_pct"))
+    source = {"source": "DAILY_PANEL", "path": str(panel.path), "price_basis": "unadjusted",
+              "coverage": block.get("coverage")}
+    if not block.get("comparable") or total is None or drawdown is None:
+        return None, None, [panel.path], source
+    return total, drawdown, [panel.path], source
+
+
 def _project_session_date(
     calendar: Calendar, eligible: list[date], recorded: list[Equity], cutoff: datetime,
 ) -> str | None:
@@ -642,7 +716,7 @@ def _forward_gate(
     ledger: Ledger, points: list[Equity], invalid_equity: list[date | None], season: Season,
     criteria: PromotionCriteria | None, replays: list[Replay], signal_path: Path | None,
     market: str, zone: ZoneInfo, cutoff: datetime, calendar: Calendar | None, evidence: list[Path],
-    signal_hash: str | None,
+    signal_hash: str | None, panel: Artifact | None = None,
 ) -> dict:
     thresholds = {
         key: value for key, value in asdict(criteria).items() if key not in ("core_account", "satellite_steps_pct")
@@ -679,7 +753,10 @@ def _forward_gate(
             sessions=len(recorded), expected_completed_sessions=len(completed),
             estimated_63_sessions_date=_project_session_date(calendar, eligible, recorded, cutoff),
         )
-        baseline = _baseline_nav(ledger, points, calendar.opening(eligible[0]), eligible[0], zone, calendar) if recorded else None
+        baseline, baseline_source = (
+            _baseline(ledger, points, calendar.opening(eligible[0]), eligible[0], zone, calendar)
+            if recorded else (None, None))
+        actual["starting_nav_source"] = baseline_source
     except (ValueError, OverflowError, IndexError):
         return _gate(UNKNOWN, thresholds, actual, evidence, *reasons, "EXCHANGE_CALENDAR_UNVERIFIED")
 
@@ -710,6 +787,17 @@ def _forward_gate(
     if invalid_trades:
         reasons.append("SHADOW_TRADE_HISTORY_INCOMPLETE")
     benchmark_return, benchmark_drawdown, benchmark_paths = _benchmark(replays, first, last, market)
+    actual["benchmark_source"] = {"source": "REPLAY"} if benchmark_return is not None else None
+    if benchmark_return is None and not benchmark_paths:
+        try:
+            sessions = calendar.days(first, last)
+        except (ValueError, OverflowError):
+            sessions = []
+        benchmark_return, benchmark_drawdown, benchmark_paths, panel_source = _panel_benchmark(panel, market, sessions)
+        actual["benchmark_source"] = panel_source
+        if benchmark_return is None and benchmark_paths:
+            reasons.append("BENCHMARK_PANEL_INCOMPLETE")
+            benchmark_paths = []
     evidence = [*evidence, *benchmark_paths]
     if benchmark_return is None:
         reasons.append("BENCHMARK_UNAVAILABLE" if not benchmark_paths else "BENCHMARK_CONFLICT")
@@ -874,6 +962,7 @@ def build_readiness_report(
     *, market: str, archive: Path, runtime: Path, as_of: datetime | str,
     replay_paths: Sequence[Path] = (), signal_audit_path: Path | None = None,
     criteria_path: Path | None = None, live_limits_path: Path | None = None,
+    daily_bars_path: Path | None = None, min_reconciled_trades: int | None = None,
 ) -> dict:
     """Read local evidence and compute all five independent gate states."""
     cutoff = _instant(as_of)
@@ -886,7 +975,12 @@ def build_readiness_report(
     points, invalid_equity = _equity_points(ledger, cutoff, zone)
     policy = inputs.json(runtime / "autotrader" / "enabled.json")
     history = inputs.json(runtime / "autotrader" / "policy-history.json")
-    season = _read_season(policy, history, market, zone, cutoff)
+    season = _check_current_policy(_read_season(policy, history, market, zone, cutoff), policy, cutoff)
+    min_trades = MEASUREMENT_CRITERIA["min_reconciled_trades"] if min_reconciled_trades is None else min_reconciled_trades
+    if type(min_trades) is not int or min_trades < 1:
+        raise ValueError("min_reconciled_trades must be a positive integer")
+    panel_path = daily_bars_path or archive / "replay" / f"daily-bars-{market.lower()}.json"
+    panel = inputs.json(panel_path)
     try:
         calendar = Calendar(market, get_exchange_calendar(default_calendar_name(market)))
     except (ImportError, ValueError, OSError):
@@ -907,11 +1001,12 @@ def build_readiness_report(
     ]
     limits = inputs.json(live_limits_path) if live_limits_path is not None else None
     gates = {
-        "0": _measurement_gate(replays, ledger, points, cutoff, zone, calendar),
+        "0": _measurement_gate(replays, ledger, points, cutoff, zone, calendar,
+                               season.policy_hash if season.status == PASS else None, min_trades),
         "1": signal_gate,
         "2": _forward_gate(
             ledger, points, invalid_equity, season, criteria, replays, valid_signal_path, market, zone, cutoff, calendar,
-            forward_files, inputs.hashes.get(str(valid_signal_path)),
+            forward_files, inputs.hashes.get(str(valid_signal_path)), panel,
         ),
         "3": _vts_gate(vts, market, cutoff),
         "4": _limits_gate(limits, market, cutoff),
@@ -1019,6 +1114,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--signal-audit", type=Path)
     parser.add_argument("--criteria", type=Path)
     parser.add_argument("--live-limits", type=Path, help="local report-only F3 limits JSON")
+    parser.add_argument("--daily-bars", type=Path,
+                        help="unadjusted daily panel for the index return (default: ARCHIVE/replay/daily-bars-<market>.json)")
+    parser.add_argument("--min-reconciled-trades", type=int, default=MEASUREMENT_CRITERIA["min_reconciled_trades"])
     args = parser.parse_args(argv)
     output = args.output_dir.resolve()
     if any(output.is_relative_to(path.resolve()) for path in (args.archive, args.runtime)):
@@ -1029,7 +1127,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         report = build_readiness_report(
             market=args.market, archive=args.archive, runtime=args.runtime, as_of=args.as_of,
             replay_paths=args.replay, signal_audit_path=args.signal_audit, criteria_path=args.criteria,
-            live_limits_path=args.live_limits,
+            live_limits_path=args.live_limits, daily_bars_path=args.daily_bars,
+            min_reconciled_trades=args.min_reconciled_trades,
         )
         write_readiness_report(report, output)
     except (OSError, ValueError) as exc:

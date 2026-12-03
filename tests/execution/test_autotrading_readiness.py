@@ -109,6 +109,8 @@ def _signal(workspace, *, as_of=AS_OF, verdict="PASS", market="KR"):
 
 
 def _report(workspace, **inputs):
+    # Fixtures reconcile two closes; the 20-close minimum has its own test.
+    inputs.setdefault("min_reconciled_trades", 1)
     return build_readiness_report(
         market="KR", archive=workspace / "archive", runtime=workspace / "runtime", as_of=AS_OF, **inputs,
     )
@@ -541,7 +543,7 @@ def test_cli_writes_json_markdown_and_input_provenance(workspace):
     argv = [
         "--market", "KR", "--archive", str(workspace / "archive"), "--runtime", str(workspace / "runtime"),
         "--as-of", AS_OF, "--output-dir", str(output), "--replay", str(replay),
-        "--signal-audit", str(signal), "--criteria", str(criteria),
+        "--signal-audit", str(signal), "--criteria", str(criteria), "--min-reconciled-trades", "1",
     ]
     result = main(argv)
 
@@ -570,3 +572,99 @@ def test_cli_writes_json_markdown_and_input_provenance(workspace):
         main(argv)
     assert exit_info.value.code == 2
     assert {path.name: path.read_bytes() for path in output.iterdir()} == published
+
+
+def test_reconciliation_needs_twenty_closes_by_default(workspace):
+    report = build_readiness_report(
+        market="KR", archive=workspace / "archive", runtime=workspace / "runtime", as_of=AS_OF,
+        replay_paths=(_replay(workspace),),
+    )
+    gate = report["gates"]["0"]
+    reconciliation = gate["actual"]["replays"][0]["reconciliation"]
+
+    assert gate["criteria"]["min_reconciled_trades"] == 20
+    assert reconciliation["match_rate_pct"] == 100
+    assert reconciliation["reconciled_trades"] == 2
+    assert gate["status"] == "UNKNOWN"
+    assert "RECONCILIATION_SAMPLE_TOO_SMALL" in gate["reasons"]
+
+
+def test_replay_of_another_policy_fails_measurement(workspace):
+    path = _replay(workspace)
+    data = json.loads(path.read_text(encoding="utf-8"))
+    data["experiment_manifest"]["policy_sha256"] = NEXT_POLICY_HASH
+    path.write_text(json.dumps(data), encoding="utf-8")
+
+    gate = _report(workspace, replay_paths=(path,))["gates"]["0"]
+
+    assert gate["status"] == "FAIL"
+    assert gate["actual"]["replays"][0]["provenance"]["status"] == "FAIL"
+    assert "REPLAY_POLICY_MISMATCH" in gate["reasons"]
+
+
+def _daily_panel(workspace, days):
+    return _json(workspace / "archive" / "replay" / "daily-bars-kr.json", {
+        "market": "KR", "price_basis": "unadjusted",
+        "rows": [{"ticker": "069500", "date": day, "open": o, "high": max(o, c), "low": min(o, c), "close": c}
+                 for day, o, c in days],
+    })
+
+
+def test_index_return_comes_from_the_local_daily_panel_without_a_replay(workspace):
+    _daily_panel(workspace, [(START, 100.0, 99.0), (MIDDLE, 99.0, 98.0), (END, 98.0, 99.0)])
+
+    gate = _report(workspace)["gates"]["2"]
+    measured = gate["actual"]["promotion"]["measured"]
+
+    assert gate["actual"]["benchmark_source"]["source"] == "DAILY_PANEL"
+    assert gate["actual"]["benchmark_source"]["price_basis"] == "unadjusted"
+    assert "BENCHMARK_UNAVAILABLE" not in gate["reasons"]
+    assert measured["benchmark_return_pct"] == pytest.approx(-1.0)
+
+
+def test_daily_panel_missing_the_last_session_leaves_the_index_unknown(workspace):
+    _daily_panel(workspace, [(START, 100.0, 99.0), (MIDDLE, 99.0, 98.0)])
+
+    gate = _report(workspace)["gates"]["2"]
+
+    assert gate["status"] == "UNKNOWN"
+    assert {"BENCHMARK_PANEL_INCOMPLETE", "BENCHMARK_UNAVAILABLE"} <= set(gate["reasons"])
+
+
+def _open_account_before_season(workspace, *, prior_trade=False):
+    with closing(sqlite3.connect(_ledger_path(workspace))) as db, db:
+        db.execute("UPDATE autotrader_accounts SET started_at=? WHERE market='KR'", ("2026-11-02T08:00:00+09:00",))
+        if prior_trade:
+            _trade(db, "068270", "2026-11-10T09:00:00+09:00", "2026-11-11T15:00:00+09:00", 5)
+
+
+@pytest.mark.parametrize("prior_trade, expected_source", [
+    (False, "INITIAL_CAPITAL_NO_PRIOR_ACTIVITY"),
+    (True, None),
+])
+def test_starting_nav_uses_initial_capital_only_without_prior_activity(workspace, prior_trade, expected_source):
+    _open_account_before_season(workspace, prior_trade=prior_trade)
+
+    gate = _report(workspace, replay_paths=(_replay(workspace),))["gates"]["2"]
+
+    assert gate["actual"]["starting_nav_source"] == expected_source
+    assert ("SHADOW_STARTING_NAV_UNVERIFIED" in gate["reasons"]) is prior_trade
+
+
+def test_unrecorded_policy_change_is_flagged_when_the_file_predates_as_of(workspace):
+    import os
+    from tradingagents.execution.policy_history import policy_sha256
+
+    enabled = workspace / "runtime" / "autotrader" / "enabled.json"
+    before_cutoff = datetime.fromisoformat(_at(END, "12")).timestamp()
+    os.utime(enabled, (before_cutoff, before_cutoff))
+
+    drifted = _report(workspace)["gates"]["2"]
+    assert drifted["actual"]["policy_continuity"] == "UNKNOWN"
+    assert "POLICY_CHANGE_UNRECORDED" in drifted["reasons"]
+
+    _policy_history(workspace, (_at(START, "08"), policy_sha256(enabled), "KR"))
+    os.utime(enabled, (before_cutoff, before_cutoff))
+    recorded = _report(workspace)["gates"]["2"]
+    assert recorded["actual"]["policy_continuity"] == "PASS"
+    assert "POLICY_CHANGE_UNRECORDED" not in recorded["reasons"]
