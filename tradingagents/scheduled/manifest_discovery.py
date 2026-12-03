@@ -11,16 +11,43 @@ from itertools import islice
 import json
 import os
 from pathlib import Path
+import time
 
 from tradingagents.atomic_io import atomic_write_json
 
 
 SCHEMA = "tradingagents.run-mode-discovery/v1"
+# A finished run's manifest is never rewritten. An overlay entry that was already
+# confirmed this long ago is not stat'ed again: on the USB archive each stat is a
+# seek, and thousands of old runs made every refresh wait minutes before it began.
+_SETTLED_SECONDS = 15 * 60
+# Every entry is still re-checked against disk at least this often; entries were
+# first seen at different times, so the re-checks spread across refreshes.
+_RECHECK_SECONDS = 24 * 3600
+_NEGATIVE_MODES = {"overlay_only", "portfolio_only", "selective_rerun_only"}
 
 
 def _signature(path: Path) -> list[int]:
     stat = path.stat()
     return [stat.st_mtime_ns, stat.st_ctime_ns, stat.st_size, stat.st_ino]
+
+
+def _number(value, default):
+    if isinstance(value, (int, float)) and not isinstance(value, bool) and 0 <= time.time() - value:
+        return value
+    return default
+
+
+def _trusted_without_stat(cached, modes, now) -> bool:
+    """Old, recently re-verified negative entries need no per-file stat."""
+    if not (isinstance(cached, dict) and isinstance(cached.get("mode"), str)
+            and cached["mode"] in _NEGATIVE_MODES and cached["mode"] not in modes
+            and isinstance(cached.get("signature"), list)):
+        return False
+    seen_at, verified_at = cached.get("seen_at"), cached.get("verified_at")
+    return all(isinstance(value, (int, float)) and not isinstance(value, bool) and 0 <= now - value
+               for value in (seen_at, verified_at)) and (
+        now - seen_at >= _SETTLED_SECONDS and now - verified_at < _RECHECK_SECONDS)
 
 
 def _load_index(path: Path) -> dict:
@@ -55,16 +82,19 @@ def full_manifests_desc(archive_dir: Path, *, modes=None, write_index: bool = Tr
         path = directory / "run.json"
         relative = path.relative_to(physical_runs)
         key = relative.as_posix()
+        cached = previous.get(key)
+        now = time.time()
+        if _trusted_without_stat(cached, modes, now):
+            return key, cached, None
         try:
             signature = _signature(path)
         except FileNotFoundError:
             return key, None, None
-        cached = previous.get(key)
         if (isinstance(cached, dict) and cached.get("signature") == signature
                 and isinstance(cached.get("mode"), str)
-                and cached["mode"] in {"overlay_only", "portfolio_only", "selective_rerun_only"}
+                and cached["mode"] in _NEGATIVE_MODES
                 and cached["mode"] not in modes):
-            return key, cached, None
+            return key, {**cached, "seen_at": _number(cached.get("seen_at"), now), "verified_at": now}, None
         # A malformed changed file fails just as an uncached archive scan.
         manifest = json.loads(path.read_text(encoding="utf-8"))
         mode = str((manifest.get("settings") or {}).get("run_mode") or "full").strip().lower()
@@ -72,7 +102,10 @@ def full_manifests_desc(archive_dir: Path, *, modes=None, write_index: bool = Tr
             unchanged = signature == _signature(path)
         except FileNotFoundError:
             unchanged = False
-        entry = {"signature": signature, "mode": mode} if unchanged else None
+        seen_at = (_number(cached.get("seen_at"), now)
+                   if isinstance(cached, dict) and cached.get("signature") == signature else now)
+        entry = ({"signature": signature, "mode": mode, "seen_at": seen_at, "verified_at": now}
+                 if unchanged else None)
         return key, entry, (manifest, runs_dir / relative.parent) if mode in modes else None
 
     directories = (directory for year in _directories_desc(physical_runs) for directory in _directories_desc(year))
