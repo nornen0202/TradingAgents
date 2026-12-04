@@ -1,6 +1,6 @@
 {
  "schema": "tradingagents.paper-performance/v1",
- "generated_at": "2026-12-04T00:04:30+00:00",
+ "generated_at": "2026-12-04T07:51:27+00:00",
  "notes": {
   "paper": "모의 계좌는 실제 주문이 아닌 규칙 기반 시뮬레이션이며 슬리피지·수수료를 가정해 계산합니다.",
   "benchmarks": "지수는 계좌 시작 직전 종가를 기준으로 같은 날부터 다시 계산합니다. 지수 데이터가 없으면 비교선을 숨깁니다.",
@@ -33,53 +33,53 @@
    "market": "ALL",
    "currency": "KRW",
    "started_at": "2026-11-30T14:36:10+00:00",
-   "as_of": "2026-12-04T00:04:30+00:00",
+   "as_of": "2026-12-04T07:51:27+00:00",
    "fx": {
     "symbol": "KRW=X",
-    "krw_per_usd": 1316.68,
+    "krw_per_usd": 1324.16,
     "note": "미국 계좌는 같은 환율로 환산해 합산합니다. 환율 변동 손익은 반영하지 않습니다."
    },
    "summary": {
-    "initial_capital": 23166801,
-    "nav": 23365910,
-    "cash": 9679343,
-    "positions_value": 13686567,
-    "pnl": 199110,
-    "return_pct": 0.859,
-    "realized_pnl": 113079,
-    "unrealized_pnl": 92826,
-    "other_pnl": -6796,
-    "cash_ratio_pct": 41.43,
-    "open_positions": 18,
-    "queued_entries": 1,
-    "max_drawdown_pct": -0.149
+    "initial_capital": 23241600,
+    "nav": 23302783,
+    "cash": 8099375,
+    "positions_value": 15203408,
+    "pnl": 61183,
+    "return_pct": 0.263,
+    "realized_pnl": 63084,
+    "unrealized_pnl": 5697,
+    "other_pnl": -7598,
+    "cash_ratio_pct": 34.76,
+    "open_positions": 20,
+    "queued_entries": 8,
+    "max_drawdown_pct": -0.618
    },
    "stats": {
-    "closed_trades": 18,
+    "closed_trades": 20,
     "wins": 7,
-    "losses": 11,
-    "win_rate_pct": 38.89,
+    "losses": 13,
+    "win_rate_pct": 35.0,
     "avg_win_pct": 4.92,
-    "avg_loss_pct": -1.2,
-    "payoff_ratio": 4.09,
-    "profit_factor": 1.97,
-    "expectancy_pct": 1.18,
-    "avg_holding_days": 0.7,
-    "total_fees": 23044.24,
+    "avg_loss_pct": -1.74,
+    "payoff_ratio": 2.82,
+    "profit_factor": 1.38,
+    "expectancy_pct": 0.59,
+    "avg_holding_days": 0.8,
+    "total_fees": 26123.64,
     "best_trade": {
      "ticker": "353200.KS",
      "name": "대덕전자",
      "return_pct": 8.68
     },
     "worst_trade": {
-     "ticker": "033780.KS",
-     "name": "033780",
-     "return_pct": -3.13
+     "ticker": "006340.KS",
+     "name": "대원전선",
+     "return_pct": -5.96
     },
     "max_consecutive_wins": 5,
     "max_consecutive_losses": 10,
-    "open_in_profit": 8,
-    "open_in_loss": 10,
+    "open_in_profit": 9,
+    "open_in_loss": 11,
     "observed_days": 5,
     "best_day": null,
     "worst_day": null,
@@ -91,80 +91,87 @@
    "curve": [
     {
      "t": "2026-11-30T14:36:10+00:00",
-     "nav": 23166801,
-     "cash": 23166801,
+     "nav": 23241600,
+     "cash": 23241600,
      "positions_value": 0,
-     "return_pct": 0.0
+     "return_pct": -0.0
     },
     {
      "t": "2026-11-30T14:56:03+00:00",
-     "nav": 23166801,
-     "cash": 23166801,
+     "nav": 23241600,
+     "cash": 23241600,
      "positions_value": 0,
-     "return_pct": 0.0
+     "return_pct": -0.0
     },
     {
      "t": "2026-12-01T04:56:27+00:00",
-     "nav": 23132211,
-     "cash": 15026505,
-     "positions_value": 8105706,
-     "return_pct": -0.149
+     "nav": 23206815,
+     "cash": 15055060,
+     "positions_value": 8151754,
+     "return_pct": -0.15
     },
     {
      "t": "2026-12-01T14:56:02+00:00",
-     "nav": 23191839,
-     "cash": 8249133,
-     "positions_value": 14942706,
-     "return_pct": 0.108
+     "nav": 23266442,
+     "cash": 8277688,
+     "positions_value": 14988754,
+     "return_pct": 0.107
     },
     {
      "t": "2026-12-02T04:56:14+00:00",
-     "nav": 23191918,
-     "cash": 7920410,
-     "positions_value": 15271508,
-     "return_pct": 0.108
+     "nav": 23266522,
+     "cash": 7947098,
+     "positions_value": 15319424,
+     "return_pct": 0.107
     },
     {
      "t": "2026-12-02T14:56:02+00:00",
-     "nav": 23304853,
-     "cash": 7944046,
-     "positions_value": 15360808,
-     "return_pct": 0.596
+     "nav": 23379457,
+     "cash": 7970733,
+     "positions_value": 15408724,
+     "return_pct": 0.593
     },
     {
      "t": "2026-12-03T04:57:17+00:00",
-     "nav": 23365499,
-     "cash": 7944046,
-     "positions_value": 15421454,
-     "return_pct": 0.858
+     "nav": 23440448,
+     "cash": 7970733,
+     "positions_value": 15469714,
+     "return_pct": 0.856
     },
     {
      "t": "2026-12-03T14:56:04+00:00",
-     "nav": 23372613,
-     "cash": 9369159,
-     "positions_value": 14003454,
-     "return_pct": 0.888
+     "nav": 23447561,
+     "cash": 9395847,
+     "positions_value": 14051714,
+     "return_pct": 0.886
     },
     {
-     "t": "2026-12-04T00:01:03+00:00",
-     "nav": 23393613,
-     "cash": 9369159,
-     "positions_value": 14024454,
-     "return_pct": 0.979
+     "t": "2026-12-04T04:56:15+00:00",
+     "nav": 23419688,
+     "cash": 9707793,
+     "positions_value": 13711908,
+     "return_pct": 0.766
     },
     {
-     "t": "2026-12-04T00:03:18+00:00",
-     "nav": 23365897,
-     "cash": 9679343,
-     "positions_value": 13686567,
-     "return_pct": 0.859
+     "t": "2026-12-04T07:46:02+00:00",
+     "nav": 23302770,
+     "cash": 8099375,
+     "positions_value": 15203408,
+     "return_pct": 0.263
     },
     {
-     "t": "2026-12-04T00:04:30+00:00",
-     "nav": 23365910,
-     "cash": 9679343,
-     "positions_value": 13686567,
-     "return_pct": 0.859
+     "t": "2026-12-04T07:46:09+00:00",
+     "nav": 23302770,
+     "cash": 8099375,
+     "positions_value": 15203408,
+     "return_pct": 0.263
+    },
+    {
+     "t": "2026-12-04T07:51:27+00:00",
+     "nav": 23302783,
+     "cash": 8099375,
+     "positions_value": 15203408,
+     "return_pct": 0.263
     }
    ],
    "drawdown": [
@@ -178,7 +185,7 @@
     },
     {
      "t": "2026-12-01T04:56:27+00:00",
-     "dd_pct": -0.149
+     "dd_pct": -0.15
     },
     {
      "t": "2026-12-01T14:56:02+00:00",
@@ -201,16 +208,20 @@
      "dd_pct": 0.0
     },
     {
-     "t": "2026-12-04T00:01:03+00:00",
-     "dd_pct": 0.0
+     "t": "2026-12-04T04:56:15+00:00",
+     "dd_pct": -0.119
     },
     {
-     "t": "2026-12-04T00:03:18+00:00",
-     "dd_pct": -0.118
+     "t": "2026-12-04T07:46:02+00:00",
+     "dd_pct": -0.618
     },
     {
-     "t": "2026-12-04T00:04:30+00:00",
-     "dd_pct": -0.118
+     "t": "2026-12-04T07:46:09+00:00",
+     "dd_pct": -0.618
+    },
+    {
+     "t": "2026-12-04T07:51:27+00:00",
+     "dd_pct": -0.617
     }
    ],
    "holdings": [],
@@ -234,10 +245,20 @@
        "t": "2026-12-02T06:30:00+00:00",
        "date": "2026-12-02",
        "close": 5348.86
+      },
+      {
+       "t": "2026-12-03T06:30:00+00:00",
+       "date": "2026-12-03",
+       "close": 5518.27
+      },
+      {
+       "t": "2026-12-04T06:30:00+00:00",
+       "date": "2026-12-04",
+       "close": 5241.55
       }
      ],
-     "return_pct": 2.446,
-     "excess_pct": -1.587,
+     "return_pct": 0.39,
+     "excess_pct": -0.127,
      "stale": false
     },
     {
@@ -269,7 +290,7 @@
       }
      ],
      "return_pct": 1.487,
-     "excess_pct": -0.628,
+     "excess_pct": -1.224,
      "stale": false
     },
     {
@@ -301,7 +322,7 @@
       }
      ],
      "return_pct": 2.667,
-     "excess_pct": -1.808,
+     "excess_pct": -2.404,
      "stale": false
     }
    ],
@@ -319,61 +340,61 @@
    "market": "KR",
    "currency": "KRW",
    "started_at": "2026-11-30T14:56:03+00:00",
-   "as_of": "2026-12-04T00:04:30+00:00",
+   "as_of": "2026-12-04T07:51:27+00:00",
    "summary": {
     "initial_capital": 10000000.0,
-    "nav": 10200676.4,
-    "cash": 4671376.4,
-    "positions_value": 5529300.0,
-    "pnl": 200676.4,
-    "return_pct": 2.007,
-    "realized_pnl": 128129.05,
-    "unrealized_pnl": 75274.35,
-    "other_pnl": -2727.0,
-    "cash_ratio_pct": 45.79,
-    "open_positions": 8,
-    "queued_entries": 0,
-    "max_drawdown_pct": 0.0
+    "nav": 10062758.86,
+    "cash": 3062958.86,
+    "positions_value": 6999800.0,
+    "pnl": 62758.86,
+    "return_pct": 0.628,
+    "realized_pnl": 78218.85,
+    "unrealized_pnl": -11954.13,
+    "other_pnl": -3505.86,
+    "cash_ratio_pct": 30.44,
+    "open_positions": 10,
+    "queued_entries": 7,
+    "max_drawdown_pct": -1.149
    },
    "stats": {
-    "closed_trades": 6,
+    "closed_trades": 8,
     "wins": 5,
-    "losses": 1,
-    "win_rate_pct": 83.33,
+    "losses": 3,
+    "win_rate_pct": 62.5,
     "avg_win_pct": 4.67,
-    "avg_loss_pct": -3.13,
-    "payoff_ratio": 1.49,
-    "profit_factor": 6.96,
-    "expectancy_pct": 3.37,
-    "avg_holding_days": 1.0,
-    "total_fees": 12313.3,
+    "avg_loss_pct": -4.18,
+    "payoff_ratio": 1.12,
+    "profit_factor": 2.1,
+    "expectancy_pct": 1.35,
+    "avg_holding_days": 1.1,
+    "total_fees": 15331.74,
     "best_trade": {
      "ticker": "353200.KS",
      "name": "대덕전자",
      "return_pct": 8.68
     },
     "worst_trade": {
-     "ticker": "033780.KS",
-     "name": "033780",
-     "return_pct": -3.13
+     "ticker": "006340.KS",
+     "name": "대원전선",
+     "return_pct": -5.96
     },
     "max_consecutive_wins": 4,
-    "max_consecutive_losses": 1,
+    "max_consecutive_losses": 2,
     "observed_days": 5,
     "best_day": {
      "date": "2026-12-02",
      "return_pct": 1.123
     },
     "worst_day": {
-     "date": "2026-12-03",
-     "return_pct": 0.07
+     "date": "2026-12-04",
+     "return_pct": -1.149
     },
-    "up_days": 4,
-    "down_days": 0,
+    "up_days": 3,
+    "down_days": 1,
     "volatility_pct": null,
     "sharpe": null,
-    "open_in_profit": 3,
-    "open_in_loss": 5
+    "open_in_profit": 4,
+    "open_in_loss": 6
    },
    "curve": [
     {
@@ -405,18 +426,18 @@
      "return_pct": 1.797
     },
     {
-     "t": "2026-12-04T00:01:03+00:00",
-     "nav": 10200676.4,
-     "cash": 4671376.4,
-     "positions_value": 5529300.0,
-     "return_pct": 2.007
+     "t": "2026-12-04T07:46:02+00:00",
+     "nav": 10062758.86,
+     "cash": 3062958.86,
+     "positions_value": 6999800.0,
+     "return_pct": 0.628
     },
     {
-     "t": "2026-12-04T00:04:30+00:00",
-     "nav": 10200676.4,
-     "cash": 4671376.4,
-     "positions_value": 5529300.0,
-     "return_pct": 2.007
+     "t": "2026-12-04T07:51:27+00:00",
+     "nav": 10062758.86,
+     "cash": 3062958.86,
+     "positions_value": 6999800.0,
+     "return_pct": 0.628
     }
    ],
    "drawdown": [
@@ -437,12 +458,12 @@
      "dd_pct": 0.0
     },
     {
-     "t": "2026-12-04T00:01:03+00:00",
-     "dd_pct": 0.0
+     "t": "2026-12-04T07:46:02+00:00",
+     "dd_pct": -1.149
     },
     {
-     "t": "2026-12-04T00:04:30+00:00",
-     "dd_pct": 0.0
+     "t": "2026-12-04T07:51:27+00:00",
+     "dd_pct": -1.149
     }
    ],
    "holdings": [
@@ -451,131 +472,191 @@
      "name": "003230",
      "quantity": 1,
      "avg_price": 1281640.5,
-     "price": 1280000.0,
+     "price": 1260000.0,
      "cost": 1281640.5,
-     "market_value": 1280000.0,
-     "pnl": -1640.5,
-     "return_pct": -0.13,
+     "market_value": 1260000.0,
+     "pnl": -21640.5,
+     "return_pct": -1.69,
      "stop_loss": 1246559.0,
      "target_price": 1330000.0,
      "runner": false,
      "opened_at": "2026-12-01T01:31:04+00:00",
-     "weight_pct": 12.55
+     "weight_pct": 12.52
     },
     {
      "ticker": "003350.KS",
      "name": "003350",
      "quantity": 50,
      "avg_price": 13886.94,
-     "price": 14670.0,
+     "price": 14400.0,
      "cost": 694347.0,
-     "market_value": 733500.0,
-     "pnl": 39153.0,
-     "return_pct": 5.64,
+     "market_value": 720000.0,
+     "pnl": 25653.0,
+     "return_pct": 3.69,
      "stop_loss": 13350.0,
      "target_price": 15440.0,
      "runner": false,
      "opened_at": "2026-12-01T01:31:04+00:00",
-     "weight_pct": 7.19
+     "weight_pct": 7.16
     },
     {
      "ticker": "090430.KS",
      "name": "090430",
      "quantity": 5,
      "avg_price": 136068.0,
-     "price": 143100.0,
+     "price": 140800.0,
      "cost": 680340.0,
-     "market_value": 715500.0,
-     "pnl": 35160.0,
-     "return_pct": 5.17,
+     "market_value": 704000.0,
+     "pnl": 23660.0,
+     "return_pct": 3.48,
      "stop_loss": 130815.0,
      "target_price": 152800.0,
      "runner": false,
      "opened_at": "2026-12-01T01:31:04+00:00",
-     "weight_pct": 7.01
+     "weight_pct": 7.0
     },
     {
      "ticker": "011200.KS",
      "name": "011200",
      "quantity": 30,
      "avg_price": 22861.425,
-     "price": 23300.0,
+     "price": 23350.0,
      "cost": 685842.75,
-     "market_value": 699000.0,
-     "pnl": 13157.25,
-     "return_pct": 1.92,
+     "market_value": 700500.0,
+     "pnl": 14657.25,
+     "return_pct": 2.14,
      "stop_loss": 22000.0,
      "target_price": 24000.0,
      "runner": false,
      "opened_at": "2026-12-01T01:31:04+00:00",
-     "weight_pct": 6.85
+     "weight_pct": 6.96
+    },
+    {
+     "ticker": "083450.KQ",
+     "name": "GST",
+     "quantity": 15,
+     "avg_price": 46373.175,
+     "price": 46700.0,
+     "cost": 695597.62,
+     "market_value": 700500.0,
+     "pnl": 4902.37,
+     "return_pct": 0.7,
+     "stop_loss": 45300.0,
+     "target_price": 49400.0,
+     "runner": false,
+     "opened_at": "2026-12-04T06:06:03+00:00",
+     "weight_pct": 6.96
+    },
+    {
+     "ticker": "042700.KS",
+     "name": "한미반도체",
+     "quantity": 4,
+     "avg_price": 173486.7,
+     "price": 169100.0,
+     "cost": 693946.8,
+     "market_value": 676400.0,
+     "pnl": -17546.8,
+     "return_pct": -2.53,
+     "stop_loss": 164200.0,
+     "target_price": 188200.0,
+     "runner": false,
+     "opened_at": "2026-12-04T05:16:03+00:00",
+     "weight_pct": 6.72
     },
     {
      "ticker": "068270.KS",
      "name": "068270",
      "quantity": 3,
      "avg_price": 219109.5,
-     "price": 218500.0,
+     "price": 218000.0,
      "cost": 657328.5,
-     "market_value": 655500.0,
-     "pnl": -1828.5,
-     "return_pct": -0.28,
+     "market_value": 654000.0,
+     "pnl": -3328.5,
+     "return_pct": -0.51,
      "stop_loss": 214727.31,
      "target_price": 249200.0,
      "runner": false,
      "opened_at": "2026-12-02T00:21:03+00:00",
-     "weight_pct": 6.43
+     "weight_pct": 6.5
+    },
+    {
+     "ticker": "034020.KS",
+     "name": "두산에너빌리티",
+     "quantity": 13,
+     "avg_price": 50725.35,
+     "price": 49600.0,
+     "cost": 659429.55,
+     "market_value": 644800.0,
+     "pnl": -14629.55,
+     "return_pct": -2.22,
+     "stop_loss": 48500.0,
+     "target_price": 55900.0,
+     "runner": false,
+     "opened_at": "2026-12-04T03:21:03+00:00",
+     "weight_pct": 6.41
     },
     {
      "ticker": "326030.KS",
      "name": "326030",
      "quantity": 7,
      "avg_price": 92446.2,
-     "price": 91900.0,
+     "price": 90300.0,
      "cost": 647123.4,
-     "market_value": 643300.0,
-     "pnl": -3823.4,
-     "return_pct": -0.59,
+     "market_value": 632100.0,
+     "pnl": -15023.4,
+     "return_pct": -2.32,
      "stop_loss": 89800.0,
      "target_price": 96100.0,
      "runner": false,
      "opened_at": "2026-12-02T01:01:02+00:00",
-     "weight_pct": 6.31
-    },
-    {
-     "ticker": "128940.KS",
-     "name": "128940",
-     "quantity": 1,
-     "avg_price": 491245.5,
-     "price": 489000.0,
-     "cost": 491245.5,
-     "market_value": 489000.0,
-     "pnl": -2245.5,
-     "return_pct": -0.46,
-     "stop_loss": 477000.0,
-     "target_price": 523000.0,
-     "runner": false,
-     "opened_at": "2026-12-01T01:31:04+00:00",
-     "weight_pct": 4.79
+     "weight_pct": 6.28
     },
     {
      "ticker": "278470.KS",
      "name": "에이피알",
      "quantity": 1,
      "avg_price": 316158.0,
-     "price": 313500.0,
+     "price": 307500.0,
      "cost": 316158.0,
-     "market_value": 313500.0,
-     "pnl": -2658.0,
-     "return_pct": -0.84,
+     "market_value": 307500.0,
+     "pnl": -8658.0,
+     "return_pct": -2.74,
      "stop_loss": 294500.0,
      "target_price": 353015.0,
      "runner": false,
      "opened_at": "2026-12-01T01:31:04+00:00",
-     "weight_pct": 3.07
+     "weight_pct": 3.06
     }
    ],
    "trades": [
+    {
+     "ticker": "128940.KS",
+     "name": "128940",
+     "quantity": 1,
+     "buy_price": 491245.5,
+     "sell_price": 475762.0,
+     "pnl": -16918.53,
+     "return_pct": -3.44,
+     "fees": 1435.03,
+     "holding_days": 3,
+     "exit_reason": "손절가 도달 (477,000.00)",
+     "opened_at": "2026-12-01T01:31:04+00:00",
+     "closed_at": "2026-12-04T06:01:03+00:00"
+    },
+    {
+     "ticker": "006340.KS",
+     "name": "대원전선",
+     "quantity": 49,
+     "buy_price": 11305.65,
+     "sell_price": 10664.665,
+     "pnl": -32991.67,
+     "return_pct": -5.96,
+     "fees": 1583.41,
+     "holding_days": 0,
+     "exit_reason": "손절가 도달 (10,690.00)",
+     "opened_at": "2026-12-04T00:31:02+00:00",
+     "closed_at": "2026-12-04T05:16:03+00:00"
+    },
     {
      "ticker": "064400.KS",
      "name": "LG CNS",
@@ -662,6 +743,70 @@
     }
    ],
    "fills": [
+    {
+     "t": "2026-12-04T06:06:03+00:00",
+     "side": "BUY",
+     "ticker": "083450.KQ",
+     "name": "GST",
+     "quantity": 15,
+     "price": 46373.175,
+     "amount": 695597.62,
+     "reason": null
+    },
+    {
+     "t": "2026-12-04T06:01:03+00:00",
+     "side": "SELL",
+     "ticker": "128940.KS",
+     "name": "128940",
+     "quantity": 1,
+     "price": 475762.0,
+     "amount": 475762.0,
+     "reason": "손절가 도달 (477,000.00)",
+     "pnl": -16918.53,
+     "return_pct": -3.44
+    },
+    {
+     "t": "2026-12-04T05:16:03+00:00",
+     "side": "BUY",
+     "ticker": "042700.KS",
+     "name": "한미반도체",
+     "quantity": 4,
+     "price": 173486.7,
+     "amount": 693946.8,
+     "reason": null
+    },
+    {
+     "t": "2026-12-04T05:16:03+00:00",
+     "side": "SELL",
+     "ticker": "006340.KS",
+     "name": "대원전선",
+     "quantity": 49,
+     "price": 10664.665,
+     "amount": 522568.59,
+     "reason": "손절가 도달 (10,690.00)",
+     "pnl": -32991.67,
+     "return_pct": -5.96
+    },
+    {
+     "t": "2026-12-04T03:21:03+00:00",
+     "side": "BUY",
+     "ticker": "034020.KS",
+     "name": "두산에너빌리티",
+     "quantity": 13,
+     "price": 50725.35,
+     "amount": 659429.55,
+     "reason": null
+    },
+    {
+     "t": "2026-12-04T00:31:02+00:00",
+     "side": "BUY",
+     "ticker": "006340.KS",
+     "name": "대원전선",
+     "quantity": 49,
+     "price": 11305.65,
+     "amount": 553976.85,
+     "reason": null
+    },
     {
      "t": "2026-12-03T00:41:03+00:00",
      "side": "SELL",
@@ -827,16 +972,6 @@
     {
      "t": "2026-12-01T01:31:04+00:00",
      "side": "BUY",
-     "ticker": "128940.KS",
-     "name": "128940",
-     "quantity": 1,
-     "price": 491245.5,
-     "amount": 491245.5,
-     "reason": null
-    },
-    {
-     "t": "2026-12-01T01:31:04+00:00",
-     "side": "BUY",
      "ticker": "028050.KS",
      "name": "028050",
      "quantity": 11,
@@ -873,6 +1008,16 @@
      "price": 82341.15,
      "amount": 576388.05,
      "reason": null
+    },
+    {
+     "t": "2026-12-01T01:31:04+00:00",
+     "side": "BUY",
+     "ticker": "128940.KS",
+     "name": "128940",
+     "quantity": 1,
+     "price": 491245.5,
+     "amount": 491245.5,
+     "reason": null
     }
    ],
    "by_ticker": [
@@ -895,24 +1040,6 @@
      "total_pnl": 50038.74
     },
     {
-     "ticker": "003350.KS",
-     "name": "003350",
-     "trades": 0,
-     "realized_pnl": 0.0,
-     "open_quantity": 50,
-     "unrealized_pnl": 39153.0,
-     "total_pnl": 39153.0
-    },
-    {
-     "ticker": "090430.KS",
-     "name": "090430",
-     "trades": 0,
-     "realized_pnl": 0.0,
-     "open_quantity": 5,
-     "unrealized_pnl": 35160.0,
-     "total_pnl": 35160.0
-    },
-    {
      "ticker": "064400.KS",
      "name": "LG CNS",
      "trades": 1,
@@ -920,6 +1047,24 @@
      "open_quantity": 0,
      "unrealized_pnl": 0.0,
      "total_pnl": 26868.42
+    },
+    {
+     "ticker": "003350.KS",
+     "name": "003350",
+     "trades": 0,
+     "realized_pnl": 0.0,
+     "open_quantity": 50,
+     "unrealized_pnl": 25653.0,
+     "total_pnl": 25653.0
+    },
+    {
+     "ticker": "090430.KS",
+     "name": "090430",
+     "trades": 0,
+     "realized_pnl": 0.0,
+     "open_quantity": 5,
+     "unrealized_pnl": 23660.0,
+     "total_pnl": 23660.0
     },
     {
      "ticker": "058470.KQ",
@@ -936,17 +1081,17 @@
      "trades": 0,
      "realized_pnl": 0.0,
      "open_quantity": 30,
-     "unrealized_pnl": 13157.25,
-     "total_pnl": 13157.25
+     "unrealized_pnl": 14657.25,
+     "total_pnl": 14657.25
     },
     {
-     "ticker": "003230.KS",
-     "name": "003230",
+     "ticker": "083450.KQ",
+     "name": "GST",
      "trades": 0,
      "realized_pnl": 0.0,
-     "open_quantity": 1,
-     "unrealized_pnl": -1640.5,
-     "total_pnl": -1640.5
+     "open_quantity": 15,
+     "unrealized_pnl": 4902.37,
+     "total_pnl": 4902.37
     },
     {
      "ticker": "068270.KS",
@@ -954,17 +1099,8 @@
      "trades": 0,
      "realized_pnl": 0.0,
      "open_quantity": 3,
-     "unrealized_pnl": -1828.5,
-     "total_pnl": -1828.5
-    },
-    {
-     "ticker": "128940.KS",
-     "name": "128940",
-     "trades": 0,
-     "realized_pnl": 0.0,
-     "open_quantity": 1,
-     "unrealized_pnl": -2245.5,
-     "total_pnl": -2245.5
+     "unrealized_pnl": -3328.5,
+     "total_pnl": -3328.5
     },
     {
      "ticker": "278470.KS",
@@ -972,8 +1108,17 @@
      "trades": 0,
      "realized_pnl": 0.0,
      "open_quantity": 1,
-     "unrealized_pnl": -2658.0,
-     "total_pnl": -2658.0
+     "unrealized_pnl": -8658.0,
+     "total_pnl": -8658.0
+    },
+    {
+     "ticker": "034020.KS",
+     "name": "두산에너빌리티",
+     "trades": 0,
+     "realized_pnl": 0.0,
+     "open_quantity": 13,
+     "unrealized_pnl": -14629.55,
+     "total_pnl": -14629.55
     },
     {
      "ticker": "326030.KS",
@@ -981,8 +1126,26 @@
      "trades": 0,
      "realized_pnl": 0.0,
      "open_quantity": 7,
-     "unrealized_pnl": -3823.4,
-     "total_pnl": -3823.4
+     "unrealized_pnl": -15023.4,
+     "total_pnl": -15023.4
+    },
+    {
+     "ticker": "128940.KS",
+     "name": "128940",
+     "trades": 1,
+     "realized_pnl": -16918.53,
+     "open_quantity": 0,
+     "unrealized_pnl": 0.0,
+     "total_pnl": -16918.53
+    },
+    {
+     "ticker": "042700.KS",
+     "name": "한미반도체",
+     "trades": 0,
+     "realized_pnl": 0.0,
+     "open_quantity": 4,
+     "unrealized_pnl": -17546.8,
+     "total_pnl": -17546.8
     },
     {
      "ticker": "033780.KS",
@@ -992,6 +1155,24 @@
      "open_quantity": 0,
      "unrealized_pnl": 0.0,
      "total_pnl": -21490.14
+    },
+    {
+     "ticker": "003230.KS",
+     "name": "003230",
+     "trades": 0,
+     "realized_pnl": 0.0,
+     "open_quantity": 1,
+     "unrealized_pnl": -21640.5,
+     "total_pnl": -21640.5
+    },
+    {
+     "ticker": "006340.KS",
+     "name": "대원전선",
+     "trades": 1,
+     "realized_pnl": -32991.67,
+     "open_quantity": 0,
+     "unrealized_pnl": 0.0,
+     "total_pnl": -32991.67
     }
    ],
    "comparison": [
@@ -1011,10 +1192,20 @@
        "t": "2026-12-02T06:30:00+00:00",
        "date": "2026-12-02",
        "close": 5348.86
+      },
+      {
+       "t": "2026-12-03T06:30:00+00:00",
+       "date": "2026-12-03",
+       "close": 5518.27
+      },
+      {
+       "t": "2026-12-04T06:30:00+00:00",
+       "date": "2026-12-04",
+       "close": 5241.55
       }
      ],
-     "return_pct": 2.446,
-     "excess_pct": -0.439,
+     "return_pct": 0.39,
+     "excess_pct": 0.238,
      "stale": false
     },
     {
@@ -1046,7 +1237,7 @@
       }
      ],
      "return_pct": 1.487,
-     "excess_pct": 0.52,
+     "excess_pct": -0.859,
      "stale": false
     },
     {
@@ -1078,7 +1269,7 @@
       }
      ],
      "return_pct": 2.667,
-     "excess_pct": -0.66,
+     "excess_pct": -2.039,
      "stale": false
     }
    ]
@@ -1092,7 +1283,7 @@
    "market": "US",
    "currency": "USD",
    "started_at": "2026-11-30T14:36:10+00:00",
-   "as_of": "2026-12-04T00:04:30+00:00",
+   "as_of": "2026-12-04T07:51:27+00:00",
    "summary": {
     "initial_capital": 10000.0,
     "nav": 9998.81,
@@ -1132,7 +1323,7 @@
     },
     "max_consecutive_wins": 2,
     "max_consecutive_losses": 10,
-    "observed_days": 4,
+    "observed_days": 5,
     "best_day": {
      "date": "2026-12-02",
      "return_pct": 0.462
@@ -1141,7 +1332,7 @@
      "date": "2026-12-03",
      "return_pct": -0.21
     },
-    "up_days": 2,
+    "up_days": 3,
     "down_days": 1,
     "volatility_pct": null,
     "sharpe": null,
@@ -1178,14 +1369,21 @@
      "return_pct": 0.199
     },
     {
-     "t": "2026-12-04T00:03:18+00:00",
+     "t": "2026-12-04T04:56:15+00:00",
      "nav": 9998.8,
      "cash": 3803.48,
      "positions_value": 6195.33,
      "return_pct": -0.012
     },
     {
-     "t": "2026-12-04T00:04:30+00:00",
+     "t": "2026-12-04T07:46:09+00:00",
+     "nav": 9998.8,
+     "cash": 3803.48,
+     "positions_value": 6195.33,
+     "return_pct": -0.012
+    },
+    {
+     "t": "2026-12-04T07:51:27+00:00",
      "nav": 9998.81,
      "cash": 3803.48,
      "positions_value": 6195.33,
@@ -1210,11 +1408,15 @@
      "dd_pct": 0.0
     },
     {
-     "t": "2026-12-04T00:03:18+00:00",
+     "t": "2026-12-04T04:56:15+00:00",
      "dd_pct": -0.21
     },
     {
-     "t": "2026-12-04T00:04:30+00:00",
+     "t": "2026-12-04T07:46:09+00:00",
+     "dd_pct": -0.21
+    },
+    {
+     "t": "2026-12-04T07:51:27+00:00",
      "dd_pct": -0.21
     }
    ],
@@ -2088,10 +2290,20 @@
        "t": "2026-12-02T06:30:00+00:00",
        "date": "2026-12-02",
        "close": 5348.86
+      },
+      {
+       "t": "2026-12-03T06:30:00+00:00",
+       "date": "2026-12-03",
+       "close": 5518.27
+      },
+      {
+       "t": "2026-12-04T06:30:00+00:00",
+       "date": "2026-12-04",
+       "close": 5241.55
       }
      ],
-     "return_pct": 2.446,
-     "excess_pct": -2.458,
+     "return_pct": 0.39,
+     "excess_pct": -0.402,
      "stale": false
     },
     {
