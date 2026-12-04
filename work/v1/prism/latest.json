@@ -1,20 +1,20 @@
 {
   "schema": "tradingagents.work-context/v1",
   "surface": "prism",
-  "event_id": "prism:db8a9484d70b379900fee231f612777f",
+  "event_id": "prism:ed42c0c3fe37a2216ce6a5e6e74fb163",
   "prompt_contract_version": "prism-work-v5",
   "prompt_sha256": "2d6e6a207021f5126507994f77ca7850fa9bf42701a32286227ca874c1f535df",
   "skill_sha256": "2fef99f1af403675549a13813e0fe5597a241a964affeada56e9f64e9f398fe9",
   "task_manifest_sha256": "6fbafadc2971d1a908c1bbc1fa29e2adaf0ca6be956768f2f9eb0abf0061428e",
   "workflow_contract_sha256": "46750ba4d87c3e127db704d362c736134d7df73054a6cc449472af03a14095af",
-  "source_sha256": "00e5da07b0361f150ab27bb6af28a7be3c52f3913345347dc42070ac614a6fdb",
+  "source_sha256": "721caabfce256ce7f7c496028846bdf3341ad0468f009dc1ee745cbbfebebcc8",
   "body": {
     "kind": "prism",
     "source_health": "OK",
     "source": {
       "health": "OK",
-      "run_id": "prism_telegram_20261202_082459",
-      "last_run_at": "2026-12-02T08:25:18.119356+09:00",
+      "run_id": "prism_telegram_20261204_080902",
+      "last_run_at": "2026-12-04T08:10:02.486202+09:00",
       "status": "success",
       "stale_after_hours": 30
     },
@@ -43,26 +43,123 @@
       "may_bypass_market_or_portfolio_execution_gate": false
     },
     "coverage": {
-      "total_unique_events": 566,
-      "window_events": 16,
-      "transmitted_events": 16,
+      "total_unique_events": 607,
+      "window_events": 19,
+      "transmitted_events": 19,
       "truncated": false,
-      "oldest_occurred_at": "2026-12-01T19:39:02+00:00",
-      "newest_occurred_at": "2026-12-01T20:46:14+00:00"
+      "oldest_occurred_at": "2026-12-03T18:16:34+00:00",
+      "newest_occurred_at": "2026-12-03T20:11:33+00:00"
     },
     "events": [
       {
-        "event_key": "stock_ai_agent:18230",
-        "content_sha256": "bb15856d4794aa88e96530e0f38d8e06008ea0612f9fb7686005d7f8d73ef2b4",
-        "occurred_at": "2026-12-01T20:46:14+00:00",
+        "event_key": "stock_ai_agent:18359",
+        "content_sha256": "c0d234016b3c8aa3e98f607b88f2373f910960f989ecf67086888042525da43e",
+        "occurred_at": "2026-12-03T20:11:33+00:00",
+        "relevance": {
+          "tickers": [],
+          "markets": [],
+          "themes": [],
+          "match_basis": "message_context"
+        },
+        "summary": {
+          "channel": "stock_ai_agent",
+          "message_id": "18359",
+          "posted_at": "2026-12-03T20:11:33+00:00",
+          "source_url": "https://t.me/stock_ai_agent/18359",
+          "preview": "🏁 BTC 데모 시나리오 종료 · 정산 확인 🕐 12/04 05:10:40 KST 💵 청산 결과 정리 수량: 0.035 BTC 진입 → 청산: 52,125.00 USDT → 51,735.73 USDT 보유 시간: 114.6분 확정 순손익: 12.13 USDT • 시작 계좌 9,536.13 USDT 대비 +0.13% • 수수료 1.50 USDT · 펀딩 0.00 USDT 반영 💰 종료 후...",
+          "signals": [],
+          "signals_total": 0,
+          "signals_transmitted": 0,
+          "signals_truncated": false,
+          "simulation_only": true,
+          "actionability": "research_only",
+          "normalization": {
+            "version": "prism-telegram/v3",
+            "status": "ARCHIVED_TEXT_RECHECKED",
+            "text_chars": 261,
+            "text_source": "public_metadata",
+            "action_changes": [],
+            "recovered_tickers": []
+          }
+        }
+      },
+      {
+        "event_key": "stock_ai_agent:18358",
+        "content_sha256": "378e73a803f54c9a95fd7f0c0ec242c52aaa0e39aa66ad4d37ade8dfcbd1e713",
+        "occurred_at": "2026-12-03T20:02:43+00:00",
+        "relevance": {
+          "tickers": [],
+          "markets": [],
+          "themes": [],
+          "match_basis": "message_context"
+        },
+        "summary": {
+          "channel": "stock_ai_agent",
+          "message_id": "18358",
+          "posted_at": "2026-12-03T20:02:43+00:00",
+          "source_url": "https://t.me/stock_ai_agent/18358",
+          "preview": "✂️ BTC 데모 부분 청산 체결 · 숏 🕐 12/04 05:01:45 KST 사유: 즉시 일부 감축 🧾 이번 체결: 0.004 BTC · 51,413.90 USDT • 체결금액(명목): 205.66 USDT · 증거금 아님 • 이번 청산 가격손익: +2.84 USDT · 계좌 +0.03% 수수료·펀딩 전 · 확정 순손익 아님 손익·비용 정산 미확정: 확정 수익으로 집계하지 않음 📦 전...",
+          "signals": [],
+          "signals_total": 0,
+          "signals_transmitted": 0,
+          "signals_truncated": false,
+          "simulation_only": true,
+          "actionability": "research_only",
+          "normalization": {
+            "version": "prism-telegram/v3",
+            "status": "ARCHIVED_TEXT_RECHECKED",
+            "text_chars": 938,
+            "text_source": "public_metadata",
+            "action_changes": [],
+            "recovered_tickers": []
+          }
+        }
+      },
+      {
+        "event_key": "stock_ai_agent:18357",
+        "content_sha256": "633e9628e4212b211d35e9fe91abd5ee9a3dbfef6fc6e05b6d8c55b0a57d96e1",
+        "occurred_at": "2026-12-03T19:57:34+00:00",
+        "relevance": {
+          "tickers": [],
+          "markets": [],
+          "themes": [],
+          "match_basis": "message_context"
+        },
+        "summary": {
+          "channel": "stock_ai_agent",
+          "message_id": "18357",
+          "posted_at": "2026-12-03T19:57:34+00:00",
+          "source_url": "https://t.me/stock_ai_agent/18357",
+          "preview": "🛡 BTC 데모 보호 변경 확인 · 숏 🕐 12/04 04:57:25 KST 📦 보유량 0.009 BTC · 평단 52,125.00 USDT 💰 계좌 순자산: 9,553.23 USDT • 총 증거금 46.60 USDT(계좌 0.49%) · 10배 · 교차 🛡 손절 SL 53,509.40 → 52,375.00 USDT · 남은 전량 • 예상 손익: -2.25 USDT · 계좌 -0.02%...",
+          "signals": [],
+          "signals_total": 0,
+          "signals_transmitted": 0,
+          "signals_truncated": false,
+          "simulation_only": true,
+          "actionability": "research_only",
+          "normalization": {
+            "version": "prism-telegram/v3",
+            "status": "ARCHIVED_TEXT_RECHECKED",
+            "text_chars": 766,
+            "text_source": "public_metadata",
+            "action_changes": [],
+            "recovered_tickers": []
+          }
+        }
+      },
+      {
+        "event_key": "stock_ai_agent:18356",
+        "content_sha256": "d6d032f419e2a77076650dcb125f5e27de6e99554347a0f7a2be07d26ed5c413",
+        "occurred_at": "2026-12-03T19:57:20+00:00",
         "relevance": {
           "tickers": [
             "PANW",
-            "COST",
             "AAPL",
+            "COST",
             "VRSN",
             "INFY",
-            "AS"
+            "AS",
+            "JMKE"
           ],
           "markets": [
             "US"
@@ -72,28 +169,16 @@
         },
         "summary": {
           "channel": "stock_ai_agent",
-          "message_id": "18230",
-          "posted_at": "2026-12-01T20:46:14+00:00",
-          "source_url": "https://t.me/stock_ai_agent/18230",
-          "preview": "📊 프리즘 US 시뮬레이터 | 실시간 포트폴리오 (2026-12-02 05:46) 🔸 현재 보유: 6/10개 🔸 사용 비중: 4.35/10 슬롯 (분할 매수·시험매수 반영) ✅ 최고 수익: Palo Alto Networks, Inc.(PANW) +12.06% ⚠️ 최저 수익: Costco Wholesale Corporation(COST) -3.50% 🔸 보유 종목: - Apple Inc...",
+          "message_id": "18356",
+          "posted_at": "2026-12-03T19:57:20+00:00",
+          "source_url": "https://t.me/stock_ai_agent/18356",
+          "preview": "📊 프리즘 US 시뮬레이터 | 실시간 포트폴리오 (2026-12-04 04:57) 🔸 현재 보유: 7/10개 🔸 사용 비중: 4.63/10 슬롯 (분할 매수·시험매수 반영) ✅ 최고 수익: Palo Alto Networks, Inc.(PANW) +31.15% ⚠️ 최저 수익: Apple Inc.(AAPL) -1.77% 🔸 보유 종목: - Apple Inc.(AAPL) [Technolog...",
           "signals": [
             {
               "canonical_ticker": "PANW",
               "display_name": "Palo Alto Networks, Inc.",
               "market": "US",
-              "source_asof": "2026-12-01T20:46:14+00:00",
-              "signal_action": "HOLD",
-              "trigger_type": "telegram_portfolio_snapshot",
-              "trigger_score": 0.45,
-              "composite_score": 0.45,
-              "confidence": 0.45,
-              "warnings": []
-            },
-            {
-              "canonical_ticker": "COST",
-              "display_name": "Costco Wholesale Corporation",
-              "market": "US",
-              "source_asof": "2026-12-01T20:46:14+00:00",
+              "source_asof": "2026-12-03T19:57:20+00:00",
               "signal_action": "HOLD",
               "trigger_type": "telegram_portfolio_snapshot",
               "trigger_score": 0.45,
@@ -105,13 +190,25 @@
               "canonical_ticker": "AAPL",
               "display_name": "Apple Inc.",
               "market": "US",
-              "source_asof": "2026-12-01T20:46:14+00:00",
+              "source_asof": "2026-12-03T19:57:20+00:00",
               "signal_action": "HOLD",
               "trigger_type": "telegram_portfolio_snapshot",
               "trigger_score": 0.45,
               "composite_score": 0.45,
-              "stop_loss_price": 334.0,
-              "target_price": 422.86,
+              "confidence": 0.45,
+              "warnings": []
+            },
+            {
+              "canonical_ticker": "COST",
+              "display_name": "Costco Wholesale Corporation",
+              "market": "US",
+              "source_asof": "2026-12-03T19:57:20+00:00",
+              "signal_action": "HOLD",
+              "trigger_type": "telegram_portfolio_snapshot",
+              "trigger_score": 0.45,
+              "composite_score": 0.45,
+              "stop_loss_price": 1058.85,
+              "target_price": 1337.48,
               "confidence": 0.45,
               "warnings": [
                 "multi_ticker_prices_scoped_to_mention_block"
@@ -121,12 +218,12 @@
               "canonical_ticker": "VRSN",
               "display_name": "VeriSign, Inc.",
               "market": "US",
-              "source_asof": "2026-12-01T20:46:14+00:00",
+              "source_asof": "2026-12-03T19:57:20+00:00",
               "signal_action": "HOLD",
               "trigger_type": "telegram_portfolio_snapshot",
               "trigger_score": 0.45,
               "composite_score": 0.45,
-              "stop_loss_price": 303.13,
+              "stop_loss_price": 313.91,
               "target_price": 370.93,
               "confidence": 0.45,
               "warnings": [
@@ -137,7 +234,7 @@
               "canonical_ticker": "INFY",
               "display_name": "Infosys Limited",
               "market": "US",
-              "source_asof": "2026-12-01T20:46:14+00:00",
+              "source_asof": "2026-12-03T19:57:20+00:00",
               "signal_action": "HOLD",
               "trigger_type": "telegram_portfolio_snapshot",
               "trigger_score": 0.45,
@@ -153,7 +250,7 @@
               "canonical_ticker": "AS",
               "display_name": "Amer Sports, Inc.",
               "market": "US",
-              "source_asof": "2026-12-01T20:46:14+00:00",
+              "source_asof": "2026-12-03T19:57:20+00:00",
               "signal_action": "HOLD",
               "trigger_type": "telegram_portfolio_snapshot",
               "trigger_score": 0.45,
@@ -164,17 +261,33 @@
               "warnings": [
                 "multi_ticker_prices_scoped_to_mention_block"
               ]
+            },
+            {
+              "canonical_ticker": "JMKE",
+              "display_name": "Jersey Mike's Subs Inc.",
+              "market": "US",
+              "source_asof": "2026-12-03T19:57:20+00:00",
+              "signal_action": "HOLD",
+              "trigger_type": "telegram_portfolio_snapshot",
+              "trigger_score": 0.45,
+              "composite_score": 0.45,
+              "stop_loss_price": 18.68,
+              "target_price": 20.82,
+              "confidence": 0.45,
+              "warnings": [
+                "multi_ticker_prices_scoped_to_mention_block"
+              ]
             }
           ],
-          "signals_total": 6,
-          "signals_transmitted": 6,
+          "signals_total": 7,
+          "signals_transmitted": 7,
           "signals_truncated": false,
           "simulation_only": true,
           "actionability": "research_only",
           "normalization": {
             "version": "prism-telegram/v3",
             "status": "ARCHIVED_TEXT_RECHECKED",
-            "text_chars": 1199,
+            "text_chars": 1200,
             "text_source": "public_metadata",
             "action_changes": [],
             "recovered_tickers": []
@@ -182,12 +295,12 @@
         }
       },
       {
-        "event_key": "stock_ai_agent:18229",
-        "content_sha256": "c8c1352e3cdde47100107793d378b3af36ac927f1478c5098e51fd90e883d473",
-        "occurred_at": "2026-12-01T20:46:08+00:00",
+        "event_key": "stock_ai_agent:18355",
+        "content_sha256": "0b8db8770c9000023718cf2c624a7d7a403052fd69cc849b28fd76bebecb0158",
+        "occurred_at": "2026-12-03T19:57:17+00:00",
         "relevance": {
           "tickers": [
-            "VRSN"
+            "IONQ"
           ],
           "markets": [
             "US"
@@ -197,201 +310,23 @@
         },
         "summary": {
           "channel": "stock_ai_agent",
-          "message_id": "18229",
-          "posted_at": "2026-12-01T20:46:08+00:00",
-          "source_url": "https://t.me/stock_ai_agent/18229",
-          "preview": "📈 추가 매수(비중 확대): VeriSign, Inc.(VRSN) 비중: 90% → 95% (1슬롯 기준) 추가 매수가: $326.46 평균 매수가: $310.71 손절가: $303.13 (손절 시 전량 매도) 근거: 돌파 조건 확인 — 11월 25일 고가 $324.35를 종가로 넘고 최근 20세션 종가 고점도 갱신하면 증액합니다. 약한 시장에서 종목의 추가 강세를 확인하고 직전 주문:...",
+          "message_id": "18355",
+          "posted_at": "2026-12-03T19:57:17+00:00",
+          "source_url": "https://t.me/stock_ai_agent/18355",
+          "preview": "⚠️ 매수 보류: IonQ, Inc.(IONQ) 현재가: $34.62 매수 점수: 2/10 결정: 미진입 시장 상황: 보통 약세장 산업군: Technology 보류 사유: AI 판단: 미진입 / 점수 부족 (1/5) / 섹터 집중 (Technology 2/4종목(50%) 보유, 한 업종 30% 한도) — AI 사유: 온건 약세 국면에서 최근 두 분기 연속 영업적자로 수익성 기준을 충족하...",
           "signals": [
             {
-              "canonical_ticker": "VRSN",
-              "display_name": "VeriSign, Inc.",
+              "canonical_ticker": "IONQ",
+              "display_name": "IonQ, Inc.",
               "market": "US",
-              "source_asof": "2026-12-01T20:46:08+00:00",
-              "signal_action": "UNKNOWN",
-              "trigger_type": "telegram_message",
-              "trigger_score": 0.45,
-              "composite_score": 0.45,
-              "stop_loss_price": 303.13,
-              "confidence": 0.45,
-              "warnings": []
-            }
-          ],
-          "signals_total": 1,
-          "signals_transmitted": 1,
-          "signals_truncated": false,
-          "simulation_only": false,
-          "actionability": "research_only",
-          "normalization": {
-            "version": "prism-telegram/v3",
-            "status": "ARCHIVED_TEXT_RECHECKED",
-            "text_chars": 248,
-            "text_source": "public_metadata",
-            "action_changes": [],
-            "recovered_tickers": []
-          }
-        }
-      },
-      {
-        "event_key": "stock_ai_agent:18228",
-        "content_sha256": "e8cf24637ff27577243a75c21ede5cc928359e556ed08fba5d69f897243e1714",
-        "occurred_at": "2026-12-01T19:57:53+00:00",
-        "relevance": {
-          "tickers": [
-            "PANW",
-            "COST",
-            "AAPL",
-            "VRSN",
-            "INFY",
-            "AS"
-          ],
-          "markets": [
-            "US"
-          ],
-          "themes": [],
-          "match_basis": "normalized_prism_signals"
-        },
-        "summary": {
-          "channel": "stock_ai_agent",
-          "message_id": "18228",
-          "posted_at": "2026-12-01T19:57:53+00:00",
-          "source_url": "https://t.me/stock_ai_agent/18228",
-          "preview": "📊 프리즘 US 시뮬레이터 | 실시간 포트폴리오 (2026-12-02 04:57) 🔸 현재 보유: 6/10개 🔸 사용 비중: 4.30/10 슬롯 (분할 매수·시험매수 반영) ✅ 최고 수익: Palo Alto Networks, Inc.(PANW) +12.06% ⚠️ 최저 수익: Costco Wholesale Corporation(COST) -3.50% 🔸 보유 종목: - Apple Inc...",
-          "signals": [
-            {
-              "canonical_ticker": "PANW",
-              "display_name": "Palo Alto Networks, Inc.",
-              "market": "US",
-              "source_asof": "2026-12-01T19:57:53+00:00",
-              "signal_action": "HOLD",
-              "trigger_type": "telegram_portfolio_snapshot",
-              "trigger_score": 0.45,
-              "composite_score": 0.45,
-              "confidence": 0.45,
-              "warnings": []
-            },
-            {
-              "canonical_ticker": "COST",
-              "display_name": "Costco Wholesale Corporation",
-              "market": "US",
-              "source_asof": "2026-12-01T19:57:53+00:00",
-              "signal_action": "HOLD",
-              "trigger_type": "telegram_portfolio_snapshot",
-              "trigger_score": 0.45,
-              "composite_score": 0.45,
-              "confidence": 0.45,
-              "warnings": []
-            },
-            {
-              "canonical_ticker": "AAPL",
-              "display_name": "Apple Inc.",
-              "market": "US",
-              "source_asof": "2026-12-01T19:57:53+00:00",
-              "signal_action": "HOLD",
-              "trigger_type": "telegram_portfolio_snapshot",
-              "trigger_score": 0.45,
-              "composite_score": 0.45,
-              "stop_loss_price": 334.0,
-              "target_price": 422.86,
-              "confidence": 0.45,
-              "warnings": [
-                "multi_ticker_prices_scoped_to_mention_block"
-              ]
-            },
-            {
-              "canonical_ticker": "VRSN",
-              "display_name": "VeriSign, Inc.",
-              "market": "US",
-              "source_asof": "2026-12-01T19:57:53+00:00",
-              "signal_action": "HOLD",
-              "trigger_type": "telegram_portfolio_snapshot",
-              "trigger_score": 0.45,
-              "composite_score": 0.45,
-              "stop_loss_price": 303.13,
-              "target_price": 370.93,
-              "confidence": 0.45,
-              "warnings": [
-                "multi_ticker_prices_scoped_to_mention_block"
-              ]
-            },
-            {
-              "canonical_ticker": "INFY",
-              "display_name": "Infosys Limited",
-              "market": "US",
-              "source_asof": "2026-12-01T19:57:53+00:00",
-              "signal_action": "HOLD",
-              "trigger_type": "telegram_portfolio_snapshot",
-              "trigger_score": 0.45,
-              "composite_score": 0.45,
-              "stop_loss_price": 11.89,
-              "target_price": 15.02,
-              "confidence": 0.45,
-              "warnings": [
-                "multi_ticker_prices_scoped_to_mention_block"
-              ]
-            },
-            {
-              "canonical_ticker": "AS",
-              "display_name": "Amer Sports, Inc.",
-              "market": "US",
-              "source_asof": "2026-12-01T19:57:53+00:00",
-              "signal_action": "HOLD",
-              "trigger_type": "telegram_portfolio_snapshot",
-              "trigger_score": 0.45,
-              "composite_score": 0.45,
-              "stop_loss_price": 28.98,
-              "target_price": 36.61,
-              "confidence": 0.45,
-              "warnings": [
-                "multi_ticker_prices_scoped_to_mention_block"
-              ]
-            }
-          ],
-          "signals_total": 6,
-          "signals_transmitted": 6,
-          "signals_truncated": false,
-          "simulation_only": true,
-          "actionability": "research_only",
-          "normalization": {
-            "version": "prism-telegram/v3",
-            "status": "ARCHIVED_TEXT_RECHECKED",
-            "text_chars": 1199,
-            "text_source": "public_metadata",
-            "action_changes": [],
-            "recovered_tickers": []
-          }
-        }
-      },
-      {
-        "event_key": "stock_ai_agent:18227",
-        "content_sha256": "615b8317a1489200e94b41e7612441e8114356f14d3b49972e2d90606d4af904",
-        "occurred_at": "2026-12-01T19:57:50+00:00",
-        "relevance": {
-          "tickers": [
-            "XYZ"
-          ],
-          "markets": [
-            "US"
-          ],
-          "themes": [],
-          "match_basis": "normalized_prism_signals"
-        },
-        "summary": {
-          "channel": "stock_ai_agent",
-          "message_id": "18227",
-          "posted_at": "2026-12-01T19:57:50+00:00",
-          "source_url": "https://t.me/stock_ai_agent/18227",
-          "preview": "⚠️ 매수 보류: Block, Inc.(XYZ) 현재가: $79.41 매수 점수: 6/10 결정: 미진입 시장 상황: 보통 약세장 산업군: Technology 보류 사유: AI 판단: 미진입 / 섹터 집중 (Technology 2/4종목(50%) 보유, 한 업종 30% 한도) — AI 사유: 보통 약세장 기준에서 모멘텀 신호가 1개로 필수 2개에 미달하고, 추가 확인 요소가 0개로 필수...",
-          "signals": [
-            {
-              "canonical_ticker": "XYZ",
-              "display_name": "Block, Inc.",
-              "market": "US",
-              "source_asof": "2026-12-01T19:57:50+00:00",
+              "source_asof": "2026-12-03T19:57:17+00:00",
               "signal_action": "NO_ENTRY",
               "trigger_type": "telegram_buy_skip",
-              "trigger_score": 0.6,
-              "composite_score": 0.6,
-              "confidence": 0.6,
+              "trigger_score": 0.2,
+              "composite_score": 0.2,
+              "stop_loss_price": 32.87,
+              "target_price": 36.0,
+              "confidence": 0.2,
               "warnings": []
             }
           ],
@@ -403,7 +338,7 @@
           "normalization": {
             "version": "prism-telegram/v3",
             "status": "ARCHIVED_TEXT_RECHECKED",
-            "text_chars": 738,
+            "text_chars": 754,
             "text_source": "public_metadata",
             "action_changes": [],
             "recovered_tickers": []
@@ -411,12 +346,12 @@
         }
       },
       {
-        "event_key": "stock_ai_agent:18226",
-        "content_sha256": "df36b7a2bf108cbeb332356888e3cbf94cd71c0198b8ec92509c0dff82bb8221",
-        "occurred_at": "2026-12-01T19:57:47+00:00",
+        "event_key": "stock_ai_agent:18354",
+        "content_sha256": "3818d3b906e313375b7fe8fe025222d1549b10591393a905be0b5c348a662116",
+        "occurred_at": "2026-12-03T19:57:14+00:00",
         "relevance": {
           "tickers": [
-            "BE"
+            "NBIS"
           ],
           "markets": [
             "US"
@@ -426,67 +361,16 @@
         },
         "summary": {
           "channel": "stock_ai_agent",
-          "message_id": "18226",
-          "posted_at": "2026-12-01T19:57:47+00:00",
-          "source_url": "https://t.me/stock_ai_agent/18226",
-          "preview": "⚠️ 매수 보류: Bloom Energy Corporation(BE) 현재가: $231.16 매수 점수: 7/10 결정: 미진입 시장 상황: 보통 약세장 산업군: Industrials 보류 사유: AI 판단: 미진입 — AI 사유: 손익비 하한 미달: 가까운 확정 고점을 반영한 목표가 239.322달러와 손절가 224.798달러의 손익비는 1.3으로, 보통 약세장의 하한 1.5에 미달합...",
+          "message_id": "18354",
+          "posted_at": "2026-12-03T19:57:14+00:00",
+          "source_url": "https://t.me/stock_ai_agent/18354",
+          "preview": "⚠️ 매수 보류: Nebius Group N.V.(NBIS) 현재가: $114.11 매수 점수: 2/10 결정: 미진입 시장 상황: 보통 약세장 산업군: Communication Services 보류 사유: AI 판단: 미진입 / 점수 부족 (2/5) — AI 사유: 판단가 114.25달러가 하락 중인 50일 이동평균선보다 29.2% 낮아 추세 게이트에 걸립니다. 온건 약세에서 총부채비...",
           "signals": [
             {
-              "canonical_ticker": "BE",
-              "display_name": "Bloom Energy Corporation",
+              "canonical_ticker": "NBIS",
+              "display_name": "Nebius Group N.V.",
               "market": "US",
-              "source_asof": "2026-12-01T19:57:47+00:00",
-              "signal_action": "NO_ENTRY",
-              "trigger_type": "telegram_buy_skip",
-              "trigger_score": 0.7,
-              "composite_score": 0.7,
-              "stop_loss_price": 224.798,
-              "target_price": 239.322,
-              "confidence": 0.7,
-              "warnings": []
-            }
-          ],
-          "signals_total": 1,
-          "signals_transmitted": 1,
-          "signals_truncated": false,
-          "simulation_only": false,
-          "actionability": "research_only",
-          "normalization": {
-            "version": "prism-telegram/v3",
-            "status": "ARCHIVED_TEXT_RECHECKED",
-            "text_chars": 833,
-            "text_source": "public_metadata",
-            "action_changes": [],
-            "recovered_tickers": []
-          }
-        }
-      },
-      {
-        "event_key": "stock_ai_agent:18225",
-        "content_sha256": "92401b4c013cd77ed57750545046c7e22ec76a426ace63071d11c3f17095658a",
-        "occurred_at": "2026-12-01T19:57:44+00:00",
-        "relevance": {
-          "tickers": [
-            "ANT"
-          ],
-          "markets": [
-            "US"
-          ],
-          "themes": [],
-          "match_basis": "normalized_prism_signals"
-        },
-        "summary": {
-          "channel": "stock_ai_agent",
-          "message_id": "18225",
-          "posted_at": "2026-12-01T19:57:44+00:00",
-          "source_url": "https://t.me/stock_ai_agent/18225",
-          "preview": "⚠️ 매수 보류: Anthropic, PBC(ANT) 현재가: $111.59 매수 점수: 2/10 결정: 미진입 시장 상황: 보통 약세장 산업군: Technology 보류 사유: AI 판단: 미진입 / 점수 부족 (1/5) / 섹터 집중 (Technology 2/4종목(50%) 보유, 한 업종 30% 한도) — AI 사유: 보통 약세장에서 수익성과 재무 건전성 기준이 각각 미달하여 필수...",
-          "signals": [
-            {
-              "canonical_ticker": "ANT",
-              "display_name": "Anthropic, PBC",
-              "market": "US",
-              "source_asof": "2026-12-01T19:57:44+00:00",
+              "source_asof": "2026-12-03T19:57:14+00:00",
               "signal_action": "NO_ENTRY",
               "trigger_type": "telegram_buy_skip",
               "trigger_score": 0.2,
@@ -503,7 +387,7 @@
           "normalization": {
             "version": "prism-telegram/v3",
             "status": "ARCHIVED_TEXT_RECHECKED",
-            "text_chars": 750,
+            "text_chars": 740,
             "text_source": "public_metadata",
             "action_changes": [],
             "recovered_tickers": []
@@ -511,12 +395,12 @@
         }
       },
       {
-        "event_key": "stock_ai_agent:18224",
-        "content_sha256": "e3591832ec6410a5ed9d58603cb1dac9ec9100a349987e462cc2fce55d07bf69",
-        "occurred_at": "2026-12-01T19:57:41+00:00",
+        "event_key": "stock_ai_agent:18353",
+        "content_sha256": "d82099bd2d259414e4330ed8c7d4e03867d616130a3dda0659d3fbc9d5648f9d",
+        "occurred_at": "2026-12-03T19:57:11+00:00",
         "relevance": {
           "tickers": [
-            "VRSN"
+            "JMKE"
           ],
           "markets": [
             "US"
@@ -526,21 +410,22 @@
         },
         "summary": {
           "channel": "stock_ai_agent",
-          "message_id": "18224",
-          "posted_at": "2026-12-01T19:57:41+00:00",
-          "source_url": "https://t.me/stock_ai_agent/18224",
-          "preview": "🚨 포트폴리오 조정: VeriSign, Inc.(VRSN) 손절가: $303.13로 상향조정 AI 제안 근거: 추적 손절이 활성화됐으며 상향 가능한 손절가 $303.13은 기존 $296.01보다 2.4% 높아 조정 임계값 1.6%를 충족합니다. 현재가보다 낮으므로 $303.13으로 상향합니다. 상향된 손절가는 0.5% 완충 구간을 적용하는 장중 손절 기준으로 작동합니다. 긴급도: HIG...",
+          "message_id": "18353",
+          "posted_at": "2026-12-03T19:57:11+00:00",
+          "source_url": "https://t.me/stock_ai_agent/18353",
+          "preview": "📈 신규 매수 | Jersey Mike's Subs Inc. (JMKE) 💵 매수가 $19.48 🎯 목표가 $20.82 (+6.9%) ⛔ 손절가 $18.68 (-4.1%, 장중 이탈 시 즉시 매도) 🏷 Consumer Cyclical · 단기 🧩 분할 매수: 1슬롯의 29%로 시작 (첫 매수 절반, 기본 57%에서 하향) • 증액 조건은 다음 보유 점검에서 정합니다 • 손절 시 전량 매...",
           "signals": [
             {
-              "canonical_ticker": "VRSN",
-              "display_name": "🚨 포트폴리오 조정: VeriSign, Inc.",
+              "canonical_ticker": "JMKE",
+              "display_name": "신규 매수 | Jersey Mike's Subs Inc.",
               "market": "US",
-              "source_asof": "2026-12-01T19:57:41+00:00",
-              "signal_action": "UNKNOWN",
+              "source_asof": "2026-12-03T19:57:11+00:00",
+              "signal_action": "BUY",
               "trigger_type": "telegram_message",
               "trigger_score": 0.45,
               "composite_score": 0.45,
-              "stop_loss_price": 303.13,
+              "stop_loss_price": 18.68,
+              "target_price": 20.82,
               "confidence": 0.45,
               "warnings": []
             }
@@ -553,7 +438,7 @@
           "normalization": {
             "version": "prism-telegram/v3",
             "status": "ARCHIVED_TEXT_RECHECKED",
-            "text_chars": 509,
+            "text_chars": 1200,
             "text_source": "public_metadata",
             "action_changes": [],
             "recovered_tickers": []
@@ -561,12 +446,12 @@
         }
       },
       {
-        "event_key": "stock_ai_agent:18223",
-        "content_sha256": "aad6f2a09791f03ea231e72f822348f0e24ef0d5b081ba522e2c1b8495077b07",
-        "occurred_at": "2026-12-01T19:49:14+00:00",
+        "event_key": "stock_ai_agent:18352",
+        "content_sha256": "60981a1ea6369908c0f24aaf5b911fab29b940d6a2bbd443f6f7cfed147ae498",
+        "occurred_at": "2026-12-03T19:49:56+00:00",
         "relevance": {
           "tickers": [
-            "XYZ"
+            "IONQ"
           ],
           "markets": [
             "US"
@@ -576,16 +461,16 @@
         },
         "summary": {
           "channel": "stock_ai_agent",
-          "message_id": "18223",
-          "posted_at": "2026-12-01T19:49:14+00:00",
-          "source_url": "https://t.me/stock_ai_agent/18223",
-          "preview": "📊 Block, Inc. (XYZ) O'Neil 인사이트 차트의 베이스/피벗/RS 주석을 함께 참고하세요. ※ 보조 참고용 · 투자 권유 아님",
+          "message_id": "18352",
+          "posted_at": "2026-12-03T19:49:56+00:00",
+          "source_url": "https://t.me/stock_ai_agent/18352",
+          "preview": "📊 IonQ, Inc. (IONQ) O'Neil 인사이트 차트의 베이스/피벗/RS 주석을 함께 참고하세요. ※ 보조 참고용 · 투자 권유 아님",
           "signals": [
             {
-              "canonical_ticker": "XYZ",
-              "display_name": "Block, Inc.",
+              "canonical_ticker": "IONQ",
+              "display_name": "IonQ, Inc.",
               "market": "US",
-              "source_asof": "2026-12-01T19:49:14+00:00",
+              "source_asof": "2026-12-03T19:49:56+00:00",
               "signal_action": "WATCH",
               "trigger_type": "telegram_oneil_insight",
               "trigger_score": 0.45,
@@ -610,12 +495,12 @@
         }
       },
       {
-        "event_key": "stock_ai_agent:18222",
-        "content_sha256": "48c7f7a9b99c91602378ff47960a2e5e5f194b6d9e160a1640a4d7da7c4f2242",
-        "occurred_at": "2026-12-01T19:48:57+00:00",
+        "event_key": "stock_ai_agent:18351",
+        "content_sha256": "d5d7de1a9193a48dbd19e8d8ac97a7110f9ba3cba73e61fd87a253d85cb555ff",
+        "occurred_at": "2026-12-03T19:49:41+00:00",
         "relevance": {
           "tickers": [
-            "BE"
+            "NBIS"
           ],
           "markets": [
             "US"
@@ -625,16 +510,16 @@
         },
         "summary": {
           "channel": "stock_ai_agent",
-          "message_id": "18222",
-          "posted_at": "2026-12-01T19:48:57+00:00",
-          "source_url": "https://t.me/stock_ai_agent/18222",
-          "preview": "📊 Bloom Energy Corporation (BE) O'Neil 인사이트 차트의 베이스/피벗/RS 주석을 함께 참고하세요. ※ 보조 참고용 · 투자 권유 아님",
+          "message_id": "18351",
+          "posted_at": "2026-12-03T19:49:41+00:00",
+          "source_url": "https://t.me/stock_ai_agent/18351",
+          "preview": "📊 Nebius Group N.V. (NBIS) O'Neil 인사이트 차트의 베이스/피벗/RS 주석을 함께 참고하세요. ※ 보조 참고용 · 투자 권유 아님",
           "signals": [
             {
-              "canonical_ticker": "BE",
-              "display_name": "Bloom Energy Corporation",
+              "canonical_ticker": "NBIS",
+              "display_name": "Nebius Group N.V.",
               "market": "US",
-              "source_asof": "2026-12-01T19:48:57+00:00",
+              "source_asof": "2026-12-03T19:49:41+00:00",
               "signal_action": "WATCH",
               "trigger_type": "telegram_oneil_insight",
               "trigger_score": 0.45,
@@ -651,7 +536,7 @@
           "normalization": {
             "version": "prism-telegram/v3",
             "status": "ARCHIVED_TEXT_RECHECKED",
-            "text_chars": 91,
+            "text_chars": 86,
             "text_source": "public_metadata",
             "action_changes": [],
             "recovered_tickers": []
@@ -659,14 +544,12 @@
         }
       },
       {
-        "event_key": "stock_ai_agent:18221",
-        "content_sha256": "ea0eb3027f14ac54e72e950f5f15179748b56bc0bcf0c20b230145bcfa9e5565",
-        "occurred_at": "2026-12-01T19:48:36+00:00",
+        "event_key": "stock_ai_agent:18350",
+        "content_sha256": "f25c45713278f91a280aae4dbdaf042b0df9b776c4d3e77d7e992cc431fe6141",
+        "occurred_at": "2026-12-03T19:49:23+00:00",
         "relevance": {
           "tickers": [
-            "XYZ",
-            "PYPL",
-            "TOST"
+            "JMKE"
           ],
           "markets": [
             "US"
@@ -676,156 +559,16 @@
         },
         "summary": {
           "channel": "stock_ai_agent",
-          "message_id": "18221",
-          "posted_at": "2026-12-01T19:48:36+00:00",
-          "source_url": "https://t.me/stock_ai_agent/18221",
+          "message_id": "18350",
+          "posted_at": "2026-12-03T19:49:23+00:00",
+          "source_url": "https://t.me/stock_ai_agent/18350",
           "preview": "",
           "signals": [
             {
-              "canonical_ticker": "XYZ",
-              "display_name": "Block,  Inc.",
+              "canonical_ticker": "JMKE",
+              "display_name": "Jersey Mike s Subs Inc.",
               "market": "US",
-              "source_asof": "2026-12-01T19:48:36+00:00",
-              "signal_action": "WATCH",
-              "trigger_type": "telegram_pdf_report",
-              "trigger_score": 0.45,
-              "composite_score": 0.45,
-              "confidence": 0.45,
-              "warnings": []
-            },
-            {
-              "canonical_ticker": "PYPL",
-              "display_name": "장 격차가 해소될지는 확인이 필요합니다. 비교 대상에는 PayPal",
-              "market": "US",
-              "source_asof": "2026-12-01T19:48:36+00:00",
-              "signal_action": "WATCH",
-              "trigger_type": "telegram_pdf_report",
-              "trigger_score": 0.45,
-              "composite_score": 0.45,
-              "confidence": 0.45,
-              "warnings": []
-            },
-            {
-              "canonical_ticker": "TOST",
-              "display_name": "과 Toast",
-              "market": "US",
-              "source_asof": "2026-12-01T19:48:36+00:00",
-              "signal_action": "WATCH",
-              "trigger_type": "telegram_pdf_report",
-              "trigger_score": 0.45,
-              "composite_score": 0.45,
-              "confidence": 0.45,
-              "warnings": []
-            }
-          ],
-          "signals_total": 3,
-          "signals_transmitted": 3,
-          "signals_truncated": false,
-          "simulation_only": false,
-          "actionability": "research_only",
-          "normalization": {
-            "version": "prism-telegram/v3",
-            "status": "NO_ARCHIVED_TEXT"
-          }
-        }
-      },
-      {
-        "event_key": "stock_ai_agent:18220",
-        "content_sha256": "c19f8d66a23f5d92b42d6b225fd186aa0464cfdda2753be7fbd217a0987f0877",
-        "occurred_at": "2026-12-01T19:48:28+00:00",
-        "relevance": {
-          "tickers": [
-            "BE",
-            "GEV",
-            "CAT"
-          ],
-          "markets": [
-            "US"
-          ],
-          "themes": [],
-          "match_basis": "normalized_prism_signals"
-        },
-        "summary": {
-          "channel": "stock_ai_agent",
-          "message_id": "18220",
-          "posted_at": "2026-12-01T19:48:28+00:00",
-          "source_url": "https://t.me/stock_ai_agent/18220",
-          "preview": "",
-          "signals": [
-            {
-              "canonical_ticker": "BE",
-              "display_name": "Bloom Energy Corporation",
-              "market": "US",
-              "source_asof": "2026-12-01T19:48:28+00:00",
-              "signal_action": "WATCH",
-              "trigger_type": "telegram_pdf_report",
-              "trigger_score": 0.45,
-              "composite_score": 0.45,
-              "confidence": 0.45,
-              "warnings": []
-            },
-            {
-              "canonical_ticker": "GEV",
-              "display_name": "경쟁사와 비교하면 — GE Vernova",
-              "market": "US",
-              "source_asof": "2026-12-01T19:48:28+00:00",
-              "signal_action": "WATCH",
-              "trigger_type": "telegram_pdf_report",
-              "trigger_score": 0.45,
-              "composite_score": 0.45,
-              "confidence": 0.45,
-              "warnings": []
-            },
-            {
-              "canonical_ticker": "CAT",
-              "display_name": "Caterpillar",
-              "market": "US",
-              "source_asof": "2026-12-01T19:48:28+00:00",
-              "signal_action": "WATCH",
-              "trigger_type": "telegram_pdf_report",
-              "trigger_score": 0.45,
-              "composite_score": 0.45,
-              "confidence": 0.45,
-              "warnings": []
-            }
-          ],
-          "signals_total": 3,
-          "signals_transmitted": 3,
-          "signals_truncated": false,
-          "simulation_only": false,
-          "actionability": "research_only",
-          "normalization": {
-            "version": "prism-telegram/v3",
-            "status": "NO_ARCHIVED_TEXT"
-          }
-        }
-      },
-      {
-        "event_key": "stock_ai_agent:18219",
-        "content_sha256": "c731859bfa82c8c254c9690bf3d40d10ab71c8473b1426bf2f1a7d34e07538ed",
-        "occurred_at": "2026-12-01T19:48:22+00:00",
-        "relevance": {
-          "tickers": [
-            "ANT"
-          ],
-          "markets": [
-            "US"
-          ],
-          "themes": [],
-          "match_basis": "normalized_prism_signals"
-        },
-        "summary": {
-          "channel": "stock_ai_agent",
-          "message_id": "18219",
-          "posted_at": "2026-12-01T19:48:22+00:00",
-          "source_url": "https://t.me/stock_ai_agent/18219",
-          "preview": "",
-          "signals": [
-            {
-              "canonical_ticker": "ANT",
-              "display_name": "Anthropic,  PBC",
-              "market": "US",
-              "source_asof": "2026-12-01T19:48:22+00:00",
+              "source_asof": "2026-12-03T19:49:23+00:00",
               "signal_action": "WATCH",
               "trigger_type": "telegram_pdf_report",
               "trigger_score": 0.45,
@@ -846,12 +589,12 @@
         }
       },
       {
-        "event_key": "stock_ai_agent:18218",
-        "content_sha256": "f7abf70dd34992a1fcf87851b74c770b858abae61e8663140ccea7d9f372fd8e",
-        "occurred_at": "2026-12-01T19:48:14+00:00",
+        "event_key": "stock_ai_agent:18349",
+        "content_sha256": "3b6bc031258127eede2e7d2db86df589873db52c3a322475ec4fc4e89032a286",
+        "occurred_at": "2026-12-03T19:49:16+00:00",
         "relevance": {
           "tickers": [
-            "XYZ"
+            "IONQ"
           ],
           "markets": [
             "US"
@@ -861,16 +604,106 @@
         },
         "summary": {
           "channel": "stock_ai_agent",
-          "message_id": "18218",
-          "posted_at": "2026-12-01T19:48:14+00:00",
-          "source_url": "https://t.me/stock_ai_agent/18218",
-          "preview": "📊 Block, Inc. (XYZ) — Square 가맹점 결제·상거래 서비스와 Cash App 금융 서비스를 운영합니다. 비트코인 생태계 사업도 보유하고 있습니다. 💵 가격: $79.52 (12월 1일 관측값; 최종 종가 미확인) 📈 전일 대비: +3.2% (전일 $77.04 대비) 📊 거래량: 약 1,298만 주. 급등·급락일에도 거래량이 컸지만, 12월 1일 수치는 확정 전 관측값...",
+          "message_id": "18349",
+          "posted_at": "2026-12-03T19:49:16+00:00",
+          "source_url": "https://t.me/stock_ai_agent/18349",
+          "preview": "",
           "signals": [
             {
-              "canonical_ticker": "XYZ",
-              "display_name": "Block, Inc.",
+              "canonical_ticker": "IONQ",
+              "display_name": "IonQ,  Inc.",
               "market": "US",
-              "source_asof": "2026-12-01T19:48:14+00:00",
+              "source_asof": "2026-12-03T19:49:16+00:00",
+              "signal_action": "WATCH",
+              "trigger_type": "telegram_pdf_report",
+              "trigger_score": 0.45,
+              "composite_score": 0.45,
+              "confidence": 0.45,
+              "warnings": []
+            }
+          ],
+          "signals_total": 1,
+          "signals_transmitted": 1,
+          "signals_truncated": false,
+          "simulation_only": false,
+          "actionability": "research_only",
+          "normalization": {
+            "version": "prism-telegram/v3",
+            "status": "NO_ARCHIVED_TEXT"
+          }
+        }
+      },
+      {
+        "event_key": "stock_ai_agent:18348",
+        "content_sha256": "f27d9adff1f1e308f355be3f71d70a3ce6b25435d62209c8010d14d6cf201c01",
+        "occurred_at": "2026-12-03T19:49:09+00:00",
+        "relevance": {
+          "tickers": [
+            "NBIS"
+          ],
+          "markets": [
+            "US"
+          ],
+          "themes": [],
+          "match_basis": "normalized_prism_signals"
+        },
+        "summary": {
+          "channel": "stock_ai_agent",
+          "message_id": "18348",
+          "posted_at": "2026-12-03T19:49:09+00:00",
+          "source_url": "https://t.me/stock_ai_agent/18348",
+          "preview": "",
+          "signals": [
+            {
+              "canonical_ticker": "NBIS",
+              "display_name": "Nebius Group N.V.",
+              "market": "US",
+              "source_asof": "2026-12-03T19:49:09+00:00",
+              "signal_action": "WATCH",
+              "trigger_type": "telegram_pdf_report",
+              "trigger_score": 0.45,
+              "composite_score": 0.45,
+              "confidence": 0.45,
+              "warnings": []
+            }
+          ],
+          "signals_total": 1,
+          "signals_transmitted": 1,
+          "signals_truncated": false,
+          "simulation_only": false,
+          "actionability": "research_only",
+          "normalization": {
+            "version": "prism-telegram/v3",
+            "status": "NO_ARCHIVED_TEXT"
+          }
+        }
+      },
+      {
+        "event_key": "stock_ai_agent:18347",
+        "content_sha256": "7d9c1cccdd7642465ff69620b5eb6320466b13185676fa4a802b4425930ad52d",
+        "occurred_at": "2026-12-03T19:48:58+00:00",
+        "relevance": {
+          "tickers": [
+            "JMKE"
+          ],
+          "markets": [
+            "US"
+          ],
+          "themes": [],
+          "match_basis": "normalized_prism_signals"
+        },
+        "summary": {
+          "channel": "stock_ai_agent",
+          "message_id": "18347",
+          "posted_at": "2026-12-03T19:48:58+00:00",
+          "source_url": "https://t.me/stock_ai_agent/18347",
+          "preview": "📊 Jersey Mike’s Subs (JMKE) 샌드위치 매장 운영 및 가맹사업을 하는 외식 기업입니다. 매출과 매장 수는 늘고 있지만, 이익·현금흐름 개선과 부채 관리가 핵심 과제입니다. 💰 주가·거래 • 현재가: $19.55 (12월 3일 장중 관측치, 종가 미확정) • 전일 대비: +2.5% (전일 관측가 $19.07 기준) • 거래량: 약 898만 주, 직전 거래일 약 320만...",
+          "signals": [
+            {
+              "canonical_ticker": "JMKE",
+              "display_name": "Jersey Mike’s Subs",
+              "market": "US",
+              "source_asof": "2026-12-03T19:48:58+00:00",
               "signal_action": "UNKNOWN",
               "trigger_type": "telegram_message",
               "trigger_score": 0.45,
@@ -887,7 +720,7 @@
           "normalization": {
             "version": "prism-telegram/v3",
             "status": "ARCHIVED_TEXT_RECHECKED",
-            "text_chars": 772,
+            "text_chars": 861,
             "text_source": "public_metadata",
             "action_changes": [],
             "recovered_tickers": []
@@ -895,13 +728,12 @@
         }
       },
       {
-        "event_key": "stock_ai_agent:18217",
-        "content_sha256": "5ad6208236705a1e32d8ee1c072ee0870ef3fc9431a66c16130004fcb1b0e918",
-        "occurred_at": "2026-12-01T19:48:07+00:00",
+        "event_key": "stock_ai_agent:18346",
+        "content_sha256": "c1489acd45574180e06164d52bb4796134eff60320bda14dd00cd05137ecbe4d",
+        "occurred_at": "2026-12-03T19:48:53+00:00",
         "relevance": {
           "tickers": [
-            "BE",
-            "SMA20"
+            "IONQ"
           ],
           "markets": [
             "US"
@@ -911,77 +743,16 @@
         },
         "summary": {
           "channel": "stock_ai_agent",
-          "message_id": "18217",
-          "posted_at": "2026-12-01T19:48:07+00:00",
-          "source_url": "https://t.me/stock_ai_agent/18217",
-          "preview": "📊 Bloom Energy Corporation (BE) 현장 전력용 연료전지 시스템과 수소 생산 전해조를 개발·판매합니다. 데이터센터 전력 수요가 성장 기회지만, 보도된 SpaceX 프로젝트는 아직 공급계약으로 확인되지 않았습니다. 💰 거래 현황 | 2026.12.01 관측치 - 주가: $229.81 (장중 관측값, 확정 종가 아님) - 거래량: 약 3,394만 주 (당일 수치 확정...",
+          "message_id": "18346",
+          "posted_at": "2026-12-03T19:48:53+00:00",
+          "source_url": "https://t.me/stock_ai_agent/18346",
+          "preview": "📊 IonQ, Inc. (IONQ) 양자컴퓨터와 관련 하드웨어·클라우드 서비스를 개발하는 기업입니다. 이번 종목은 ‘Closing Strength Top’ 신호로 포착됐습니다. 💰 거래 현황 | 2026.12.03 관측치 - 가격: $34.41 — 전일 대비 +$5.62(+19.5%) - 거래량: 약 6,361만 주, 전일 약 2,044만 주의 약 3.1배 - 참고: 당일 가격·거래량은...",
           "signals": [
             {
-              "canonical_ticker": "BE",
-              "display_name": "Bloom Energy Corporation",
+              "canonical_ticker": "IONQ",
+              "display_name": "IonQ, Inc.",
               "market": "US",
-              "source_asof": "2026-12-01T19:48:07+00:00",
-              "signal_action": "UNKNOWN",
-              "trigger_type": "telegram_message",
-              "trigger_score": 0.45,
-              "composite_score": 0.45,
-              "confidence": 0.45,
-              "warnings": []
-            },
-            {
-              "canonical_ticker": "SMA20",
-              "display_name": "다음 참고 지지: $181.64",
-              "market": "US",
-              "source_asof": "2026-12-01T19:48:07+00:00",
-              "signal_action": "UNKNOWN",
-              "trigger_type": "telegram_message",
-              "trigger_score": 0.45,
-              "composite_score": 0.45,
-              "confidence": 0.45,
-              "warnings": []
-            }
-          ],
-          "signals_total": 2,
-          "signals_transmitted": 2,
-          "signals_truncated": false,
-          "simulation_only": false,
-          "actionability": "research_only",
-          "normalization": {
-            "version": "prism-telegram/v3",
-            "status": "ARCHIVED_TEXT_RECHECKED",
-            "text_chars": 936,
-            "text_source": "public_metadata",
-            "action_changes": [],
-            "recovered_tickers": []
-          }
-        }
-      },
-      {
-        "event_key": "stock_ai_agent:18216",
-        "content_sha256": "b302f26254ce5ea7aebf8a4e44cba1d6fa1e2ca303f5ac5206b1bc3cbd87c086",
-        "occurred_at": "2026-12-01T19:48:03+00:00",
-        "relevance": {
-          "tickers": [
-            "ANT"
-          ],
-          "markets": [
-            "US"
-          ],
-          "themes": [],
-          "match_basis": "normalized_prism_signals"
-        },
-        "summary": {
-          "channel": "stock_ai_agent",
-          "message_id": "18216",
-          "posted_at": "2026-12-01T19:48:03+00:00",
-          "source_url": "https://t.me/stock_ai_agent/18216",
-          "preview": "📊 Anthropic, PBC (ANT) Claude AI 모델과 기업·개발자용 AI 플랫폼을 제공하는 기업입니다. 매출은 빠르게 성장하고 있지만, 아직 영업적자가 이어지고 있습니다. 💰 현재가: $111.51 (12월 1일 관측값, 확정 종가 아님) 📈 전일 대비: 약 +4.8% (보고서의 장중 기준) 🔄 거래량: 약 1억 4,445만 주. 11월 19일 약 8억 5,731만 주보다...",
-          "signals": [
-            {
-              "canonical_ticker": "ANT",
-              "display_name": "Anthropic, PBC",
-              "market": "US",
-              "source_asof": "2026-12-01T19:48:03+00:00",
+              "source_asof": "2026-12-03T19:48:53+00:00",
               "signal_action": "UNKNOWN",
               "trigger_type": "telegram_message",
               "trigger_score": 0.45,
@@ -998,7 +769,7 @@
           "normalization": {
             "version": "prism-telegram/v3",
             "status": "ARCHIVED_TEXT_RECHECKED",
-            "text_chars": 696,
+            "text_chars": 941,
             "text_source": "public_metadata",
             "action_changes": [],
             "recovered_tickers": []
@@ -1006,14 +777,12 @@
         }
       },
       {
-        "event_key": "stock_ai_agent:18215",
-        "content_sha256": "df69e28a065425c13d61233f1d6d3f4137676d61e2cf75a477875bf09dd237b5",
-        "occurred_at": "2026-12-01T19:39:02+00:00",
+        "event_key": "stock_ai_agent:18345",
+        "content_sha256": "3c0d39df98613f4dee0f893e698e7a5c9caeca93ce2f0bd2b80828f6929b748d",
+        "occurred_at": "2026-12-03T19:48:49+00:00",
         "relevance": {
           "tickers": [
-            "ANT",
-            "BE",
-            "XYZ"
+            "NBIS"
           ],
           "markets": [
             "US"
@@ -1023,45 +792,128 @@
         },
         "summary": {
           "channel": "stock_ai_agent",
-          "message_id": "18215",
-          "posted_at": "2026-12-01T19:39:02+00:00",
-          "source_url": "https://t.me/stock_ai_agent/18215",
-          "preview": "🔔 미국주식 오후 프리즘 시그널 얼럿 📅 2026.12.01 오후 분석 포착된 관심종목 🤖 프리즘봇의 가상 포트폴리오 운용 과정을 투명하게 공개합니다. 실제 매수 권유가 아닙니다. 🧭 장기추세: 온건 약세 | 스윙: 횡보·숨고르기 | 실행기준: 온건 약세 | 선정: 탑다운 0종목 + 바텀업 3종목 🧭 오늘 테마 흐름 미국 1,018종목 · 전일 종가 대비 · 테마별 중앙값 📈 강한 테마...",
+          "message_id": "18345",
+          "posted_at": "2026-12-03T19:48:49+00:00",
+          "source_url": "https://t.me/stock_ai_agent/18345",
+          "preview": "📊 Nebius Group (NBIS) — AI 클라우드 인프라와 GPU 데이터센터를 중심으로, 교육·자율주행 사업도 운영합니다. AI 컴퓨팅 수요가 성장 동력이지만, 시설 확장과 자금 조달 부담이 큰 고변동성 성장주입니다. 💵 현재가: $114.92 (12월 3일 장중 관측값, 확정 종가 아님) 📈 전일 대비: 약 +12.3% (전일 확인 가격 $102.32 대비) 🔄 거래량: 최근...",
           "signals": [
             {
-              "canonical_ticker": "ANT",
-              "display_name": "Anthropic, PBC",
+              "canonical_ticker": "NBIS",
+              "display_name": "Nebius Group",
               "market": "US",
-              "source_asof": "2026-12-01T19:39:02+00:00",
+              "source_asof": "2026-12-03T19:48:49+00:00",
+              "signal_action": "UNKNOWN",
+              "trigger_type": "telegram_message",
+              "trigger_score": 0.45,
+              "composite_score": 0.45,
+              "confidence": 0.45,
+              "warnings": []
+            }
+          ],
+          "signals_total": 1,
+          "signals_transmitted": 1,
+          "signals_truncated": false,
+          "simulation_only": false,
+          "actionability": "research_only",
+          "normalization": {
+            "version": "prism-telegram/v3",
+            "status": "ARCHIVED_TEXT_RECHECKED",
+            "text_chars": 892,
+            "text_source": "public_metadata",
+            "action_changes": [],
+            "recovered_tickers": []
+          }
+        }
+      },
+      {
+        "event_key": "stock_ai_agent:18344",
+        "content_sha256": "6ce855fd1953c9e3846cf2fce692ece04789a81b25a672663f144287e01fb5dd",
+        "occurred_at": "2026-12-03T19:47:42+00:00",
+        "relevance": {
+          "tickers": [],
+          "markets": [],
+          "themes": [],
+          "match_basis": "message_context"
+        },
+        "summary": {
+          "channel": "stock_ai_agent",
+          "message_id": "18344",
+          "posted_at": "2026-12-03T19:47:42+00:00",
+          "source_url": "https://t.me/stock_ai_agent/18344",
+          "preview": "✂️ BTC 데모 부분 청산 체결 · 숏 🕐 12/04 04:46:36 KST 사유: 즉시 일부 감축 🧾 이번 체결: 0.009 BTC · 51,739.50 USDT • 체결금액(명목): 465.66 USDT · 증거금 아님 • 이번 청산 가격손익: +3.47 USDT · 계좌 +0.04% 수수료·펀딩 전 · 확정 순손익 아님 손익·비용 정산 미확정: 확정 수익으로 집계하지 않음 📦 전...",
+          "signals": [],
+          "signals_total": 0,
+          "signals_transmitted": 0,
+          "signals_truncated": false,
+          "simulation_only": true,
+          "actionability": "research_only",
+          "normalization": {
+            "version": "prism-telegram/v3",
+            "status": "ARCHIVED_TEXT_RECHECKED",
+            "text_chars": 955,
+            "text_source": "public_metadata",
+            "action_changes": [],
+            "recovered_tickers": []
+          }
+        }
+      },
+      {
+        "event_key": "stock_ai_agent:18343",
+        "content_sha256": "277a20395b8e57a8baeefa4597f175f3641e3bed492f75b56d621ab6954c5b0a",
+        "occurred_at": "2026-12-03T19:38:36+00:00",
+        "relevance": {
+          "tickers": [
+            "NBIS",
+            "IONQ",
+            "JMKE"
+          ],
+          "markets": [
+            "US"
+          ],
+          "themes": [],
+          "match_basis": "normalized_prism_signals"
+        },
+        "summary": {
+          "channel": "stock_ai_agent",
+          "message_id": "18343",
+          "posted_at": "2026-12-03T19:38:36+00:00",
+          "source_url": "https://t.me/stock_ai_agent/18343",
+          "preview": "🔔 미국주식 오후 프리즘 시그널 얼럿 📅 2026.12.03 오후 분석 포착된 관심종목 🤖 프리즘봇의 가상 포트폴리오 운용 과정을 투명하게 공개합니다. 실제 매수 권유가 아닙니다. 🧭 장기추세: 온건 약세 | 스윙: 상승 지속 | 실행기준: 온건 약세 | 선정: 탑다운 0종목 + 바텀업 3종목 🧭 오늘 테마 흐름 미국 1,018종목 · 전일 종가 대비 · 테마별 중앙값 📈 강한 테마 1...",
+          "signals": [
+            {
+              "canonical_ticker": "NBIS",
+              "display_name": "Nebius Group N.V.",
+              "market": "US",
+              "source_asof": "2026-12-03T19:38:36+00:00",
               "signal_action": "WATCH",
               "trigger_type": "telegram_signal_alert",
-              "trigger_score": 0.99,
-              "composite_score": 0.99,
-              "confidence": 0.99,
+              "trigger_score": 0.82,
+              "composite_score": 0.82,
+              "confidence": 0.82,
               "warnings": []
             },
             {
-              "canonical_ticker": "BE",
-              "display_name": "Bloom Energy Corporation",
+              "canonical_ticker": "IONQ",
+              "display_name": "IonQ, Inc.",
               "market": "US",
-              "source_asof": "2026-12-01T19:39:02+00:00",
+              "source_asof": "2026-12-03T19:38:36+00:00",
               "signal_action": "WATCH",
               "trigger_type": "telegram_signal_alert",
-              "trigger_score": 0.91,
-              "composite_score": 0.91,
-              "confidence": 0.91,
+              "trigger_score": 0.65,
+              "composite_score": 0.65,
+              "confidence": 0.65,
               "warnings": []
             },
             {
-              "canonical_ticker": "XYZ",
-              "display_name": "Block, Inc.",
+              "canonical_ticker": "JMKE",
+              "display_name": "Jersey Mike's Subs Inc.",
               "market": "US",
-              "source_asof": "2026-12-01T19:39:02+00:00",
+              "source_asof": "2026-12-03T19:38:36+00:00",
               "signal_action": "WATCH",
               "trigger_type": "telegram_signal_alert",
-              "trigger_score": 0.93,
-              "composite_score": 0.93,
-              "confidence": 0.93,
+              "trigger_score": 0.61,
+              "composite_score": 0.61,
+              "confidence": 0.61,
               "warnings": []
             }
           ],
@@ -1073,7 +925,71 @@
           "normalization": {
             "version": "prism-telegram/v3",
             "status": "ARCHIVED_TEXT_RECHECKED",
-            "text_chars": 1012,
+            "text_chars": 1073,
+            "text_source": "public_metadata",
+            "action_changes": [],
+            "recovered_tickers": []
+          }
+        }
+      },
+      {
+        "event_key": "stock_ai_agent:18342",
+        "content_sha256": "d48431979426774bfcd8921f3d7605ead395dcce56393708a109180651c486d4",
+        "occurred_at": "2026-12-03T19:12:41+00:00",
+        "relevance": {
+          "tickers": [],
+          "markets": [],
+          "themes": [],
+          "match_basis": "message_context"
+        },
+        "summary": {
+          "channel": "stock_ai_agent",
+          "message_id": "18342",
+          "posted_at": "2026-12-03T19:12:41+00:00",
+          "source_url": "https://t.me/stock_ai_agent/18342",
+          "preview": "✂️ BTC 데모 부분 청산 체결 · 숏 🕐 12/04 04:11:19 KST 사유: 즉시 일부 감축 🧾 이번 체결: 0.017 BTC · 51,618.00 USDT • 체결금액(명목): 877.51 USDT · 증거금 아님 • 이번 청산 가격손익: +8.62 USDT · 계좌 +0.09% 수수료·펀딩 전 · 확정 순손익 아님 손익·비용 정산 미확정: 확정 수익으로 집계하지 않음 📦 전...",
+          "signals": [],
+          "signals_total": 0,
+          "signals_transmitted": 0,
+          "signals_truncated": false,
+          "simulation_only": true,
+          "actionability": "research_only",
+          "normalization": {
+            "version": "prism-telegram/v3",
+            "status": "ARCHIVED_TEXT_RECHECKED",
+            "text_chars": 957,
+            "text_source": "public_metadata",
+            "action_changes": [],
+            "recovered_tickers": []
+          }
+        }
+      },
+      {
+        "event_key": "stock_ai_agent:18341",
+        "content_sha256": "ed1e7af1af648ab48fc0f7fdadfb34c7c951d26106bd44999b6157d0ecbc3137",
+        "occurred_at": "2026-12-03T18:16:34+00:00",
+        "relevance": {
+          "tickers": [],
+          "markets": [],
+          "themes": [],
+          "match_basis": "message_context"
+        },
+        "summary": {
+          "channel": "stock_ai_agent",
+          "message_id": "18341",
+          "posted_at": "2026-12-03T18:16:34+00:00",
+          "source_url": "https://t.me/stock_ai_agent/18341",
+          "preview": "📌 BTC 데모 첫 진입 체결 · 숏 🕐 12/04 03:16:06 KST 🧾 이번 체결: 0.035 BTC · 52,125.00 USDT • 체결금액(명목): 1,824.38 USDT · 증거금 아님 📦 전체 포지션 • 누적 보유 0.035 BTC · 관측 기준 • 평단 52,125.00 USDT 💰 계좌 순자산: 9,533.03 USDT • 총 증거금 183.92 USDT(계좌 1....",
+          "signals": [],
+          "signals_total": 0,
+          "signals_transmitted": 0,
+          "signals_truncated": false,
+          "simulation_only": true,
+          "actionability": "research_only",
+          "normalization": {
+            "version": "prism-telegram/v3",
+            "status": "ARCHIVED_TEXT_RECHECKED",
+            "text_chars": 816,
             "text_source": "public_metadata",
             "action_changes": [],
             "recovered_tickers": []

@@ -1,0 +1,853 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>YouTube 투자자용 검증 리포트 - AI 투자심리는 살아났지만 여전히 부족한 유동성…더 오를 수 있어도 지금은 현금을 늘릴 때ㅣ홍선애, 장우진 금시공 대표 [여의도 인사이트]</title>
+  <style>
+:root {
+  color-scheme: light;
+  --bg: #f7f8fb;
+  --panel: #ffffff;
+  --text: #172033;
+  --muted: #667085;
+  --line: #d9dee8;
+  --accent: #0f766e;
+  --accent-2: #2563eb;
+  --warn: #b45309;
+  --bad: #b42318;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+main { width: min(1120px, calc(100% - 32px)); margin: 0 auto; padding: 32px 0 56px; }
+a { color: var(--accent-2); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.hero { padding: 28px 0 22px; border-bottom: 1px solid var(--line); margin-bottom: 28px; }
+.hero.compact { padding-top: 12px; }
+.hero h1 { margin: 0; font-size: clamp(28px, 4vw, 44px); line-height: 1.15; letter-spacing: 0; }
+.hero p { max-width: 760px; color: var(--muted); margin: 12px 0 0; }
+.eyebrow { color: var(--accent); font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0; margin: 0 0 8px; }
+section { margin: 28px 0; }
+h2, h3, h4, h5 { letter-spacing: 0; line-height: 1.25; }
+.synthesis-callout { padding: clamp(20px, 4vw, 34px); border: 1px solid #6ee7d8; border-radius: 18px; background: linear-gradient(135deg, #ecfdf9 0%, #eff6ff 100%); box-shadow: 0 18px 44px rgba(15, 118, 110, .12); }
+.synthesis-callout.unavailable { border-color: var(--line); background: var(--panel); box-shadow: none; }
+.synthesis-callout h2 { margin: 0; font-size: clamp(24px, 3.2vw, 36px); }
+.synthesis-callout .lead { max-width: 900px; font-size: 17px; color: #334155; }
+.cta-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.primary-link, .secondary-link { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 16px; border-radius: 999px; font-weight: 800; }
+.primary-link { color: white; background: var(--accent); }
+.secondary-link { color: var(--accent-2); border: 1px solid #93c5fd; background: white; }
+.primary-link:hover, .secondary-link:hover { text-decoration: none; filter: brightness(.97); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.card, .run { display: flex; flex-direction: column; gap: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; color: var(--text); min-height: 128px; }
+.run { padding: 16px; }
+.card:hover, .run:hover { border-color: var(--accent-2); text-decoration: none; }
+.thumb { display: flex; align-items: center; justify-content: center; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; background: #e9edf5; border-radius: 8px 8px 0 0; color: var(--muted); font-size: 13px; font-weight: 700; }
+.thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.thumb-empty span { padding: 0 14px; text-align: center; }
+.card-body { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px 16px; }
+.card strong { line-height: 1.35; }
+.source-line { color: #3f4a5f; font-weight: 600; }
+.runs { display: grid; gap: 10px; }
+.badge { display: inline-flex; width: fit-content; border-radius: 999px; padding: 2px 9px; background: #e6f4f1; color: var(--accent); font-size: 12px; font-weight: 700; }
+.status-contradicted, .status-llm_failed { background: #fee4e2; color: var(--bad); }
+.status-unverified, .status-stale { background: #fff4d6; color: var(--warn); }
+small, .muted { color: var(--muted); }
+.topnav { display: flex; gap: 14px; margin-bottom: 16px; font-size: 14px; }
+.stats { display: flex; flex-wrap: wrap; gap: 10px; }
+.stats span { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; }
+.report { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: min(5vw, 36px); }
+.report-head { border-bottom: 1px solid var(--line); margin-bottom: 24px; padding-bottom: 20px; }
+.report-head h1 { margin: 0; font-size: clamp(24px, 3.5vw, 38px); line-height: 1.2; }
+.meta { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
+.scope-note { padding: 12px 14px; border-left: 4px solid var(--warn); border-radius: 6px; background: #fff7ed; color: #7c2d12; }
+.synthesis-report h2 { margin-top: 34px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.synthesis-report h3 { margin: 24px 0 8px; color: #0f4c5c; }
+.synthesis-report p, .synthesis-report li { overflow-wrap: anywhere; }
+pre { overflow: auto; background: #111827; color: #f9fafb; border-radius: 8px; padding: 14px; }
+code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+details { margin-top: 28px; border-top: 1px solid var(--line); padding-top: 18px; }
+@media (max-width: 640px) {
+  main { width: min(100% - 20px, 1120px); padding-top: 18px; }
+  .report { padding: 18px; }
+  .synthesis-callout { border-radius: 14px; padding: 18px; }
+  .cta-row a { width: 100%; }
+  .mobile-report { border-radius: 12px; }
+}
+</style>
+</head>
+<body>
+  <main>
+<nav class="topnav"><a href="index.html">실행 목록</a><a href="../../index.html">YouTube 홈</a></nav>
+<article class="report">
+  <header class="report-head">
+    <p class="eyebrow">youtube_20261204_053751</p>
+    <h1>AI 투자심리는 살아났지만 여전히 부족한 유동성…더 오를 수 있어도 지금은 현금을 늘릴 때ㅣ홍선애, 장우진 금시공 대표 [여의도 인사이트]</h1>
+    <div class="meta">
+      <span class="badge status-asr_uncertain">asr_uncertain</span>
+      <a href="https://www.youtube.com/watch?v=Az0Chs3BXXY">원본 영상</a>
+    </div>
+  </header>
+  <h2>AI 투자심리와 시장 유동성: 코스피 반등이 이어질 조건</h2>
+<p><a href="https://www.youtube.com/watch?v=Az0Chs3BXXY">삼프로TV 〈여의도 인사이트〉</a> · 2026년 12월 3일 공개 · 분석 기준 2026년 12월 4일 KST</p>
+<p><strong>핵심 판단:</strong> AI 연산 수요가 메모리·하드웨어 투자를 지탱할 수 있다는 전망과 코스피 추가 상승에 새 자금이 필요하다는 판단은 양립한다. 다만 제공 자료로는 AI 설비투자의 지속도, 코스피 반등이 숏커버에서 신규 자금 유입으로 넘어갔는지도 확인되지 않았다. 단기적으로는 <strong>파생상품 만기 이후에도 외국인 현물 순매수와 상승 종목 수가 함께 유지되는지</strong>, 업종 차원에서는 <strong>AI 투자 계획이 실제 주문과 감당 가능한 조달 조건으로 이어지는지</strong>가 핵심이다.</p>
+<h3>영상 주장과 확인된 사실·근거</h3>
+<p>| 주제·영상 위치 | 영상 주장 | 확인된 사실·근거와 한계 |</p>
+<p>| --- | --- | --- |</p>
+<p>| <strong>코스피 수급</strong> · <a href="https://www.youtube.com/watch?v=Az0Chs3BXXY&amp;t=0s">00:00</a> | 외국인 현·선물 매수, 숏커버, 콜옵션 매도 구간 돌파가 반등을 뒷받침했다는 해석. 4,700대 저점권, 약 900~1,000포인트 반등, 5,460 돌파 후 장중 약 5,540, 외국인 조 단위 매수를 언급했다. | 조회된 지수는 <strong>5,518.27</strong>로 5,460보다 높지만, 관측 시각과 장중 경로가 없어 당일 돌파나 고점을 확인할 수 없다. <strong>4,700~4,799에서 5,540까지는 741~840포인트</strong>로, 900~1,000포인트와 같은 구간이라면 맞지 않는다. 조 단위가 현물 총매수·순매수·선물 명목액 중 무엇인지 불명확하다. 옵션 미결제약정만으로 매도 주체나 숏커버 종료를 알 수 없다. |</p>
+<p>| <strong>미국 금리·물가·고용</strong> · <a href="https://www.youtube.com/watch?v=Az0Chs3BXXY&amp;t=360s">06:00</a> | 미국 10년물 금리 5% 재돌파, 12월 25bp·50bp 인상 확률 각각 91.2%·8.8%, 구인 약 770만 건을 언급했다. 서비스 물가가 끈적하면 연준이 매파적 경로를 제시하고 1월 자산가격이 조정될 수 있다고 봤다. | 동시점 금리와 확률표, 구인 통계 원본이 없다. 확률표의 회의·시각·목표범위와 <strong>인상·인하 방향</strong>부터 대조해야 한다. 근원 물가 3% 초과는 영상의 조건이지 확인된 실측치가 아니다. 시장 내재확률, FOMC 결정, 점도표는 서로 다른 정보다. |</p>
+<p>| <strong>코어위브·AI 인프라 금융</strong> · <a href="https://www.youtube.com/watch?v=Az0Chs3BXXY&amp;t=360s">06:00</a> | 약 43억 달러로 추정되는 대출 목표에 약 80억 달러의 주문이 몰렸고 7%대에 조달한 것이 반도체주 반등에 기여했다는 해석이다. | 목표액은 자막 판독이 불안정하고, 약정액·실제 인출액·금리 조건·CDS 호가가 없다. <strong>주문액은 실제 조달액이 아니다.</strong> 반도체 지수명과 거래일도 특정되지 않아 주가 반등과의 선후관계를 판단할 수 없다. |</p>
+<p>| <strong>AI 모델 경쟁·하드웨어</strong> · <a href="https://www.youtube.com/watch?v=Az0Chs3BXXY&amp;t=360s">06:00</a> | 제미나이 설문 1위와 연산 효율 개선, 오픈AI·앤트로픽의 모델 증류 대응을 거론하며 메모리·AI 하드웨어 사이클이 이어질 것으로 봤다. | 설문 주최자·표본·공식 모델명·동일 조건 벤치마크가 없다. 증류 대응 발표와 차단 성과, 중국 모델과의 격차 확대는 별개다. 모델 선호도보다 실제 설비투자와 메모리 주문이 수요 전망에 직접적인 근거가 된다. |</p>
+<p>| <strong>엔비디아·맞춤형 칩·수출 규제</strong> · <a href="https://www.youtube.com/watch?v=Az0Chs3BXXY&amp;t=717s">11:57</a> | GTC 발표와 세레브라스 협업이 주가 상승으로 이어지지 않았고, TPU·트레이니엄과의 경쟁이 부담이라고 봤다. 중국 우회 반입 보도 전후 약 3% 하락을 언급하며 상원 공개 청문회 이후 불확실성 완화 가능성을 제시했다. | 협업 범위, 제품별 성능·전력 자료, 미국 거래일과 수익률 기준, 청문회 기록과 시간대가 모두 미확인이다. 보도와 규제 위반 확정은 다르며, 주가 하락과 보도의 시점이 겹쳐도 인과관계는 입증되지 않는다. |</p>
+<p>| <strong>달러·원화·엔화</strong> · <a href="https://www.youtube.com/watch?v=Az0Chs3BXXY&amp;t=717s">11:57</a> | 달러지수 104와 원·엔 820원대·19년 최저를 언급했다. 원화 강세 배경으로 외국인 자금 유입 기대와 수출기업 환헤지를 제시했다. | 동일 시각의 환율과 장기 고시 이력이 없고 원·엔 표시 단위도 불명확하다. SK하이닉스 ADR 역시 검토·신청·발행·상장 중 어느 단계인지 확인되지 않았다. 환율 움직임만으로 주식 자금 유입을 단정할 수 없다. |</p>
+<p>| <strong>WTI·호르무즈·걸프 공급</strong> · <a href="https://www.youtube.com/watch?v=Az0Chs3BXXY&amp;t=1089s">18:09</a> | WTI 약 87달러, 전쟁 전 대비 걸프 수출 80~88% 회복을 언급했다. 해협 운송이 정상화되고 중국 수요가 둔화하면 공급 과잉이 나타날 수 있다고 봤다. | WTI 선물 스냅샷은 <strong>84.25달러</strong>였으나 동일 월물·시각·가격 유형인지 알 수 없어 장중 87달러를 반박하지 않는다. 수출 집계의 비교 기간·항만 범위와 4분기 공급 과잉 전망의 발행기관·원문은 미확인이다. 운송 차질이 재확대되면 공급 과잉 전망보다 단기 공급 충격이 앞설 수 있다. |</p>
+<p>| <strong>비트코인·글로벌 유동성</strong> · <a href="https://www.youtube.com/watch?v=Az0Chs3BXXY&amp;t=1440s">24:00</a> | 비트코인이 약 5만6,000달러·국내 7,600만 원대로 약 6~7% 하락했다고 언급했다. ETF 자금 유출과 달러 강세를 주식시장 유동성의 경고로 해석했다. | 동일 시각의 거래소 체결가, 등락률 기준가와 ETF 순설정·환매 자료가 없다. 순유출이 확인돼도 하락 원인이나 주식시장 선행성은 별도 검증이 필요하다. 달러 MMF 연 4~5%는 상품과 기준일이 없는 예시다. 블룸버그에 귀속된 초과유동성 <strong>-0.8과 -1.2는 원차트·산식·단위 미확인으로 수동 확인이 필요</strong>하다. 두 값의 차이를 침체까지 남은 거리로 해석할 수 없다. |</p>
+<p>| <strong>오라클·브로드컴·마이크론</strong> · <a href="https://www.youtube.com/watch?v=Az0Chs3BXXY&amp;t=1816s">30:16</a> | 오라클의 조달·부채 설명을 주요 변수로 보고 브로드컴과 마이크론 실적도 지목했다. 2028년 메모리 가격 하락을 시장이 예상한다면 마이크론의 긍정적 실적이나 장기계약에도 주가 반응이 제한될 수 있다고 봤다. | 오라클 스냅샷은 <strong>약 107.67달러</strong>였으나 공식 발표 순서나 부채·조달 여건을 입증하지 않는다. 세 회사의 발표 일시와 오라클 공시는 확보되지 않았다. 2028년 전망은 품목·가격 기준·작성자가, 장기계약은 명칭과 조건이 미확인이다. 시장 컨센서스로 볼 근거는 없다. |</p>
+<p>| <strong>12월 9~10일 이후 전망</strong> · <a href="https://www.youtube.com/watch?v=Az0Chs3BXXY&amp;t=2179s">36:19</a> | 출연자는 12월 9~10일까지 추가 상승 가능성을 열어두면서도 2027년 1월까지 현금 여력을 확보하는 쪽을 선호했다. 1주 또는 10% 축소, 90% 유지, 약 5% 낮은 가격에서 재매수는 설명용 예시다. | 기준일 현재 전망 기간은 지나지 않았다. 시각이 남은 사전 공개본은 확보되지 않았고, 이 예시는 오라클 단일 종목에 대한 견해나 검증된 최적 비중이 아니다. |</p>
+<h3>상승 논리와 무효화 조건</h3>
+<ul>
+<li><strong>AI 하드웨어:</strong> 모델 경쟁과 사용량 증가가 연산 효율 개선에 따른 단위당 수요 절감을 넘어선다면, 설비투자와 메모리 수요는 이어질 수 있다. 다만 AI 인프라 전체가 성장해도 맞춤형 칩이 점유율을 가져가면 엔비디아의 수혜는 다를 수 있다. 설비투자 가이던스가 낮아지고 실제 주문·출하도 함께 둔화하거나, 조달 비용 상승으로 프로젝트가 지연되면 사이클 연장 논리는 약해진다.</li>
+<li><strong>코스피:</strong> 만기 이후에도 외국인 현물 순매수가 이어지고 상승 종목이 반도체 밖으로 넓어지면, 반등이 숏커버에 주로 의존한다는 설명의 설득력이 낮아진다. 반대로 현물 순매수가 끊기고 소수 대형주나 선물 수급에만 반등이 집중되면 추가 상승 논리가 약해진다.</li>
+<li><strong>금리·신용:</strong> 근원 물가가 둔화하고 국채금리와 신용 스프레드가 안정되는 가운데 AI 인프라 기업이 실제 자금을 확보하면, 1월 조정 경계의 근거는 약해진다. 반대로 국채금리와 신용 스프레드가 함께 오르고 신규 약정의 조건까지 나빠지면 AI 수요가 견조해도 주가에는 부담이 될 수 있다. 비트코인 하락 하나만으로는 이 판단을 내리기 어렵다.</li>
+</ul>
+<h3>단기 체크포인트</h3>
+<p>| 시점·이벤트 | 구체적으로 볼 항목 |</p>
+<p>| --- | --- |</p>
+<p>| <strong>12월 9~10일 전후 및 국내 파생상품 동시 만기 후</strong> | KRX에서 저점과 장중 고점을 같은 기준으로 재산출하고, 외국인 현물 순매수·선물 순계약·공매도 잔고·행사가별 미결제약정을 같은 거래일에 맞춰 본다. 만기 직후 수 거래일 동안 현물 수급과 상승 종목 수가 유지되는지 비교한다. 9~10일은 영상의 전망 구간이며, 공식 만기·발표일과 동일하다고 볼 근거는 없다. |</p>
+<p>| <strong>미국 FOMC·CPI·고용 발표</strong> | 공식 달력으로 발표 순서를 확인한 뒤 결정문과 점도표를 분리해서 읽는다. 근원 CPI와 근원 PCE, 실업률의 예상 대비 차이, JOLTS 기준월·개정치, 10년물 금리와 신용 스프레드를 함께 확인한다. |</p>
+<p>| <strong>기업 실적·공시 및 상원 기록 공개 시</strong> | 오라클·브로드컴·마이크론의 공식 IR 발표 시각을 확인한다. 오라클은 현금흐름·부채 만기·신규 조달 조건, 코어위브는 약정액과 실제 인출액, 브로드컴·마이크론은 AI 수요·주문 가이던스와 공개된 계약 조건을 본다. 엔비디아는 양사 발표와 상원 공개 기록을 미국 거래일에 맞춰 대조한다. |</p>
+<p>| <strong>교차시장 데이터 갱신 시</strong> | 달러지수·달러/원·원/엔을 같은 시각과 고시 단위로 맞추고, BTC/USD·BTC/KRW 현물과 ETF 순설정·환매를 분리한다. 유가는 같은 WTI 월물을 기준으로 호르무즈 운송량, OPEC+ 성명, 미국 원유·제품 재고와 비교한다. |</p>
+<h3>자료 품질과 미확인 범위</h3>
+<p>한국어 자동자막 1,186개 세그먼트를 7개 청크로 검토했다. <code>transcript_quality</code>는 <strong>good(1.0)</strong>이지만, 이는 자막 전체의 품질 평가이지 숫자나 고유명사의 정확도 보증이 아니다. 위 타임스탬프는 개별 발화가 아닌 <strong>대표 청크 시작 시각</strong>이다. 코스피는 <code>source_confidence/asr_confidence</code>가 <strong>0.94/0.88</strong>, 미국 금리는 <strong>0.94/0.89</strong>, 코어위브는 <strong>0.79/0.56</strong>, 마이크론은 <strong>0.85/0.72</strong>였다. 두 값은 각각 발언 추출과 핵심 표현의 판독 신뢰도이며 사실일 확률이 아니다. 특히 코어위브 목표액·CDS, 청문회 시간대, 원유 전망 기관명, 마이크론 계약 약어는 원음·화면 대조가 우선이다.</p>
+<p>외부 검색 결과 4건은 알코아·볼·Thistle Resources 기사로, 영상 주장을 지지하거나 반박하지 않아 제외했다. <strong>12개 핵심 주장 중 독립 확인된 항목은 없으며, 코어위브는 자막 판독 불확실성도 별도로 남는다.</strong> 확인 가능한 시장 자료는 12월 3일 21:16 UTC에 조회된 단일 yfinance 스냅샷 세 건(<a href="https://finance.yahoo.com/quote/%5EKS11/">코스피</a>, <a href="https://finance.yahoo.com/quote/CL%3DF/">WTI 선물</a>, <a href="https://finance.yahoo.com/quote/ORCL/">오라클</a>)이다. 링크는 종목별 시세 페이지이며 당시 스냅샷의 보존본은 아니다. 조회 시각은 실제 시세 관측 시각이 아니며, 뉴스·공시 조회 실패도 발표나 공시가 없었다는 뜻이 아니다.</p>
+<p><strong>미확인·수동 확인 필요:</strong> 블룸버그 원차트·산식, 별도 자료가 제공되지 않은 모닝스타 근거, 비공개 대출 주문장·CDS 딜러 호가, 가입자 대상 사전 발언, 비공개 의회 면담, 기업별 환헤지 거래, 유료 선적 원자료 및 비공개 2028년 가격 전망. 원본이 확보되기 전에는 공개 대체 자료를 같은 지표나 같은 발언의 증거로 간주할 수 없다.</p>
+  <details>
+    <summary>공개 요약 JSON</summary>
+    <pre>{
+  &quot;version&quot;: 4,
+  &quot;video_id&quot;: &quot;Az0Chs3BXXY&quot;,
+  &quot;title&quot;: &quot;AI 투자심리는 살아났지만 여전히 부족한 유동성…더 오를 수 있어도 지금은 현금을 늘릴 때ㅣ홍선애, 장우진 금시공 대표 [여의도 인사이트]&quot;,
+  &quot;url&quot;: &quot;https://www.youtube.com/watch?v=Az0Chs3BXXY&quot;,
+  &quot;channel&quot;: &quot;삼프로TV 3PROTV&quot;,
+  &quot;channel_id&quot;: &quot;UChlv4GSd7OQl3js-jkLOnFA&quot;,
+  &quot;source_url&quot;: &quot;https://www.youtube.com/@3protv/videos&quot;,
+  &quot;thumbnail_url&quot;: &quot;https://i.ytimg.com/vi/Az0Chs3BXXY/maxresdefault.jpg&quot;,
+  &quot;published_at&quot;: &quot;2026-12-03T10:00:35+00:00&quot;,
+  &quot;status&quot;: &quot;asr_uncertain&quot;,
+  &quot;strategy_source_tier&quot;: &quot;STANDARD&quot;,
+  &quot;strategy_evidence_weight&quot;: &quot;STANDARD&quot;,
+  &quot;strategy_validation_policy&quot;: &quot;STANDARD_REVIEW&quot;,
+  &quot;transcript_status&quot;: &quot;available&quot;,
+  &quot;transcript_source&quot;: &quot;automatic&quot;,
+  &quot;transcript_chars&quot;: 21327,
+  &quot;transcript_quality&quot;: {
+    &quot;status&quot;: &quot;good&quot;,
+    &quot;score&quot;: 1.0,
+    &quot;warnings&quot;: [],
+    &quot;source&quot;: &quot;automatic&quot;,
+    &quot;language&quot;: &quot;Korean&quot;,
+    &quot;model_or_format&quot;: &quot;json3&quot;,
+    &quot;chars&quot;: 21327,
+    &quot;segments&quot;: 1186,
+    &quot;duration_seconds&quot;: 2423,
+    &quot;repeated_ngram_ratio&quot;: 0.0
+  },
+  &quot;generated_at&quot;: &quot;2026-12-04T05:37:51.733307+09:00&quot;,
+  &quot;llm_status&quot;: &quot;success&quot;,
+  &quot;research_status&quot;: &quot;success&quot;,
+  &quot;claim_verification_status&quot;: &quot;success&quot;,
+  &quot;research_pipeline_version&quot;: 4,
+  &quot;evidence_count&quot;: 4,
+  &quot;claim_status_summary&quot;: {
+    &quot;unverified&quot;: 11,
+    &quot;asr_uncertain&quot;: 1
+  },
+  &quot;claims&quot;: [
+    {
+      &quot;claim_id&quot;: &quot;C1&quot;,
+      &quot;claim_text&quot;: &quot;코스피가 4,700대 저점권에서 약 900~1,000포인트 반등했고, 방송 당일 5,460을 넘어 장중 5,540 부근에 도달했으며 외국인 매수가 조 단위였다는 발언. 외국인 현·선물 매수, 숏커버, 콜옵션 매도 구간 돌파가 반등을 뒷받침했다는 것은 출연자의 해석이다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.97,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:00:00&quot;,
+      &quot;source_confidence&quot;: 0.94,
+      &quot;asr_confidence&quot;: 0.88,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;4,700대; +900~1,000포인트; 5,460 돌파; 장중 약 5,540; 외국인 매수 조 단위&quot;,
+        &quot;observed&quot;: &quot;^KS11 스냅샷 5,518.27, 조회 2026-12-03 21:16 UTC. 실제 관측 시각·장중 고저·외국인 수급은 미제공.&quot;
+      },
+      &quot;investor_implication&quot;: &quot;반등 폭과 외국인 순매수가 확인되기 전에는 숏커버 종료나 신규 자금 유입을 매매 신호로 해석하기 어렵다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C2&quot;,
+      &quot;claim_text&quot;: &quot;미국 10년물 금리 5% 재돌파, 12월 25bp·50bp 인상 확률 91.2%·8.8%, 1월 인상 확률 상승, 구인 약 770만 건 및 근원 인플레이션 3% 초과 여부. AI 성장과 서비스 물가로 12월 인상과 2027년 점도표상 두 차례 추가 인상이 가능하다는 것은 전망이다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.99,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:06:00&quot;,
+      &quot;source_confidence&quot;: 0.94,
+      &quot;asr_confidence&quot;: 0.89,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;10년물 5% 초과; 직전 4.8%대·예상 5.1%; 25bp 91.2%·50bp 8.8%; 구인 약 770만 건; 근원 물가 3% 초과 여부; 2027년 점도표상 추가 2회 가능성&quot;,
+        &quot;observed&quot;: &quot;동시점 국채금리, 확률표, JOLTS, 근원 CPI·PCE 및 SEP 근거 미제공.&quot;
+      },
+      &quot;investor_implication&quot;: &quot;채권과 성장주의 금리 민감도를 판단할 때 방송의 인상 확률을 확인된 시장 가격으로 사용하지 않는다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C3&quot;,
+      &quot;claim_text&quot;: &quot;코어위브가 약 43억 달러 목표의 대출에 약 80억 달러 주문을 모아 7%대에 조달했고 CDS 프리미엄이 높았다는 발언. 이 조달 소식이 27·30·1일 반도체주 반등에 기여했다는 것은 출연자의 해석이다.&quot;,
+      &quot;status&quot;: &quot;asr_uncertain&quot;,
+      &quot;confidence&quot;: 0.98,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:06:00&quot;,
+      &quot;source_confidence&quot;: 0.79,
+      &quot;asr_confidence&quot;: 0.56,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;목표 약 43억 달러로 추정; 주문 약 80억 달러; 7%대; 27일·30일·1일; CDS 수치 불명&quot;,
+        &quot;observed&quot;: &quot;약정액·인출액·주문 규모·금리 조건·CDS·지수 등락 모두 미제공.&quot;
+      },
+      &quot;investor_implication&quot;: &quot;주문 수요를 실제 조달액으로 해석하거나 해당 거래를 AI 인프라 신용 위험 완화의 증거로 쓰기 어렵다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C4&quot;,
+      &quot;claim_text&quot;: &quot;제미나이가 사용자 설문에서 1위였고 신모델의 연산 효율이 개선됐다는 발언. 오픈AI·앤트로픽의 증류 대응이 중국 모델과의 격차를 벌렸고 연산 수요가 메모리·AI 하드웨어 투자를 지탱할 것이라는 해석이다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.99,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:06:00&quot;,
+      &quot;source_confidence&quot;: 0.87,
+      &quot;asr_confidence&quot;: 0.73,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;제미나이 사용자 설문 1위&quot;,
+        &quot;observed&quot;: &quot;원설문·모델 버전·비교 벤치마크·투자 자료 미제공.&quot;
+      },
+      &quot;investor_implication&quot;: &quot;설문 순위보다 동일 조건의 성능·비용 비교와 실제 설비투자 가이던스가 하드웨어 수요 전망을 판단하는 데 유용하다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C5&quot;,
+      &quot;claim_text&quot;: &quot;GTC 발표와 세레브라스 협업이 엔비디아 주가의 상승 동력이 되지 못했고 중국 우회 반입 관련 보도 전후 약 3% 하락했다는 발언. 공개 상원 청문회를 ‘12시’로 언급했으며 불확실성 해소 시 반등 가능성을 제시했다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.99,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:11:57&quot;,
+      &quot;source_confidence&quot;: 0.88,
+      &quot;asr_confidence&quot;: 0.78,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;주가 약 -3%; 청문회 ‘12시’; 2.5D 패키징&quot;,
+        &quot;observed&quot;: &quot;미국 거래일·수익률 기준·청문회 시간대·제품별 기술 자료 미제공.&quot;
+      },
+      &quot;investor_implication&quot;: &quot;청문회가 규제 불확실성을 해소했는지와 발표가 경쟁 구도를 바꿨는지는 공식 기록과 제품 자료가 있어야 판단할 수 있다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C6&quot;,
+      &quot;claim_text&quot;: &quot;달러지수 104와 원·엔 820원대가 19년 만의 최저라는 발언. 국내 외국인 자금 유입 기대, SK하이닉스 ADR 관련 소식, 수출기업 환전 및 선제 환헤지가 원화 강세에 작용했다는 해석이다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.99,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:11:57&quot;,
+      &quot;source_confidence&quot;: 0.85,
+      &quot;asr_confidence&quot;: 0.77,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;달러지수 104; 원·엔 820원대; 19년 최저&quot;,
+        &quot;observed&quot;: &quot;DXY·원/엔 시계열, 고시 기준, 표시 단위 미제공.&quot;
+      },
+      &quot;investor_implication&quot;: &quot;환율 수준을 확인하더라도 이를 국내 주식으로의 자금 유입이나 시장 전반의 환헤지 흐름으로 곧바로 해석할 수 없다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C7&quot;,
+      &quot;claim_text&quot;: &quot;WTI가 약 87달러에 이르렀고 걸프 원유 수출이 전쟁 전 대비 80~88%로 회복됐으며 ‘IA’로 들리는 기관이 4분기 공급 과잉을 전망했다는 발언. 호르무즈 위험이 완화되면 중국 수요 둔화와 OPEC+ 감산 합의 난항으로 유가가 하락할 수 있다는 조건부 전망이다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.98,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:18:09&quot;,
+      &quot;source_confidence&quot;: 0.87,
+      &quot;asr_confidence&quot;: 0.72,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;WTI 약 87달러; 걸프 수출 80~88%; 4분기 공급 과잉 전망&quot;,
+        &quot;observed&quot;: &quot;CL=F 스냅샷 84.25달러, 조회 2026-12-03 21:16 UTC. 월물·실제 관측 시각·가격 유형 및 수출 자료 미제공.&quot;
+      },
+      &quot;investor_implication&quot;: &quot;운송 정상화에 따른 공급 증가와 운송 차질에 따른 단기 공급 충격은 서로 다른 유가 시나리오로 봐야 한다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C8&quot;,
+      &quot;claim_text&quot;: &quot;비트코인이 6만 달러를 이탈해 약 5만6,000달러·국내 7,600만 원대까지 6~7% 내렸고 현물 ETF에서 자금이 크게 빠졌다는 발언. 달러 강세와 유동성 부족이 양자컴퓨팅 우려보다 중요하며 주식 수급에 선행한다는 것은 해석이고, 달러 MMF 연 4~5%는 비교 예시다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.99,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:24:00&quot;,
+      &quot;source_confidence&quot;: 0.94,
+      &quot;asr_confidence&quot;: 0.93,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;6만 달러 이탈; 약 5만6,000달러·7,600만 원대; 약 -6~7%; 달러 MMF 연 4~5% 예시&quot;,
+        &quot;observed&quot;: &quot;거래소별 가격·기준가·순유출 금액·MMF 상품별 수익률 미제공.&quot;
+      },
+      &quot;investor_implication&quot;: &quot;비트코인 가격만으로 주식시장 이탈을 예측할 수 없으며, 상품과 기준일이 없는 MMF 수익률 예시는 실제 투자 수익률로 볼 수 없다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C9&quot;,
+      &quot;claim_text&quot;: &quot;방송이 블룸버그에 귀속한 G10·중국 초과유동성 차트의 당시 값은 -0.8, 과거 침체 비교선은 -1.2였다는 발언. 출연자는 산식을 모른다고 밝혔다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.99,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:24:00&quot;,
+      &quot;source_confidence&quot;: 0.94,
+      &quot;asr_confidence&quot;: 0.89,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;현 수준 -0.8; 과거 침체 비교선 -1.2&quot;,
+        &quot;observed&quot;: &quot;원차트·관측일·축·단위·방법론 미제공.&quot;
+      },
+      &quot;investor_implication&quot;: &quot;-0.8과 -1.2의 차이로 침체 가능성이나 위기까지 남은 거리를 해석할 근거가 없다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C10&quot;,
+      &quot;claim_text&quot;: &quot;오라클 실적과 조달·부채 설명이 FOMC·CPI 이후 핵심 변수이며 오라클 주가가 안정되면 시장 변동이 제한될 수 있다는 견해. 브로드컴과 마이크론 실적도 후속 일정으로 언급됐다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.99,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:30:16&quot;,
+      &quot;source_confidence&quot;: 0.88,
+      &quot;asr_confidence&quot;: 0.81,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;발표 시각 미제시; FOMC·CPI와 기업 실적 일정의 순서 언급&quot;,
+        &quot;observed&quot;: &quot;ORCL 스냅샷 약 107.67, 조회 2026-12-03 21:16 UTC. 세 회사 공식 발표 일정 및 오라클 조달·부채 공시 미제공.&quot;
+      },
+      &quot;investor_implication&quot;: &quot;실적 일정과 자금조달 조건을 별도로 확인해야 하며, 오라클 주가 안정만으로 시장 전반의 변동성 완화를 예상하기 어렵다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C11&quot;,
+      &quot;claim_text&quot;: &quot;시장이 2028년 메모리 가격 하락을 내다봐 장기계약이나 긍정적인 마이크론 실적 설명에 대한 주가 반응이 제한될 수 있다는 견해다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.99,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:30:16&quot;,
+      &quot;source_confidence&quot;: 0.85,
+      &quot;asr_confidence&quot;: 0.72,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;2028년 메모리 가격 하락 가능성; 품목과 하락률 미상&quot;,
+        &quot;observed&quot;: &quot;가격 전망 원문·계약조건·업종 상대수익률 미제공.&quot;
+      },
+      &quot;investor_implication&quot;: &quot;2028년 가격 하락을 확인된 업종 전제로 쓰기보다 대상 품목과 공개된 계약 조건을 구분해 봐야 한다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C12&quot;,
+      &quot;claim_text&quot;: &quot;출연자는 12월 9~10일까지 추가 상승 가능성을 열어두되 9일 전부터 추격 매수보다 일부 축소를 선호하고, 1월까지 현금을 확보하자는 견해를 제시했다. 1주 또는 10% 축소·90% 유지·약 5% 낮은 가격 재매수는 예시다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.98,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:36:19&quot;,
+      &quot;source_confidence&quot;: 0.94,
+      &quot;asr_confidence&quot;: 0.93,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;12월 9~10일; 9일 전부터 점진 축소; 2027년 1월까지 현금; 1주 또는 10% 축소·90% 유지·약 5% 낮게 재매수 예시&quot;,
+        &quot;observed&quot;: &quot;자막 요약에 예시가 기록돼 있으나 원음·사전 공개본·전망 기간의 실현 경로는 미제공.&quot;
+      },
+      &quot;investor_implication&quot;: &quot;축소·유지·재매수 수치는 포트폴리오 예시이며 오라클 단일 종목 추천이나 검증된 최적 비중으로 해석할 수 없다.&quot;
+    }
+  ],
+  &quot;entities&quot;: [
+    {
+      &quot;ticker&quot;: &quot;^KS11&quot;,
+      &quot;name&quot;: &quot;코스피·국내 주식 포트폴리오&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;claims&quot;: [
+        &quot;최근 코스피 반등은 외국인의 현물·선물 매수, 숏커버, 콜옵션 매도 구간 돌파가 뒷받침한 것으로 해석했다. 숏커버가 상당 부분 마무리된 뒤에는 신규 자금 유입이 추가 상승의 관건이라고 봤다.&quot;,
+        &quot;반등 상단에 가까운 구간에서는 신규 추격 매수를 자제하고, 기존 장기 보유자는 전량 매도보다 일부만 줄여 현금을 확보하는 전략을 제시했다.&quot;
+      ],
+      &quot;numeric_claims&quot;: [
+        &quot;저점권으로 4,700대를 언급했고, 단기 반등 폭은 약 900~1,000포인트로 설명했다.&quot;,
+        &quot;5,460 돌파 시 5,500~5,600 진입을 예상했다고 했으며, 방송 당일 5,540 부근까지 올랐다고 언급했다. 영상 후반에 제시한 기존 예상 범위는 5,400~5,600이다.&quot;,
+        &quot;방송 당일 외국인 매수는 조 단위라고 언급했다.&quot;
+      ],
+      &quot;verification_notes&quot;: [
+        &quot;공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다.&quot;
+      ],
+      &quot;market_snapshot&quot;: {
+        &quot;ticker&quot;: &quot;^KS11&quot;,
+        &quot;as_of&quot;: &quot;2026-12-03T21:16:15.459477+00:00&quot;,
+        &quot;current_price&quot;: 5518.27,
+        &quot;market_cap&quot;: null,
+        &quot;forward_pe&quot;: null,
+        &quot;trailing_pe&quot;: null,
+        &quot;fifty_two_week_high&quot;: 9385.59,
+        &quot;fifty_two_week_low&quot;: 0.0,
+        &quot;average_target_price&quot;: null,
+        &quot;source&quot;: &quot;yfinance&quot;,
+        &quot;status&quot;: &quot;verified&quot;
+      },
+      &quot;external_context_status&quot;: &quot;verified&quot;
+    },
+    {
+      &quot;ticker&quot;: &quot;미제공&quot;,
+      &quot;name&quot;: &quot;미국 연준·국채·고용&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;claims&quot;: [
+        &quot;AI가 미국 성장을 뒷받침하고 서비스 물가 압력이 이어지면 연준이 매파적으로 나올 수 있으며, 국채금리와 신용 부담이 커져 1월 자산가격 조정 위험이 높아질 수 있다고 봤다.&quot;
+      ],
+      &quot;numeric_claims&quot;: [
+        &quot;미국 10년물 금리가 5%를 다시 넘었다고 언급했다. 반등 전 4.8%대였을 때 5.1% 수준을 예상했다고 설명했다.&quot;,
+        &quot;방송에서 제시한 12월 인상 확률은 25bp 91.2%, 50bp 8.8%였다. 1월 인상 확률도 높아졌다고 했으나 수치는 제시하지 않았다.&quot;,
+        &quot;12월 1회 인상에 이어 내년 점도표가 2회 추가 인상을 시사할 수 있지만, 내년 실제 인상은 1회에 그칠 수도 있다고 봤다.&quot;
+      ],
+      &quot;verification_notes&quot;: [
+        &quot;시장 데이터 조회 실패: no_usable_market_fields&quot;
+      ],
+      &quot;market_snapshot&quot;: {
+        &quot;ticker&quot;: &quot;미제공&quot;,
+        &quot;as_of&quot;: &quot;2026-12-03T21:16:16.403486+00:00&quot;,
+        &quot;current_price&quot;: null,
+        &quot;market_cap&quot;: null,
+        &quot;forward_pe&quot;: null,
+        &quot;trailing_pe&quot;: null,
+        &quot;fifty_two_week_high&quot;: null,
+        &quot;fifty_two_week_low&quot;: null,
+        &quot;average_target_price&quot;: null,
+        &quot;source&quot;: &quot;yfinance&quot;,
+        &quot;status&quot;: &quot;unverified&quot;
+      },
+      &quot;external_context_status&quot;: &quot;unverified&quot;
+    },
+    {
+      &quot;ticker&quot;: &quot;미제공&quot;,
+      &quot;name&quot;: &quot;코어위브&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;claims&quot;: [
+        &quot;코어위브의 대출에 조달 목표를 웃도는 자금 수요가 몰린 것이 AI 인프라 금융에 대한 우려를 누그러뜨렸고, 반도체주 반등의 배경이 됐다고 해석했다.&quot;
+      ],
+      &quot;numeric_claims&quot;: [
+        &quot;대출 목표 약 43억 달러로 들리며, 약 80억 달러가 몰렸고 7%대에 조달했다고 언급했다. 목표액의 자막 표기는 일관되지 않는다.&quot;,
+        &quot;27일·30일·1일에 걸쳐 반도체 지수가 급등했다고 언급했다. 해당 발화에 월과 지수명은 명시되지 않았다.&quot;
+      ],
+      &quot;verification_notes&quot;: [
+        &quot;시장 데이터 조회 실패: no_usable_market_fields&quot;
+      ],
+      &quot;market_snapshot&quot;: {
+        &quot;ticker&quot;: &quot;미제공&quot;,
+        &quot;as_of&quot;: &quot;2026-12-03T21:16:17.835644+00:00&quot;,
+        &quot;current_price&quot;: null,
+        &quot;market_cap&quot;: null,
+        &quot;forward_pe&quot;: null,
+        &quot;trailing_pe&quot;: null,
+        &quot;fifty_two_week_high&quot;: null,
+        &quot;fifty_two_week_low&quot;: null,
+        &quot;average_target_price&quot;: null,
+        &quot;source&quot;: &quot;yfinance&quot;,
+        &quot;status&quot;: &quot;unverified&quot;
+      },
+      &quot;external_context_status&quot;: &quot;unverified&quot;
+    },
+    {
+      &quot;ticker&quot;: &quot;미제공&quot;,
+      &quot;name&quot;: &quot;앤트로픽·오픈AI·알파벳(구글) 및 AI 하드웨어&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;claims&quot;: [
+        &quot;출연자는 앤트로픽·오픈AI·구글 제미나이 중심의 경쟁이 이어질 것으로 봤다. 오픈AI와 앤트로픽의 모델 증류 차단이 중국 업체와의 격차를 벌린다는 해석과, 높은 연산 수요가 추가 투자를 유도해 메모리·AI 하드웨어 사이클이 아직 끝나지 않았다는 전망을 제시했다.&quot;
+      ],
+      &quot;numeric_claims&quot;: [
+        &quot;출처가 명시되지 않은 AI 사용자 설문에서 제미나이가 올해 최고 모델 1위였다고 전했다.&quot;
+      ],
+      &quot;verification_notes&quot;: [
+        &quot;시장 데이터 조회 실패: no_usable_market_fields&quot;
+      ],
+      &quot;market_snapshot&quot;: {
+        &quot;ticker&quot;: &quot;미제공&quot;,
+        &quot;as_of&quot;: &quot;2026-12-03T21:16:19.300017+00:00&quot;,
+        &quot;current_price&quot;: null,
+        &quot;market_cap&quot;: null,
+        &quot;forward_pe&quot;: null,
+        &quot;trailing_pe&quot;: null,
+        &quot;fifty_two_week_high&quot;: null,
+        &quot;fifty_two_week_low&quot;: null,
+        &quot;average_target_price&quot;: null,
+        &quot;source&quot;: &quot;yfinance&quot;,
+        &quot;status&quot;: &quot;unverified&quot;
+      },
+      &quot;external_context_status&quot;: &quot;unverified&quot;
+    },
+    {
+      &quot;ticker&quot;: &quot;미제공&quot;,
+      &quot;name&quot;: &quot;엔비디아&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;claims&quot;: [
+        &quot;GTC 신제품 발표가 엔비디아 자체의 주가 모멘텀으로 이어지지 않았다고 평가했다. 세레브라스와의 협업을 처리 속도·전력 효율 개선 시도이자 구글 TPU·아마존 트레이니엄과의 경쟁 부담 신호로 해석하면서, 향후 AI 주도권이 엔비디아에만 집중되지는 않을 수 있다고 봤다.&quot;,
+        &quot;중국 우회 반입 관련 보도 이후 주가가 먼저 하락한 만큼, 미국 상원 공개 청문회에서 우려가 커지지 않으면 불확실성 해소로 반등할 수 있다고 봤다.&quot;
+      ],
+      &quot;numeric_claims&quot;: [
+        &quot;방송 전날 주가가 약 3% 하락했다고 언급했다.&quot;,
+        &quot;12월 3일 방송에서 공개 청문회 시각을 ‘12시’로 언급했으나 시간대는 명시하지 않았다.&quot;,
+        &quot;엔비디아 가속기 구조를 설명하며 GPU와 HBM 등을 인터포저에 올리는 2.5D 패키징을 언급했다.&quot;
+      ],
+      &quot;verification_notes&quot;: [
+        &quot;시장 데이터 조회 실패: no_usable_market_fields&quot;
+      ],
+      &quot;market_snapshot&quot;: {
+        &quot;ticker&quot;: &quot;미제공&quot;,
+        &quot;as_of&quot;: &quot;2026-12-03T21:16:20.818760+00:00&quot;,
+        &quot;current_price&quot;: null,
+        &quot;market_cap&quot;: null,
+        &quot;forward_pe&quot;: null,
+        &quot;trailing_pe&quot;: null,
+        &quot;fifty_two_week_high&quot;: null,
+        &quot;fifty_two_week_low&quot;: null,
+        &quot;average_target_price&quot;: null,
+        &quot;source&quot;: &quot;yfinance&quot;,
+        &quot;status&quot;: &quot;unverified&quot;
+      },
+      &quot;external_context_status&quot;: &quot;unverified&quot;
+    },
+    {
+      &quot;ticker&quot;: &quot;미제공&quot;,
+      &quot;name&quot;: &quot;달러·원화·엔화&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;claims&quot;: [
+        &quot;미국 금리 인상이 달러 강세와 엔화·유로화 약세를 뒷받침하는 가운데, 원화의 이례적 강세에는 외국인 자금 유입 기대와 수출기업의 달러 환전·선제 환헤지가 작용했다고 해석했다.&quot;
+      ],
+      &quot;numeric_claims&quot;: [
+        &quot;달러지수 104를 언급했다.&quot;,
+        &quot;원·엔 환율이 820원대로 19년 만에 최저라고 언급했다. 자막에는 환율 표시 단위가 명시되지 않았다.&quot;
+      ],
+      &quot;verification_notes&quot;: [
+        &quot;시장 데이터 조회 실패: no_usable_market_fields&quot;
+      ],
+      &quot;market_snapshot&quot;: {
+        &quot;ticker&quot;: &quot;미제공&quot;,
+        &quot;as_of&quot;: &quot;2026-12-03T21:16:22.288920+00:00&quot;,
+        &quot;current_price&quot;: null,
+        &quot;market_cap&quot;: null,
+        &quot;forward_pe&quot;: null,
+        &quot;trailing_pe&quot;: null,
+        &quot;fifty_two_week_high&quot;: null,
+        &quot;fifty_two_week_low&quot;: null,
+        &quot;average_target_price&quot;: null,
+        &quot;source&quot;: &quot;yfinance&quot;,
+        &quot;status&quot;: &quot;unverified&quot;
+      },
+      &quot;external_context_status&quot;: &quot;unverified&quot;
+    },
+    {
+      &quot;ticker&quot;: &quot;CL=F&quot;,
+      &quot;name&quot;: &quot;국제유가·원유 공급&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;claims&quot;: [
+        &quot;호르무즈 해협과 중동 원유시설 관련 지정학적 위험이 유가를 지탱하지만, 이 위험이 완화되면 걸프 수출 회복과 중국 수요 둔화, OPEC+ 감산 합의 난항으로 공급 과잉과 유가 하락 압력이 빠르게 나타날 수 있다고 봤다.&quot;
+      ],
+      &quot;numeric_claims&quot;: [
+        &quot;WTI가 약 87달러까지 올랐다고 언급했다.&quot;,
+        &quot;전쟁 전 수출을 100%로 놓으면 걸프 수출이 약 80~88%까지 회복됐다는 조사치를 인용했다.&quot;,
+        &quot;‘IA’로 인식된 기관이 4분기부터 공급 과잉을 전망했다고 전했다.&quot;
+      ],
+      &quot;verification_notes&quot;: [
+        &quot;공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다.&quot;
+      ],
+      &quot;market_snapshot&quot;: {
+        &quot;ticker&quot;: &quot;CL=F&quot;,
+        &quot;as_of&quot;: &quot;2026-12-03T21:16:23.472849+00:00&quot;,
+        &quot;current_price&quot;: 84.25,
+        &quot;market_cap&quot;: null,
+        &quot;forward_pe&quot;: null,
+        &quot;trailing_pe&quot;: null,
+        &quot;fifty_two_week_high&quot;: 119.48,
+        &quot;fifty_two_week_low&quot;: 54.98,
+        &quot;average_target_price&quot;: null,
+        &quot;source&quot;: &quot;yfinance&quot;,
+        &quot;status&quot;: &quot;verified&quot;
+      },
+      &quot;external_context_status&quot;: &quot;verified&quot;
+    },
+    {
+      &quot;ticker&quot;: &quot;미제공&quot;,
+      &quot;name&quot;: &quot;비트코인·글로벌 유동성&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;claims&quot;: [
+        &quot;비트코인 하락을 양자컴퓨팅 우려보다 ETF 자금 유출과 달러 강세 속 유동성 부족에 무게를 둬 해석했으며, 주식시장에서도 자금이 빠질 수 있다는 선행 경고로 봤다.&quot;
+      ],
+      &quot;numeric_claims&quot;: [
+        &quot;비트코인이 6만 달러를 이탈해 약 5만6,000달러(국내 7,600만 원대)까지 밀렸으며, 하락 폭은 6% 이상 또는 약 6~7%로 언급됐다.&quot;,
+        &quot;블룸버그가 제시한 G10·중국 초과유동성 차트에서 당시 수치 -0.8, 과거 침체 기준선 -1.2를 언급했다. 산식과 단위는 확인되지 않았다.&quot;,
+        &quot;달러 자산 또는 MMF의 대안 수익률 예시로 연 4~5%를 언급했다.&quot;
+      ],
+      &quot;verification_notes&quot;: [
+        &quot;시장 데이터 조회 실패: no_usable_market_fields&quot;
+      ],
+      &quot;market_snapshot&quot;: {
+        &quot;ticker&quot;: &quot;미제공&quot;,
+        &quot;as_of&quot;: &quot;2026-12-03T21:16:24.385583+00:00&quot;,
+        &quot;current_price&quot;: null,
+        &quot;market_cap&quot;: null,
+        &quot;forward_pe&quot;: null,
+        &quot;trailing_pe&quot;: null,
+        &quot;fifty_two_week_high&quot;: null,
+        &quot;fifty_two_week_low&quot;: null,
+        &quot;average_target_price&quot;: null,
+        &quot;source&quot;: &quot;yfinance&quot;,
+        &quot;status&quot;: &quot;unverified&quot;
+      },
+      &quot;external_context_status&quot;: &quot;unverified&quot;
+    },
+    {
+      &quot;ticker&quot;: &quot;ORCL&quot;,
+      &quot;name&quot;: &quot;오라클&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;claims&quot;: [
+        &quot;오라클 실적을 FOMC·CPI 이후 주요 시장 변수로 지목했다. 자금조달·부채 우려가 완화되고 오라클 주가가 안정되면 시장 전반의 흔들림이 제한될 수 있다고 봤다.&quot;
+      ],
+      &quot;numeric_claims&quot;: [],
+      &quot;verification_notes&quot;: [
+        &quot;공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다.&quot;
+      ],
+      &quot;market_snapshot&quot;: {
+        &quot;ticker&quot;: &quot;ORCL&quot;,
+        &quot;as_of&quot;: &quot;2026-12-03T21:16:25.854717+00:00&quot;,
+        &quot;current_price&quot;: 107.66999816894531,
+        &quot;market_cap&quot;: 335683619604.1261,
+        &quot;forward_pe&quot;: 9.736129,
+        &quot;trailing_pe&quot;: 16.876175,
+        &quot;fifty_two_week_high&quot;: 250.25,
+        &quot;fifty_two_week_low&quot;: 99.34,
+        &quot;average_target_price&quot;: 236.184,
+        &quot;source&quot;: &quot;yfinance&quot;,
+        &quot;status&quot;: &quot;verified&quot;
+      },
+      &quot;external_context_status&quot;: &quot;verified&quot;
+    },
+    {
+      &quot;ticker&quot;: &quot;미제공&quot;,
+      &quot;name&quot;: &quot;마이크론·메모리 업종&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;claims&quot;: [
+        &quot;마이크론 실적은 확인할 일정이지만, 시장이 2028년 가격 하락 가능성을 보고 있어 장기계약이나 긍정적 실적 설명에 대한 주가 반응은 제한적일 수 있다고 봤다.&quot;
+      ],
+      &quot;numeric_claims&quot;: [
+        &quot;2028년 가격 하락 전망을 언급했다. 가격의 구체적 품목·지표는 자막에서 확인되지 않는다.&quot;
+      ],
+      &quot;verification_notes&quot;: [
+        &quot;시장 데이터 조회 실패: no_usable_market_fields&quot;
+      ],
+      &quot;market_snapshot&quot;: {
+        &quot;ticker&quot;: &quot;미제공&quot;,
+        &quot;as_of&quot;: &quot;2026-12-03T21:16:28.750466+00:00&quot;,
+        &quot;current_price&quot;: null,
+        &quot;market_cap&quot;: null,
+        &quot;forward_pe&quot;: null,
+        &quot;trailing_pe&quot;: null,
+        &quot;fifty_two_week_high&quot;: null,
+        &quot;fifty_two_week_low&quot;: null,
+        &quot;average_target_price&quot;: null,
+        &quot;source&quot;: &quot;yfinance&quot;,
+        &quot;status&quot;: &quot;unverified&quot;
+      },
+      &quot;external_context_status&quot;: &quot;unverified&quot;
+    }
+  ],
+  &quot;evidence&quot;: [
+    {
+      &quot;evidence_id&quot;: &quot;E1&quot;,
+      &quot;claim_id&quot;: &quot;C1&quot;,
+      &quot;title&quot;: &quot;Alcoa Targets 2027 Deal Close, $900 Million in Synergies and Debt Reduction&quot;,
+      &quot;source_url&quot;: &quot;https://finance.yahoo.com/markets/stocks/articles/alcoa-targets-2027-deal-close-191329957.html&quot;,
+      &quot;publisher&quot;: &quot;MarketBeat&quot;,
+      &quot;published_at&quot;: &quot;2026-12-03T19:13:29+00:00&quot;,
+      &quot;source_tier&quot;: &quot;market_or_news&quot;,
+      &quot;excerpt&quot;: &quot;Alcoa Targets 2027 Deal Close, $900 Million in Synergies and Debt Reduction Oops, something went wrong Skip to navigation Skip to main content Skip to right column Home News Finance Sports More News US Politics World Tech Science Originals 2026 Elections We...&quot;
+    },
+    {
+      &quot;evidence_id&quot;: &quot;E2&quot;,
+      &quot;claim_id&quot;: &quot;C1&quot;,
+      &quot;title&quot;: &quot;Why Is Ball (BALL) Down 1.5% Since Last Earnings Report?&quot;,
+      &quot;source_url&quot;: &quot;https://finance.yahoo.com/markets/stocks/articles/why-ball-ball-down-1-153009193.html&quot;,
+      &quot;publisher&quot;: &quot;Zacks&quot;,
+      &quot;published_at&quot;: &quot;2026-12-03T15:30:09+00:00&quot;,
+      &quot;source_tier&quot;: &quot;market_or_news&quot;,
+      &quot;excerpt&quot;: &quot;Why Is Ball (BALL) Down 1.5% Since Last Earnings Report? Oops, something went wrong Skip to navigation Skip to main content Skip to right column Home News Finance Sports More News US Politics World Tech Science Originals 2026 Elections Weather Newsletters F...&quot;
+    },
+    {
+      &quot;evidence_id&quot;: &quot;E4&quot;,
+      &quot;claim_id&quot;: &quot;C2&quot;,
+      &quot;title&quot;: &quot;Thistle Resources draws Atrium Research&#x27;s attention to Middle River expansion potential&quot;,
+      &quot;source_url&quot;: &quot;https://finance.yahoo.com/markets/commodities/articles/thistle-resources-draws-atrium-researchs-204000764.html&quot;,
+      &quot;publisher&quot;: &quot;Proactive&quot;,
+      &quot;published_at&quot;: &quot;2026-12-03T20:40:00+00:00&quot;,
+      &quot;source_tier&quot;: &quot;market_or_news&quot;,
+      &quot;excerpt&quot;: &quot;Thistle Resources draws Atrium Research&#x27;s attention to Middle River expansion potential Oops, something went wrong Skip to navigation Skip to main content Skip to right column Home News Finance Sports More News US Politics World Tech Science Originals 2026...&quot;
+    }
+  ],
+  &quot;source_policy&quot;: {
+    &quot;raw_transcript_published&quot;: false,
+    &quot;raw_transcript_in_evidence&quot;: false,
+    &quot;research_pipeline_version&quot;: 4,
+    &quot;closed_source_claims&quot;: &quot;unverified_external_source&quot;,
+    &quot;auto_caption_warning&quot;: true,
+    &quot;local_asr_warning&quot;: false
+  }
+}</pre>
+  </details>
+</article>
+</main>
+  <style>
+.reader-contents { margin: 16px 0; padding: 12px 16px; border: 1px solid var(--line, #64748b); border-radius: 12px; }
+.reader-contents > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 750; }
+.reader-contents nav { display: grid; gap: 4px; max-height: 45vh; overflow: auto; margin: 8px 0; }
+.reader-contents a { display: block; min-height: 44px; padding: 10px; border-radius: 6px; color: inherit; overflow-wrap: anywhere; }
+.reader-contents a:hover { background: #80808020; }
+.reader-contents .reader-subsection { padding-inline-start: 24px; font-size: .92em; }
+.reader-prose, .report { overflow-wrap: anywhere; line-height: 1.8; }
+.reader-prose p, .reader-prose li { max-width: 85ch; }
+.reader-prose h2, .reader-prose h3, .reader-prose h4, [data-reader-heading] { scroll-margin-top: 100px; line-height: 1.45; }
+.reader-prose h2 { margin-top: 1.8em; padding-bottom: 8px; border-bottom: 1px solid var(--line, #64748b); }
+.reader-prose h3 { margin-top: 1.5em; }
+.reader-prose li { margin: .5em 0; }
+.reader-prose pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.reader-prose blockquote { margin: 16px 0; padding: 4px 16px; border-left: 3px solid var(--accent, #64748b); }
+.reader-table { overflow: auto; max-width: 100%; margin: 16px 0; border: 1px solid var(--line, #64748b); border-radius: 10px; }
+.reader-table table { border-collapse: collapse; width: 100%; margin: 0; font-size: .92rem; }
+.reader-table th, .reader-table td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line, #64748b); min-width: 110px; max-width: 400px; overflow-wrap: anywhere; white-space: normal; }
+.reader-table th { background: #80808018; }
+.reader-table tr:nth-child(even) { background: #80808008; }
+.reader-search { display: grid; gap: 8px; margin: 16px 0; }
+.reader-search label { font-weight: 700; }
+.reader-search input { box-sizing: border-box; width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid var(--line, #64748b); border-radius: 10px; background: var(--panel, #fff); color: var(--text, #132238); font: inherit; }
+.reader-search p { margin: 0; font-size: .86rem; }
+.reader-back { position: fixed; bottom: max(14px, env(safe-area-inset-bottom)); right: 14px; z-index: 30; min-height: 44px; border: 1px solid #778899; border-radius: 99px; padding: 10px 16px; background: #18344a; color: #fff; font: 700 14px system-ui; cursor: pointer; box-shadow: 0 3px 12px #0003; }
+[data-reader-source] { margin-top: 20px; }
+[data-reader-source] > summary { min-height: 44px; cursor: pointer; }
+[data-reader-source] pre { font-size: .85rem; }
+[data-reader-source] pre, .reader-prose { min-width: 0; }
+.reader-contents :focus-visible, .reader-search :focus-visible, .reader-back:focus-visible, .reader-table:focus-visible { outline: 3px solid var(--accent, #008c95); outline-offset: 3px; }
+.reader-search + .grid > [hidden] { display: none !important; }
+@media (max-width: 600px) { .reader-prose { font-size: 1rem; } .reader-contents { padding: 8px 12px; } }
+@media print { .reader-back, .reader-search, .reader-contents, [data-reader-source] { display: none !important; } .reader-table { overflow: visible; } .reader-prose { color: #000; background: #fff; } }
+</style><script>
+(() => {
+  'use strict';
+  let serial = 0;
+  const rendered = new WeakMap();
+  const node = (tag, text) => { const el = document.createElement(tag); if (text != null) el.textContent = text; return el; };
+  function inline(parent, text) {
+    const pattern = /(`[^`]+`|\*\*[^*]+\*\*|\[[^\]]+\]\(https?:\/\/[^\s)]+\))/g;
+    let start = 0;
+    for (const match of String(text).matchAll(pattern)) {
+      parent.append(document.createTextNode(text.slice(start, match.index)));
+      const value = match[0];
+      if (value.startsWith('`')) parent.append(node('code', value.slice(1, -1)));
+      else if (value.startsWith('**')) parent.append(node('strong', value.slice(2, -2)));
+      else {
+        const link = value.match(/^\[([^\]]+)\]\((.+)\)$/);
+        const a = node('a', link[1]); a.href = link[2]; a.rel = 'noopener noreferrer'; parent.append(a);
+      }
+      start = match.index + value.length;
+    }
+    parent.append(document.createTextNode(text.slice(start)));
+  }
+  const cells = line => line.trim().replace(/^\|/, '').replace(/\|$/, '').split(/(?<!\\)\|/).map(v => v.trim().replace(/\\\|/g, '|'));
+  function markdown(source) {
+    const article = node('article'); article.className = 'reader-prose';
+    const lines = source.split(/\r?\n/); let list = null;
+    for (let i = 0; i < lines.length; i += 1) {
+      const line = lines[i], value = line.trim();
+      if (!value) { list = null; continue; }
+      if (/^```/.test(value)) {
+        const code = []; i += 1;
+        while (i < lines.length && !/^```/.test(lines[i].trim())) code.push(lines[i++]);
+        const pre = node('pre'); pre.append(node('code', code.join('\n'))); article.append(pre); list = null; continue;
+      }
+      if (i + 1 < lines.length && value.includes('|') && cells(lines[i + 1]).every(v => /^:?-{3,}:?$/.test(v))) {
+        const table = node('table'), head = node('thead'), body = node('tbody');
+        const row = (values, tag) => { const tr = node('tr'); values.forEach(v => { const cell = node(tag); if (tag === 'th') cell.scope = 'col'; inline(cell, v); tr.append(cell); }); return tr; };
+        head.append(row(cells(line), 'th')); i += 2;
+        while (i < lines.length && lines[i].trim() && lines[i].includes('|')) body.append(row(cells(lines[i++]), 'td'));
+        i -= 1; table.append(head, body); article.append(table); list = null; continue;
+      }
+      const heading = value.match(/^(#{1,6})\s+(.+)$/);
+      if (heading) { const h = node('h' + Math.min(4, heading[1].length + 1)); inline(h, heading[2]); article.append(h); list = null; continue; }
+      const bullet = value.match(/^(?:[-*+] |\d+\. )(.+)$/);
+      if (bullet) {
+        const tag = /^\d/.test(value) ? 'ol' : 'ul';
+        if (!list || list.tagName.toLowerCase() !== tag) { list = node(tag); if (tag === 'ol') list.start = parseInt(value, 10); article.append(list); }
+        const li = node('li'); inline(li, bullet[1]); list.append(li); continue;
+      }
+      list = null;
+      if (/^(---+|\*\*\*+)$/.test(value)) { article.append(node('hr')); continue; }
+      const p = node(value.startsWith('> ') ? 'blockquote' : 'p'); inline(p, value.startsWith('> ') ? value.slice(2) : line); article.append(p);
+    }
+    return article;
+  }
+  function contents(root) {
+    root.querySelectorAll(':scope > .reader-contents').forEach(el => el.remove());
+    const headings = [...root.querySelectorAll('h2,h3,h4')].filter(h => !h.closest('.card,.run-card,.reader-contents,[data-reader-source],[hidden]'));
+    if (headings.length < 2) return;
+    const details = node('details'); details.className = 'reader-contents';
+    details.append(node('summary', '이 리포트 목차 · ' + headings.length + '개 항목'));
+    const nav = node('nav'); nav.setAttribute('aria-label', '리포트 목차');
+    headings.forEach(h => {
+      if (!h.id) h.id = 'reader-section-' + (++serial);
+      h.dataset.readerHeading = ''; h.tabIndex = -1;
+      const a = node('a', h.textContent); a.href = '#' + h.id;
+      if (h.tagName !== 'H2') a.className = 'reader-subsection';
+      a.addEventListener('click', event => {
+        event.preventDefault();
+        for (let ancestor = h.parentElement; ancestor; ancestor = ancestor.parentElement) if (ancestor.tagName === 'DETAILS') ancestor.open = true;
+        h.scrollIntoView({block: 'start'}); h.focus({preventScroll: true});
+      }); nav.append(a);
+    });
+    details.append(nav); root.prepend(details);
+  }
+  function enhance(root) {
+    if (!root) return;
+    root.querySelectorAll('pre[data-report-markdown]').forEach(pre => {
+      const previous = rendered.get(pre);
+      if (previous && previous.source === pre.textContent) return;
+      const article = markdown(pre.textContent);
+      if (previous) previous.article.replaceWith(article);
+      else {
+        const details = node('details'); details.dataset.readerSource = '';
+        details.append(node('summary', 'Markdown 원문 보기'));
+        pre.before(article, details); details.append(pre);
+      }
+      rendered.set(pre, {source: pre.textContent, article});
+    });
+    root.querySelectorAll('table').forEach(table => {
+      if (table.closest('.reader-table,.account-table-wrap,.summary-scroll')) return;
+      const wrap = node('div'); wrap.className = 'reader-table'; wrap.tabIndex = 0;
+      wrap.setAttribute('role', 'region'); wrap.setAttribute('aria-label', '리포트 표 · 가로로 스크롤하여 전체 보기');
+      table.before(wrap); wrap.append(table);
+    });
+    root.querySelectorAll('.grid').forEach(grid => {
+      const cards = [...grid.querySelectorAll(':scope > a.card')];
+      if (cards.length < 2 || grid.dataset.readerSearch) return;
+      grid.dataset.readerSearch = 'true';
+      const box = node('div'); box.className = 'reader-search';
+      const input = node('input'); input.type = 'search'; input.placeholder = '제목 · 종목 · 채널 · 키워드'; input.id = 'report-search-' + (++serial);
+      const label = node('label', '리포트 찾기'); label.htmlFor = input.id;
+      const status = node('p'); status.setAttribute('role', 'status'); status.setAttribute('aria-live', 'polite');
+      const update = () => {
+        const terms = input.value.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean); let count = 0;
+        cards.forEach(card => { card.hidden = !terms.every(t => card.textContent.toLocaleLowerCase().includes(t)); if (!card.hidden) count += 1; });
+        status.textContent = cards.length + '개 중 ' + count + '개 표시' + (count ? '' : ' · 검색어를 지우거나 다른 키워드를 입력하세요.');
+      };
+      input.addEventListener('input', update); box.append(label, input, status); grid.before(box); update();
+    });
+    contents(root);
+  }
+  window.TradingAgentsReader = {enhance};
+  const main = document.querySelector('main');
+  if (main && !main.hasAttribute('data-reader-dynamic')) enhance(main);
+  if (main) {
+    const top = node('button', '↑ 맨 위'); top.type = 'button'; top.className = 'reader-back'; top.setAttribute('aria-label', '리포트 맨 위로 이동');
+    top.addEventListener('click', () => { const target = document.querySelector('h1') || main; target.tabIndex = -1; target.scrollIntoView({block: 'start'}); target.focus({preventScroll: true}); });
+    document.body.append(top);
+  }
+})();
+</script>
+</body>
+</html>

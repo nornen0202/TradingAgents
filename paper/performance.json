@@ -1,6 +1,6 @@
 {
  "schema": "tradingagents.paper-performance/v1",
- "generated_at": "2026-12-02T11:46:25+00:00",
+ "generated_at": "2026-12-04T00:04:30+00:00",
  "notes": {
   "paper": "모의 계좌는 실제 주문이 아닌 규칙 기반 시뮬레이션이며 슬리피지·수수료를 가정해 계산합니다.",
   "benchmarks": "지수는 계좌 시작 직전 종가를 기준으로 같은 날부터 다시 계산합니다. 지수 데이터가 없으면 비교선을 숨깁니다.",
@@ -33,39 +33,39 @@
    "market": "ALL",
    "currency": "KRW",
    "started_at": "2026-11-30T14:36:10+00:00",
-   "as_of": "2026-12-02T11:46:25+00:00",
+   "as_of": "2026-12-04T00:04:30+00:00",
    "fx": {
     "symbol": "KRW=X",
-    "krw_per_usd": 1328.3,
+    "krw_per_usd": 1316.68,
     "note": "미국 계좌는 같은 환율로 환산해 합산합니다. 환율 변동 손익은 반영하지 않습니다."
    },
    "summary": {
-    "initial_capital": 23283000,
-    "nav": 23420735,
-    "cash": 7985505,
-    "positions_value": 15435231,
-    "pnl": 137735,
-    "return_pct": 0.592,
-    "realized_pnl": -3948,
-    "unrealized_pnl": 149341,
-    "other_pnl": -7659,
-    "cash_ratio_pct": 34.1,
-    "open_positions": 20,
-    "queued_entries": 0,
-    "max_drawdown_pct": -0.15
+    "initial_capital": 23166801,
+    "nav": 23365910,
+    "cash": 9679343,
+    "positions_value": 13686567,
+    "pnl": 199110,
+    "return_pct": 0.859,
+    "realized_pnl": 113079,
+    "unrealized_pnl": 92826,
+    "other_pnl": -6796,
+    "cash_ratio_pct": 41.43,
+    "open_positions": 18,
+    "queued_entries": 1,
+    "max_drawdown_pct": -0.149
    },
    "stats": {
-    "closed_trades": 15,
-    "wins": 4,
+    "closed_trades": 18,
+    "wins": 7,
     "losses": 11,
-    "win_rate_pct": 26.67,
-    "avg_win_pct": 5.04,
+    "win_rate_pct": 38.89,
+    "avg_win_pct": 4.92,
     "avg_loss_pct": -1.2,
-    "payoff_ratio": 4.19,
-    "profit_factor": 0.97,
-    "expectancy_pct": 0.46,
-    "avg_holding_days": 0.5,
-    "total_fees": 17796.53,
+    "payoff_ratio": 4.09,
+    "profit_factor": 1.97,
+    "expectancy_pct": 1.18,
+    "avg_holding_days": 0.7,
+    "total_fees": 23044.24,
     "best_trade": {
      "ticker": "353200.KS",
      "name": "대덕전자",
@@ -76,11 +76,11 @@
      "name": "033780",
      "return_pct": -3.13
     },
-    "max_consecutive_wins": 2,
+    "max_consecutive_wins": 5,
     "max_consecutive_losses": 10,
-    "open_in_profit": 12,
-    "open_in_loss": 8,
-    "observed_days": 3,
+    "open_in_profit": 8,
+    "open_in_loss": 10,
+    "observed_days": 5,
     "best_day": null,
     "worst_day": null,
     "up_days": null,
@@ -91,59 +91,80 @@
    "curve": [
     {
      "t": "2026-11-30T14:36:10+00:00",
-     "nav": 23283000,
-     "cash": 23283000,
+     "nav": 23166801,
+     "cash": 23166801,
      "positions_value": 0,
-     "return_pct": -0.0
+     "return_pct": 0.0
     },
     {
      "t": "2026-11-30T14:56:03+00:00",
-     "nav": 23283000,
-     "cash": 23283000,
+     "nav": 23166801,
+     "cash": 23166801,
      "positions_value": 0,
-     "return_pct": -0.0
+     "return_pct": 0.0
     },
     {
      "t": "2026-12-01T04:56:27+00:00",
-     "nav": 23248106,
-     "cash": 15070865,
-     "positions_value": 8177241,
-     "return_pct": -0.15
+     "nav": 23132211,
+     "cash": 15026505,
+     "positions_value": 8105706,
+     "return_pct": -0.149
     },
     {
      "t": "2026-12-01T14:56:02+00:00",
-     "nav": 23307734,
-     "cash": 8293493,
-     "positions_value": 15014241,
-     "return_pct": 0.106
+     "nav": 23191839,
+     "cash": 8249133,
+     "positions_value": 14942706,
+     "return_pct": 0.108
     },
     {
      "t": "2026-12-02T04:56:14+00:00",
-     "nav": 23307813,
-     "cash": 7961869,
-     "positions_value": 15345944,
-     "return_pct": 0.107
+     "nav": 23191918,
+     "cash": 7920410,
+     "positions_value": 15271508,
+     "return_pct": 0.108
     },
     {
-     "t": "2026-12-02T11:41:46+00:00",
-     "nav": 23307813,
-     "cash": 7961869,
-     "positions_value": 15345944,
-     "return_pct": 0.107
+     "t": "2026-12-02T14:56:02+00:00",
+     "nav": 23304853,
+     "cash": 7944046,
+     "positions_value": 15360808,
+     "return_pct": 0.596
     },
     {
-     "t": "2026-12-02T11:46:03+00:00",
-     "nav": 23420749,
-     "cash": 7985505,
-     "positions_value": 15435244,
-     "return_pct": 0.592
+     "t": "2026-12-03T04:57:17+00:00",
+     "nav": 23365499,
+     "cash": 7944046,
+     "positions_value": 15421454,
+     "return_pct": 0.858
     },
     {
-     "t": "2026-12-02T11:46:25+00:00",
-     "nav": 23420735,
-     "cash": 7985505,
-     "positions_value": 15435231,
-     "return_pct": 0.592
+     "t": "2026-12-03T14:56:04+00:00",
+     "nav": 23372613,
+     "cash": 9369159,
+     "positions_value": 14003454,
+     "return_pct": 0.888
+    },
+    {
+     "t": "2026-12-04T00:01:03+00:00",
+     "nav": 23393613,
+     "cash": 9369159,
+     "positions_value": 14024454,
+     "return_pct": 0.979
+    },
+    {
+     "t": "2026-12-04T00:03:18+00:00",
+     "nav": 23365897,
+     "cash": 9679343,
+     "positions_value": 13686567,
+     "return_pct": 0.859
+    },
+    {
+     "t": "2026-12-04T00:04:30+00:00",
+     "nav": 23365910,
+     "cash": 9679343,
+     "positions_value": 13686567,
+     "return_pct": 0.859
     }
    ],
    "drawdown": [
@@ -157,7 +178,7 @@
     },
     {
      "t": "2026-12-01T04:56:27+00:00",
-     "dd_pct": -0.15
+     "dd_pct": -0.149
     },
     {
      "t": "2026-12-01T14:56:02+00:00",
@@ -168,16 +189,28 @@
      "dd_pct": 0.0
     },
     {
-     "t": "2026-12-02T11:41:46+00:00",
+     "t": "2026-12-02T14:56:02+00:00",
      "dd_pct": 0.0
     },
     {
-     "t": "2026-12-02T11:46:03+00:00",
+     "t": "2026-12-03T04:57:17+00:00",
      "dd_pct": 0.0
     },
     {
-     "t": "2026-12-02T11:46:25+00:00",
-     "dd_pct": -0.0
+     "t": "2026-12-03T14:56:04+00:00",
+     "dd_pct": 0.0
+    },
+    {
+     "t": "2026-12-04T00:01:03+00:00",
+     "dd_pct": 0.0
+    },
+    {
+     "t": "2026-12-04T00:03:18+00:00",
+     "dd_pct": -0.118
+    },
+    {
+     "t": "2026-12-04T00:04:30+00:00",
+     "dd_pct": -0.118
     }
    ],
    "holdings": [],
@@ -204,7 +237,7 @@
       }
      ],
      "return_pct": 2.446,
-     "excess_pct": -1.854,
+     "excess_pct": -1.587,
      "stale": false
     },
     {
@@ -223,10 +256,20 @@
        "t": "2026-12-01T21:00:00+00:00",
        "date": "2026-12-01",
        "close": 7404.2
+      },
+      {
+       "t": "2026-12-02T21:00:00+00:00",
+       "date": "2026-12-02",
+       "close": 7401.26
+      },
+      {
+       "t": "2026-12-03T21:00:00+00:00",
+       "date": "2026-12-03",
+       "close": 7405.98
       }
      ],
-     "return_pct": 1.462,
-     "excess_pct": -0.87,
+     "return_pct": 1.487,
+     "excess_pct": -0.628,
      "stale": false
     },
     {
@@ -245,10 +288,20 @@
        "t": "2026-12-01T21:00:00+00:00",
        "date": "2026-12-01",
        "close": 24800.05
+      },
+      {
+       "t": "2026-12-02T21:00:00+00:00",
+       "date": "2026-12-02",
+       "close": 24689.01
+      },
+      {
+       "t": "2026-12-03T21:00:00+00:00",
+       "date": "2026-12-03",
+       "close": 24773.02
       }
      ],
-     "return_pct": 2.779,
-     "excess_pct": -2.187,
+     "return_pct": 2.667,
+     "excess_pct": -1.808,
      "stale": false
     }
    ],
@@ -266,34 +319,34 @@
    "market": "KR",
    "currency": "KRW",
    "started_at": "2026-11-30T14:56:03+00:00",
-   "as_of": "2026-12-02T11:46:25+00:00",
+   "as_of": "2026-12-04T00:04:30+00:00",
    "summary": {
     "initial_capital": 10000000.0,
-    "nav": 10172562.82,
-    "cash": 3246262.82,
-    "positions_value": 6926300.0,
-    "pnl": 172562.82,
-    "return_pct": 1.726,
-    "realized_pnl": 66678.11,
-    "unrealized_pnl": 109293.2,
-    "other_pnl": -3408.49,
-    "cash_ratio_pct": 31.91,
-    "open_positions": 10,
+    "nav": 10200676.4,
+    "cash": 4671376.4,
+    "positions_value": 5529300.0,
+    "pnl": 200676.4,
+    "return_pct": 2.007,
+    "realized_pnl": 128129.05,
+    "unrealized_pnl": 75274.35,
+    "other_pnl": -2727.0,
+    "cash_ratio_pct": 45.79,
+    "open_positions": 8,
     "queued_entries": 0,
     "max_drawdown_pct": 0.0
    },
    "stats": {
-    "closed_trades": 4,
-    "wins": 3,
+    "closed_trades": 6,
+    "wins": 5,
     "losses": 1,
-    "win_rate_pct": 75.0,
-    "avg_win_pct": 4.77,
+    "win_rate_pct": 83.33,
+    "avg_win_pct": 4.67,
     "avg_loss_pct": -3.13,
-    "payoff_ratio": 1.52,
-    "profit_factor": 4.1,
-    "expectancy_pct": 2.79,
+    "payoff_ratio": 1.49,
+    "profit_factor": 6.96,
+    "expectancy_pct": 3.37,
     "avg_holding_days": 1.0,
-    "total_fees": 8060.09,
+    "total_fees": 12313.3,
     "best_trade": {
      "ticker": "353200.KS",
      "name": "대덕전자",
@@ -304,23 +357,23 @@
      "name": "033780",
      "return_pct": -3.13
     },
-    "max_consecutive_wins": 2,
+    "max_consecutive_wins": 4,
     "max_consecutive_losses": 1,
-    "observed_days": 3,
+    "observed_days": 5,
     "best_day": {
      "date": "2026-12-02",
      "return_pct": 1.123
     },
     "worst_day": {
-     "date": "2026-12-01",
-     "return_pct": 0.596
+     "date": "2026-12-03",
+     "return_pct": 0.07
     },
-    "up_days": 2,
+    "up_days": 4,
     "down_days": 0,
     "volatility_pct": null,
     "sharpe": null,
-    "open_in_profit": 7,
-    "open_in_loss": 3
+    "open_in_profit": 3,
+    "open_in_loss": 5
    },
    "curve": [
     {
@@ -338,18 +391,32 @@
      "return_pct": 0.596
     },
     {
-     "t": "2026-12-02T11:46:03+00:00",
+     "t": "2026-12-02T14:56:02+00:00",
      "nav": 10172562.82,
      "cash": 3246262.82,
      "positions_value": 6926300.0,
      "return_pct": 1.726
     },
     {
-     "t": "2026-12-02T11:46:25+00:00",
-     "nav": 10172562.82,
-     "cash": 3246262.82,
-     "positions_value": 6926300.0,
-     "return_pct": 1.726
+     "t": "2026-12-03T14:56:04+00:00",
+     "nav": 10179676.4,
+     "cash": 4671376.4,
+     "positions_value": 5508300.0,
+     "return_pct": 1.797
+    },
+    {
+     "t": "2026-12-04T00:01:03+00:00",
+     "nav": 10200676.4,
+     "cash": 4671376.4,
+     "positions_value": 5529300.0,
+     "return_pct": 2.007
+    },
+    {
+     "t": "2026-12-04T00:04:30+00:00",
+     "nav": 10200676.4,
+     "cash": 4671376.4,
+     "positions_value": 5529300.0,
+     "return_pct": 2.007
     }
    ],
    "drawdown": [
@@ -362,11 +429,19 @@
      "dd_pct": 0.0
     },
     {
-     "t": "2026-12-02T11:46:03+00:00",
+     "t": "2026-12-02T14:56:02+00:00",
      "dd_pct": 0.0
     },
     {
-     "t": "2026-12-02T11:46:25+00:00",
+     "t": "2026-12-03T14:56:04+00:00",
+     "dd_pct": 0.0
+    },
+    {
+     "t": "2026-12-04T00:01:03+00:00",
+     "dd_pct": 0.0
+    },
+    {
+     "t": "2026-12-04T00:04:30+00:00",
      "dd_pct": 0.0
     }
    ],
@@ -376,43 +451,43 @@
      "name": "003230",
      "quantity": 1,
      "avg_price": 1281640.5,
-     "price": 1275000.0,
+     "price": 1280000.0,
      "cost": 1281640.5,
-     "market_value": 1275000.0,
-     "pnl": -6640.5,
-     "return_pct": -0.52,
+     "market_value": 1280000.0,
+     "pnl": -1640.5,
+     "return_pct": -0.13,
      "stop_loss": 1246559.0,
      "target_price": 1330000.0,
      "runner": false,
      "opened_at": "2026-12-01T01:31:04+00:00",
-     "weight_pct": 12.53
+     "weight_pct": 12.55
     },
     {
      "ticker": "003350.KS",
      "name": "003350",
      "quantity": 50,
      "avg_price": 13886.94,
-     "price": 15110.0,
+     "price": 14670.0,
      "cost": 694347.0,
-     "market_value": 755500.0,
-     "pnl": 61153.0,
-     "return_pct": 8.81,
+     "market_value": 733500.0,
+     "pnl": 39153.0,
+     "return_pct": 5.64,
      "stop_loss": 13350.0,
      "target_price": 15440.0,
      "runner": false,
      "opened_at": "2026-12-01T01:31:04+00:00",
-     "weight_pct": 7.43
+     "weight_pct": 7.19
     },
     {
      "ticker": "090430.KS",
      "name": "090430",
      "quantity": 5,
      "avg_price": 136068.0,
-     "price": 142700.0,
+     "price": 143100.0,
      "cost": 680340.0,
-     "market_value": 713500.0,
-     "pnl": 33160.0,
-     "return_pct": 4.87,
+     "market_value": 715500.0,
+     "pnl": 35160.0,
+     "return_pct": 5.17,
      "stop_loss": 130815.0,
      "target_price": 152800.0,
      "runner": false,
@@ -424,115 +499,111 @@
      "name": "011200",
      "quantity": 30,
      "avg_price": 22861.425,
-     "price": 23250.0,
+     "price": 23300.0,
      "cost": 685842.75,
-     "market_value": 697500.0,
-     "pnl": 11657.25,
-     "return_pct": 1.7,
+     "market_value": 699000.0,
+     "pnl": 13157.25,
+     "return_pct": 1.92,
      "stop_loss": 22000.0,
      "target_price": 24000.0,
      "runner": false,
      "opened_at": "2026-12-01T01:31:04+00:00",
-     "weight_pct": 6.86
-    },
-    {
-     "ticker": "028050.KS",
-     "name": "028050",
-     "quantity": 11,
-     "avg_price": 61530.75,
-     "price": 61500.0,
-     "cost": 676838.25,
-     "market_value": 676500.0,
-     "pnl": -338.25,
-     "return_pct": -0.05,
-     "stop_loss": 59800.0,
-     "target_price": 64600.0,
-     "runner": false,
-     "opened_at": "2026-12-02T01:51:02+00:00",
-     "weight_pct": 6.65
-    },
-    {
-     "ticker": "064400.KS",
-     "name": "LG CNS",
-     "quantity": 9,
-     "avg_price": 76238.1,
-     "price": 75100.0,
-     "cost": 686142.9,
-     "market_value": 675900.0,
-     "pnl": -10242.9,
-     "return_pct": -1.49,
-     "stop_loss": 74400.0,
-     "target_price": 78500.0,
-     "runner": false,
-     "opened_at": "2026-12-02T01:51:02+00:00",
-     "weight_pct": 6.64
+     "weight_pct": 6.85
     },
     {
      "ticker": "068270.KS",
      "name": "068270",
      "quantity": 3,
      "avg_price": 219109.5,
-     "price": 221500.0,
+     "price": 218500.0,
      "cost": 657328.5,
-     "market_value": 664500.0,
-     "pnl": 7171.5,
-     "return_pct": 1.09,
+     "market_value": 655500.0,
+     "pnl": -1828.5,
+     "return_pct": -0.28,
      "stop_loss": 214727.31,
      "target_price": 249200.0,
      "runner": false,
      "opened_at": "2026-12-02T00:21:03+00:00",
-     "weight_pct": 6.53
+     "weight_pct": 6.43
     },
     {
      "ticker": "326030.KS",
      "name": "326030",
      "quantity": 7,
      "avg_price": 92446.2,
-     "price": 92700.0,
+     "price": 91900.0,
      "cost": 647123.4,
-     "market_value": 648900.0,
-     "pnl": 1776.6,
-     "return_pct": 0.27,
+     "market_value": 643300.0,
+     "pnl": -3823.4,
+     "return_pct": -0.59,
      "stop_loss": 89800.0,
      "target_price": 96100.0,
      "runner": false,
      "opened_at": "2026-12-02T01:01:02+00:00",
-     "weight_pct": 6.38
+     "weight_pct": 6.31
     },
     {
      "ticker": "128940.KS",
      "name": "128940",
      "quantity": 1,
      "avg_price": 491245.5,
-     "price": 492000.0,
+     "price": 489000.0,
      "cost": 491245.5,
-     "market_value": 492000.0,
-     "pnl": 754.5,
-     "return_pct": 0.15,
+     "market_value": 489000.0,
+     "pnl": -2245.5,
+     "return_pct": -0.46,
      "stop_loss": 477000.0,
      "target_price": 523000.0,
      "runner": false,
      "opened_at": "2026-12-01T01:31:04+00:00",
-     "weight_pct": 4.84
+     "weight_pct": 4.79
     },
     {
      "ticker": "278470.KS",
      "name": "에이피알",
      "quantity": 1,
      "avg_price": 316158.0,
-     "price": 327000.0,
+     "price": 313500.0,
      "cost": 316158.0,
-     "market_value": 327000.0,
-     "pnl": 10842.0,
-     "return_pct": 3.43,
+     "market_value": 313500.0,
+     "pnl": -2658.0,
+     "return_pct": -0.84,
      "stop_loss": 294500.0,
      "target_price": 353015.0,
      "runner": false,
      "opened_at": "2026-12-01T01:31:04+00:00",
-     "weight_pct": 3.21
+     "weight_pct": 3.07
     }
    ],
    "trades": [
+    {
+     "ticker": "064400.KS",
+     "name": "LG CNS",
+     "quantity": 9,
+     "buy_price": 76238.1,
+     "sell_price": 79460.25,
+     "pnl": 26868.42,
+     "return_pct": 3.92,
+     "fees": 2130.93,
+     "holding_days": 1,
+     "exit_reason": "목표가 달성 (78,500.00)",
+     "opened_at": "2026-12-02T01:51:02+00:00",
+     "closed_at": "2026-12-03T00:41:03+00:00"
+    },
+    {
+     "ticker": "028050.KS",
+     "name": "028050",
+     "quantity": 11,
+     "buy_price": 61530.75,
+     "sell_price": 64867.55,
+     "pnl": 34582.52,
+     "return_pct": 5.11,
+     "fees": 2122.28,
+     "holding_days": 1,
+     "exit_reason": "목표가 달성 (64,600.00)",
+     "opened_at": "2026-12-02T01:51:02+00:00",
+     "closed_at": "2026-12-03T00:01:03+00:00"
+    },
     {
      "ticker": "058470.KQ",
      "name": "리노공업",
@@ -592,14 +663,28 @@
    ],
    "fills": [
     {
-     "t": "2026-12-02T01:51:02+00:00",
-     "side": "BUY",
+     "t": "2026-12-03T00:41:03+00:00",
+     "side": "SELL",
      "ticker": "064400.KS",
      "name": "LG CNS",
      "quantity": 9,
-     "price": 76238.1,
-     "amount": 686142.9,
-     "reason": null
+     "price": 79460.25,
+     "amount": 715142.25,
+     "reason": "목표가 달성 (78,500.00)",
+     "pnl": 26868.42,
+     "return_pct": 3.92
+    },
+    {
+     "t": "2026-12-03T00:01:03+00:00",
+     "side": "SELL",
+     "ticker": "028050.KS",
+     "name": "028050",
+     "quantity": 11,
+     "price": 64867.55,
+     "amount": 713543.05,
+     "reason": "목표가 달성 (64,600.00)",
+     "pnl": 34582.52,
+     "return_pct": 5.11
     },
     {
      "t": "2026-12-02T01:51:02+00:00",
@@ -609,6 +694,16 @@
      "quantity": 11,
      "price": 61530.75,
      "amount": 676838.25,
+     "reason": null
+    },
+    {
+     "t": "2026-12-02T01:51:02+00:00",
+     "side": "BUY",
+     "ticker": "064400.KS",
+     "name": "LG CNS",
+     "quantity": 9,
+     "price": 76238.1,
+     "amount": 686142.9,
      "reason": null
     },
     {
@@ -782,13 +877,13 @@
    ],
    "by_ticker": [
     {
-     "ticker": "003350.KS",
-     "name": "003350",
-     "trades": 0,
-     "realized_pnl": 0.0,
-     "open_quantity": 50,
-     "unrealized_pnl": 61153.0,
-     "total_pnl": 61153.0
+     "ticker": "028050.KS",
+     "name": "028050",
+     "trades": 2,
+     "realized_pnl": 56031.02,
+     "open_quantity": 0,
+     "unrealized_pnl": 0.0,
+     "total_pnl": 56031.02
     },
     {
      "ticker": "353200.KS",
@@ -800,22 +895,31 @@
      "total_pnl": 50038.74
     },
     {
+     "ticker": "003350.KS",
+     "name": "003350",
+     "trades": 0,
+     "realized_pnl": 0.0,
+     "open_quantity": 50,
+     "unrealized_pnl": 39153.0,
+     "total_pnl": 39153.0
+    },
+    {
      "ticker": "090430.KS",
      "name": "090430",
      "trades": 0,
      "realized_pnl": 0.0,
      "open_quantity": 5,
-     "unrealized_pnl": 33160.0,
-     "total_pnl": 33160.0
+     "unrealized_pnl": 35160.0,
+     "total_pnl": 35160.0
     },
     {
-     "ticker": "028050.KS",
-     "name": "028050",
+     "ticker": "064400.KS",
+     "name": "LG CNS",
      "trades": 1,
-     "realized_pnl": 21448.5,
-     "open_quantity": 11,
-     "unrealized_pnl": -338.25,
-     "total_pnl": 21110.25
+     "realized_pnl": 26868.42,
+     "open_quantity": 0,
+     "unrealized_pnl": 0.0,
+     "total_pnl": 26868.42
     },
     {
      "ticker": "058470.KQ",
@@ -832,44 +936,8 @@
      "trades": 0,
      "realized_pnl": 0.0,
      "open_quantity": 30,
-     "unrealized_pnl": 11657.25,
-     "total_pnl": 11657.25
-    },
-    {
-     "ticker": "278470.KS",
-     "name": "에이피알",
-     "trades": 0,
-     "realized_pnl": 0.0,
-     "open_quantity": 1,
-     "unrealized_pnl": 10842.0,
-     "total_pnl": 10842.0
-    },
-    {
-     "ticker": "068270.KS",
-     "name": "068270",
-     "trades": 0,
-     "realized_pnl": 0.0,
-     "open_quantity": 3,
-     "unrealized_pnl": 7171.5,
-     "total_pnl": 7171.5
-    },
-    {
-     "ticker": "326030.KS",
-     "name": "326030",
-     "trades": 0,
-     "realized_pnl": 0.0,
-     "open_quantity": 7,
-     "unrealized_pnl": 1776.6,
-     "total_pnl": 1776.6
-    },
-    {
-     "ticker": "128940.KS",
-     "name": "128940",
-     "trades": 0,
-     "realized_pnl": 0.0,
-     "open_quantity": 1,
-     "unrealized_pnl": 754.5,
-     "total_pnl": 754.5
+     "unrealized_pnl": 13157.25,
+     "total_pnl": 13157.25
     },
     {
      "ticker": "003230.KS",
@@ -877,17 +945,44 @@
      "trades": 0,
      "realized_pnl": 0.0,
      "open_quantity": 1,
-     "unrealized_pnl": -6640.5,
-     "total_pnl": -6640.5
+     "unrealized_pnl": -1640.5,
+     "total_pnl": -1640.5
     },
     {
-     "ticker": "064400.KS",
-     "name": "LG CNS",
+     "ticker": "068270.KS",
+     "name": "068270",
      "trades": 0,
      "realized_pnl": 0.0,
-     "open_quantity": 9,
-     "unrealized_pnl": -10242.9,
-     "total_pnl": -10242.9
+     "open_quantity": 3,
+     "unrealized_pnl": -1828.5,
+     "total_pnl": -1828.5
+    },
+    {
+     "ticker": "128940.KS",
+     "name": "128940",
+     "trades": 0,
+     "realized_pnl": 0.0,
+     "open_quantity": 1,
+     "unrealized_pnl": -2245.5,
+     "total_pnl": -2245.5
+    },
+    {
+     "ticker": "278470.KS",
+     "name": "에이피알",
+     "trades": 0,
+     "realized_pnl": 0.0,
+     "open_quantity": 1,
+     "unrealized_pnl": -2658.0,
+     "total_pnl": -2658.0
+    },
+    {
+     "ticker": "326030.KS",
+     "name": "326030",
+     "trades": 0,
+     "realized_pnl": 0.0,
+     "open_quantity": 7,
+     "unrealized_pnl": -3823.4,
+     "total_pnl": -3823.4
     },
     {
      "ticker": "033780.KS",
@@ -919,7 +1014,7 @@
       }
      ],
      "return_pct": 2.446,
-     "excess_pct": -0.72,
+     "excess_pct": -0.439,
      "stale": false
     },
     {
@@ -938,10 +1033,20 @@
        "t": "2026-12-01T21:00:00+00:00",
        "date": "2026-12-01",
        "close": 7404.2
+      },
+      {
+       "t": "2026-12-02T21:00:00+00:00",
+       "date": "2026-12-02",
+       "close": 7401.26
+      },
+      {
+       "t": "2026-12-03T21:00:00+00:00",
+       "date": "2026-12-03",
+       "close": 7405.98
       }
      ],
-     "return_pct": 1.462,
-     "excess_pct": 0.264,
+     "return_pct": 1.487,
+     "excess_pct": 0.52,
      "stale": false
     },
     {
@@ -960,10 +1065,20 @@
        "t": "2026-12-01T21:00:00+00:00",
        "date": "2026-12-01",
        "close": 24800.05
+      },
+      {
+       "t": "2026-12-02T21:00:00+00:00",
+       "date": "2026-12-02",
+       "close": 24689.01
+      },
+      {
+       "t": "2026-12-03T21:00:00+00:00",
+       "date": "2026-12-03",
+       "close": 24773.02
       }
      ],
-     "return_pct": 2.779,
-     "excess_pct": -1.053,
+     "return_pct": 2.667,
+     "excess_pct": -0.66,
      "stale": false
     }
    ]
@@ -977,34 +1092,34 @@
    "market": "US",
    "currency": "USD",
    "started_at": "2026-11-30T14:36:10+00:00",
-   "as_of": "2026-12-02T11:46:25+00:00",
+   "as_of": "2026-12-04T00:04:30+00:00",
    "summary": {
     "initial_capital": 10000.0,
-    "nav": 9973.78,
-    "cash": 3567.9,
-    "positions_value": 6405.88,
-    "pnl": -26.22,
-    "return_pct": -0.262,
-    "realized_pnl": -53.17,
-    "unrealized_pnl": 30.15,
-    "other_pnl": -3.2,
-    "cash_ratio_pct": 35.77,
+    "nav": 9998.81,
+    "cash": 3803.48,
+    "positions_value": 6195.33,
+    "pnl": -1.19,
+    "return_pct": -0.012,
+    "realized_pnl": -11.43,
+    "unrealized_pnl": 13.33,
+    "other_pnl": -3.09,
+    "cash_ratio_pct": 38.04,
     "open_positions": 10,
-    "queued_entries": 0,
+    "queued_entries": 1,
     "max_drawdown_pct": -0.263
    },
    "stats": {
-    "closed_trades": 11,
-    "wins": 1,
+    "closed_trades": 12,
+    "wins": 2,
     "losses": 10,
-    "win_rate_pct": 9.09,
-    "avg_win_pct": 5.88,
+    "win_rate_pct": 16.67,
+    "avg_win_pct": 5.56,
     "avg_loss_pct": -1.01,
-    "payoff_ratio": 5.81,
-    "profit_factor": 0.27,
-    "expectancy_pct": -0.39,
-    "avg_holding_days": 0.4,
-    "total_fees": 7.33,
+    "payoff_ratio": 5.49,
+    "profit_factor": 0.84,
+    "expectancy_pct": 0.08,
+    "avg_holding_days": 0.5,
+    "total_fees": 8.15,
     "best_trade": {
      "ticker": "DELL",
      "name": "Dell Technologies",
@@ -1015,18 +1130,18 @@
      "name": "KO",
      "return_pct": -2.22
     },
-    "max_consecutive_wins": 1,
+    "max_consecutive_wins": 2,
     "max_consecutive_losses": 10,
-    "observed_days": 3,
+    "observed_days": 4,
     "best_day": {
-     "date": "2026-12-01",
-     "return_pct": 0.001
+     "date": "2026-12-02",
+     "return_pct": 0.462
     },
     "worst_day": {
-     "date": "2026-12-02",
-     "return_pct": -0.0
+     "date": "2026-12-03",
+     "return_pct": -0.21
     },
-    "up_days": 1,
+    "up_days": 2,
     "down_days": 1,
     "volatility_pct": null,
     "sharpe": null,
@@ -1056,18 +1171,25 @@
      "return_pct": -0.262
     },
     {
-     "t": "2026-12-02T11:41:46+00:00",
-     "nav": 9973.79,
+     "t": "2026-12-03T04:57:17+00:00",
+     "nav": 10019.85,
      "cash": 3567.9,
-     "positions_value": 6405.89,
-     "return_pct": -0.262
+     "positions_value": 6451.95,
+     "return_pct": 0.199
     },
     {
-     "t": "2026-12-02T11:46:25+00:00",
-     "nav": 9973.78,
-     "cash": 3567.9,
-     "positions_value": 6405.88,
-     "return_pct": -0.262
+     "t": "2026-12-04T00:03:18+00:00",
+     "nav": 9998.8,
+     "cash": 3803.48,
+     "positions_value": 6195.33,
+     "return_pct": -0.012
+    },
+    {
+     "t": "2026-12-04T00:04:30+00:00",
+     "nav": 9998.81,
+     "cash": 3803.48,
+     "positions_value": 6195.33,
+     "return_pct": -0.012
     }
    ],
    "drawdown": [
@@ -1084,12 +1206,16 @@
      "dd_pct": -0.262
     },
     {
-     "t": "2026-12-02T11:41:46+00:00",
-     "dd_pct": -0.262
+     "t": "2026-12-03T04:57:17+00:00",
+     "dd_pct": 0.0
     },
     {
-     "t": "2026-12-02T11:46:25+00:00",
-     "dd_pct": -0.262
+     "t": "2026-12-04T00:03:18+00:00",
+     "dd_pct": -0.21
+    },
+    {
+     "t": "2026-12-04T00:04:30+00:00",
+     "dd_pct": -0.21
     }
    ],
    "holdings": [
@@ -1098,91 +1224,75 @@
      "name": "Eli Lilly",
      "quantity": 1,
      "avg_price": 1379.2243,
-     "price": 1377.92,
+     "price": 1392.03,
      "cost": 1379.22,
-     "market_value": 1377.92,
-     "pnl": -1.3,
-     "return_pct": -0.09,
+     "market_value": 1392.03,
+     "pnl": 12.81,
+     "return_pct": 0.93,
      "stop_loss": 1339.0,
      "target_price": 1460.09,
      "runner": false,
      "opened_at": "2026-11-30T17:11:22+00:00",
-     "weight_pct": 13.82
-    },
-    {
-     "ticker": "GEV",
-     "name": "GE Vernova",
-     "quantity": 1,
-     "avg_price": 796.6181,
-     "price": 803.885,
-     "cost": 796.62,
-     "market_value": 803.88,
-     "pnl": 7.27,
-     "return_pct": 0.91,
-     "stop_loss": 778.98,
-     "target_price": 836.93,
-     "runner": false,
-     "opened_at": "2026-12-01T14:31:10+00:00",
-     "weight_pct": 8.06
+     "weight_pct": 13.92
     },
     {
      "ticker": "RSP",
      "name": "RSP",
      "quantity": 3,
      "avg_price": 218.3991,
-     "price": 218.6,
+     "price": 219.97,
      "cost": 655.2,
-     "market_value": 655.8,
-     "pnl": 0.6,
-     "return_pct": 0.09,
+     "market_value": 659.91,
+     "pnl": 4.71,
+     "return_pct": 0.72,
      "stop_loss": 214.91,
      "target_price": 225.5,
      "runner": false,
      "opened_at": "2026-11-30T14:36:10+00:00",
-     "weight_pct": 6.58
+     "weight_pct": 6.6
     },
     {
      "ticker": "WMT",
      "name": "WMT",
      "quantity": 5,
      "avg_price": 127.3336,
-     "price": 127.33,
+     "price": 126.0,
      "cost": 636.67,
-     "market_value": 636.65,
-     "pnl": -0.02,
-     "return_pct": -0.0,
+     "market_value": 630.0,
+     "pnl": -6.67,
+     "return_pct": -1.05,
      "stop_loss": 123.27,
      "target_price": 133.19,
      "runner": false,
      "opened_at": "2026-12-01T20:36:08+00:00",
-     "weight_pct": 6.38
+     "weight_pct": 6.3
     },
     {
-     "ticker": "SNOW",
-     "name": "Snowflake",
-     "quantity": 2,
-     "avg_price": 286.8934,
-     "price": 301.54,
-     "cost": 573.79,
-     "market_value": 603.08,
-     "pnl": 29.29,
-     "return_pct": 5.11,
-     "stop_loss": 279.7,
-     "target_price": 310.19,
+     "ticker": "SGOV",
+     "name": "iShares 0-3 Month Treasury Bond ETF",
+     "quantity": 6,
+     "avg_price": 100.4802,
+     "price": 100.4363,
+     "cost": 602.88,
+     "market_value": 602.62,
+     "pnl": -0.26,
+     "return_pct": -0.04,
+     "stop_loss": 95.4085,
+     "target_price": 112.4816,
      "runner": false,
-     "opened_at": "2026-11-30T15:26:10+00:00",
-     "weight_pct": 6.05
+     "opened_at": "2026-12-03T14:36:38+00:00",
+     "weight_pct": 6.03
     },
     {
      "ticker": "ABBV",
      "name": "ABBV",
      "quantity": 2,
      "avg_price": 289.2849,
-     "price": 284.865,
+     "price": 285.43,
      "cost": 578.57,
-     "market_value": 569.73,
-     "pnl": -8.84,
-     "return_pct": -1.53,
+     "market_value": 570.86,
+     "pnl": -7.71,
+     "return_pct": -1.33,
      "stop_loss": 281.43,
      "target_price": 302.98,
      "runner": false,
@@ -1190,63 +1300,79 @@
      "weight_pct": 5.71
     },
     {
+     "ticker": "SNOW",
+     "name": "Snowflake",
+     "quantity": 2,
+     "avg_price": 286.8934,
+     "price": 284.46,
+     "cost": 573.79,
+     "market_value": 568.92,
+     "pnl": -4.87,
+     "return_pct": -0.85,
+     "stop_loss": 279.7,
+     "target_price": 310.19,
+     "runner": false,
+     "opened_at": "2026-11-30T15:26:10+00:00",
+     "weight_pct": 5.69
+    },
+    {
      "ticker": "LIN",
      "name": "LIN",
      "quantity": 1,
      "avg_price": 530.8253,
-     "price": 522.81,
+     "price": 527.65,
      "cost": 530.83,
-     "market_value": 522.81,
-     "pnl": -8.02,
-     "return_pct": -1.51,
+     "market_value": 527.65,
+     "pnl": -3.18,
+     "return_pct": -0.6,
      "stop_loss": 517.89,
      "target_price": 546.4,
      "runner": false,
      "opened_at": "2026-11-30T14:46:07+00:00",
-     "weight_pct": 5.24
+     "weight_pct": 5.28
     },
     {
      "ticker": "PG",
      "name": "PG",
      "quantity": 3,
      "avg_price": 173.3366,
-     "price": 172.18,
+     "price": 175.13,
      "cost": 520.01,
-     "market_value": 516.54,
-     "pnl": -3.47,
-     "return_pct": -0.67,
+     "market_value": 525.39,
+     "pnl": 5.38,
+     "return_pct": 1.03,
      "stop_loss": 166.89,
      "target_price": 193.9224,
      "runner": false,
      "opened_at": "2026-11-30T14:36:10+00:00",
-     "weight_pct": 5.18
+     "weight_pct": 5.25
     },
     {
      "ticker": "TSM",
      "name": "Taiwan Semiconductor Manufacturing",
      "quantity": 1,
      "avg_price": 365.7528,
-     "price": 377.28,
+     "price": 374.82,
      "cost": 365.75,
-     "market_value": 377.28,
-     "pnl": 11.53,
-     "return_pct": 3.15,
+     "market_value": 374.82,
+     "pnl": 9.07,
+     "return_pct": 2.48,
      "stop_loss": 354.36,
      "target_price": 416.72,
      "runner": false,
      "opened_at": "2026-11-30T15:31:11+00:00",
-     "weight_pct": 3.78
+     "weight_pct": 3.75
     },
     {
      "ticker": "AVGO",
      "name": "Broadcom",
      "quantity": 1,
      "avg_price": 339.0795,
-     "price": 342.19,
+     "price": 343.13,
      "cost": 339.08,
-     "market_value": 342.19,
-     "pnl": 3.11,
-     "return_pct": 0.92,
+     "market_value": 343.13,
+     "pnl": 4.05,
+     "return_pct": 1.19,
      "stop_loss": 329.78,
      "target_price": 366.27,
      "runner": false,
@@ -1255,6 +1381,20 @@
     }
    ],
    "trades": [
+    {
+     "ticker": "GEV",
+     "name": "GE Vernova",
+     "quantity": 1,
+     "buy_price": 796.6181,
+     "sell_price": 839.1752,
+     "pnl": 41.74,
+     "return_pct": 5.24,
+     "fees": 0.82,
+     "holding_days": 2,
+     "exit_reason": "목표가 달성 (836.93)",
+     "opened_at": "2026-12-01T14:31:10+00:00",
+     "closed_at": "2026-12-03T14:36:38+00:00"
+    },
     {
      "ticker": "DELL",
      "name": "Dell Technologies",
@@ -1411,6 +1551,28 @@
     }
    ],
    "fills": [
+    {
+     "t": "2026-12-03T14:36:38+00:00",
+     "side": "BUY",
+     "ticker": "SGOV",
+     "name": "iShares 0-3 Month Treasury Bond ETF",
+     "quantity": 6,
+     "price": 100.4802,
+     "amount": 602.88,
+     "reason": null
+    },
+    {
+     "t": "2026-12-03T14:36:38+00:00",
+     "side": "SELL",
+     "ticker": "GEV",
+     "name": "GE Vernova",
+     "quantity": 1,
+     "price": 839.1752,
+     "amount": 839.18,
+     "reason": "목표가 달성 (836.93)",
+     "pnl": 41.74,
+     "return_pct": 5.24
+    },
     {
      "t": "2026-12-01T20:36:08+00:00",
      "side": "BUY",
@@ -1756,13 +1918,13 @@
    ],
    "by_ticker": [
     {
-     "ticker": "SNOW",
-     "name": "Snowflake",
-     "trades": 0,
-     "realized_pnl": 0.0,
-     "open_quantity": 2,
-     "unrealized_pnl": 29.29,
-     "total_pnl": 29.29
+     "ticker": "GEV",
+     "name": "GE Vernova",
+     "trades": 1,
+     "realized_pnl": 41.74,
+     "open_quantity": 0,
+     "unrealized_pnl": 0.0,
+     "total_pnl": 41.74
     },
     {
      "ticker": "DELL",
@@ -1779,17 +1941,17 @@
      "trades": 0,
      "realized_pnl": 0.0,
      "open_quantity": 1,
-     "unrealized_pnl": 11.53,
-     "total_pnl": 11.53
+     "unrealized_pnl": 9.07,
+     "total_pnl": 9.07
     },
     {
-     "ticker": "GEV",
-     "name": "GE Vernova",
+     "ticker": "PG",
+     "name": "PG",
      "trades": 0,
      "realized_pnl": 0.0,
-     "open_quantity": 1,
-     "unrealized_pnl": 7.27,
-     "total_pnl": 7.27
+     "open_quantity": 3,
+     "unrealized_pnl": 5.38,
+     "total_pnl": 5.38
     },
     {
      "ticker": "RSP",
@@ -1797,8 +1959,8 @@
      "trades": 0,
      "realized_pnl": 0.0,
      "open_quantity": 3,
-     "unrealized_pnl": 0.6,
-     "total_pnl": 0.6
+     "unrealized_pnl": 4.71,
+     "total_pnl": 4.71
     },
     {
      "ticker": "AVGO",
@@ -1806,8 +1968,8 @@
      "trades": 1,
      "realized_pnl": -3.87,
      "open_quantity": 1,
-     "unrealized_pnl": 3.11,
-     "total_pnl": -0.76
+     "unrealized_pnl": 4.05,
+     "total_pnl": 0.18
     },
     {
      "ticker": "V",
@@ -1828,31 +1990,40 @@
      "total_pnl": -2.64
     },
     {
+     "ticker": "LIN",
+     "name": "LIN",
+     "trades": 0,
+     "realized_pnl": 0.0,
+     "open_quantity": 1,
+     "unrealized_pnl": -3.18,
+     "total_pnl": -3.18
+    },
+    {
      "ticker": "SGOV",
      "name": "iShares 0-3 Month Treasury Bond ETF",
      "trades": 1,
      "realized_pnl": -3.03,
-     "open_quantity": 0,
-     "unrealized_pnl": 0.0,
-     "total_pnl": -3.03
+     "open_quantity": 6,
+     "unrealized_pnl": -0.26,
+     "total_pnl": -3.29
     },
     {
-     "ticker": "PG",
-     "name": "PG",
+     "ticker": "SNOW",
+     "name": "Snowflake",
      "trades": 0,
      "realized_pnl": 0.0,
-     "open_quantity": 3,
-     "unrealized_pnl": -3.47,
-     "total_pnl": -3.47
+     "open_quantity": 2,
+     "unrealized_pnl": -4.87,
+     "total_pnl": -4.87
     },
     {
-     "ticker": "WMT",
-     "name": "WMT",
+     "ticker": "LLY",
+     "name": "Eli Lilly",
      "trades": 1,
-     "realized_pnl": -7.24,
-     "open_quantity": 5,
-     "unrealized_pnl": -0.02,
-     "total_pnl": -7.26
+     "realized_pnl": -19.53,
+     "open_quantity": 1,
+     "unrealized_pnl": 12.81,
+     "total_pnl": -6.72
     },
     {
      "ticker": "COST",
@@ -1873,22 +2044,22 @@
      "total_pnl": -7.68
     },
     {
-     "ticker": "LIN",
-     "name": "LIN",
-     "trades": 0,
-     "realized_pnl": 0.0,
-     "open_quantity": 1,
-     "unrealized_pnl": -8.02,
-     "total_pnl": -8.02
-    },
-    {
      "ticker": "ABBV",
      "name": "ABBV",
      "trades": 0,
      "realized_pnl": 0.0,
      "open_quantity": 2,
-     "unrealized_pnl": -8.84,
-     "total_pnl": -8.84
+     "unrealized_pnl": -7.71,
+     "total_pnl": -7.71
+    },
+    {
+     "ticker": "WMT",
+     "name": "WMT",
+     "trades": 1,
+     "realized_pnl": -7.24,
+     "open_quantity": 5,
+     "unrealized_pnl": -6.67,
+     "total_pnl": -13.91
     },
     {
      "ticker": "KO",
@@ -1898,15 +2069,6 @@
      "open_quantity": 0,
      "unrealized_pnl": 0.0,
      "total_pnl": -19.24
-    },
-    {
-     "ticker": "LLY",
-     "name": "Eli Lilly",
-     "trades": 1,
-     "realized_pnl": -19.53,
-     "open_quantity": 1,
-     "unrealized_pnl": -1.3,
-     "total_pnl": -20.83
     }
    ],
    "comparison": [
@@ -1929,7 +2091,7 @@
       }
      ],
      "return_pct": 2.446,
-     "excess_pct": -2.708,
+     "excess_pct": -2.458,
      "stale": false
     },
     {
@@ -1948,10 +2110,20 @@
        "t": "2026-12-01T21:00:00+00:00",
        "date": "2026-12-01",
        "close": 7404.2
+      },
+      {
+       "t": "2026-12-02T21:00:00+00:00",
+       "date": "2026-12-02",
+       "close": 7401.26
+      },
+      {
+       "t": "2026-12-03T21:00:00+00:00",
+       "date": "2026-12-03",
+       "close": 7405.98
       }
      ],
-     "return_pct": 1.462,
-     "excess_pct": -1.724,
+     "return_pct": 1.487,
+     "excess_pct": -1.499,
      "stale": false
     },
     {
@@ -1970,10 +2142,20 @@
        "t": "2026-12-01T21:00:00+00:00",
        "date": "2026-12-01",
        "close": 24800.05
+      },
+      {
+       "t": "2026-12-02T21:00:00+00:00",
+       "date": "2026-12-02",
+       "close": 24689.01
+      },
+      {
+       "t": "2026-12-03T21:00:00+00:00",
+       "date": "2026-12-03",
+       "close": 24773.02
       }
      ],
-     "return_pct": 2.779,
-     "excess_pct": -3.041,
+     "return_pct": 2.667,
+     "excess_pct": -2.679,
      "stale": false
     }
    ]
