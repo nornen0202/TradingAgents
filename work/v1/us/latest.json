@@ -1,13 +1,13 @@
 {
   "schema": "tradingagents.work-context/v1",
   "surface": "us",
-  "event_id": "us:af1a9e68c5613ae6433d8a11d1d5a52e",
+  "event_id": "us:992af28e2f4e1a695a132acabe2aace1",
   "prompt_contract_version": "market-work-v13-us",
   "prompt_sha256": "a577e06278002eebd491db51786019336a00da570d5c47886bad031cf01cf7fe",
   "skill_sha256": "2fef99f1af403675549a13813e0fe5597a241a964affeada56e9f64e9f398fe9",
   "task_manifest_sha256": "6fbafadc2971d1a908c1bbc1fa29e2adaf0ca6be956768f2f9eb0abf0061428e",
   "workflow_contract_sha256": "c43e03e786420c6d542d346e0a06ae138ac11850adb820262e9f349ae6ce8b9a",
-  "source_sha256": "d8df6cc94d7d6c761ecf94f67bb8a4abd723c4b9bbaf52eaeaae4e3be3735c7e",
+  "source_sha256": "c458267731019273cf43e8c9f1966589d3acdf8366e0a4443575d02f731e1389",
   "body": {
     "kind": "market",
     "market": "US",
@@ -263,15 +263,15 @@
       },
       "latest_attempt": {
         "schema": "tradingagents.analysis-attempt/v1",
-        "run_id": "20261203T212311_local-scheduler-us-full",
+        "run_id": "20261204T201242_local-scheduler-us-full",
         "market": "US",
         "run_mode": "full",
-        "started_at": "2026-12-03T21:23:11.429057+09:00",
-        "status": "SUCCESS",
-        "heartbeat_at": "2026-12-03T13:16:50.723442+00:00",
-        "finished_at": "2026-12-03T13:16:50.723409+00:00",
-        "completed_tickers": 30,
-        "error_type": null
+        "started_at": "2026-12-04T20:12:42.803219+09:00",
+        "status": "FAILED",
+        "heartbeat_at": "2026-12-04T11:13:29.525205+00:00",
+        "finished_at": "2026-12-04T11:13:29.525190+00:00",
+        "completed_tickers": null,
+        "error_type": "ValueError"
       },
       "latest_completed_analysis": {
         "run_id": "20261203T212311_local-scheduler-us-full",
@@ -1689,16 +1689,16 @@
         "source_health": "OK",
         "coverage": {
           "total_unique_events": 1300,
-          "window_events": 88,
+          "window_events": 75,
           "transmitted_events": 12,
           "truncated": true,
-          "oldest_occurred_at": "2026-12-02T07:30:02+00:00",
+          "oldest_occurred_at": "2026-12-02T03:20:28+00:00",
           "newest_occurred_at": "2026-12-03T13:00:18+00:00",
           "available_events_before_context_cap": 60,
           "context_event_cap": 12,
-          "omitted_events": 76,
+          "omitted_events": 63,
           "omitted_due_to_context_cap": 48,
-          "omitted_before_context_selection": 28
+          "omitted_before_context_selection": 15
         },
         "events": [
           {
@@ -2416,6 +2416,129 @@
             }
           },
           {
+            "event_key": "T2kt6QXmsZ8",
+            "content_sha256": "0acc92c757a0dcbf4ee2a0aae748876df92ca52968a9fce03debca06e201ba82",
+            "occurred_at": "2026-12-02T03:20:28+00:00",
+            "relevance": {
+              "tickers": [
+                "BTC",
+                "ETH",
+                "NVDA",
+                "CL=F",
+                "WLFI",
+                "^KS11"
+              ],
+              "markets": [
+                "US"
+              ],
+              "themes": [],
+              "match_basis": "verified_entities",
+              "matched_tickers": [
+                "NVDA"
+              ],
+              "market_match": true,
+              "score": 120
+            },
+            "summary": {
+              "video_id": "T2kt6QXmsZ8",
+              "title": "비트코인 보안에 빨간불? 이더리움까지 긴장하는 이유 | 서동주, 김동환, 박상혁 디지털애셋 편집장 [크립토 PLUS]",
+              "channel": "삼프로TV 3PROTV",
+              "source_url": "https://www.youtube.com/watch?v=T2kt6QXmsZ8",
+              "claim_status_summary": {
+                "unverified": 11,
+                "asr_uncertain": 1
+              },
+              "claims": [
+                {
+                  "claim_id": "C1",
+                  "claim_text": "2026년 11월 미국 비트코인 현물 ETF에서 약 57억 8천만 달러가 순유출돼 출시 이후 월간 최대치를 기록했다.",
+                  "status": "unverified",
+                  "confidence": 0.99,
+                  "supporting_evidence_ids": [],
+                  "manual_check_required": true,
+                  "investor_implication": "금액과 역대 순위가 각각 확인되기 전에는 기록적인 자금 이탈을 수급 판단의 전제로 삼을 수 없다."
+                },
+                {
+                  "claim_id": "C2",
+                  "claim_text": "방송은 앤트로픽이 공식 발표하지 않은 격자 암호 연구를 암호학자 두 명의 설명으로 전했다. BTC·ETH에 즉각 영향이 없다는 해석과 AI가 1~2년 안에 기존 암호 체계를 위협할 수 있다는 우려를 구분했고, BTC의 상승과 뒤이은 하락을 이 보도 흐름과 연결했다.",
+                  "status": "unverified",
+                  "confidence": 0.98,
+                  "supporting_evidence_ids": [],
+                  "manual_check_required": true,
+                  "investor_implication": "1~2년은 입증된 위협 시한이 아니며, 시장 반응도 확인된 상승·하락 원인으로 제시할 수 없다."
+                },
+                {
+                  "claim_id": "C3",
+                  "claim_text": "이더리움 보안 로드맵이 2028~2029년에서 2027~2028년으로 당겨졌고, 2027년 중간 단계·2028년 중반 최종 목표·1,000만 달러 이상 지갑의 공개키 노출을 줄이는 ‘벙커 모드’가 거론됐다. 방송은 저스틴 드레이크의 AI 위협 우선순위 발언과 재단 인사·소송에 따른 지연 가능성, 블록 공간·수수료 부담도 언급했다.",
+                  "status": "unverified",
+                  "confidence": 0.98,
+                  "supporting_evidence_ids": [],
+                  "manual_check_required": true,
+                  "investor_implication": "개인 제안과 합의된 일정, 합의된 일정과 실제 배포를 구분해야 한다. 날짜만으로 보안 개선이나 수수료 변화를 반영할 근거는 없다."
+                },
+                {
+                  "claim_id": "C4",
+                  "claim_text": "세마포의 미국 정부 엔비디아 지분 참여 가능성 보도와 트럼프의 젠슨 황 지지성 발언이 나스닥 강세에 기여했다는 해석이다. 블랙웰 중국 유출 보도와 수출통제가 변수였으며, 한국시간 그 주 금요일에 상원 공개 청문회가 예정됐다고 전했다.",
+                  "status": "unverified",
+                  "confidence": 0.98,
+                  "supporting_evidence_ids": [],
+                  "manual_check_required": true,
+                  "investor_implication": "정부 지분 참여를 확정 재료로 보거나 청문회 후보일을 확정 일정으로 사용할 근거가 없다."
+                }
+              ],
+              "entities": [
+                {
+                  "ticker": "BTC",
+                  "name": "비트코인·미국 비트코인 현물 ETF",
+                  "status": "unverified",
+                  "verification_notes": [
+                    "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
+                  ]
+                },
+                {
+                  "ticker": "ETH",
+                  "name": "이더리움",
+                  "status": "unverified",
+                  "verification_notes": [
+                    "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
+                  ]
+                },
+                {
+                  "ticker": "NVDA",
+                  "name": "엔비디아",
+                  "status": "unverified",
+                  "verification_notes": [
+                    "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
+                  ]
+                },
+                {
+                  "ticker": "CL=F",
+                  "name": "국제유가",
+                  "status": "unverified",
+                  "verification_notes": [
+                    "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
+                  ]
+                },
+                {
+                  "ticker": "WLFI",
+                  "name": "월드 리버티 파이낸셜",
+                  "status": "unverified",
+                  "verification_notes": [
+                    "시장 데이터 조회 실패: no_usable_market_fields"
+                  ]
+                },
+                {
+                  "ticker": "^KS11",
+                  "name": "코스피",
+                  "status": "unverified",
+                  "verification_notes": [
+                    "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
+                  ]
+                }
+              ]
+            }
+          },
+          {
             "event_key": "p7GyYQAi-Ow",
             "content_sha256": "aa1f6a7298979ed707454fd0b448153e8657477b1401576994b72c9bd2fe13e5",
             "occurred_at": "2026-12-03T13:00:18+00:00",
@@ -2861,83 +2984,6 @@
                   "status": "unverified",
                   "verification_notes": [
                     "시장 데이터 조회 실패: no_usable_market_fields"
-                  ]
-                }
-              ]
-            }
-          },
-          {
-            "event_key": "IaW_er5qTUE",
-            "content_sha256": "edda76f4a2b023fe6990ab3f5cbeb55df59112a00bff98eb691ec46549f8b8ce",
-            "occurred_at": "2026-12-03T08:58:06+00:00",
-            "relevance": {
-              "tickers": [
-                "^KS11"
-              ],
-              "markets": [
-                "US"
-              ],
-              "themes": [],
-              "match_basis": "verified_entities",
-              "matched_tickers": [],
-              "market_match": true,
-              "score": 20
-            },
-            "summary": {
-              "video_id": "IaW_er5qTUE",
-              "title": "[12월 3일 마감시황] 삼성전자·SK하이닉스 추세 전환 신호 포착! 12월 마이크론 실적이 추가 상승의 열쇠인 이유ㅣ홍선애, 이권희, 김장열 [클로징벨 라이브]",
-              "channel": "삼프로TV 3PROTV",
-              "source_url": "https://www.youtube.com/watch?v=IaW_er5qTUE",
-              "claim_status_summary": {
-                "partially_supported": 1,
-                "unverified": 10,
-                "asr_uncertain": 1
-              },
-              "claims": [
-                {
-                  "claim_id": "C1",
-                  "claim_text": "방송은 동시호가에서 상승폭이 커져 코스피가 5,518선(+3.17%, 약 +169p), 코스닥이 756선(+3.27%)에 마감했다고 전했다. 코스피 고가·저가는 5,548·5,351선, 상승·하락은 732·147종목으로 제시했다. 외국인 약 1.1조 원 순매수와 6거래일 연속 순매수, 기관 동반 매수, 장중 개인 코스피 순매도 2조 원 이상을 언급했다. 11월 25일 무렵 약 6% 하락한 뒤 코스피가 6거래일 연속 오르며 4,600선에서 5,500선까지 약...",
-                  "status": "partially_supported",
-                  "confidence": 0.98,
-                  "supporting_evidence_ids": [],
-                  "manual_check_required": true,
-                  "investor_implication": "5,518선 일치만으로 수급이 반등을 주도했거나 추세가 전환됐다고 결론 내릴 수 없다. 공식 종가와 현물·선물 수급의 지속성을 함께 확인한다."
-                },
-                {
-                  "claim_id": "C2",
-                  "claim_text": "방송은 코스피200 12월물 베이시스가 +1.27로 전환했고 외국인 보유 규모가 약 12,800계약이며 만기는 12월 10일이라고 설명했다. 850 콜옵션 매도와 평가손실도 언급했다.",
-                  "status": "unverified",
-                  "confidence": 0.98,
-                  "supporting_evidence_ids": [],
-                  "manual_check_required": true,
-                  "investor_implication": "베이시스와 포지션 정의가 확인되기 전에는 외국인의 상승 베팅이나 만기 매매 압력을 확정하지 않는다."
-                },
-                {
-                  "claim_id": "C3",
-                  "claim_text": "방송은 SK하이닉스의 ‘ADR’이라고 부른 해외 거래 상품과 국내 본주의 가격 괴리가 40%대에서 약 30%로 좁혀졌다고 전했다.",
-                  "status": "unverified",
-                  "confidence": 0.98,
-                  "supporting_evidence_ids": [],
-                  "manual_check_required": true,
-                  "investor_implication": "상품과 환산 기준을 확인하기 전에는 괴리 축소를 국내 본주의 상대 강세나 차익거래 신호로 해석하기 어렵다."
-                },
-                {
-                  "claim_id": "C4",
-                  "claim_text": "출연진은 코스피 박스권을 약 5,370~6,000선으로 보고 PBR 1.1~1.2배를 5,800~6,400선에 대응시켰다. 6,000선 접근에는 삼성전자·SK하이닉스의 약 10% 추가 상승이 필요하다고 추산했고, 우호적 수급·금리 인상 후 비매파적 메시지·마이크론 실적을 전제로 6,100선 시나리오를 제시했다. 두 회사 영업이익이 반감하면 시장 이익이 약 25% 감소한다는 가정도 언급했다.",
-                  "status": "unverified",
-                  "confidence": 0.97,
-                  "supporting_evidence_ids": [],
-                  "manual_check_required": true,
-                  "investor_implication": "6,100선은 확인된 목표가가 아니라 여러 전제를 둔 시나리오다. 반도체 이익과 지수 비중, 금리·수급 전제가 달라질 때 민감도를 다시 계산한다."
-                }
-              ],
-              "entities": [
-                {
-                  "ticker": "^KS11",
-                  "name": "코스피·코스닥",
-                  "status": "unverified",
-                  "verification_notes": [
-                    "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
                   ]
                 }
               ]
@@ -3766,25 +3812,25 @@
               "C8mJOEtGo2w",
               "z_bDoI4jThk",
               "VRk7OI7Rdrc",
+              "T2kt6QXmsZ8",
               "p7GyYQAi-Ow",
               "jpIUrOoqCR0",
               "dNaWkL3RXgI",
               "TUmMu6NK7tg",
-              "Az0Chs3BXXY",
-              "IaW_er5qTUE"
+              "Az0Chs3BXXY"
             ],
             "coverage": {
               "total_unique_events": 1300,
-              "window_events": 88,
+              "window_events": 75,
               "transmitted_events": 12,
               "truncated": true,
-              "oldest_occurred_at": "2026-12-02T07:30:02+00:00",
+              "oldest_occurred_at": "2026-12-02T03:20:28+00:00",
               "newest_occurred_at": "2026-12-03T13:00:18+00:00",
               "available_events_before_context_cap": 60,
               "context_event_cap": 12,
-              "omitted_events": 76,
+              "omitted_events": 63,
               "omitted_due_to_context_cap": 48,
-              "omitted_before_context_selection": 28
+              "omitted_before_context_selection": 15
             }
           },
           "prism": {
