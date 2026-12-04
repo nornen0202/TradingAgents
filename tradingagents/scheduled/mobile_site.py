@@ -1331,6 +1331,7 @@ def _public_html(payload: dict[str, Any], *, public_base_url: str) -> str:
       <p>공개 리서치 후보의 분석 시점 근거를 보여 줍니다. 주문 전에는 현재가와 진입·무효화 조건을 다시 확인하세요.</p>
       <div class="privacy-banner">공개 안전 모드 · 개인 계좌 정보 없음</div>
       <a class="private-link" href="{_escape(private_url)}">통합 투자 전략 열기</a>
+      <a class="private-link" href="../guide/">투자 활용 마스터 가이드</a>
     </section>
     <nav class="market-tabs" aria-label="시장 선택">
       <button type="button" data-target="kr" aria-pressed="true">KR</button>
