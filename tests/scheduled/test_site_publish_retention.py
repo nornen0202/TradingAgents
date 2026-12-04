@@ -106,6 +106,12 @@ def test_site_limits_published_runs_but_keeps_latest_daily_and_representative(tm
     feed_by_run = {item["run_id"]: item for item in feed["runs"]}
 
     assert "Latest daily analysis" in index_html
+    assert 'href="guide/"' in index_html
+    assert 'href="../guide/"' in (site_dir / "mobile/index.html").read_text(encoding="utf-8")
+    guide = site_dir / "guide"
+    for name in ("index.html", "guide.css", "guide.js", "master-guide.pdf", "master-guide.docx"):
+        assert (guide / name).stat().st_size > 0
+    assert (guide / "figures/route.png").is_file()
     assert latest_partial["run_id"] in index_html
     assert "3 archived run(s) / 2 published on Pages" in index_html
     assert (site_dir / "runs" / latest_partial["run_id"] / "index.html").exists()

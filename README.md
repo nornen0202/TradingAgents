@@ -2,6 +2,8 @@
 
 영문 문서: [README.en.md](README.en.md)
 
+[투자 활용 마스터 가이드](https://nornen0202.github.io/TradingAgents/guide/)에서 한국·미국 보고서 하나를 읽고 검증하는 과정을 따라갈 수 있습니다. [PDF](tradingagents/scheduled/guide/master-guide.pdf)와 [Word](tradingagents/scheduled/guide/master-guide.docx) 판본에는 웹과 같은 도해, 계산 예시, PC 실행 명령과 시장별 검증 결과가 담겨 있습니다.
+
 2026-10-18 개선: [기존 검토 화면·지속 로컬 모의매매·자연어 조건·실험 카드 운영](Docs/operational_paper_research_20261018_ko.md). 개인용 화면은 최신 완료 분석을 자동으로 읽고, 별도 원장은 실제 관측 이후의 모의매매만 기록합니다. KIS 모의 서버 연결은 전용 인증정보·정규장·명시 정책을 요구하며 실계좌 자동 주문은 활성화하지 않습니다.
 
 2026-10-17 개선: [시점 일치 차트·이벤트·거래 추적·전략 검증 안내](Docs/integrated_investment_validation_20261017_ko.md). 기존 보고서 안에서 10분 미만 실행 신선도, 세션별 리서치 자료, 공시 감지·정정 이력, 모의/실제 체결, 조건 편집과 사전 등록 실험을 검증합니다.

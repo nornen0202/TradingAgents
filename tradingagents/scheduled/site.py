@@ -105,6 +105,13 @@ def _build_site_tree(archive_dir: Path, site_dir: Path, settings: SiteSettings, 
 
         previous_closes = previous_market_closes(previous_site / "mobile" / "strategy.json")
     (site_dir / "assets").mkdir(parents=True, exist_ok=True)
+    guide_source = Path(__file__).with_name("guide")
+    guide_target = site_dir / "guide"
+    (guide_target / "figures").mkdir(parents=True)
+    for name in ("index.html", "guide.css", "guide.js", "master-guide.pdf", "master-guide.docx"):
+        shutil.copyfile(guide_source / name, guide_target / name)
+    for figure in (guide_source / "figures").glob("*.png"):
+        shutil.copyfile(figure, guide_target / "figures" / figure.name)
     _write_text(site_dir / "assets" / "style.css", _STYLE_CSS)
 
     for index, manifest in enumerate(published_manifests, 1):
@@ -1028,6 +1035,7 @@ def _render_index_page(
             {latest_health_compact}
             <a class="button" href="runs/{_escape(representative['run_id'])}/index.html" aria-label="Open representative investment run">Open 대표 투자 run</a>
             <a class="button" href="mobile/index.html">Open 모바일 공개 리서치</a>
+            <a class="button" href="guide/">투자 활용 마스터 가이드</a>
             <a class="button" href="youtube/index.html">Open YouTube 검증 리포트</a>
             <a class="button" href="prism-telegram/index.html">Open PRISM Telegram 리포트</a>
             {account_snapshot_link}
@@ -1049,6 +1057,7 @@ def _render_index_page(
             <div class="status pending">no data yet</div>
             <p>The scheduled workflow has not produced an archived run yet.</p>
             <a class="button" href="mobile/index.html">Open 모바일 공개 리서치</a>
+            <a class="button" href="guide/">투자 활용 마스터 가이드</a>
             <a class="button" href="strategy.html">Open PC 통합 투자 전략</a>
             <a class="button" href="youtube/index.html">Open YouTube 검증 리포트</a>
             <a class="button" href="prism-telegram/index.html">Open PRISM Telegram 리포트</a>
