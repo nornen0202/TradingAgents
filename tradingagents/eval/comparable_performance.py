@@ -7,6 +7,8 @@ from enum import StrEnum
 import math
 from typing import Iterable, Mapping
 
+from tradingagents.dataflows.market_policy import aware_datetime
+
 
 class ValuationStatus(StrEnum):
     MEASURED = "MEASURED"
@@ -54,6 +56,7 @@ class CostRate:
     source_id: str | None
     source_sha256: str | None = None
     available_at: datetime | None = None
+    published_at: datetime | None = None
 
     def __post_init__(self):
         if self.effective_to and self.effective_to < self.effective_from:
@@ -75,6 +78,7 @@ class CostRate:
 
 
 def resolve_cost(rates: Iterable[CostRate], instrument: Instrument, session: date, *, as_of: datetime) -> dict:
+    """Select a rate published and available by the cutoff, using availability for legacy records."""
     if as_of.utcoffset() is None:
         raise ValueError("cost decision cutoff must be timezone aware")
     matching = [
@@ -83,14 +87,22 @@ def resolve_cost(rates: Iterable[CostRate], instrument: Instrument, session: dat
         and rate.ticker in (None, instrument.ticker)
         and rate.effective_from <= session and (rate.effective_to is None or session <= rate.effective_to)
     ]
-    exact = [rate for rate in matching if rate.ticker is not None]
-    chosen = exact or matching
+    visible = []
+    for rate in matching:
+        available = aware_datetime(rate.available_at)
+        published = available if rate.published_at is None else aware_datetime(rate.published_at)
+        if published is None or published > as_of:
+            continue
+        if rate.available_at is not None and (available is None or not published <= available <= as_of):
+            continue
+        visible.append(rate)
+    exact = [rate for rate in visible if rate.ticker is not None]
+    chosen = exact or visible
     if len(chosen) != 1:
         return {"status": ValuationStatus.COST_ASSUMPTION_UNVERIFIED, "reason": "RATE_MISSING_OR_AMBIGUOUS", "rate": None}
     rate = chosen[0]
     digest = rate.source_sha256 or ""
-    verified = (bool(rate.source_id) and len(digest) == 64 and all(char in "0123456789abcdef" for char in digest.lower())
-                and rate.available_at is not None and rate.available_at.utcoffset() is not None and rate.available_at <= as_of)
+    verified = bool(rate.source_id) and len(digest) == 64 and all(char in "0123456789abcdef" for char in digest.lower())
     return {"status": ValuationStatus.MEASURED if verified else ValuationStatus.COST_ASSUMPTION_UNVERIFIED,
             "reason": None if verified else "RATE_SOURCE_UNVERIFIED", "rate": rate}
 
@@ -118,7 +130,8 @@ class NavObservation:
     flow_in_base: float | None = None
     opportunity_status: ValuationStatus = ValuationStatus.MEASURED
     cash_interest: float | None = None
-    dividend_receivable: float = 0.0
+    dividend_receivable: float | None = 0.0
+    valuation_reasons: tuple[str, ...] = ()
 
 
 def daily_nav(
@@ -148,8 +161,10 @@ def daily_nav(
             reasons.append(row.opportunity_status)
         if not _finite(row.cash):
             reasons.append(ValuationStatus.NOT_AVAILABLE)
-        if not _finite(row.external_flow) or not _finite(row.dividend_receivable):
+        flow_components = (row.external_flow, row.dividend_receivable, row.dividends, row.trading_costs)
+        if not all(map(_finite, flow_components)):
             reasons.append(ValuationStatus.UNKNOWN)
+        reasons.extend(row.valuation_reasons)
         values, liquidation, basis = [], [], []
         for mark in row.positions:
             if not _finite(mark.quantity) or mark.quantity <= 0 or not _finite(mark.price) or mark.price <= 0:
@@ -165,7 +180,9 @@ def daily_nav(
                 basis.append(mark.cost_basis)
         priced = len(values) == len(row.positions) and _finite(row.cash)
         positions_value = math.fsum(values) if priced else None
-        indicative = row.cash + positions_value + row.dividend_receivable if priced else None
+        indicative = (
+            row.cash + positions_value + row.dividend_receivable if priced and _finite(row.dividend_receivable) else None
+        )
         nav = indicative if not reasons else None
         liquidated_nav = (row.cash + math.fsum(liquidation) + row.dividend_receivable
                           if nav is not None and len(liquidation) == len(values) else None)
@@ -277,12 +294,19 @@ def etf_observations(
             for day in (payment.ex_session, payment.cash_available_session):
                 if days[0] <= day <= days[-1] and day not in days:
                     raise ValueError("distribution receipt must name a regular session")
+    payments_by_ex_session = {}
+    conflicts = set()
+    for payment in payments:
+        # Each call handles one instrument. An ex-session identifies its payout in this contract.
+        previous = payments_by_ex_session.setdefault(payment.ex_session, payment)
+        if previous != payment:
+            conflicts.add(payment.ex_session)
     opening = etf_account_scenario(capital=capital, entry_open=entry_open, exit_close=entry_open,
                                    buy_bps=buy_bps, sell_bps=sell_bps)
     qty, cash = opening["shares"], opening["residual_cash"]
     cost = qty * entry_open * buy_bps / 10_000
     entitlements: dict[date, list[float]] = {}
-    result, unresolved = {}, False
+    result, unresolved, distribution_unverified = {}, False, False
     for index, day in enumerate(days):
         close = closes.get(day)
         mark_status = ValuationStatus.MEASURED
@@ -298,10 +322,10 @@ def etf_observations(
                 qty = int(split_shares)
         if not adjusted and split_ratios is None:
             mark_status = ValuationStatus.CORPORATE_ACTION_UNVERIFIED
-        if index > 0 and not unresolved:
-            for payment in payments:
-                if payment.ex_session == day:
-                    entitlements.setdefault(payment.cash_available_session, []).append(qty * payment.amount_per_share)
+        distribution_unverified |= day in conflicts
+        payment = payments_by_ex_session.get(day)
+        if index > 0 and payment is not None and not unresolved and not distribution_unverified:
+            entitlements.setdefault(payment.cash_available_session, []).append(qty * payment.amount_per_share)
         dividend = math.fsum(entitlements.pop(day, ()))
         cash += dividend
         if dividend > 0:
@@ -315,10 +339,17 @@ def etf_observations(
                 qty += new_qty
         if unresolved:
             mark_status = ValuationStatus.CORPORATE_ACTION_UNVERIFIED
+        if distribution_unverified:
+            mark_status = ValuationStatus.UNKNOWN
         pos = (PositionMark(instrument.ticker, qty, close, sell_bps=sell_bps, evidence=mark_status),) if qty else ()
-        result[day] = NavObservation(
-            day, cash, pos, dividends=dividend if adjusted or distributions is not None else None,
-            trading_costs=trade_cost, opportunity_status=mark_status,
-            dividend_receivable=math.fsum(value for amounts in entitlements.values() for value in amounts),
+        receivable = None if distribution_unverified else math.fsum(
+            value for amounts in entitlements.values() for value in amounts
         )
-    return result, ValuationStatus.MEASURED if adjusted or distributions is not None else ValuationStatus.PRICE_RETURN_ONLY
+        result[day] = NavObservation(
+            day, cash, pos, dividends=dividend if (adjusted or distributions is not None) and not distribution_unverified else None,
+            trading_costs=trade_cost, opportunity_status=mark_status,
+            dividend_receivable=receivable,
+            valuation_reasons=("DISTRIBUTION_RECEIPT_CONFLICT",) if distribution_unverified else (),
+        )
+    basis = ValuationStatus.MEASURED if adjusted or distributions is not None else ValuationStatus.PRICE_RETURN_ONLY
+    return result, ValuationStatus.UNKNOWN if distribution_unverified else basis

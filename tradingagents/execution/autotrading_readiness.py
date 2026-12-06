@@ -503,6 +503,12 @@ def _minute_check(summary: dict[str, Any]) -> dict:
     if expected == 0:
         reason = "MINUTE_NO_EXPECTED_CHECKS" if block["ratio"] is None else "MINUTE_RATIO_CONTRADICTS_COUNTS"
         return {**result, "reason": reason}
+    checks_per_session, remainder = divmod(expected, sessions)
+    if remainder:
+        return result
+    minute_capacity = checks_per_session * (sessions - fallback)
+    if max(covered, completed, next_open, completed + next_open - covered) > minute_capacity:
+        return {**result, "reason": "MINUTE_COUNTS_CONTRADICT"}
     fraction = covered / expected
     stored = _number(block["ratio"])
     if stored is None or not 0 <= stored <= 1 or not math.isclose(stored, fraction, rel_tol=1e-12, abs_tol=1e-12):
@@ -619,6 +625,17 @@ def _trade_detail(trade: Trade) -> dict:
     }
 
 
+def _inconsistent_trade_pnl(detail: dict) -> bool:
+    quantity, buy, sell, net = (detail[field] for field in ("quantity", "buy_price", "sell_price", "net_pnl"))
+    components = [detail[field] for field in ("fee", "tax", "slippage")]
+    if None in (quantity, buy, sell, net, *components):
+        return False
+    costs = detail["fee_and_tax"]
+    if costs is None:
+        costs = math.fsum(components)
+    return not math.isclose(net, quantity * (sell - buy) - costs, rel_tol=0, abs_tol=1e-6)
+
+
 def trade_reconciliation(shadow: Iterable[Trade], replay: Iterable[Trade], *, market: str, zone: ZoneInfo) -> dict:
     """Build CSV-ready rows. Match unique shared intent IDs, then unique ticker/date pairs.
 
@@ -633,8 +650,8 @@ def trade_reconciliation(shadow: Iterable[Trade], replay: Iterable[Trade], *, ma
 
     shadow, replay = tuple(shadow), tuple(replay)
     ids = [Counter(_identifier(trade.data.get("intent_id")) for trade in side) for side in (shadow, replay)]
-    unique = {value for value in ids[0].keys() & ids[1].keys()
-              if value is not None and ids[0][value] == ids[1][value] == 1}
+    shared = (ids[0].keys() & ids[1].keys()) - {None}
+    unique = {value for value in shared if ids[0][value] == ids[1][value] == 1}
     by_intent = {_identifier(trade.data.get("intent_id")): trade for trade in replay}
     groups = defaultdict(lambda: ([], []))
     pairs = []
@@ -644,6 +661,8 @@ def trade_reconciliation(shadow: Iterable[Trade], replay: Iterable[Trade], *, ma
             if intent in unique:
                 if index == 0:
                     pairs.append((trade, by_intent[intent], "INTENT_ID"))
+            elif intent in shared:
+                pairs.append((trade, None, "AMBIGUOUS") if index == 0 else (None, trade, "AMBIGUOUS"))
             else:
                 groups[key(trade)][index].append(trade)
     for _, (left, right) in sorted(groups.items()):
@@ -668,7 +687,12 @@ def trade_reconciliation(shadow: Iterable[Trade], replay: Iterable[Trade], *, ma
                     mismatches.append(field)
             if key(shadow_trade)[0] != key(replay_trade)[0]:
                 mismatches.append("ticker")
-            status = "DETAIL_MISMATCH" if mismatches else ("DETAIL_NOT_AVAILABLE" if missing else "MATCH")
+            if mismatches:
+                status = "DETAIL_MISMATCH"
+            elif _inconsistent_trade_pnl(left_detail) or _inconsistent_trade_pnl(right_detail):
+                status = "DETAIL_INCONSISTENT"
+            else:
+                status = "DETAIL_NOT_AVAILABLE" if missing else "MATCH"
         amounts: dict[str, float] = defaultdict(float)
         for sign, trade in ((1, shadow_trade), (-1, replay_trade)):
             if trade is not None:

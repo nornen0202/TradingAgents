@@ -196,6 +196,24 @@ def test_default_sale_factor_preserves_stock_costs(market, tax):
     assert autotrader_replay._net_sale_factor(policy, market) == (1 - 5 / 10_000) * (1 - (5 + tax) / 10_000)
 
 
+@pytest.mark.parametrize("bad_day", [DAYS[1], DAYS[-1]])
+def test_benchmark_nonfinite_close_is_missing(bad_day):
+    bars = {day: Bar(100, 100, 90, 100) for day in DAYS}
+    bars[bad_day] = Bar(100, 100, 90, float("nan"))
+    result = autotrader_replay._benchmark_summary(_loader({"069500": bars}), "KR", "069500", DAYS)
+    assert result["path_complete"] is False
+    assert result["max_drawdown_pct"] is None
+    assert result["coverage"]["priced_sessions"] == len(DAYS) - 1
+    assert result["total_return_pct"] == (None if bad_day == DAYS[-1] else 0)
+
+
+def test_benchmark_single_session_measures_first_open_to_close():
+    bars = {DAYS[0]: Bar(100, 100, 90, 90)}
+    result = autotrader_replay._benchmark_summary(_loader({"069500": bars}), "KR", "069500", DAYS[:1])
+    assert result["path_complete"] and result["comparable"]
+    assert result["total_return_pct"] == result["max_drawdown_pct"] == -10
+
+
 def test_experiment_manifest_reproduces_identical_inputs(archive):
     stock = _flat_bars(10_000)
     bench = {d: Bar(100, 101, 99, 100 + i) for i, d in enumerate(DAYS)}

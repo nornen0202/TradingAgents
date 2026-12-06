@@ -16,7 +16,6 @@ from tradingagents.backtest import _digest
 from tradingagents.dataflows.market_policy import aware_datetime
 from tradingagents.decision_provenance import research_origin
 from tradingagents.eval.archive_backtest import MARKETS, _GRADES, _RUN, _judgments, _run_ids
-from tradingagents.eval.evidence_manifest import available_before
 from tradingagents.eval.signal_alpha_audit import HORIZONS, SELECTED, _finite
 from tradingagents.execution.prism_autotrader import (
     AutotraderPolicy, _NOW_BUY_ACTIONS, _conditional_entry_plan, evaluate_prism_buy_gate,
@@ -31,6 +30,7 @@ EXECUTION_STAGES = (
     "original_analysis", "candidate_contract", "buy_intent", "lineage_and_ttl", "buy_gate", "queued",
     "trigger_price_session_data", "capital_and_quantity", "research_fill", "closed_or_valued",
 )
+STAGE_CLOCKS = ("checked_at", "queued_at", "observed_at", "filled_at", "closed_at", "valued_at", "available_at")
 
 
 def receipt_origin(manifest, row):
@@ -144,10 +144,12 @@ def audit_signal_funnel(archive: Path, c1_report: Mapping) -> dict:
         raw_rows = manifest["tickers"]
         summary = manifest.get("summary")
         summary = summary if isinstance(summary, Mapping) else {}
+        declared = summary.get("total_tickers")
+        count_mismatch = "total_tickers" in summary and (type(declared) is not int or declared != len(raw_rows))
         relative, digest = path.relative_to(root).as_posix(), sha256(raw).hexdigest()
         runs.append({"run_id": run_id, "manifest": relative, "manifest_sha256": digest,
-                     "market": source_market, "raw_count": len(raw_rows), "declared_count": summary.get("total_tickers"),
-                     "status": "ROSTER_OBSERVED"})
+                     "market": source_market, "raw_count": len(raw_rows), "declared_count": declared,
+                     "status": "DECLARED_COUNT_MISMATCH" if count_mismatch else "ROSTER_OBSERVED"})
         recovery = manifest.get("research_recovery") or {}
         finalization = isinstance(recovery, Mapping) and recovery.get("finalization_only") is True
         for index, raw_row in enumerate(raw_rows):
@@ -167,12 +169,13 @@ def audit_signal_funnel(archive: Path, c1_report: Mapping) -> dict:
                 if kind == "reused_full" or finalization:
                     copy_verified = provenance.origin(run_id, row) is not None
                 elif overlay_run:
-                    _, analysis_started = research_origin(manifest, row)
-                    source_started = aware_datetime(analysis_started)
-                    overlay_verified = source_started is not None and source_started <= stamp
-                    if not overlay_verified and isinstance(overlay_source_id, str) and overlay_source_id != run_id:
-                        source_finished = find_overlay_source(root, overlay_source_id, market)
-                        overlay_verified = source_finished is not None and source_finished <= stamp
+                    receipt = row.get("overlay_research_source", {})
+                    for source_id in (overlay_source_id, receipt.get("source_run_id")):
+                        if isinstance(source_id, str) and source_id != run_id:
+                            source_finished = find_overlay_source(root, source_id, market)
+                            if source_finished is not None and source_finished <= stamp and source_finished < cutoff:
+                                overlay_verified = True
+                                break
             disposition, reason = _disposition(
                 malformed=not isinstance(raw_row, dict), market_matches=source_market == market or not source_market,
                 in_scope=in_scope, receipt_issue=issue, origin=kind, copy_verified=copy_verified, finalization=finalization,
@@ -211,7 +214,9 @@ def audit_signal_funnel(archive: Path, c1_report: Mapping) -> dict:
     for row in rows:
         states_by_row_market[row["market"]][row["state"]] += 1
     target_market_raw_count = sum(run["raw_count"] for run in runs if run.get("market") == market)
-    target_market_conserved = sum(states_by_row_market.get(market, {}).values()) == target_market_raw_count
+    count_mismatches = {run.get("market") for run in runs if run["status"] == "DECLARED_COUNT_MISMATCH"}
+    target_market_conserved = (market not in count_mismatches
+                               and sum(states_by_row_market.get(market, {}).values()) == target_market_raw_count)
     adopted = [row for row in rows if row["state"] == "ADOPTED"]
     groups = Counter(tuple(row[field] for field in CROSSWALK) for row in adopted)
     denominators = Counter(tuple(row[field] for field in CROSSWALK[:7]) for row in adopted)
@@ -230,7 +235,8 @@ def audit_signal_funnel(archive: Path, c1_report: Mapping) -> dict:
     adopted_content = {(row["decision_key"], row["run_id"], row["decision_sha256"]) for row in adopted}
     source_verified = archived_digest == _digest(inputs) and report_content == adopted_content
     conservation = (sum(states.values()) == len(rows) == sum(run.get("raw_count", 0) for run in runs)
-                    and target_market_conserved and len(report_ids) == len(records) and chosen == report_ids)
+                    and not count_mismatches and target_market_conserved
+                    and len(report_ids) == len(records) and chosen == report_ids)
     scores = [row["score"] for row in adopted if row["score"] is not None]
     return {
         "status": "PASS" if conservation and source_verified
@@ -252,6 +258,17 @@ def audit_signal_funnel(archive: Path, c1_report: Mapping) -> dict:
     }
 
 
+def _execution_receipt_issue(observed, cutoff, candidate_available) -> str | None:
+    stamps = [aware_datetime(observed[field]) for field in STAGE_CLOCKS if field in observed]
+    if cutoff is None or candidate_available is None or not stamps or any(stamp is None for stamp in stamps):
+        return "STAGE_TIME_UNVERIFIED"
+    if any(stamp > cutoff for stamp in stamps):
+        return "STAGE_AFTER_ANALYSIS_CUTOFF"
+    if any(stamp < candidate_available for stamp in stamps):
+        return "STAGE_BEFORE_CANDIDATE_PUBLICATION"
+    return None
+
+
 def trace_execution(snapshot: Mapping) -> dict:
     """Audit one captured candidate and its receipts; synthetic rows stay outside the funnel."""
     candidate = snapshot.get("candidate")
@@ -263,8 +280,12 @@ def trace_execution(snapshot: Mapping) -> dict:
     original = aware_datetime(snapshot.get("original_decision_finished_at"))
     opportunity = aware_datetime(snapshot.get("opportunity_at"))
     receipt = aware_datetime(snapshot.get("candidate_available_at"))
+    published = aware_datetime(snapshot.get("published_at", snapshot.get("candidate_available_at")))
+    cutoff_value = snapshot.get("analysis_as_of", snapshot.get("as_of"))
+    cutoff = aware_datetime(cutoff_value)
     expiry = aware_datetime(snapshot.get("expires_at"))
-    stage["original_analysis"] = "PASS" if original and snapshot.get("decision_key") else "UNKNOWN"
+    original_in_scope = original is not None and (cutoff_value is None or (cutoff is not None and original <= cutoff))
+    stage["original_analysis"] = "PASS" if original_in_scope and snapshot.get("decision_key") else "UNKNOWN"
     if isinstance(candidate, Mapping) and isinstance(contract, Mapping) and contract:
         stage["candidate_contract"] = "PASS"
         immediate = str(candidate.get("suggested_action_now") or candidate.get("action_now") or "").upper()
@@ -274,16 +295,24 @@ def trace_execution(snapshot: Mapping) -> dict:
         if stage["buy_intent"] == "FAIL":
             reasons.append("NO_EXPLICIT_BUY_INTENT")
     if opportunity:
-        timeline = available_before(opportunity, original_decision_finished_at=original, candidate_available_at=receipt)
-        stage["lineage_and_ttl"] = timeline["status"]
-        if timeline["status"] == "FAIL":
+        lineage = "PASS"
+        if any(stamp is not None and stamp > opportunity for stamp in (original, receipt, published)):
+            lineage = "FAIL"
             reasons.append("SOURCE_NOT_AVAILABLE_AT_OPPORTUNITY")
-        if expiry is None or not snapshot.get("lineage_verified"):
-            stage["lineage_and_ttl"] = "UNKNOWN" if timeline["status"] != "FAIL" else "FAIL"
+        if published is not None and original is not None and published > original:
+            lineage = "FAIL"
+            reasons.append("PUBLICATION_AFTER_ORIGINAL_COMPLETION")
+        if cutoff is not None and opportunity > cutoff:
+            lineage = "FAIL"
+            reasons.append("OPPORTUNITY_AFTER_ANALYSIS_CUTOFF")
+        if (None in (original, receipt, published, expiry) or snapshot.get("lineage_verified") is not True
+                or (cutoff_value is not None and cutoff is None)):
+            lineage = "UNKNOWN" if lineage != "FAIL" else "FAIL"
             reasons.append("LINEAGE_OR_TTL_UNVERIFIED")
         elif opportunity >= expiry:
-            stage["lineage_and_ttl"] = "FAIL"
+            lineage = "FAIL"
             reasons.append("EXPIRED")
+        stage["lineage_and_ttl"] = lineage
     gate_inputs = snapshot.get("gate_inputs")
     if stage["buy_intent"] == stage["lineage_and_ttl"] == "PASS" and isinstance(gate_inputs, Mapping):
         required = {"current_price", "regime", "slots_used", "max_slots", "same_sector_count", "max_same_sector", "policy"}
@@ -311,6 +340,9 @@ def trace_execution(snapshot: Mapping) -> dict:
         if isinstance(observed, Mapping) and observed.get("status") in {"PASS", "FAIL", "UNKNOWN"} and observed.get("receipt"):
             stage[name] = observed["status"]
             reasons.extend(observed.get("reasons", ()))
+            if stage[name] == "PASS" and (issue := _execution_receipt_issue(observed, cutoff, receipt)):
+                stage[name] = "UNKNOWN"
+                reasons.append(issue)
     first = next((name for name, state in stage.items() if state != "PASS"), None)
     return {"decision_key": snapshot.get("decision_key"), "intent_id": snapshot.get("intent_id"),
             "synthetic": snapshot.get("synthetic") is True, "first_blocked_stage": first,

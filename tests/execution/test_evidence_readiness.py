@@ -30,7 +30,7 @@ def minute_evidence(**patch):
         "evidence_class": "MINUTE_REPLAY_RESEARCH_ONLY",
         "minute_coverage": {
             "expected_checks": 10, "covered_checks": 8, "checks_with_completed_bar": 9,
-            "checks_with_next_open": 8, "ticker_sessions": 2, "daily_fallback_ticker_sessions": 1,
+            "checks_with_next_open": 8, "ticker_sessions": 2, "daily_fallback_ticker_sessions": 0,
             "ratio": 0.8, **patch,
         },
     }
@@ -72,6 +72,22 @@ def test_minute_coverage_requires_raw_counts_at_the_threshold():
                "minute_coverage": {"expected_checks": 100, "covered_checks": 80, "ratio": 0.8}}
     result = _minute_check(summary)
     assert (result["status"], result["reason"]) == ("UNKNOWN", "MINUTE_COVERAGE_UNVERIFIED")
+
+
+@pytest.mark.parametrize("expected, covered, completed, next_open, status, reason", [
+    (154, 124, 124, 124, "UNKNOWN", "MINUTE_COUNTS_CONTRADICT"),
+    (154, 70, 78, 70, "UNKNOWN", "MINUTE_COUNTS_CONTRADICT"),
+    (154, 70, 70, 78, "UNKNOWN", "MINUTE_COUNTS_CONTRADICT"),
+    (154, 60, 70, 70, "UNKNOWN", "MINUTE_COUNTS_CONTRADICT"),
+    (155, 70, 70, 70, "UNKNOWN", "MINUTE_COVERAGE_UNVERIFIED"),
+    (154, 77, 77, 77, "FAIL", "MINUTE_COVERAGE_TOO_LOW"),
+])
+def test_fallback_sessions_cannot_supply_minute_checks(expected, covered, completed, next_open, status, reason):
+    result = _minute_check(minute_evidence(
+        expected_checks=expected, covered_checks=covered, checks_with_completed_bar=completed,
+        checks_with_next_open=next_open, daily_fallback_ticker_sessions=1, ratio=covered / expected,
+    ))
+    assert (result["status"], result["reason"]) == (status, reason)
 
 
 def test_minute_zero_divided_by_zero_and_unrecognized_class():
@@ -179,3 +195,25 @@ def test_shared_trade_intent_detects_an_entry_session_shift():
     assert result["status"] == "FAIL"
     assert result["rows"][0]["match_method"] == "INTENT_ID"
     assert result["rows"][0]["mismatches"] == "opened_at"
+
+
+def test_shared_trade_intent_cannot_match_across_conflicting_tickers():
+    one, two, three = [trade(ticker, intent_id="shared") for ticker in ("005930", "000660", "035420")]
+    unique = trade_reconciliation([one], [three], market="KR", zone=ZONE)
+    assert unique["counts"] == {"DETAIL_MISMATCH": 1}
+    repeated = trade_reconciliation([one, two], [one, three], market="KR", zone=ZONE)
+    assert repeated["counts"] == {"AMBIGUOUS": 4}
+    assert repeated["status"] == "UNKNOWN"
+
+
+@pytest.mark.parametrize("patch, expected", [
+    ({"net_pnl": 39}, "DETAIL_INCONSISTENT"),
+    ({"net_pnl": 38.0000005}, "MATCH"),
+    ({"net_pnl": 39, "tax": None}, "DETAIL_NOT_AVAILABLE"),
+    ({"net_pnl": 39, "fee_and_tax": None}, "DETAIL_INCONSISTENT"),
+])
+def test_identical_trade_detail_must_be_internally_consistent(patch, expected):
+    row = trade("005930", **patch)
+    result = trade_reconciliation([row], [row], market="KR", zone=ZONE)
+    assert result["counts"] == {expected: 1}
+    assert result["status"] == ("PASS" if expected == "MATCH" else "UNKNOWN")

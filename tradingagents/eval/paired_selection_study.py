@@ -4,12 +4,15 @@ from __future__ import annotations
 from collections import Counter
 from dataclasses import dataclass
 from datetime import date, datetime
+from itertools import groupby
 import math
 from random import Random
 from statistics import fmean
 from typing import Iterable, Mapping
 
+from tradingagents.dataflows.market_policy import aware_datetime
 from tradingagents.execution.rules_signal import MIN_HISTORY_SESSIONS, pure_rules_trade_plan, trend_entry_signal
+from tradingagents.research_calendar import research_sessions
 
 
 @dataclass(frozen=True)
@@ -18,8 +21,8 @@ class SelectionCandidate:
     decision_id: str
     completed_at: datetime
     available_at: datetime
-    rule_selects: bool
-    stored_llm_selects: bool
+    rule_selects: bool | None
+    stored_llm_selects: bool | None
     stored_llm_veto: bool = False
 
 
@@ -32,11 +35,13 @@ def selection_weights(candidates: Iterable[SelectionCandidate], *, opened_at: da
         return {"status": "NOT_AVAILABLE", "reason": "COHORT_UNVERIFIED_OR_EMPTY", "weights": None}
     if len({row.ticker for row in members}) != len(members):
         return {"status": "UNKNOWN", "reason": "DUPLICATE_CANDIDATE", "weights": None}
-    late = [
-        row.ticker for row in members
-        if not row.decision_id or row.completed_at.utcoffset() is None or row.available_at.utcoffset() is None
-        or not row.completed_at <= row.available_at < opened_at
-    ]
+    if any(type(row.rule_selects) is not bool or type(row.stored_llm_selects) is not bool for row in members):
+        return {"status": "NOT_AVAILABLE", "reason": "SELECTION_DECISION_UNVERIFIED", "weights": None}
+    late = []
+    for row in members:
+        completed, available = aware_datetime(row.completed_at), aware_datetime(row.available_at)
+        if not row.decision_id or completed is None or available is None or not completed <= available < opened_at:
+            late.append(row.ticker)
     if late:
         return {"status": "UNKNOWN", "reason": "COHORT_NOT_READY_AT_OPEN", "not_ready": late, "weights": None}
     picks = {
@@ -65,24 +70,28 @@ def run_paired_selection(candidates, *, opened_at, cohort_complete, execution_co
 
 
 def _interval(values, block_length, replicates, seed):
-    valid = [index for index in range(len(values) - block_length + 1)
-             if all(value is not None for value in values[index:index + block_length])]
-    count = sum(value is not None for value in values)
-    if len(valid) < 2 or count < 2 * block_length:
-        return {"status": "INCONCLUSIVE", "blocks": len(valid), "interval": None}
+    runs = [list(group) for observed, group in groupby(values, key=lambda value: value is not None) if observed]
+    count = sum(map(len, runs))
+    # One circular start per observation gives each run probability proportional to its length.
+    starts = [(run, index) for run in runs if len(run) >= block_length for index in range(len(run))]
+    if len(starts) < count or count < 2 * block_length:
+        return {"status": "INCONCLUSIVE", "blocks": len(starts), "interval": None,
+                "observations_reachable_in_blocks": len(starts)}
     rng = Random(seed)
     samples = []
     for _ in range(replicates):
         sample = []
         while len(sample) < count:
-            index = rng.choice(valid)
-            sample.extend(values[index:index + block_length])
+            run, start = rng.choice(starts)
+            end = start + block_length
+            sample.extend(run[start:end])
+            if end > len(run):
+                sample.extend(run[:end - len(run)])
         samples.append(fmean(sample[:count]))
     samples.sort()
-    weights = Counter(index for start in valid for index in range(start, start + block_length))
-    return {"status": "MEASURED", "blocks": len(valid), "interval": [samples[int((replicates - 1) * p)] for p in (.025, .975)],
-            "observations_reachable_in_blocks": len(weights), "least_block_membership": min(weights.values()),
-            "greatest_block_membership": max(weights.values())}
+    return {"status": "MEASURED", "blocks": len(starts), "interval": [samples[int((replicates - 1) * p)] for p in (.025, .975)],
+            "observations_reachable_in_blocks": count, "least_block_membership": block_length,
+            "greatest_block_membership": block_length}
 
 
 def paired_returns(
@@ -125,17 +134,37 @@ def paired_returns(
             "bootstrap": {"replicates": replicates, "seed": seed, "intervals": intervals}}
 
 
+def _fill_receipt_issue(receipt, cutoff, session) -> str | None:
+    stamps = [aware_datetime(receipt[field]) for field in ("filled_at", "available_at") if field in receipt]
+    if cutoff is None or not stamps or any(stamp is None for stamp in stamps):
+        return "FILL_TIME_UNVERIFIED"
+    if any(stamp > cutoff for stamp in stamps):
+        return "FILL_AFTER_ANALYSIS_CUTOFF"
+    if session is None:
+        return "FILL_SESSION_UNVERIFIED"
+    opened, closed = session
+    if any(not opened <= stamp < closed for stamp in stamps):
+        return "FILL_OUTSIDE_SESSION"
+    if len(stamps) == 2 and stamps[0] > stamps[1]:
+        return "FILL_TIME_ORDER_INVALID"
+    return None
+
+
 def diagnose_pure_rules(
     *, universe: tuple[str, ...], universe_sha256: str | None, listed: Mapping[tuple[str, date], bool], calendar,
     sessions: Iterable[date], panels: Mapping, min_stop_pct: float, corporate_actions_ok: Mapping,
-    execution: Mapping,
+    execution: Mapping, market: str | None = None, as_of: datetime | None = None,
 ) -> dict:
-    """Count price-only eligibility and all observed terminal execution outcomes."""
+    """Count price-only eligibility and terminal outcomes. Fills require market and as_of."""
     days = tuple(sessions)
     calendar = tuple(calendar)
     if calendar != tuple(sorted(set(calendar))) or len(set(universe)) != len(universe):
         raise ValueError("duplicate universe or calendar rows")
     day_index = {day: index for index, day in enumerate(calendar)}
+    cutoff = aware_datetime(as_of)
+    regular_sessions = {
+        day: (opened, closed) for day, opened, closed in research_sessions(market, min(days), max(days))
+    } if days and market in {"KR", "US"} and cutoff is not None else {}
     rows = []
     for day in days:
         index = day_index.get(day)
@@ -182,6 +211,10 @@ def diagnose_pure_rules(
                                       "SKIPPED_SECTOR", "SKIPPED_WHOLE_SHARE", "VERIFIED_EXPIRED"}
                         if not receipt or not receipt.get("receipt") or receipt.get("status") not in status_set:
                             status, reasons = "EXECUTION_UNVERIFIED", ["INTENT_TERMINAL_RECEIPT_MISSING"]
+                        elif receipt["status"] == "FILLED" and (
+                            issue := _fill_receipt_issue(receipt, cutoff, regular_sessions.get(day))
+                        ):
+                            status, reasons = "EXECUTION_UNVERIFIED", [issue]
                         else:
                             status, reasons = receipt["status"], list(receipt.get("reasons", ()))
             rows.append({"ticker": ticker, "session_date": day.isoformat(), "status": status,

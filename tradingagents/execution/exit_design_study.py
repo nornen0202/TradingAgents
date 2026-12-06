@@ -383,10 +383,16 @@ def _fold(
     capital = policy.kr_initial_capital if market == "KR" else policy.us_initial_capital
     control = run_lane(None, scratch / PURE_RULES)
     benchmark = _benchmark(market, observed, capital, policy, bars, minute_loader if minute_days else None)
+    benchmark_status = benchmark["status"]
     for row in lanes:
         for name, baseline in (("c4", control), ("benchmark", benchmark)):
             left, right = row["net_return_pct"], baseline["net_return_pct"]
             row[f"excess_vs_{name}_pct_points"] = left - right if left is not None and right is not None else None
+        row["benchmark_cost_status"] = benchmark_status
+        row["excess_status"] = (
+            "COST_ASSUMPTION_UNVERIFIED" if benchmark_status != "MEASURED" else
+            "MEASURED" if row["excess_vs_benchmark_pct_points"] is not None else "NOT_AVAILABLE"
+        )
     return {
         **result, "lanes": lanes, "pure_rules": control, "benchmark": benchmark,
         "minute_inputs_sha256": _digest([row.get("minute_input_sha256") for row in [*lanes, control, benchmark]])

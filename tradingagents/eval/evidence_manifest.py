@@ -51,6 +51,8 @@ def verify_inputs(receipts: Iterable[InputReceipt]) -> list[InputReceipt]:
 
 
 def compare(expected: Any, actual: Any, source_hash: str | None, *, reason: str | None = None) -> dict:
+    if expected is None and actual is None and source_hash is None:
+        reason = reason or "EVIDENCE_ABSENT"
     numeric = type(expected) in (int, float) and type(actual) in (int, float)
     if numeric and (type(expected) is float or type(actual) is float):
         same = math.isclose(expected, actual, rel_tol=REL_TOL, abs_tol=ABS_TOL)

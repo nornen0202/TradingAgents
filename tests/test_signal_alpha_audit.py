@@ -445,6 +445,21 @@ def test_raw_funnel_conserves_rows_with_real_c1_codes_and_offline_snapshot(archi
     assert json.loads((output / "funnel" / "signal_funnel.json").read_text(encoding="utf-8"))["status"] == "PASS"
 
 
+@pytest.mark.parametrize("market, target_conserved", [("US", False), ("KR", True)])
+def test_raw_funnel_detects_manifest_declared_count_mismatch(archive, tmp_path, market, target_conserved):
+    from tradingagents.eval.signal_funnel_audit import audit_signal_funnel
+
+    run_id = _run(archive, DAYS[0], "bad_roster", [], market=market, declared_count=1)
+    report = _audit(archive, tmp_path / "report")
+    funnel = audit_signal_funnel(archive, report)
+    run = next(run for run in funnel["runs"] if run["run_id"] == run_id)
+    assert run["status"] == "DECLARED_COUNT_MISMATCH"
+    assert funnel["status"] == "UNKNOWN"
+    assert funnel["denominator_conserved"] is False
+    assert funnel["target_market_denominator_conserved"] is target_conserved
+    assert sum(funnel["states"].values()) == funnel["raw_count"]
+
+
 def test_raw_funnel_overlay_lineage_and_row_market_denominators(archive, tmp_path):
     from tradingagents.eval.evidence_manifest import offline_guard
     from tradingagents.eval.signal_funnel_audit import audit_signal_funnel, write_signal_funnel
@@ -468,7 +483,14 @@ def test_raw_funnel_overlay_lineage_and_row_market_denominators(archive, tmp_pat
     outside = overlay("outside_date", source_id=source, row_day="2024-11-19")
     other_market = overlay("outside_market", source_id=source, market="KR")
     original_start = _rows(source_day)[0]["started_at"]
-    receipt = overlay("row_link", row={**_rows(day)[0], "overlay_research_source": {"analysis_started_at": original_start}})
+    receipt = overlay("row_link", row={**_rows(day)[0], "overlay_research_source": {"source_run_id": source}})
+    clock_only = overlay("clock_only", row={**_rows(day)[0], "overlay_research_source": {"analysis_started_at": original_start}})
+    after_cutoff_source = _run(archive, source_day, "late_completion", [], completed="2025-01-02T00:00:00Z")
+    after_cutoff = overlay("after_cutoff", row={**_rows(day)[0], "overlay_research_source": {
+        "analysis_started_at": original_start, "source_run_id": after_cutoff_source,
+    }})
+    wrong_market_source = _run(archive, source_day, "wrong_market", [], market="KR")
+    wrong_market = overlay("wrong_source_market", source_id=wrong_market_source)
     invalid_time = overlay("invalid_clock", row={**_rows(day)[0], "overlay_research_source": {"analysis_started_at": "invalid"}})
     null_receipt = overlay("null_overlay_receipt", source_id=source,
                            row={**_rows(day)[0], "overlay_research_source": None})
@@ -485,7 +507,7 @@ def test_raw_funnel_overlay_lineage_and_row_market_denominators(archive, tmp_pat
     rows = {row["run_id"]: row for row in funnel["rows"] if row["origin"] == "overlay_only"}
     for run_id in (present, receipt):
         assert (rows[run_id]["state"], rows[run_id]["reason"]) == ("EXPECTED_EXCLUSION", "OVERLAY_ONLY_RUN")
-    for run_id in (missing, future, invalid_time):
+    for run_id in (missing, future, invalid_time, clock_only, after_cutoff, wrong_market):
         assert (rows[run_id]["state"], rows[run_id]["reason"]) == ("UNVERIFIED", "OVERLAY_SOURCE_UNVERIFIED")
     for run_id in (outside, other_market):
         assert (rows[run_id]["state"], rows[run_id]["reason"]) == ("OUT_OF_SCOPE", "MARKET_OR_DATE_OUT_OF_SCOPE")

@@ -433,13 +433,13 @@ def _max_drawdown(values: Iterable[float]) -> float:
 
 def _bench_return(bars: Mapping[date, Bar], days: list[date]) -> tuple[float | None, list[float]]:
     priced = [bars[d] for d in days if d in bars]
-    if len(priced) < 2:
+    if not priced:
         return None, []
-    base = priced[0].open
+    base = float(priced[0].open)
     # The curve starts at the first open (1.0): a first-day loss is a drawdown from
     # the capital the strategy started with, not from that day's close.
-    curve = [1.0] + [bar.close / base for bar in priced]
-    return (priced[-1].close / base - 1.0) * 100.0, curve
+    curve = [1.0] + [float(bar.close) / base for bar in priced]
+    return (curve[-1] - 1.0) * 100.0, curve
 
 
 def _benchmark_summary(bars_loader: BarsLoader, market: str, ticker: str, days: list[date]) -> dict[str, Any]:
@@ -452,10 +452,12 @@ def _benchmark_summary(bars_loader: BarsLoader, market: str, ticker: str, days: 
         bars = bars_loader(market, ticker, days[0], days[-1]) or {}
     except Exception:
         bars = {}
-    priced = [day for day in days if day in bars]
-    endpoints = bool(days) and days[0] in bars and days[-1] in bars
-    path_complete = bool(days) and len(priced) == len(days)
-    value, curve = _bench_return(bars, days) if endpoints else (None, [])
+    close_bars = {day: bars[day] for day in days if day in bars and (finite(bars[day].close) or 0) > 0}
+    priced = list(close_bars)
+    start_priced = bool(days) and days[0] in close_bars and (finite(bars[days[0]].open) or 0) > 0
+    endpoints = start_priced and days[-1] in close_bars
+    path_complete = endpoints and len(priced) == len(days)
+    value, curve = _bench_return(close_bars, days) if endpoints else (None, [])
     return {
         "ticker": ticker,
         "total_return_pct": None if value is None else round(value, 3),
@@ -467,7 +469,7 @@ def _benchmark_summary(bars_loader: BarsLoader, market: str, ticker: str, days: 
             "first_priced": priced[0].isoformat() if priced else None,
             "last_priced": priced[-1].isoformat() if priced else None,
             "missing_endpoint": None if endpoints else (
-                "start" if days and days[0] not in bars else "end"),
+                "start" if days and not start_priced else "end"),
         },
         "price_sha256": _bars_digest(bars),
     }

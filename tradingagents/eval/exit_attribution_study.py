@@ -10,6 +10,7 @@ import math
 from pathlib import Path
 from typing import Iterable, Mapping
 
+from tradingagents.dataflows.market_policy import aware_datetime
 from tradingagents.eval.evidence_manifest import available_before, input_receipt, verify_inputs
 from tradingagents.execution.autotrader_replay import (
     _PreparedRuns, _ReplayStudy, archived_bars_loader, replay_autotrader,
@@ -127,10 +128,14 @@ def _safe_entry(row: Entry) -> bool:
             and type(row.quantity) is int and row.quantity > 0 and 0 <= row.buy_bps < 10_000)
 
 
-def _checked_outcome(row: Entry, exit: ExitOutcome | None) -> bool:
-    return (exit is not None and exit.marked_at.utcoffset() is not None and exit.marked_at >= row.opened_at
-            and bool(exit.price_evidence) and math.isfinite(exit.price) and exit.price > 0
-            and 0 < exit.stop_price_at_plan < row.planned_entry and 0 <= exit.sell_bps < 10_000)
+def _checked_outcome(row: Entry, exit: ExitOutcome | None, cutoff: datetime | None) -> bool:
+    return (exit is not None and cutoff is not None and isinstance(exit.marked_at, datetime)
+            and exit.marked_at.utcoffset() is not None and row.opened_at <= exit.marked_at <= cutoff
+            and isinstance(exit.price_evidence, str)
+            and exit.price_evidence.strip().upper() not in {"", "UNKNOWN", "NOT_AVAILABLE"}
+            and type(exit.price) in (int, float) and math.isfinite(exit.price) and exit.price > 0
+            and type(exit.stop_price_at_plan) in (int, float) and 0 < exit.stop_price_at_plan < row.planned_entry
+            and type(exit.sell_bps) in (int, float) and 0 <= exit.sell_bps < 10_000)
 
 
 def _cash_cost(entry: Entry, quantity: int) -> float:
@@ -174,13 +179,15 @@ def _ordered_tape(entries):
 
 def fixed_entry_attribution(
     entries: Iterable[Entry], outcomes: Mapping[str, Mapping[str, ExitOutcome]], *, capacity: Mapping | None = None,
+    as_of: datetime | None = None,
 ) -> dict:
-    """Compare independent position outcomes at the exact same entry and share count."""
+    """Compare positions at the same entry and share count using exit marks verified by as_of."""
     tape, rows = _ordered_tape(entries), []
+    cutoff = aware_datetime(as_of)
     for entry in tape:
         for lane in (ANCHOR, SELECTED):
             outcome = outcomes.get(lane, {}).get(entry.intent_id)
-            if not _safe_entry(entry) or not _checked_outcome(entry, outcome):
+            if not _safe_entry(entry) or not _checked_outcome(entry, outcome, cutoff):
                 rows.append(_missing_outcome(entry, lane))
                 continue
             row = _attribution_row(entry, outcome, lane, entry.quantity)
@@ -247,26 +254,31 @@ def _skipped(entry, lane, size, blockers):
 
 def equal_risk_attribution(
     entries: Iterable[Entry], outcomes: Mapping[str, Mapping[str, ExitOutcome]], *,
-    initial_cash: float, budget: RiskBudget, plans: Mapping[str, Mapping[str, SizingPlan]],
+    initial_cash: float, budget: RiskBudget, plans: Mapping[str, Mapping[str, SizingPlan]], as_of: datetime | None = None,
 ) -> dict:
     """Replay capital, slot and sector constraints around a dated entry/exit tape.
 
     Exit prices are retained outcomes. Orders with a gap the account cannot
     absorb are skipped; the next fill never increases or decreases planned size.
+    Exit marks require a verified as_of cutoff.
     """
     if not math.isfinite(initial_cash) or initial_cash <= 0:
         raise ValueError("initial cash must be positive")
     tape, rows = _ordered_tape(entries), []
+    cutoff = aware_datetime(as_of)
     entry_by_id = {entry.intent_id: entry for entry in tape}
     for lane in (ANCHOR, SELECTED):
         receipts = outcomes.get(lane, {})
         sizing = plans.get(lane, {})
         events = []
+        sizing_stop_mismatches = set()
         for entry in tape:
             outcome = receipts.get(entry.intent_id)
-            valid = (_safe_entry(entry) and _checked_outcome(entry, outcome)
-                     and _quantity_plan_verified(entry, sizing.get(entry.intent_id)))
-            if not valid:
+            plan = sizing.get(entry.intent_id)
+            valid = _safe_entry(entry) and _checked_outcome(entry, outcome, cutoff) and _quantity_plan_verified(entry, plan)
+            if valid and plan.stop_price != outcome.stop_price_at_plan:
+                sizing_stop_mismatches.add(entry.intent_id)
+            if not valid or entry.intent_id in sizing_stop_mismatches:
                 at = entry.quoted_at if entry.quoted_at.utcoffset() is not None else entry.opened_at
                 events.append((at, 0, entry.intent_id, entry, outcome))
                 continue
@@ -282,7 +294,10 @@ def equal_risk_attribution(
         for _, phase, intent, entry, outcome in sorted(events):
             if phase == 0:
                 path_unverified = True
-                rows.append(_missing_outcome(entry, lane))
+                row = _missing_outcome(entry, lane)
+                if intent in sizing_stop_mismatches:
+                    row.update(status="UNKNOWN", reason="SIZING_STOP_MISMATCH")
+                rows.append(row)
             elif phase == 1 and intent in pending:
                 size, unit_risk, _ = pending.pop(intent)
                 other_reserved = math.fsum(order[2] for order in pending.values())
@@ -323,10 +338,11 @@ def equal_risk_attribution(
                 else:
                     pending[intent] = size, unit_risk, size * entry.planned_entry * (1 + entry.buy_bps / 10_000)
     sizes = {lane: Counter(row["status"] for row in rows if row["lane"] == lane) for lane in (ANCHOR, SELECTED)}
+    unavailable = {lane: counts["NOT_AVAILABLE"] + counts["UNKNOWN"] for lane, counts in sizes.items()}
     canonical = json.dumps(asdict(budget), sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
-    return {"status": "MEASURED" if rows and all(not counts["NOT_AVAILABLE"] for counts in sizes.values()) else "NOT_AVAILABLE",
+    return {"status": "MEASURED" if rows and not any(unavailable.values()) else "NOT_AVAILABLE",
             "rows": rows, "counts": {lane: dict(counts) for lane, counts in sizes.items()},
-            "entry_deviation_rate": {lane: counts["SKIPPED"] / len(tape) if tape and not counts["NOT_AVAILABLE"] else None
+            "entry_deviation_rate": {lane: counts["SKIPPED"] / len(tape) if tape and not unavailable[lane] else None
                                      for lane, counts in sizes.items()},
             "risk_budget_sha256": hashlib.sha256(canonical).hexdigest(), "requested_intents": len(tape)}
 
