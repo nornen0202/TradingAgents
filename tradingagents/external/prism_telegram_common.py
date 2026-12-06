@@ -117,7 +117,7 @@ class PrismTelegramRuntimeConfig:
     session_string: str | None = None
     api_id: str | int | None = None
     api_hash: str | None = None
-    bot_token: str | None = None
+    bot_token: str | None = field(default=None, repr=False)
     max_pdf_bytes: int = 20_000_000
     fallback_to_public_preview: bool = True
 

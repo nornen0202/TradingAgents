@@ -13,6 +13,7 @@ from contextlib import closing
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 import json
+import hashlib
 import os
 from pathlib import Path
 import shutil
@@ -20,7 +21,7 @@ import sqlite3
 from typing import Any, Callable, Iterable
 from zoneinfo import ZoneInfo
 
-from tradingagents.atomic_io import atomic_write_json
+from tradingagents.atomic_io import atomic_write_json, interprocess_file_lock
 
 HEALTH_SCHEMA = "tradingagents.automation-health/v1"
 MARKETS = ("KR", "US")
@@ -29,6 +30,7 @@ MARKET_ZONES = {"KR": "Asia/Seoul", "US": "America/New_York"}
 # session has missed at least two ticks.
 DEFAULT_STALE_AFTER = timedelta(minutes=15)
 DEFAULT_REALERT_AFTER = timedelta(hours=6)
+PUBLICATION_REALERT_AFTER = timedelta(hours=24)
 NO_ENTRY_LOOKBACK = timedelta(days=7)
 # The publisher writes BUILDING before a build that normally takes minutes, and PAGES_PENDING until the
 # public site shows the pushed commit. Neither state should outlast these.
@@ -355,33 +357,37 @@ def evaluate_health(
 
 
 def _format_message(new: list[dict[str, Any]], cleared: list[str]) -> str:
-    lines = ["🩺 TradingAgents 자동화 점검"]
+    lines = ["🩺 TradingAgents · 운영장애 점검"]
     for item in new:
         icon = "⛔" if item["severity"] == "critical" else "⚠️"
         lines.append(f"{icon} {item['message']}")
         if item.get("note"):
             lines.append(f"   메모: {item['note']}")
+        if item.get("incident_id"):
+            lines.extend([
+                f"   장애 ID: {item['incident_id']}",
+                f"   첫 발생: {item['first_seen_at']} / 마지막 확인: {item['last_seen_at']}",
+                "   다음 조치: 게시 작업의 활성 상태와 빌드 로그 확인. 의도적 중지 여부 확인 후 재개.",
+                "   복구 조건: 새 빌드 완료와 공개 배포 검증. 이 알림은 작업을 재개하지 않습니다.",
+            ])
     for key in cleared:
         lines.append(f"✅ 해소됨: {key}")
     return "\n".join(lines)[:4000]
 
 
-def default_sender() -> Callable[[str], bool] | None:
-    token = os.getenv("TELEGRAM_BOT_TOKEN", "")
-    chat_id = os.getenv("TELEGRAM_NOTIFICATION_CHAT_ID", "")
-    if not token or not chat_id:
-        return None
-    from tradingagents.notifications.telegram import TelegramBotClient
-    client = TelegramBotClient(bot_token=token, chat_id=chat_id)
+def _deliver_health(state_dir: Path, pending: dict[str, Any]) -> dict[str, Any]:
+    from tradingagents.notifications.telegram import AtomicNotificationLedger, TelegramBotClient
 
-    def send(text: str) -> bool:
-        try:
-            client.send_message(text)
-            return True
-        except Exception:
-            return False
-
-    return send
+    client = TelegramBotClient.from_env(source="automation_health")
+    client.ensure_private_chat()
+    recipient = hashlib.sha256(client.chat_id.encode()).hexdigest()[:16]
+    event_key = f"health:{pending['delivery_id']}:{recipient}"
+    return AtomicNotificationLedger(state_dir / "health" / "telegram-ledger.json").deliver(
+        event_key=event_key, chunks=[pending["text"]], buttons=None,
+        sender=lambda text, buttons: client.send_message(text, conservative=True, delivery_id=event_key),
+        receipt_metadata={"workflow_name": "Automation Health", **client.receipt_metadata},
+        prevent_ambiguous_retries=True,
+    )
 
 
 def run_health_check(
@@ -394,34 +400,121 @@ def run_health_check(
     realert_after: timedelta = DEFAULT_REALERT_AFTER,
     dry_run: bool = False,
 ) -> dict[str, Any]:
+    if dry_run:
+        return _run_health_check(archive_dir, state_dir, now=now, sender=sender,
+                                 session_resolver=session_resolver, realert_after=realert_after, dry_run=True)
+    with interprocess_file_lock(Path(state_dir) / "health" / "check.lock"):
+        return _run_health_check(archive_dir, state_dir, now=now, sender=sender,
+                                 session_resolver=session_resolver, realert_after=realert_after)
+
+
+def _run_health_check(
+    archive_dir: Path, state_dir: Path, *, now=None, sender=None,
+    session_resolver=None, realert_after=DEFAULT_REALERT_AFTER, dry_run=False,
+) -> dict[str, Any]:
     """Evaluate, persist and notify once per new or long-standing problem."""
     now = now or datetime.now(timezone.utc)
     state_dir = Path(state_dir)
     report = evaluate_health(archive_dir, state_dir, now=now, session_resolver=session_resolver)
     ledger_path = state_dir / "health" / "alerts.json"
     ledger = _read_json(ledger_path)
+    if ledger_path.exists() and not isinstance(ledger.get("active"), dict):
+        from tradingagents.notifications.telegram import NotificationError
+        raise NotificationError("Health alert ledger is unreadable; refusing a possible duplicate.")
     active: dict[str, str] = dict(ledger.get("active") or {})
+    incidents = dict(ledger.get("incidents") or {})
+    uncertain = dict(ledger.get("uncertain") or {})
     current = {item["key"]: item for item in report["issues"]}
     due = []
     for key, item in current.items():
         last = _instant(active.get(key))
-        if last is None or now - last >= realert_after:
+        interval = realert_after
+        changed = False
+        if key.startswith("PUBLISH_"):
+            identity = hashlib.sha256(json.dumps(
+                {k: item.get(k) for k in ("key", "severity", "since", "commit", "error")},
+                sort_keys=True).encode()).hexdigest()[:16]
+            prior = incidents.get(key) or {}
+            changed = bool(prior) and prior.get("incident_id") != identity
+            incident = {"incident_id": identity,
+                        "first_seen_at": prior.get("first_seen_at", item.get("since") or now.isoformat())
+                        if not changed else item.get("since") or now.isoformat(),
+                        "last_seen_at": now.isoformat()}
+            incidents[key] = incident
+            item.update(incident)
+            interval = max(realert_after, PUBLICATION_REALERT_AFTER)
+        uncertain_identity = item.get("incident_id") or item["severity"]
+        if key in uncertain and uncertain[key].get("identity") == uncertain_identity:
+            continue
+        if changed or last is None or now - last >= interval:
             due.append(item)
-    cleared = sorted(key for key in active if key not in current)
+    publication_verified = _read_json(state_dir / "publication.json").get("status") == "DELIVERY_VERIFIED"
+    unresolved_publication = sorted(key for key in active if key.startswith("PUBLISH_")
+                                   and key not in current and not publication_verified
+                                   and not any(k.startswith("PUBLISH_") for k in current))
+    cleared = sorted(key for key in active if key not in current and key not in unresolved_publication)
+    report["publication_recovery_pending"] = unresolved_publication
+    if unresolved_publication and report["status"] == "OK":
+        report["status"] = "WARN"
     report["notified"] = False
-    if (due or cleared) and not dry_run:
-        send = sender if sender is not None else default_sender()
-        if send is not None and send(_format_message(due, cleared)):
+    pending = ledger.get("pending")
+    # Keep the exact attempt across process restarts: a lost Telegram receipt
+    # must never turn into a new message merely because the clock advanced.
+    if pending or due or cleared:
+        if not pending:
+            text = _format_message(due, cleared)
+            identity = json.dumps([now.isoformat(), text], ensure_ascii=False)
+            pending = {"delivery_id": hashlib.sha256(identity.encode()).hexdigest(),
+                       "text": text, "due_keys": [item["key"] for item in due], "cleared_keys": cleared,
+                       "identities": {item["key"]: item.get("incident_id") or item["severity"] for item in due}}
+    if pending and not dry_run:
+        atomic_write_json(ledger_path, {"active": active, "incidents": incidents, "pending": pending, "uncertain": uncertain,
+                                       "updated_at": now.isoformat()})
+        try:
+            retry_at = _instant(pending.get("retry_not_before"))
+            if retry_at is not None and now < retry_at:
+                delivery = {"status": "RETRY_DEFERRED", "retry_not_before": retry_at.isoformat()}
+            else:
+                delivery = ({"status": "SENT" if sender(pending["text"]) else "NOT_SENT"}
+                            if sender is not None else _deliver_health(state_dir, pending))
+        except Exception as exc:
+            delivery = {"status": "NOT_SENT", "error_type": type(exc).__name__}
+            # Only accept the typed, sanitized transport delay, never arbitrary
+            # error strings or authentication URLs in the persisted receipt.
+            from tradingagents.notifications.telegram import NotificationError
+            if isinstance(exc, NotificationError):
+                delivery["error_code"] = exc.code
+                if exc.retry_after is not None:
+                    pending["retry_not_before"] = (now + timedelta(seconds=exc.retry_after)).isoformat()
+                    delivery["retry_not_before"] = pending["retry_not_before"]
+        report["delivery"] = delivery
+        if delivery.get("status") in {"SENT", "NOOP"}:
             report["notified"] = True
-            for item in due:
-                active[item["key"]] = now.isoformat()
-            for key in cleared:
+            for key in pending["due_keys"]:
+                active[key] = now.isoformat()
+            for key in pending["cleared_keys"]:
                 active.pop(key, None)
-    elif not dry_run:
-        for key in cleared:
-            active.pop(key, None)
+                incidents.pop(key, None)
+                uncertain.pop(key, None)
+            pending = None
+        elif delivery.get("status") == "DELIVERY_UNKNOWN":
+            for key in pending["due_keys"]:
+                active[key] = now.isoformat()
+                uncertain[key] = {"identity": pending.get("identities", {}).get(key),
+                                  "delivery_id": pending["delivery_id"], "observed_at": now.isoformat()}
+            # A recovery receipt can be uncertain too. Do not replay it or block
+            # unrelated critical incidents; retain its ID for operator review.
+            for key in pending["cleared_keys"]:
+                active.pop(key, None)
+                incidents.pop(key, None)
+                uncertain[key] = {"identity": "recovery", "delivery_id": pending["delivery_id"],
+                                  "observed_at": now.isoformat()}
+            pending = None
+    report["publication_incidents"] = incidents
+    report["uncertain_deliveries"] = uncertain
     report["pending_notifications"] = [i["key"] for i in due] if not report["notified"] else []
     if not dry_run:
-        atomic_write_json(ledger_path, {"active": active, "updated_at": now.isoformat()})
+        atomic_write_json(ledger_path, {"active": active, "incidents": incidents, "pending": pending, "uncertain": uncertain,
+                                       "updated_at": now.isoformat()})
         atomic_write_json(state_dir / "health" / "status.json", report)
     return report

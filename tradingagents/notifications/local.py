@@ -19,6 +19,7 @@ from zoneinfo import ZoneInfo
 
 from tradingagents.atomic_io import atomic_write_json, interprocess_file_lock
 from .telegram import AtomicNotificationLedger, NotificationError, TelegramBotClient
+from .telegram_transport import TelegramScope
 
 REPOSITORY = "nornen0202/TradingAgents"
 WORKFLOW = "tradingagents-mobile-notifications.yml"
@@ -413,7 +414,7 @@ def verified_overlay_successor(manifest, strategy, archive, market):
     return run_id
 
 
-def notify(key, archive, state, *, dry_run=False):
+def notify(key, archive, state, *, dry_run=False, telegram_scope: TelegramScope = "project"):
     if not re.fullmatch(r"[0-9a-f]{64}", key):
         raise NotificationError("Invalid local notification identity.")
     event = read(state / "notifications" / "events" / f"{key}.json")
@@ -421,6 +422,7 @@ def notify(key, archive, state, *, dry_run=False):
         raise NotificationError("Local notification outbox binding is invalid.")
     if timestamp(event.get("finished_at")) > datetime.now(timezone.utc) + timedelta(minutes=5):
         raise NotificationError("Local notification is future dated.")
+    result_path = state / "notifications" / "results" / f"{key}.json"
     text, buttons, metadata = compose(event, archive, state)
     if dry_run:
         return {"status": "DRY_RUN", "local_event_id": key, "characters": len(text), **metadata}
@@ -430,31 +432,41 @@ def notify(key, archive, state, *, dry_run=False):
         enabled = enabled_at(state)
         if enabled is None or enabled > datetime.now(timezone.utc):
             return {"status": "NOOP", "reason": "STRATEGY_NOTIFICATIONS_DISABLED", "local_event_id": key}
-    if metadata.get("reason") == "SUPERSEDED_BY_VERIFIED_PUBLICATION":
-        previous = read(state / "notifications" / "results" / f"{key}.json")
-        if previous.get("status") in {"SENT", "NOOP"} and previous.get("local_event_id") == key:
+    superseded = metadata.get("reason") == "SUPERSEDED_BY_VERIFIED_PUBLICATION"
+    previous = read(result_path)
+    if previous.get("local_event_id") == key:
+        if previous.get("status") in {"DELIVERY_UNKNOWN", "NOOP"} or (previous.get("status") == "SENT" and superseded):
             return previous
+        if previous.get("status") == "SENT":
+            return {**previous, "status": "NOOP", "reason": "EVENT_ALREADY_DELIVERED"}
+    if superseded:
         result = {"status": "NOOP", "local_event_id": key, "message_ids": [], **metadata,
                   "workflow_run_id": os.getenv("GITHUB_RUN_ID"),
                   "verified_at": datetime.now(timezone.utc).isoformat()}
-        atomic_write_json(state / "notifications" / "results" / f"{key}.json", result)
+        atomic_write_json(result_path, result)
         return result
-    client = TelegramBotClient(bot_token=os.getenv("TELEGRAM_BOT_TOKEN", ""),
-                               chat_id=os.getenv("TELEGRAM_NOTIFICATION_CHAT_ID", ""))
+    sources = {
+        "success": "local_analysis_completion", "failure": "local_automation_failure",
+        "work_report": "work_report", "advisory_success": "advisory_completion",
+        "kis_strategy": "paper_strategy",
+    }
+    client = TelegramBotClient.from_env(source=sources[event["kind"]], scope=telegram_scope)
     client.ensure_private_chat()
     recipient = hashlib.sha256(client.chat_id.encode()).hexdigest()[:16]
     incident = None
     if event["kind"] == "failure":
         incident = hashlib.sha256(f"{event['stage']}:{event['source_key']}:{event['error_type']}:{recipient}".encode()).hexdigest()
-    send_options = {"conservative": True} if strategy_event else {}
+    delivery_id = f"local:{key}:{recipient}"
     result = AtomicNotificationLedger(state / "notifications" / "telegram-ledger.json").deliver(
-        event_key=f"local:{key}:{recipient}", chunks=[text], buttons=buttons,
-        sender=lambda message, keyboard: client.send_message(message, buttons=keyboard, **send_options),
-        receipt_metadata={"repository": REPOSITORY, "workflow_name": "Local Automation", **metadata},
+        event_key=delivery_id, chunks=[text], buttons=buttons,
+        sender=lambda message, keyboard: client.send_message(message, buttons=keyboard, delivery_id=delivery_id),
+        receipt_metadata={"repository": REPOSITORY, "workflow_name": "Local Automation",
+                          **metadata, **client.receipt_metadata},
         incident_key=incident, incident_cooldown_seconds=6 * 3600,
-        prevent_ambiguous_retries=strategy_event,
+        prevent_ambiguous_retries=True,
     )
     result.update(local_event_id=key, workflow_run_id=os.getenv("GITHUB_RUN_ID"), verified_at=datetime.now(timezone.utc).isoformat())
+    result.update(client.receipt_metadata)
     if event["kind"] == "work_report":
         result.update({field: metadata[field] for field in (
             "report_event_id", "report_sha256", "report_published_at")})
@@ -463,5 +475,5 @@ def notify(key, archive, state, *, dry_run=False):
             "upstream_run_id", "upstream_run_attempt", "upstream_conclusion",
             "publication_recovered", "publication_verified_at", "source_sha256",
         ) if field in metadata})
-    atomic_write_json(state / "notifications" / "results" / f"{key}.json", result)
+    atomic_write_json(result_path, result)
     return result

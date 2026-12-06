@@ -68,9 +68,11 @@ def test_completed_producer_published_exact_source_sends_once(tmp_path, monkeypa
     sent = []
     class Client:
         chat_id = "123"
-        def __init__(self, **kwargs): pass
+        receipt_metadata = {}
+        @classmethod
+        def from_env(cls, **kwargs): return cls()
         def ensure_private_chat(self): pass
-        def send_message(self, message, *, buttons):
+        def send_message(self, message, *, buttons, delivery_id):
             sent.append(message)
             return 42
     monkeypatch.setattr(local, "TelegramBotClient", Client)
@@ -112,9 +114,11 @@ def test_recovered_publication_sends_once_without_rewriting_failed_producer(tmp_
     sent = []
     class Client:
         chat_id = "123"
-        def __init__(self, **kwargs): pass
+        receipt_metadata = {}
+        @classmethod
+        def from_env(cls, **kwargs): return cls()
         def ensure_private_chat(self): pass
-        def send_message(self, message, *, buttons):
+        def send_message(self, message, *, buttons, delivery_id):
             sent.append(message)
             return 43
     monkeypatch.setattr(local, "TelegramBotClient", Client)
@@ -189,7 +193,7 @@ def test_recovered_publication_is_revalidated_before_sending(tmp_path, monkeypat
     if change == "owner": write(state / "enabled.json", {"backend": "github"})
     if change == "producer": run["run_attempt"] += 1
     if change == "source": write(path, {**manifest, "changed": True})
-    monkeypatch.setattr(local, "TelegramBotClient", lambda **_: pytest.fail("unverified recovery must not send"))
+    monkeypatch.setattr(local.TelegramBotClient, "from_env", lambda **_: pytest.fail("unverified recovery must not send"))
     with pytest.raises(NotificationError):
         local.notify(event.stem, archive, state)
     assert not (state / "notifications/results" / event.name).exists()
@@ -256,7 +260,7 @@ def test_busy_advisory_publisher_never_sends_without_lock(
     archive, state, *_ = fixture(tmp_path, monkeypatch, surface)
     advisory.queue_completed(archive, state, now=NOW)
     path = next((state / "notifications/events").glob("*.json"))
-    monkeypatch.setattr(local, "TelegramBotClient", lambda **_: pytest.fail("must not send without publication lock"))
+    monkeypatch.setattr(local.TelegramBotClient, "from_env", lambda **_: pytest.fail("must not send without publication lock"))
     clock = publication_contention(release_after=1000)
     with pytest.raises(TimeoutError):
         local.notify(path.stem, archive, state)

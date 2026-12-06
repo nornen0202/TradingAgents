@@ -243,7 +243,7 @@ class PrismTelegramSettings:
     session_string: str | None = None
     api_id: str | None = None
     api_hash: str | None = None
-    bot_token: str | None = None
+    bot_token: str | None = field(default=None, repr=False)
     max_pdf_bytes: int = 20_000_000
     fallback_to_public_preview: bool = True
 
@@ -959,7 +959,7 @@ def _load_prism_telegram_settings(raw: dict[str, object], *, base_dir: Path) -> 
         session_string=_env_string("TELEGRAM_SESSION_STRING", _optional_string(raw.get("session_string"))),
         api_id=_env_string("TELEGRAM_API_ID", _optional_string(raw.get("api_id"))),
         api_hash=_env_string("TELEGRAM_API_HASH", _optional_string(raw.get("api_hash"))),
-        bot_token=_env_string("TELEGRAM_BOT_TOKEN", _optional_string(raw.get("bot_token"))),
+        bot_token=_optional_string(raw.get("bot_token")),
         max_pdf_bytes=max(
             1024,
             _env_int("PRISM_TELEGRAM_MAX_PDF_BYTES", int(raw.get("max_pdf_bytes", 20_000_000) or 20_000_000)),

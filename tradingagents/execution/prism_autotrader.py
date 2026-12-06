@@ -24,6 +24,7 @@ from typing import Any, Callable, Iterator, Mapping
 from zoneinfo import ZoneInfo
 
 from tradingagents.atomic_io import atomic_write_json, interprocess_file_lock
+from tradingagents.notifications.telegram import AtomicNotificationLedger, NotificationError, TelegramBotClient
 from tradingagents.charting.bars import instant
 
 AUTOTRADER_SCHEMA = "tradingagents.prism-autotrader/v1"
@@ -871,26 +872,12 @@ def _default_quote_loader(market: str, ticker: str, now: datetime) -> float | No
         return None
 
 
-def _default_telegram_sender() -> Callable[[str], bool] | None:
-    """Private-chat sender from the same environment the local notifier uses, or None."""
-    token = os.getenv("TELEGRAM_BOT_TOKEN", "")
-    chat_id = os.getenv("TELEGRAM_NOTIFICATION_CHAT_ID", "")
-    if not token or not chat_id:
-        return None
+def _default_telegram_sender() -> TelegramBotClient | None:
+    """Resolve the TradingAgents private sender using the local project scope."""
     try:
-        from tradingagents.notifications.telegram import TelegramBotClient
-        client = TelegramBotClient(bot_token=token, chat_id=chat_id)
-    except Exception:
+        return TelegramBotClient.from_env(source="prism_autotrader")
+    except NotificationError:
         return None
-
-    def send(message: str) -> bool:
-        try:
-            client.send_message(message)
-            return True
-        except Exception:
-            return False
-
-    return send
 
 
 def _default_broker_executor(mode: str, market: str, side: str, ticker: str, quantity: int, price: float, now: datetime) -> dict[str, Any]:
@@ -953,7 +940,7 @@ class PrismAutoTrader:
         session_resolver: Callable[..., dict[str, Any]] | None = None,
         quote_loader: Callable[[str, str, datetime], float | None] | None = None,
         broker_executor: Callable[[str, str, str, str, int, float, datetime], dict[str, Any]] | None = None,
-        telegram_sender: Callable[[str], bool] | None = None,
+        telegram_sender: TelegramBotClient | Callable[[str], bool] | None = None,
         bars_loader: Callable[[str, str, date, date], Mapping[date, Any]] | None = None,
     ) -> None:
         self.archive_dir = Path(archive_dir)
@@ -1085,9 +1072,29 @@ class PrismAutoTrader:
             "ORDER BY created_at ASC LIMIT 10",
             (market, cutoff),
         ).fetchall()
-        for key, message in rows:
-            if self.telegram_sender(message):
-                conn.execute("UPDATE autotrader_notifications SET sent=1 WHERE delivery_key=?", (key,))
+        sender = self.telegram_sender
+        if isinstance(sender, TelegramBotClient):
+            ledger = AtomicNotificationLedger(self.state_dir / "telegram-ledger.json")
+            for key, message in rows:
+                delivery_id = f"prism-autotrader:{key}"
+                try:
+                    sender.ensure_private_chat()
+                    receipt = ledger.deliver(
+                        event_key=delivery_id, chunks=[message], buttons=None, receipt_metadata=sender.receipt_metadata,
+                        sender=lambda text, _: sender.send_message(text, delivery_id=delivery_id),
+                        prevent_ambiguous_retries=True,
+                    )
+                except (NotificationError, OSError):
+                    continue
+                # A lost receipt stays in the queue for inspection without causing a resend.
+                if receipt["status"] == "DELIVERY_UNKNOWN":
+                    conn.execute("UPDATE autotrader_notifications SET sent=-1 WHERE delivery_key=?", (key,))
+                elif receipt["status"] == "SENT" or receipt.get("reason") == "EVENT_ALREADY_DELIVERED":
+                    conn.execute("UPDATE autotrader_notifications SET sent=1 WHERE delivery_key=?", (key,))
+        else:
+            for key, message in rows:
+                if sender(message):
+                    conn.execute("UPDATE autotrader_notifications SET sent=1 WHERE delivery_key=?", (key,))
 
     def _check_mode_safety(self, market: str) -> tuple[bool, list[str]]:
         blockers: list[str] = []

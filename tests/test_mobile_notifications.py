@@ -8,7 +8,6 @@ import urllib.error
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from tradingagents.notifications.__main__ import _requires_private_chat
 from tradingagents.notifications.telegram import (
     AtomicNotificationLedger,
     NotificationError,
@@ -20,6 +19,10 @@ from tradingagents.notifications.telegram import (
     notification_event_key,
     notification_incident_key,
 )
+from tradingagents.notifications.telegram_transport import TRADINGAGENTS_TELEGRAM_BOT_ID
+
+
+_FIXTURE_TOKEN = f"{TRADINGAGENTS_TELEGRAM_BOT_ID}:TOP-SECRET-BOT-TOKEN"
 
 
 class _Response:
@@ -457,6 +460,17 @@ class WorkflowInspectionTests(unittest.TestCase):
 
 
 class TelegramTransportTests(unittest.TestCase):
+    @staticmethod
+    def _identity_opener(handler, *, chat_receipt=None):
+        def opener(request, *, timeout):
+            method = request.full_url.rsplit("/", 1)[-1]
+            if method == "getMe":
+                return _Response({"ok": True, "result": {"id": TRADINGAGENTS_TELEGRAM_BOT_ID, "is_bot": True}})
+            if method == "getChat":
+                return _Response(chat_receipt if chat_receipt else {"ok": True, "result": {"id": 42, "type": "private"}})
+            return handler(request, timeout=timeout)
+        return opener
+
     def test_chunks_unicode_text_without_exceeding_limit(self):
         chunks = chunk_text("가" * 75 + "\n" + "나" * 75, limit=64)
         self.assertGreater(len(chunks), 2)
@@ -473,12 +487,12 @@ class TelegramTransportTests(unittest.TestCase):
                     json.dumps({"ok": False, "parameters": {"retry_after": 2}}).encode("utf-8")
                 )
                 raise urllib.error.HTTPError("redacted", 429, "rate limited", {}, body)
-            return _Response({"ok": True, "result": {"message_id": 77}})
+            return _Response({"ok": True, "result": {"message_id": 77, "chat": {"id": 42, "type": "private"}}})
 
         client = TelegramBotClient(
-            bot_token="token",
+            bot_token=_FIXTURE_TOKEN,
             chat_id="42",
-            opener=opener,
+            opener=self._identity_opener(opener),
             sleep=sleeps.append,
         )
         self.assertEqual(client.send_message("hello"), 77)
@@ -487,21 +501,19 @@ class TelegramTransportTests(unittest.TestCase):
 
     def test_rejects_http_200_without_ok_receipt(self):
         client = TelegramBotClient(
-            bot_token="token",
+            bot_token=_FIXTURE_TOKEN,
             chat_id="42",
             max_attempts=1,
-            opener=lambda *_args, **_kwargs: _Response({"ok": False}),
+            opener=self._identity_opener(lambda *_args, **_kwargs: _Response({"ok": False})),
         )
         with self.assertRaises(NotificationError):
             client.send_message("hello")
 
     def test_get_chat_requires_matching_private_receipt(self):
         client = TelegramBotClient(
-            bot_token="token",
+            bot_token=_FIXTURE_TOKEN,
             chat_id="42",
-            opener=lambda *_args, **_kwargs: _Response(
-                {"ok": True, "result": {"id": 42, "type": "private"}}
-            ),
+            opener=self._identity_opener(lambda *_args, **_kwargs: self.fail("Unexpected send")),
         )
         self.assertIsNone(client.ensure_private_chat())
 
@@ -514,10 +526,12 @@ class TelegramTransportTests(unittest.TestCase):
         for payload in cases:
             with self.subTest(payload=payload):
                 client = TelegramBotClient(
-                    bot_token="TOP-SECRET-BOT-TOKEN",
+                    bot_token=_FIXTURE_TOKEN,
                     chat_id="42",
                     max_attempts=1,
-                    opener=lambda *_args, _payload=payload, **_kwargs: _Response(_payload),
+                    opener=self._identity_opener(
+                        lambda *_args, **_kwargs: self.fail("Unexpected send"), chat_receipt=payload,
+                    ),
                 )
                 with self.assertRaises(NotificationError) as caught:
                     client.ensure_private_chat()
@@ -530,7 +544,7 @@ class TelegramTransportTests(unittest.TestCase):
             raise ValueError(f"invalid destination {request.full_url} chat 42")
 
         client = TelegramBotClient(
-            bot_token="TOP-SECRET-BOT-TOKEN",
+            bot_token=_FIXTURE_TOKEN,
             chat_id="42",
             max_attempts=1,
             opener=opener,
@@ -544,12 +558,12 @@ class TelegramTransportTests(unittest.TestCase):
 
     def test_requires_explicit_destination(self):
         with self.assertRaises(NotificationError):
-            TelegramBotClient(bot_token="token", chat_id="")
+            TelegramBotClient(bot_token=_FIXTURE_TOKEN, chat_id="")
 
     def test_rejects_group_channel_and_username_destinations(self):
         for chat_id in ("-1001234567890", "-42", "@public_channel", "0042"):
             with self.subTest(chat_id=chat_id), self.assertRaises(NotificationError):
-                TelegramBotClient(bot_token="token", chat_id=chat_id)
+                TelegramBotClient(bot_token=_FIXTURE_TOKEN, chat_id=chat_id)
 
 
 class AtomicLedgerTests(unittest.TestCase):
@@ -715,11 +729,6 @@ class AtomicLedgerTests(unittest.TestCase):
 
 
 class CompositionTests(unittest.TestCase):
-    def test_only_private_card_content_requires_get_chat_validation(self):
-        public = [[{"text": "report", "url": "https://example.test/mobile/"}]]
-        self.assertFalse(_requires_private_chat(public, cards_only=False))
-        self.assertTrue(_requires_private_chat([], cards_only=True))
-
     def test_remote_success_includes_plaintext_mobile_strategy_link(self):
         context = inspect_workflow_run(
             _run(),
@@ -1012,16 +1021,19 @@ class WorkflowDefinitionTests(unittest.TestCase):
         cloud_jobs = text.split("  notify_local:", 1)[0]
         self.assertNotIn("TRADINGAGENTS_AUTOMATION_BACKEND", cloud_jobs)
         self.assertIn(
-            "TELEGRAM_BOT_TOKEN: ${{ secrets.DEPLOYMENT_TELEGRAM_BOT_TOKEN }}",
+            "DEPLOYMENT_TELEGRAM_BOT_TOKEN: ${{ secrets.DEPLOYMENT_TELEGRAM_BOT_TOKEN }}",
             text,
         )
         self.assertIn(
-            "TELEGRAM_NOTIFICATION_CHAT_ID: "
+            "DEPLOYMENT_TELEGRAM_NOTIFICATION_CHAT_ID: "
             "${{ secrets.DEPLOYMENT_TELEGRAM_NOTIFICATION_CHAT_ID }}",
             text,
         )
         self.assertNotIn("secrets.TELEGRAM_BOT_TOKEN", text)
         self.assertNotIn("secrets.TELEGRAM_NOTIFICATION_CHAT_ID", text)
+        self.assertNotIn("\n          TELEGRAM_BOT_TOKEN:", text)
+        self.assertNotIn("\n          TELEGRAM_NOTIFICATION_CHAT_ID:", text)
+        self.assertIn("--telegram-scope deployment", text)
         self.assertNotIn("MOBILE_DASHBOARD_KEY", text)
         self.assertNotIn("--cards-only", text)
         self.assertNotIn("notify_private_cards:", text)

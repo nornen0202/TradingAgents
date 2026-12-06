@@ -158,6 +158,11 @@ try {
         $sourceMutex.Dispose()
     }
     $launcherErrorType = 'WorkerPreparationFailed'
+    $telegramHelper = Join-Path $PSScriptRoot 'local_telegram_credentials.ps1'
+    if (Test-Path -LiteralPath $telegramHelper) {
+        . $telegramHelper
+        $null = Import-TradingAgentsTelegramCredentials
+    }
     $env:PYTHONUTF8 = "1"
     $env:TRADINGAGENTS_SOURCE_SHA = $revision
     # Never inherit a stale marker: it is set only when this run is on the last

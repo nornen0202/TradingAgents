@@ -149,7 +149,7 @@ def test_notification_waits_for_publisher_then_revalidates(
 def test_busy_publisher_times_out_without_telegram_or_receipt(
         tmp_path, monkeypatch, publication_contention):
     archive, state, _, key = prepared(tmp_path, monkeypatch)
-    monkeypatch.setattr(local, "TelegramBotClient", lambda **_: pytest.fail("must not send without publication lock"))
+    monkeypatch.setattr(local.TelegramBotClient, "from_env", lambda **_: pytest.fail("must not send without publication lock"))
     clock = publication_contention(release_after=1000)
     with pytest.raises(TimeoutError):
         local.notify(key, archive, state)
@@ -199,9 +199,11 @@ def test_pre_report_refresh_queues_and_sends_once_after_exact_live_publication(t
 
     class Client:
         chat_id = "123"
-        def __init__(self, **kwargs): pass
+        receipt_metadata = {}
+        @classmethod
+        def from_env(cls, **kwargs): return cls()
         def ensure_private_chat(self): pass
-        def send_message(self, message, *, buttons):
+        def send_message(self, message, *, buttons, delivery_id):
             sent.append(message)
             return 42
 
@@ -325,9 +327,11 @@ def test_canonical_validation_and_telegram_receipt_deduplicate(tmp_path, monkeyp
     sent = []
     class Client:
         chat_id = '123'
-        def __init__(self, **kwargs): pass
+        receipt_metadata = {}
+        @classmethod
+        def from_env(cls, **kwargs): return cls()
         def ensure_private_chat(self): pass
-        def send_message(self, message, *, buttons):
+        def send_message(self, message, *, buttons, delivery_id):
             sent.append(message)
             return 42
     monkeypatch.setattr(local, 'TelegramBotClient', Client)
@@ -480,7 +484,7 @@ def test_only_verified_newer_overlay_can_retire_obsolete_notice(tmp_path, monkey
         payload["markets"]["kr"]["freshness_receipt"]["producer_run_id"] = "unbound"
         write(state / "site/mobile/strategy.json", payload)
     monkeypatch.setattr(automation, "verify_live", lambda _: invalid != "not_live")
-    monkeypatch.setattr(local, "TelegramBotClient", lambda **kw: pytest.fail("Obsolete notice sent"))
+    monkeypatch.setattr(local.TelegramBotClient, "from_env", lambda **kw: pytest.fail("Obsolete notice sent"))
     if invalid:
         with pytest.raises(NotificationError): local.notify(key, archive, state)
         assert not (state / "notifications/results" / f"{key}.json").exists()
@@ -507,8 +511,10 @@ def test_workflow_keeps_cloud_path_and_uses_bound_main_local_receipt():
     assert "github.ref == 'refs/heads/main'" in job['if']
     assert job['runs-on'] == ['tradingagents-pages']
     assert job['steps'][0]['with']['ref'] == 'main'
-    sender = next(step for step in job['steps'] if 'TELEGRAM_BOT_TOKEN' in step.get('env', {}))
-    assert 'DEPLOYMENT_TELEGRAM_BOT_TOKEN' in sender['env']['TELEGRAM_BOT_TOKEN']
+    sender = next(step for step in job['steps'] if 'DEPLOYMENT_TELEGRAM_BOT_TOKEN' in step.get('env', {}))
+    assert 'DEPLOYMENT_TELEGRAM_BOT_TOKEN' in sender['env']['DEPLOYMENT_TELEGRAM_BOT_TOKEN']
+    assert 'TELEGRAM_BOT_TOKEN' not in sender['env']
+    assert "'--telegram-scope', 'deployment'" in sender['run']
     fallback = next(step for step in job['steps'] if step.get('uses', '').startswith('actions/setup-python@'))
     assert "steps.local_python.outputs.unavailable == 'true'" in fallback['if']
     assert fallback['with']['python-version'] == '3.13'
