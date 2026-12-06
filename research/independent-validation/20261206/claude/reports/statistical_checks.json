@@ -1,0 +1,170 @@
+{
+  "dsr": {
+    "stored_dsr": 0.0048662821702707875,
+    "stored_inputs": {
+      "trial_variance": 0.0010064619144830582,
+      "trials": 16,
+      "observations": 16,
+      "skewness": -0.2162087984028803,
+      "pearson_kurtosis": 1.8015397441607468
+    },
+    "expected_max_sharpe_SR0_from_inputs": 0.057119021691802656,
+    "implied_selected_sharpe_daily_unannualized": -0.5907986856939957,
+    "dsr_at_implied_sharpe": 0.004866282170270797,
+    "abs_diff": 9.540979117872439e-18,
+    "status": "PARTIAL: formula consistent with stored inputs; selected Sharpe and the 16 trial Sharpes are not stored, so trial_variance/skew/kurtosis/Sharpe could NOT be recomputed from training daily returns (UNKNOWN)",
+    "training_lanes_stored": "training fold stores only selection + training_replays_sha256; per-lane daily returns absent",
+    "interpretation": "DSR~0.0049 = probability-like confidence that the selected Sharpe exceeds the expected max of 16 trials under the null; not a probability of future profit; 16 observations, correlated trials",
+    "selection_rule_uses_dsr_threshold": false
+  },
+  "c1_bootstrap": {
+    "KR": {
+      "calendar_sessions": 62,
+      "block": 20,
+      "replicates": 2000,
+      "seed": 20261203,
+      "observed_decision_dates": 34,
+      "first_decision_date": "2026-10-08",
+      "last_decision_date": "2026-12-01",
+      "request_start": "2026-09-01",
+      "request_end": "2026-12-01",
+      "inclusion_prob_first_index": 0.023255813953488372,
+      "inclusion_prob_last_index": 0.023255813953488372,
+      "inclusion_prob_interior_max": 0.46511627906976744,
+      "edge_to_interior_ratio": 0.05,
+      "independent_20_session_blocks_in_calendar": 3,
+      "missing_dates_compressed": false,
+      "note": "labels span the whole requested calendar (empty pre-10-08 sessions included, not compressed); non-circular MBB underweights edge dates (first/last 1/43 vs interior 20/43)",
+      "resample_weights_sha256": "327bf00f485348608d76096b72368ae78ac4c064cdc06ddedb90313e0966d207",
+      "numpy_version_used_here": "2.4.4",
+      "numpy_version_in_c1": "2.5.1"
+    },
+    "US": {
+      "calendar_sessions": 64,
+      "block": 20,
+      "replicates": 2000,
+      "seed": 20261203,
+      "observed_decision_dates": 37,
+      "first_decision_date": "2026-10-08",
+      "last_decision_date": "2026-12-01",
+      "request_start": "2026-09-01",
+      "request_end": "2026-12-01",
+      "inclusion_prob_first_index": 0.022222222222222223,
+      "inclusion_prob_last_index": 0.022222222222222223,
+      "inclusion_prob_interior_max": 0.4444444444444444,
+      "edge_to_interior_ratio": 0.05,
+      "independent_20_session_blocks_in_calendar": 3,
+      "missing_dates_compressed": false,
+      "note": "labels span the whole requested calendar (empty pre-10-08 sessions included, not compressed); non-circular MBB underweights edge dates (first/last 1/43 vs interior 20/43)",
+      "resample_weights_sha256": "9542c04a304b957d648b265a6c138b2e6995b3463bad5d00e45ee25b8f7d9c57",
+      "numpy_version_used_here": "2.4.4",
+      "numpy_version_in_c1": "2.5.1"
+    }
+  },
+  "c1_churn": {
+    "KR": {
+      "n": 875,
+      "n_dates": 33,
+      "mean": 0,
+      "median": 0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "bootstrap_valid_replicates": 1996,
+      "status": "OK",
+      "flips": 0
+    },
+    "US": {
+      "n": 1001,
+      "n_dates": 36,
+      "mean": 0,
+      "median": 0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "bootstrap_valid_replicates": 1996,
+      "status": "OK",
+      "flips": 0
+    }
+  },
+  "c1_gate": {
+    "KR": {
+      "verdict": "INCONCLUSIVE",
+      "by_horizon": {
+        "5": {
+          "verdict": "INCONCLUSIVE",
+          "n": 0,
+          "n_dates": 0,
+          "mean": null,
+          "median": null,
+          "ci95": null,
+          "status": "INSUFFICIENT"
+        },
+        "20": {
+          "verdict": "INCONCLUSIVE",
+          "n": 0,
+          "n_dates": 0,
+          "mean": null,
+          "median": null,
+          "ci95": null,
+          "status": "INSUFFICIENT"
+        }
+      },
+      "criteria": {
+        "ratings": [
+          "BUY",
+          "OVERWEIGHT"
+        ],
+        "horizons": [
+          5,
+          20
+        ],
+        "metric": "net_candidate_excess",
+        "threshold": 0.0,
+        "pass": "all lower bounds >= threshold",
+        "fail": "any upper bound < threshold",
+        "otherwise": "INCONCLUSIVE"
+      }
+    },
+    "US": {
+      "verdict": "INCONCLUSIVE",
+      "by_horizon": {
+        "5": {
+          "verdict": "INCONCLUSIVE",
+          "n": 0,
+          "n_dates": 0,
+          "mean": null,
+          "median": null,
+          "ci95": null,
+          "status": "INSUFFICIENT"
+        },
+        "20": {
+          "verdict": "INCONCLUSIVE",
+          "n": 0,
+          "n_dates": 0,
+          "mean": null,
+          "median": null,
+          "ci95": null,
+          "status": "INSUFFICIENT"
+        }
+      },
+      "criteria": {
+        "ratings": [
+          "BUY",
+          "OVERWEIGHT"
+        ],
+        "horizons": [
+          5,
+          20
+        ],
+        "metric": "net_candidate_excess",
+        "threshold": 0.0,
+        "pass": "all lower bounds >= threshold",
+        "fail": "any upper bound < threshold",
+        "otherwise": "INCONCLUSIVE"
+      }
+    }
+  }
+}

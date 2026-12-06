@@ -1,0 +1,269 @@
+{
+  "schema": "claude.independent-audit-manifest/v1",
+  "run_id": "20261206T031904Z",
+  "generated_at_utc": "2026-12-06T03:51:23.466134+00:00",
+  "generated_at_kst": "2026-12-06T12:51:23.466134+09:00",
+  "code": {
+    "worktree": "C:\\Projects\\TradingAgents-review-claude-20261206",
+    "branch": "review/claude-evidence-20261206",
+    "head": "6d69c49e4ae1d0d7e340c6a2a222c18ae01854b2",
+    "fork_main_baseline": "6d69c49e4ae1d0d7e340c6a2a222c18ae01854b2",
+    "dirty_status_porcelain": "?? research/",
+    "c5_result_revision": "bcb60485f78f81dc04732e66a46f66a692d67e48",
+    "c1_result_revision": {
+      "head": "74a0117f14be6f3d8c4631d6c727bd9d74cd1509",
+      "dirty": false
+    },
+    "modules_identical_to_result_revisions": "git diff bcb60485f..HEAD and 74a0117f..HEAD empty for C5/C1 modules (checked)"
+  },
+  "environment": {
+    "python": "3.14.3 (tags/v3.14.3:323c59a, Feb  3 2026, 16:04:56) [MSC v.1944 64 bit (AMD64)]",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "numpy": "2.4.4",
+    "pandas": "3.0.2",
+    "exchange_calendars": "4.13.2",
+    "pytest": "9.0.3",
+    "network": "blocked in-process (socket.connect patched); no API/LLM/broker calls"
+  },
+  "model": {
+    "reviewer_model_id": "claude-opus-5-5",
+    "effort": "session default (not raised)"
+  },
+  "seeds": {
+    "c1_bootstrap_seed_regenerated": 20261203,
+    "independent_scripts": "deterministic, no RNG except C1 index regeneration"
+  },
+  "inputs_sha256": {
+    "G:\\TradingAgentsData\\research\\signal-alpha-offline-20261203\\KR\\signal_alpha.json": "1a44a5e119696cb6653789bb2272431d1d4d71302f79e1b602ba69e113c130ea",
+    "G:\\TradingAgentsData\\research\\signal-alpha-offline-20261203\\US\\signal_alpha.json": "769078270bdf14aa9002539f87729048da27501b3b7bd74059a1919e82d0ed5b",
+    "G:\\TradingAgentsData\\research\\signal-alpha-offline-20261203\\KR\\price-inputs.json": "ceaf4f0974155ab4e6500cbecd0ff3b315aaf42799dfe4bb8368d27cd47dd5c7",
+    "G:\\TradingAgentsData\\research\\signal-alpha-offline-20261203\\US\\price-inputs.json": "a6eb0d3028c58865ec698a4e6ae857c15b6614eab50efa73a41c53eb8b7a51ee",
+    "G:\\TradingAgentsData\\research\\exit-design-20261203\\exit_design_study.json": "1635a80e0f9d168ffb02263e440bbac33746fe109669f0930b05869d9c7ba4c4",
+    "G:\\TradingAgentsData\\research\\replay-compare-20261203\\autotrader-replay-kr-2026-12-02-2026-12-02-compare-modes.json": "c454c24a35d6fc3455c70df8389466801c67fd4b56d62eefa2cb8f1dff15b38f",
+    "G:\\TradingAgentsData\\research\\replay-inputs-20261203\\daily-bars-kr.json": "5c3d5e2a4cfe0f5be5fdce47bcad6d52eb19b918ce9da4c89cdaf51cc115505b",
+    "G:\\TradingAgentsData\\research\\exit-design-20261203\\run.log": "4fede43efa2319e0cb324c8a388bda75e979cad4e289213b699d85e660a9b588",
+    "G:\\TradingAgentsData\\research\\validation-sprint-20261203\\final_ko.md": "b3b26824841c5c9713648daf207e48953c5aa003300fdc1e9f8a494148178c6b"
+  },
+  "minute_inputs_sha256": {
+    "G:\\TradingAgentsData\\research\\minute-bars-20261203\\KR\\2026-12-02\\000660.jsonl.gz": "6c64b5f01d2551db9aa886eb21ee49d7269935dbe8923b163f223ba6a5275929",
+    "G:\\TradingAgentsData\\research\\minute-bars-20261203\\KR\\2026-12-02\\001210.jsonl.gz": "c1222aa260ba825af07a8ae21832c9177a6d98403ed88e46053b082bb37e5b39",
+    "G:\\TradingAgentsData\\research\\minute-bars-20261203\\KR\\2026-12-02\\003230.jsonl.gz": "a5076244ea551917ff61e718b9dc30671f02f857925f00dffb5bf2edb3443661",
+    "G:\\TradingAgentsData\\research\\minute-bars-20261203\\KR\\2026-12-02\\003350.jsonl.gz": "d2921263606ec5867381ea4879e6c122c5ee3cfcf4c759c3cdf72567da97d888",
+    "G:\\TradingAgentsData\\research\\minute-bars-20261203\\KR\\2026-12-02\\003490.jsonl.gz": "8ece36649d609e52b05ad0b551a19e7111ca691ecb9107513d8f7f3ef3bd3cc2",
+    "G:\\TradingAgentsData\\research\\minute-bars-20261203\\KR\\2026-12-02\\005930.jsonl.gz": "e6812419e9699d76f0be542ffadf2479a3db130084a6d5b91cb2c802504ae625",
+    "G:\\TradingAgentsData\\research\\minute-bars-20261203\\KR\\2026-12-02\\010120.jsonl.gz": "2a495eee3ed24f574fb07b78fe1fc246e578ede16a2fed8863f4379dca8c814b",
+    "G:\\TradingAgentsData\\research\\minute-bars-20261203\\KR\\2026-12-02\\010140.jsonl.gz": "55449223af25823266b90b8482d980c85a7d4ec0e583a2ef84ba4a99f8c87ec3",
+    "G:\\TradingAgentsData\\research\\minute-bars-20261203\\KR\\2026-12-02\\011200.jsonl.gz": "1b28bf38a67cb9e1218c03a2a77ef6e18d1c1c1bd17dc0fa0199bdce6fc615b3",
+    "G:\\TradingAgentsData\\research\\minute-bars-20261203\\KR\\2026-12-02\\012030.jsonl.gz": "319e9c152df6b2351e5733c5c5d24c27a92d9eb388761f895925c8b2f5007734",
+    "G:\\TradingAgentsData\\research\\minute-bars-20261203\\KR\\2026-12-02\\012330.jsonl.gz": "3726d731779b04895308536837764865751b5329e5b2de009c4d2cd8f5f9dc79",
+    "G:\\TradingAgentsData\\research\\minute-bars-20261203\\KR\\2026-12-02\\014990.jsonl.gz": "39014c2a551bcfc1979bfa658a28de798a934dc71eba675d4fb66c202e999905",
+    "G:\\TradingAgentsData\\research\\minute-bars-20261203\\KR\\2026-12-02\\018880.jsonl.gz": "f283cc2710105bb86095d870c4a3166ed1240d1cc359f3dcfcb99bae9786a5fe",
+    "G:\\TradingAgentsData\\research\\minute-bars-20261203\\KR\\2026-12-02\\028050.jsonl.gz": "3f6c43872779e22dd14fd17778f3a5a8d8fccd622605d407f107fc90e3f5dcc0",
+    "G:\\TradingAgentsData\\research\\minute-bars-20261203\\KR\\2026-12-02\\033780.jsonl.gz": "f479cf046a09bd343014d36f4b5c7ec16d737be08ac3a6b21acd28f192f88722",
+    "G:\\TradingAgentsData\\research\\minute-bars-20261203\\KR\\2026-12-02\\034020.jsonl.gz": "ea128e2d44c099b88b977b41261287655d6e5897a8dd1319d809f204d7422c19",
+    "G:\\TradingAgentsData\\research\\minute-bars-20261203\\KR\\2026-12-02\\034230.jsonl.gz": "c47efb0cc5a23892fdaa323d54bc0e27279c578a9d843cfb3dccf8ff3ac4f820",
+    "G:\\TradingAgentsData\\research\\minute-bars-20261203\\KR\\2026-12-02\\035420.jsonl.gz": "c172651398de7a8a80abf7ba04d512adc7925a955d813de82c18f99b684bde97",
+    "G:\\TradingAgentsData\\research\\minute-bars-20261203\\KR\\2026-12-02\\042700.jsonl.gz": "ba3282e136a399f5b9ea08d054334b5772d6642060047b27eb1ea33f127a1ae9",
+    "G:\\TradingAgentsData\\research\\minute-bars-20261203\\KR\\2026-12-02\\058470.jsonl.gz": "748aea48e2bbfc9de943bf9744bfb1eaba4ba40d990870b850def46bea53493f",
+    "G:\\TradingAgentsData\\research\\minute-bars-20261203\\KR\\2026-12-02\\058610.jsonl.gz": "45fe282ea30b7afb7cf03acabd2f942a5aa99a31f0312fbdc16aca511b104807",
+    "G:\\TradingAgentsData\\research\\minute-bars-20261203\\KR\\2026-12-02\\064400.jsonl.gz": "0eecbd67e441def960dd320e31fc79c5956df0aae6648fe33fcec9d397cf9e15",
+    "G:\\TradingAgentsData\\research\\minute-bars-20261203\\KR\\2026-12-02\\068270.jsonl.gz": "ce0e3d2102eb20ae74840a144c31d140975b7838bebb393e667db766d52f4a3f",
+    "G:\\TradingAgentsData\\research\\minute-bars-20261203\\KR\\2026-12-02\\069500.jsonl.gz": "0113a1487017e96bd55aeee70a61679a655886bd71120ee2e237fbf97d668f96",
+    "G:\\TradingAgentsData\\research\\minute-bars-20261203\\KR\\2026-12-02\\083450.jsonl.gz": "84cc5036d1218cf7eb25aaef1e1d1cbbd80367413025ac84cc4708ad9fd3dd5c",
+    "G:\\TradingAgentsData\\research\\minute-bars-20261203\\KR\\2026-12-02\\090430.jsonl.gz": "b0259f988afc3eafda72412f280ef5efdd9073199a879d07158be4083f5a005c",
+    "G:\\TradingAgentsData\\research\\minute-bars-20261203\\KR\\2026-12-02\\104620.jsonl.gz": "68b2186a1881cf66f0b300fe2794f6a291dc643349a1d370c5404bf78ce860a5",
+    "G:\\TradingAgentsData\\research\\minute-bars-20261203\\KR\\2026-12-02\\128940.jsonl.gz": "ca408574a0f93c68574082aad548a4da7fdd7ac55ff0da8034cb7c411f3cb575",
+    "G:\\TradingAgentsData\\research\\minute-bars-20261203\\KR\\2026-12-02\\180640.jsonl.gz": "60f93aa1eefc19f1429f40dddedc91ae85f3f24faa54ecf78d0973a654be4abe",
+    "G:\\TradingAgentsData\\research\\minute-bars-20261203\\KR\\2026-12-02\\204620.jsonl.gz": "8bedf27e61b43e679db1c742886a9c0cb9793d90c9be59d68a2a4add0fcd1fc6",
+    "G:\\TradingAgentsData\\research\\minute-bars-20261203\\KR\\2026-12-02\\209640.jsonl.gz": "23d261d57753928ba625e1cfa4137d3ff1036cd0275aba9b42bb345ca1bb4e87",
+    "G:\\TradingAgentsData\\research\\minute-bars-20261203\\KR\\2026-12-02\\267260.jsonl.gz": "8927f34646880f7128861a98ffcb9e9dfd0a14a0469b30378b53498d8587f518",
+    "G:\\TradingAgentsData\\research\\minute-bars-20261203\\KR\\2026-12-02\\278470.jsonl.gz": "90ba8598bd2c68e732adcdc6476400cf8560c296eeed3fc57b56756131eba647",
+    "G:\\TradingAgentsData\\research\\minute-bars-20261203\\KR\\2026-12-02\\282720.jsonl.gz": "d56f028dd1e47dae0cf246a3fceba896101f403e20e2bc81d8508e21718e9feb",
+    "G:\\TradingAgentsData\\research\\minute-bars-20261203\\KR\\2026-12-02\\319400.jsonl.gz": "3d70aa47e7d492ade00005dd177cff647eee618188653d5e261e6dc852285b7f",
+    "G:\\TradingAgentsData\\research\\minute-bars-20261203\\KR\\2026-12-02\\326030.jsonl.gz": "53567dec5be0324530c2729b45c3691bca680299265c09fc904f8a38d3f27146",
+    "G:\\TradingAgentsData\\research\\minute-bars-20261203\\KR\\2026-12-02\\347700.jsonl.gz": "20ad52926af69a1132c15f516e99d9f4912efc38ac8417886c25e30f4ec31eae",
+    "G:\\TradingAgentsData\\research\\minute-bars-20261203\\KR\\2026-12-02\\353200.jsonl.gz": "f0564f441aec350520044e75db523604bcb9ae6404851adae58e0366a3630fe2",
+    "G:\\TradingAgentsData\\research\\minute-bars-20261203\\KR\\2026-12-02\\403870.jsonl.gz": "62736549fb3801a233cf6c6591e837fb939037f93aebdcfab63cc959274c2107",
+    "G:\\TradingAgentsData\\research\\minute-bars-20261203\\KR\\2026-12-02\\471800.jsonl.gz": "a1f41fe59a2c34cd98cc5c18336f594cb4de73237fb9acfd420dd506961b367b",
+    "G:\\TradingAgentsData\\research\\minute-bars-20261203\\US\\2026-11-30\\SPY.jsonl.gz": "c79cd47a481f3aabfb2ba5e6e8e39e3cb9c2f7973263a9f95e7a874436c82f41",
+    "G:\\TradingAgentsData\\research\\minute-bars-20261203\\US\\2026-12-01\\SPY.jsonl.gz": "dd90933a56982b76ae7adf498d75af1e002c89bccf80aa99528c542a474ccedf"
+  },
+  "minute_sidecar_mismatches": [],
+  "claimed_vs_actual_result_hashes": {
+    "C1_KR": {
+      "claimed": "1a44a5e119696cb6653789bb2272431d1d4d71302f79e1b602ba69e113c130ea",
+      "actual": "1a44a5e119696cb6653789bb2272431d1d4d71302f79e1b602ba69e113c130ea",
+      "match": true
+    },
+    "C1_US": {
+      "claimed": "769078270bdf14aa9002539f87729048da27501b3b7bd74059a1919e82d0ed5b",
+      "actual": "769078270bdf14aa9002539f87729048da27501b3b7bd74059a1919e82d0ed5b",
+      "match": true
+    },
+    "C5": {
+      "claimed": "1635a80e0f9d168ffb02263e440bbac33746fe109669f0930b05869d9c7ba4c4",
+      "actual": "1635a80e0f9d168ffb02263e440bbac33746fe109669f0930b05869d9c7ba4c4",
+      "match": true
+    },
+    "C3": {
+      "claimed": "c454c24a35d6fc3455c70df8389466801c67fd4b56d62eefa2cb8f1dff15b38f",
+      "actual": "c454c24a35d6fc3455c70df8389466801c67fd4b56d62eefa2cb8f1dff15b38f",
+      "match": true
+    }
+  },
+  "input_freeze": [
+    {
+      "check": "C1_KR archive_manifests_sha256",
+      "claimed_in_result": "add7a1d344dbd396d316fa5d41f9724c6589308ed5d3b782ca40b37b821d6ccc",
+      "recomputed": "add7a1d344dbd396d316fa5d41f9724c6589308ed5d3b782ca40b37b821d6ccc",
+      "runs_recomputed": 84,
+      "runs_in_result": 84,
+      "same_run_list": true,
+      "status": "PASS",
+      "method": "independent reimplementation of _judgments source selection; live archive read-only"
+    },
+    {
+      "check": "C1_US archive_manifests_sha256",
+      "claimed_in_result": "27635c1e78e7cf32391260f317d35492b3fdceefb9e4fdd0a0b23a37a611b654",
+      "recomputed": "27635c1e78e7cf32391260f317d35492b3fdceefb9e4fdd0a0b23a37a611b654",
+      "runs_recomputed": 55,
+      "runs_in_result": 55,
+      "same_run_list": true,
+      "status": "PASS",
+      "method": "independent reimplementation of _judgments source selection; live archive read-only"
+    },
+    {
+      "check": "C5 replay_sources_sha256",
+      "claimed_in_result": "6bf8254b9d0674d4b716a9a34bfdb484839a29b1d44fa8d8afdb52536a1dfa7d",
+      "recomputed": "6bf8254b9d0674d4b716a9a34bfdb484839a29b1d44fa8d8afdb52536a1dfa7d",
+      "runs_recomputed": 1916,
+      "runs_in_result": null,
+      "same_run_list": null,
+      "status": "PASS",
+      "method": "independent reimplementation of _copy_runs/_ArchiveInventory.observe; live archive read-only"
+    },
+    {
+      "check": "C5 archive_manifest_sha256",
+      "claimed_in_result": "277e9b4d4e032eb4815b8964d2d9068b8468ff76e1a7a6cc3d4fba42e4c95df7",
+      "recomputed": "277e9b4d4e032eb4815b8964d2d9068b8468ff76e1a7a6cc3d4fba42e4c95df7",
+      "runs_recomputed": 1972,
+      "runs_in_result": null,
+      "same_run_list": null,
+      "status": "PASS",
+      "method": "independent reimplementation of _copy_runs/_ArchiveInventory.observe; live archive read-only"
+    }
+  ],
+  "versions_from_results": {
+    "calendar": "krx-csat-2024-2026-v1",
+    "price_basis": "unadjusted",
+    "policy": {
+      "mode": "shadow",
+      "enabled": true,
+      "live_orders_confirmed": false,
+      "live_promotion_override": "",
+      "kill_switch": false,
+      "max_slots": 10,
+      "max_same_sector": 3,
+      "kr_initial_capital": 10000000.0,
+      "us_initial_capital": 10000.0,
+      "micro_split_enabled": true,
+      "one_share_nav_ceiling": 0.16,
+      "session_entry_ttl_hours": 18,
+      "buy_max_premium_pct": 3.0,
+      "default_stop_loss_pct": 6.0,
+      "min_stop_distance_pct": 2.0,
+      "default_target_profit_pct": 14.0,
+      "runner_activate_pct": 20.0,
+      "runner_trail_drawdown_pct": 10.0,
+      "losing_time_stop_days": 30,
+      "max_daily_loss_pct": 3.0,
+      "fee_bps": 5.0,
+      "slippage_bps": 5.0,
+      "kr_sell_tax_bps": 20.0,
+      "min_vts_trades_for_live": 20,
+      "telegram_enabled": false,
+      "entry_mode": "llm_gate",
+      "loss_reentry_cooldown_hours": 0,
+      "exposure_mode": "off",
+      "exposure_under_pressure_slot_ratio": 0.5,
+      "exposure_correction_slot_ratio": 0.0
+    },
+    "grid_sha256": "0ae52feae714085eab8e1a3fc81476bc4a54a3af344a542f5d802e8301d8c61e",
+    "universe_c4": [
+      "000660",
+      "005380",
+      "005930",
+      "035420",
+      "055550"
+    ],
+    "c1_cost_bps": {
+      "KR": {
+        "buy_cost_bps": 10.0,
+        "sell_cost_bps": 30.0
+      },
+      "US": {
+        "buy_cost_bps": 10.0,
+        "sell_cost_bps": 10.0
+      }
+    }
+  },
+  "rounding_contract": {
+    "counts_ids_hashes_sessions": "exact",
+    "raw_prices": "exact Decimal",
+    "unrounded_money_float_vs_decimal": "KRW 0.000001 / USD 0.00000001",
+    "ledger_stored_4dp": "round(x,4) in prism_autotrader.py:1440-1441,1836 -> compare at 0.5e-4 + 1e-6 KRW",
+    "returns_pp": "0.00000001",
+    "pf_payoff_dsr": "0.00000001"
+  },
+  "commands": [
+    "git -C C:/Projects/TradingAgents worktree add -b review/claude-evidence-20261206 C:/Projects/TradingAgents-review-claude-20261206 fork/main",
+    "python scripts/c5_independent_ledger.py",
+    "python scripts/temporal_and_freeze.py",
+    "python scripts/adversarial_fixtures.py",
+    "python scripts/c4_control_coverage.py",
+    "python scripts/c1_raw_stage_reconciliation.py",
+    "python scripts/stats_review.py",
+    "python scripts/c5_same_bar_ambiguity.py",
+    "python scripts/entry_signal_layers.py",
+    "CLAUDE_AUDIT_ALLOW_REWRITE=1 python scripts/adversarial_fixtures.py (re-run after B3 entry-time fixture fix)",
+    "python -m pytest research/independent-validation/20261206/claude/tests -q -p no:cacheprovider",
+    "python scripts/build_manifest.py"
+  ],
+  "datasets": {
+    "historical_research_C5_eval": "original C5 stored fills/NAV (historical replay research, not live)",
+    "historical_C1_archive": "archived original judgments (read-only)",
+    "synthetic_fixture": "adversarial fixtures; never pooled with historical"
+  },
+  "scripts_sha256": {
+    "research/independent-validation/20261206/claude/scripts/_common.py": "610a49a9dc18a8f44a44329b99329be192c16ffa4bb01df897783a4158296e08",
+    "research/independent-validation/20261206/claude/scripts/adversarial_fixtures.py": "a239c5946f9b70ca04099074dc4958637f4ab85b9567c0a9a69399aa515b8f61",
+    "research/independent-validation/20261206/claude/scripts/build_manifest.py": "a20dd2f9e68d2b8ac54322e31af825f06e85835464fa1549789d51300408f98c",
+    "research/independent-validation/20261206/claude/scripts/c1_raw_stage_reconciliation.py": "77dfb1f7ea465971b20cbe4293c27ad1d77567a20d0989b7488e226e66f0f1ac",
+    "research/independent-validation/20261206/claude/scripts/c4_control_coverage.py": "d3145c9ac704d5ca1f532d146e4a032affb2644b9e84145d4218aa69523d02c5",
+    "research/independent-validation/20261206/claude/scripts/c5_independent_ledger.py": "54b883d0ab1903b2e05893b370bae4a84da5a3929395c84f466bdd8f03c954c1",
+    "research/independent-validation/20261206/claude/scripts/c5_same_bar_ambiguity.py": "cf12a160e7e82cc15b59c478d03d9379a30304a08a0fed291c4e1c2b73217193",
+    "research/independent-validation/20261206/claude/scripts/entry_signal_layers.py": "7b03f15779ea80c90fc1eb71e13952e02830e975ff35b182c3d7b7e03aa578e4",
+    "research/independent-validation/20261206/claude/scripts/stats_review.py": "a90a675bbd343f95e8b1dc11bcaf8a7b772727559cfcc60c4c945f04c01b2291",
+    "research/independent-validation/20261206/claude/scripts/temporal_and_freeze.py": "f2bf0bc61d744f0fc2833899d757102c26940161b8dcd1389058eaa4ef317e5e",
+    "research/independent-validation/20261206/claude/tests/test_independent_contracts.py": "c970efcf6f12e4ed99edf4bb0bd82e1c13ed5dfba0f596a00c37728c53c784cd"
+  },
+  "outputs_sha256": {
+    "adversarial_cases.json": "090361dd627079f3d39bd63e1072aa1709b1faf30f69154c9dcdf47560d3374d",
+    "c1_stage_summary.json": "b6b030abb09a2ae9db0fb2f9a1aedd2e736f49dbcda1af15c298f3860de00c0e",
+    "c4_control_summary.json": "a935f718f4bdc228642d1d7c1972029cf62e0e08d749b9a60badf2292a14a6fc",
+    "c5_atr_risk.csv": "c5c7f19da345a0d3878c85615ad1f2b5c0439a3f59ad0e3227707b587ecb3429",
+    "c5_entry_signal_layers.csv": "a7c26bd9c0c39a26570726e76a001a9df9864ff564a983b7149d5cc81d602699",
+    "c5_exit_rule_diagnostics.csv": "8f99a92e998165b45275c0399c61b9b75577e9d28429e3546aa0b3c9bb7dcca8",
+    "c5_independent_metrics.json": "ed7d84d62e339e91b268414cd4afb6fd59590d7170d2f5e4bf5dad989ac14426",
+    "claude_independent_review_ko.md": "03a2eaa93c811e375231fd81938b21d275af6c86cb752b8053f2a4b39edafd51",
+    "control_coverage.csv": "f9a76064bf2bf5dbda4b3511480b6ee21366c71d35f2b9ce44c7ba9abaa51333",
+    "independent_cash_nav.csv": "a6fefb887b00c509c5d8bafef7c13a96241af040593a432eeb7668c3f080d3b7",
+    "input_freeze_check.json": "e7544b4890c2a6ae62441f71608ab4a9b87f429093dcc764c51fb32e71cacd2b",
+    "pr_description_draft.md": "f45867dc102969bf3728676dbb754c3e44e2715164c1a7e0048f016814398813",
+    "raw_stage_reconciliation.csv": "bf6c7ab54f66c892d56c267b85cd5987939cf5b8dc20b8c711d4306406a12de5",
+    "statistical_checks.json": "2edf536a4b2b48f30b8dc8eb7b6e0ccd8b70ca2bdfe6f9f8cc787d0a715fe112",
+    "statistical_review.md": "f4a10a50c46e8abe2c91b0ba18617024ad139ab894c76b3a830a25d2ce50d196",
+    "temporal_provenance.csv": "816e28c8a786e5d6823a84c42ef067e7c7b70935cd953606f7fcae109b76bf97",
+    "trade_cost_reconciliation.csv": "dfdd36be1cf55a8f24a36617609efc16a161dc4cbf58dc96f3b05249801e4be2"
+  }
+}

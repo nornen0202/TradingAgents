@@ -1,0 +1,209 @@
+[
+  {
+    "market": "KR",
+    "rows_examined_in_accepted_runs": 2520,
+    "first_block_counts": {
+      "ADOPTED": 1023,
+      "ANALYSIS_FAILED_ROW": 88,
+      "REUSED_OR_FINALIZATION_COPY": 1078,
+      "ORIGIN_NOT_FULL": 217,
+      "JUDGMENT_UNVERIFIED": 1,
+      "OVERLAY_ROW": 113
+    },
+    "identity_check": "2520 = ADOPTED:1023 + ANALYSIS_FAILED_ROW:88 + JUDGMENT_UNVERIFIED:1 + ORIGIN_NOT_FULL:217 + OVERLAY_ROW:113 + REUSED_OR_FINALIZATION_COPY:1078",
+    "identity_holds": true,
+    "adopted_unique": 1023,
+    "c1_inventory_adopted": 1023,
+    "adopted_in_request_range": 993,
+    "c1_records": 993,
+    "record_key_set_equal": true,
+    "inventory_vs_independent": {
+      "판단 생성 실패 행": [
+        88,
+        88
+      ],
+      "재시도에서 복사·재발행된 행": [
+        1078,
+        1078
+      ],
+      "원분석 출처 미확인 행": [
+        217,
+        217
+      ],
+      "원판단·아티팩트 검증 실패 행": [
+        1,
+        1
+      ],
+      "오버레이 행": [
+        113,
+        113
+      ],
+      "동일 원판단 중복": [
+        0,
+        0
+      ],
+      "동일 완료 시각 판단 충돌": [
+        0,
+        0
+      ],
+      "채택 원판단": [
+        1023,
+        1023
+      ]
+    },
+    "completed_after_cutoff_rows_not_in_inventory": 0,
+    "excluded_rows_with_raw_BUY_or_OVERWEIGHT": {},
+    "null_provenance_receipt_rows": 0,
+    "null_provenance_rows_with_raw_BUY_OW": 0,
+    "records_rating_vs_original_mismatch": 0,
+    "records_explicit_HOLD": 733,
+    "records_fallback_HOLD (rating HOLD but original not HOLD)": 0,
+    "records_score_present": 0,
+    "records_selected_BUY_OW": 0,
+    "rating_entry_conditional_crosstab": {
+      "HOLD|WAIT|NONE": 410,
+      "UNDERWEIGHT|WAIT|NONE": 257,
+      "HOLD|WAIT|STARTER": 323,
+      "NO_TRADE|WAIT|NONE": 3
+    },
+    "candidate_status_by_horizon": {
+      "5": {
+        "SCORED": 425,
+        "INCOMPLETE_COHORT_EVIDENCE": 504,
+        "PENDING": 60,
+        "TOO_FEW_CANDIDATES": 2,
+        "PRICE_MISSING": 2
+      },
+      "20": {
+        "SCORED": 275,
+        "INCOMPLETE_COHORT_EVIDENCE": 504,
+        "PENDING": 212,
+        "TOO_FEW_CANDIDATES": 2
+      }
+    },
+    "return_status_by_horizon": {
+      "5": {
+        "SCORED": 874,
+        "PRICE_MISSING": 31,
+        "PENDING": 88
+      },
+      "20": {
+        "SCORED": 436,
+        "PRICE_MISSING": 29,
+        "PENDING": 528
+      }
+    },
+    "first_record_decision_date": "2026-10-08",
+    "last_record_decision_date": "2026-12-01",
+    "excluded_rows_raw_rating_distribution": {
+      "null": 88,
+      "HOLD": 1058,
+      "UNDERWEIGHT": 343,
+      "NO_TRADE": 8
+    }
+  },
+  {
+    "market": "US",
+    "rows_examined_in_accepted_runs": 1650,
+    "first_block_counts": {
+      "ADOPTED": 1131,
+      "ANALYSIS_FAILED_ROW": 84,
+      "REUSED_OR_FINALIZATION_COPY": 226,
+      "ORIGIN_NOT_FULL": 180,
+      "OVERLAY_ROW": 28,
+      "JUDGMENT_UNVERIFIED": 1
+    },
+    "identity_check": "1650 = ADOPTED:1131 + ANALYSIS_FAILED_ROW:84 + JUDGMENT_UNVERIFIED:1 + ORIGIN_NOT_FULL:180 + OVERLAY_ROW:28 + REUSED_OR_FINALIZATION_COPY:226",
+    "identity_holds": true,
+    "adopted_unique": 1131,
+    "c1_inventory_adopted": 1131,
+    "adopted_in_request_range": 1104,
+    "c1_records": 1104,
+    "record_key_set_equal": true,
+    "inventory_vs_independent": {
+      "판단 생성 실패 행": [
+        84,
+        84
+      ],
+      "재시도에서 복사·재발행된 행": [
+        226,
+        226
+      ],
+      "원분석 출처 미확인 행": [
+        180,
+        180
+      ],
+      "원판단·아티팩트 검증 실패 행": [
+        1,
+        1
+      ],
+      "오버레이 행": [
+        28,
+        28
+      ],
+      "동일 원판단 중복": [
+        0,
+        0
+      ],
+      "동일 완료 시각 판단 충돌": [
+        0,
+        0
+      ],
+      "채택 원판단": [
+        1131,
+        1131
+      ]
+    },
+    "completed_after_cutoff_rows_not_in_inventory": 0,
+    "excluded_rows_with_raw_BUY_or_OVERWEIGHT": {},
+    "null_provenance_receipt_rows": 0,
+    "null_provenance_rows_with_raw_BUY_OW": 0,
+    "records_rating_vs_original_mismatch": 0,
+    "records_explicit_HOLD": 965,
+    "records_fallback_HOLD (rating HOLD but original not HOLD)": 0,
+    "records_score_present": 0,
+    "records_selected_BUY_OW": 0,
+    "rating_entry_conditional_crosstab": {
+      "UNDERWEIGHT|WAIT|NONE": 137,
+      "HOLD|WAIT|NONE": 507,
+      "HOLD|WAIT|STARTER": 458,
+      "NO_TRADE|WAIT|NONE": 2
+    },
+    "candidate_status_by_horizon": {
+      "5": {
+        "INCOMPLETE_COHORT_EVIDENCE": 197,
+        "SCORED": 813,
+        "PRICE_MISSING": 30,
+        "PENDING": 62,
+        "TOO_FEW_CANDIDATES": 2
+      },
+      "20": {
+        "INCOMPLETE_COHORT_EVIDENCE": 197,
+        "SCORED": 363,
+        "PRICE_MISSING": 30,
+        "PENDING": 512,
+        "TOO_FEW_CANDIDATES": 2
+      }
+    },
+    "return_status_by_horizon": {
+      "5": {
+        "SCORED": 983,
+        "PENDING": 120,
+        "PRICE_MISSING": 1
+      },
+      "20": {
+        "SCORED": 533,
+        "PENDING": 570,
+        "PRICE_MISSING": 1
+      }
+    },
+    "first_record_decision_date": "2026-10-08",
+    "last_record_decision_date": "2026-12-01",
+    "excluded_rows_raw_rating_distribution": {
+      "null": 84,
+      "HOLD": 372,
+      "UNDERWEIGHT": 62,
+      "NO_TRADE": 1
+    }
+  }
+]

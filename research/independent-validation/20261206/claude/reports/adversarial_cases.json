@@ -1,0 +1,823 @@
+{
+  "synthetic": true,
+  "code_under_test": "fork/main 6d69c49e4",
+  "cases": [
+    {
+      "synthetic": true,
+      "dataset": "synthetic_fixture",
+      "group": "B1",
+      "case": "shadow_policy_hash_missing",
+      "purpose": "minute 90%, 20 identical closes, monthly diff 0; vary only shadow policy hash",
+      "review_expected": "UNKNOWN",
+      "observed": "PASS",
+      "matches_review_expectation": false,
+      "classification": "DEFECT",
+      "evidence": {
+        "reasons": []
+      }
+    },
+    {
+      "synthetic": true,
+      "dataset": "synthetic_fixture",
+      "group": "B1",
+      "case": "shadow_policy_hash_same",
+      "purpose": "minute 90%, 20 identical closes, monthly diff 0; vary only shadow policy hash",
+      "review_expected": "PASS",
+      "observed": "PASS",
+      "matches_review_expectation": true,
+      "classification": "OK",
+      "evidence": {
+        "reasons": []
+      }
+    },
+    {
+      "synthetic": true,
+      "dataset": "synthetic_fixture",
+      "group": "B1",
+      "case": "shadow_policy_hash_different",
+      "purpose": "minute 90%, 20 identical closes, monthly diff 0; vary only shadow policy hash",
+      "review_expected": "FAIL",
+      "observed": "FAIL",
+      "matches_review_expectation": true,
+      "classification": "OK",
+      "evidence": {
+        "reasons": [
+          "REPLAY_POLICY_MISMATCH"
+        ]
+      }
+    },
+    {
+      "synthetic": true,
+      "dataset": "synthetic_fixture",
+      "group": "B1",
+      "case": "integration_no_policy_history",
+      "purpose": "build_readiness_report passes None when policy continuity is not PASS",
+      "review_expected": "UNKNOWN",
+      "observed": "PASS",
+      "matches_review_expectation": false,
+      "classification": "DEFECT",
+      "evidence": {
+        "gate0_reasons": [],
+        "gate2_status": "UNKNOWN",
+        "gate2_policy_continuity": "UNKNOWN",
+        "verdict": "BLOCKED_BY_GATE_1"
+      }
+    },
+    {
+      "synthetic": true,
+      "dataset": "synthetic_fixture",
+      "group": "B1",
+      "case": "integration_history_same_hash",
+      "purpose": "build_readiness_report passes None when policy continuity is not PASS",
+      "review_expected": "PASS",
+      "observed": "PASS",
+      "matches_review_expectation": true,
+      "classification": "OK",
+      "evidence": {
+        "gate0_reasons": [],
+        "gate2_status": "UNKNOWN",
+        "gate2_policy_continuity": "PASS",
+        "verdict": "BLOCKED_BY_GATE_1"
+      }
+    },
+    {
+      "synthetic": true,
+      "dataset": "synthetic_fixture",
+      "group": "B1",
+      "case": "integration_history_other_hash",
+      "purpose": "build_readiness_report passes None when policy continuity is not PASS",
+      "review_expected": "FAIL",
+      "observed": "FAIL",
+      "matches_review_expectation": true,
+      "classification": "OK",
+      "evidence": {
+        "gate0_reasons": [
+          "REPLAY_POLICY_MISMATCH"
+        ],
+        "gate2_status": "UNKNOWN",
+        "gate2_policy_continuity": "PASS",
+        "verdict": "BLOCKED_BY_GATE_0"
+      }
+    },
+    {
+      "synthetic": true,
+      "dataset": "synthetic_fixture",
+      "group": "B2",
+      "case": "expected0_covered0_ratio_null",
+      "purpose": "minute coverage gate must cross-check covered/expected and not promote labels",
+      "review_expected": "UNKNOWN",
+      "observed": "UNKNOWN",
+      "matches_review_expectation": true,
+      "classification": "OK",
+      "evidence": {
+        "evidence_class": "MINUTE_REPLAY_RESEARCH_ONLY",
+        "minute_coverage": {
+          "expected_checks": 0,
+          "covered_checks": 0,
+          "ratio": null
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "dataset": "synthetic_fixture",
+      "group": "B2",
+      "case": "expected0_ratio_0.9",
+      "purpose": "minute coverage gate must cross-check covered/expected and not promote labels",
+      "review_expected": "UNKNOWN",
+      "observed": "PASS",
+      "matches_review_expectation": false,
+      "classification": "DEFECT",
+      "evidence": {
+        "evidence_class": "MINUTE_REPLAY_RESEARCH_ONLY",
+        "minute_coverage": {
+          "expected_checks": 0,
+          "covered_checks": 0,
+          "ratio": 0.9
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "dataset": "synthetic_fixture",
+      "group": "B2",
+      "case": "covered_gt_expected",
+      "purpose": "minute coverage gate must cross-check covered/expected and not promote labels",
+      "review_expected": "UNKNOWN",
+      "observed": "PASS",
+      "matches_review_expectation": false,
+      "classification": "DEFECT",
+      "evidence": {
+        "evidence_class": "MINUTE_REPLAY_RESEARCH_ONLY",
+        "minute_coverage": {
+          "expected_checks": 100,
+          "covered_checks": 120,
+          "ratio": 0.9
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "dataset": "synthetic_fixture",
+      "group": "B2",
+      "case": "ratio_negative",
+      "purpose": "minute coverage gate must cross-check covered/expected and not promote labels",
+      "review_expected": "UNKNOWN",
+      "observed": "UNKNOWN",
+      "matches_review_expectation": true,
+      "classification": "OK",
+      "evidence": {
+        "evidence_class": "MINUTE_REPLAY_RESEARCH_ONLY",
+        "minute_coverage": {
+          "expected_checks": 100,
+          "covered_checks": 90,
+          "ratio": -0.1
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "dataset": "synthetic_fixture",
+      "group": "B2",
+      "case": "ratio_nan",
+      "purpose": "minute coverage gate must cross-check covered/expected and not promote labels",
+      "review_expected": "UNKNOWN",
+      "observed": "UNKNOWN",
+      "matches_review_expectation": true,
+      "classification": "OK",
+      "evidence": {
+        "evidence_class": "MINUTE_REPLAY_RESEARCH_ONLY",
+        "minute_coverage": {
+          "expected_checks": 100,
+          "covered_checks": 90,
+          "ratio": "nan"
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "dataset": "synthetic_fixture",
+      "group": "B2",
+      "case": "ratio_inf",
+      "purpose": "minute coverage gate must cross-check covered/expected and not promote labels",
+      "review_expected": "UNKNOWN",
+      "observed": "UNKNOWN",
+      "matches_review_expectation": true,
+      "classification": "OK",
+      "evidence": {
+        "evidence_class": "MINUTE_REPLAY_RESEARCH_ONLY",
+        "minute_coverage": {
+          "expected_checks": 100,
+          "covered_checks": 90,
+          "ratio": "inf"
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "dataset": "synthetic_fixture",
+      "group": "B2",
+      "case": "ratio_string",
+      "purpose": "minute coverage gate must cross-check covered/expected and not promote labels",
+      "review_expected": "UNKNOWN",
+      "observed": "UNKNOWN",
+      "matches_review_expectation": true,
+      "classification": "OK",
+      "evidence": {
+        "evidence_class": "MINUTE_REPLAY_RESEARCH_ONLY",
+        "minute_coverage": {
+          "expected_checks": 100,
+          "covered_checks": 90,
+          "ratio": "0.9"
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "dataset": "synthetic_fixture",
+      "group": "B2",
+      "case": "79_of_100_consistent",
+      "purpose": "minute coverage gate must cross-check covered/expected and not promote labels",
+      "review_expected": "FAIL",
+      "observed": "FAIL",
+      "matches_review_expectation": true,
+      "classification": "OK",
+      "evidence": {
+        "evidence_class": "MINUTE_REPLAY_RESEARCH_ONLY",
+        "minute_coverage": {
+          "expected_checks": 100,
+          "covered_checks": 79,
+          "ratio": 0.79
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "dataset": "synthetic_fixture",
+      "group": "B2",
+      "case": "80_of_100_consistent",
+      "purpose": "minute coverage gate must cross-check covered/expected and not promote labels",
+      "review_expected": "PASS",
+      "observed": "PASS",
+      "matches_review_expectation": true,
+      "classification": "OK",
+      "evidence": {
+        "evidence_class": "MINUTE_REPLAY_RESEARCH_ONLY",
+        "minute_coverage": {
+          "expected_checks": 100,
+          "covered_checks": 80,
+          "ratio": 0.8
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "dataset": "synthetic_fixture",
+      "group": "B2",
+      "case": "81_of_100_consistent",
+      "purpose": "minute coverage gate must cross-check covered/expected and not promote labels",
+      "review_expected": "PASS",
+      "observed": "PASS",
+      "matches_review_expectation": true,
+      "classification": "OK",
+      "evidence": {
+        "evidence_class": "MINUTE_REPLAY_RESEARCH_ONLY",
+        "minute_coverage": {
+          "expected_checks": 100,
+          "covered_checks": 81,
+          "ratio": 0.81
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "dataset": "synthetic_fixture",
+      "group": "B2",
+      "case": "79_of_100_ratio_claims_0.81",
+      "purpose": "minute coverage gate must cross-check covered/expected and not promote labels",
+      "review_expected": "UNKNOWN",
+      "observed": "PASS",
+      "matches_review_expectation": false,
+      "classification": "DEFECT",
+      "evidence": {
+        "evidence_class": "MINUTE_REPLAY_RESEARCH_ONLY",
+        "minute_coverage": {
+          "expected_checks": 100,
+          "covered_checks": 79,
+          "ratio": 0.81
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "dataset": "synthetic_fixture",
+      "group": "B2",
+      "case": "81_of_100_ratio_claims_0.79",
+      "purpose": "minute coverage gate must cross-check covered/expected and not promote labels",
+      "review_expected": "UNKNOWN or FAIL",
+      "observed": "FAIL",
+      "matches_review_expectation": true,
+      "classification": "OK",
+      "evidence": {
+        "evidence_class": "MINUTE_REPLAY_RESEARCH_ONLY",
+        "minute_coverage": {
+          "expected_checks": 100,
+          "covered_checks": 81,
+          "ratio": 0.79
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "dataset": "synthetic_fixture",
+      "group": "B2",
+      "case": "partial_label",
+      "purpose": "minute coverage gate must cross-check covered/expected and not promote labels",
+      "review_expected": "FAIL",
+      "observed": "FAIL",
+      "matches_review_expectation": true,
+      "classification": "OK",
+      "evidence": {
+        "evidence_class": "MINUTE_PARTIAL_RESEARCH_ONLY",
+        "minute_coverage": {
+          "expected_checks": 100,
+          "covered_checks": 90,
+          "ratio": 0.9
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "dataset": "synthetic_fixture",
+      "group": "B2",
+      "case": "daily_label",
+      "purpose": "minute coverage gate must cross-check covered/expected and not promote labels",
+      "review_expected": "NOT_AVAILABLE",
+      "observed": "NOT_AVAILABLE",
+      "matches_review_expectation": true,
+      "classification": "OK",
+      "evidence": {
+        "evidence_class": "DAILY_BAR_APPROXIMATION_RESEARCH_ONLY",
+        "minute_coverage": {
+          "expected_checks": 100,
+          "covered_checks": 90,
+          "ratio": 0.9
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "dataset": "synthetic_fixture",
+      "group": "B2",
+      "case": "unknown_minute_prefixed_label",
+      "purpose": "minute coverage gate must cross-check covered/expected and not promote labels",
+      "review_expected": "UNKNOWN",
+      "observed": "PASS",
+      "matches_review_expectation": false,
+      "classification": "DEFECT",
+      "evidence": {
+        "evidence_class": "MINUTE_SOMETHING_NEW",
+        "minute_coverage": {
+          "expected_checks": 100,
+          "covered_checks": 90,
+          "ratio": 0.9
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "dataset": "synthetic_fixture",
+      "group": "B2",
+      "case": "missing_label",
+      "purpose": "minute coverage gate must cross-check covered/expected and not promote labels",
+      "review_expected": "NOT_AVAILABLE",
+      "observed": "NOT_AVAILABLE",
+      "matches_review_expectation": true,
+      "classification": "OK",
+      "evidence": {
+        "evidence_class": null,
+        "minute_coverage": {
+          "expected_checks": 100,
+          "covered_checks": 90,
+          "ratio": 0.9
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "dataset": "synthetic_fixture",
+      "group": "B2",
+      "case": "no_ticker_queried_ticker_sessions0",
+      "purpose": "minute coverage gate must cross-check covered/expected and not promote labels",
+      "review_expected": "UNKNOWN",
+      "observed": "UNKNOWN",
+      "matches_review_expectation": true,
+      "classification": "OK",
+      "evidence": {
+        "evidence_class": "MINUTE_REPLAY_RESEARCH_ONLY",
+        "minute_coverage": {
+          "ticker_sessions": 0,
+          "daily_fallback_ticker_sessions": 0,
+          "expected_checks": 0,
+          "covered_checks": 0,
+          "ratio": null
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "dataset": "synthetic_fixture",
+      "group": "B2",
+      "case": "aggregate_90pct_but_all_trade_fills_daily_fallback",
+      "purpose": "mean coverage 90% must not hide trade-level missing minute evidence at entry/exit",
+      "review_expected": "UNKNOWN",
+      "observed": "PASS",
+      "matches_review_expectation": false,
+      "classification": "DEFECT",
+      "evidence": {
+        "reasons": []
+      }
+    },
+    {
+      "synthetic": true,
+      "dataset": "synthetic_fixture",
+      "group": "B3",
+      "case": "quantity_changed",
+      "purpose": "same ticker/entry-date keys and same monthly P&L, but trade fields differ",
+      "review_expected": "FAIL",
+      "observed": "PASS",
+      "matches_review_expectation": false,
+      "classification": "DEFECT",
+      "evidence": {
+        "reasons": [],
+        "trades_with_field_mismatch": 20,
+        "max_abs_trade_pnl_error": 0.0
+      }
+    },
+    {
+      "synthetic": true,
+      "dataset": "synthetic_fixture",
+      "group": "B3",
+      "case": "close_date_changed_same_month",
+      "purpose": "same ticker/entry-date keys and same monthly P&L, but trade fields differ",
+      "review_expected": "FAIL",
+      "observed": "PASS",
+      "matches_review_expectation": false,
+      "classification": "DEFECT",
+      "evidence": {
+        "reasons": [],
+        "trades_with_field_mismatch": 18,
+        "max_abs_trade_pnl_error": 0.0
+      }
+    },
+    {
+      "synthetic": true,
+      "dataset": "synthetic_fixture",
+      "group": "B3",
+      "case": "price_and_reason_changed",
+      "purpose": "same ticker/entry-date keys and same monthly P&L, but trade fields differ",
+      "review_expected": "FAIL",
+      "observed": "PASS",
+      "matches_review_expectation": false,
+      "classification": "DEFECT",
+      "evidence": {
+        "reasons": [],
+        "trades_with_field_mismatch": 20,
+        "max_abs_trade_pnl_error": 0.0
+      }
+    },
+    {
+      "synthetic": true,
+      "dataset": "synthetic_fixture",
+      "group": "B3",
+      "case": "entry_time_changed_same_day",
+      "purpose": "same ticker/entry-date keys and same monthly P&L, but trade fields differ",
+      "review_expected": "FAIL",
+      "observed": "PASS",
+      "matches_review_expectation": false,
+      "classification": "DEFECT",
+      "evidence": {
+        "reasons": [],
+        "trades_with_field_mismatch": 20,
+        "max_abs_trade_pnl_error": 0.0
+      }
+    },
+    {
+      "synthetic": true,
+      "dataset": "synthetic_fixture",
+      "group": "B3",
+      "case": "pnl_plus_minus_offset_same_month(+-4%NAV)",
+      "purpose": "same ticker/entry-date keys and same monthly P&L, but trade fields differ",
+      "review_expected": "FAIL",
+      "observed": "PASS",
+      "matches_review_expectation": false,
+      "classification": "DEFECT",
+      "evidence": {
+        "reasons": [],
+        "trades_with_field_mismatch": 2,
+        "max_abs_trade_pnl_error": 400000.0
+      }
+    },
+    {
+      "synthetic": true,
+      "dataset": "synthetic_fixture",
+      "group": "ETF",
+      "case": "kr_etf_sell_tax_applied",
+      "purpose": "C5 _benchmark uses _net_sale_factor(policy,'KR') for 069500 (ETF sell tax exempt per provided official sources)",
+      "review_expected": "(1-slip)*(1-fee) = 0.99900025 (no securities transaction tax for domestic equity ETF)",
+      "observed": 0.99700125,
+      "matches_review_expectation": false,
+      "classification": "DEFECT",
+      "evidence": {
+        "observed_factor": 0.9970012500000001,
+        "factor_without_tax": 0.9990002500000001,
+        "source": "exit_design_study.py:212 -> autotrader_replay.py:927-929"
+      }
+    },
+    {
+      "synthetic": true,
+      "dataset": "synthetic_fixture",
+      "group": "ETF",
+      "case": "intermediate_etf_price_missing_benchmark_summary",
+      "purpose": "middle crash day removed, endpoints kept: return computable but MDD/paired path incomplete",
+      "review_expected": "comparable_for_MDD=False",
+      "observed": "comparable=True, mdd=-30.0 (full path mdd=-48.0)",
+      "matches_review_expectation": false,
+      "classification": "DEFECT",
+      "evidence": {
+        "full": {
+          "total_return_pct": -2.0,
+          "max_drawdown_pct": -48.0,
+          "comparable": true,
+          "coverage": {
+            "requested_sessions": 5,
+            "priced_sessions": 5,
+            "first_priced": "2026-11-02",
+            "last_priced": "2026-11-06",
+            "missing_endpoint": null
+          }
+        },
+        "gap": {
+          "total_return_pct": -2.0,
+          "max_drawdown_pct": -30.0,
+          "comparable": true,
+          "coverage": {
+            "requested_sessions": 5,
+            "priced_sessions": 4,
+            "first_priced": "2026-11-02",
+            "last_priced": "2026-11-06",
+            "missing_endpoint": null
+          }
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "dataset": "synthetic_fixture",
+      "group": "ETF",
+      "case": "intermediate_etf_gap_accepted_by_gate2_benchmark",
+      "purpose": "readiness _benchmark must not accept an ETF path with a missing middle session as MDD evidence",
+      "review_expected": "None (rejected)",
+      "observed": "accepted total=-2.0, mdd=-30.0",
+      "matches_review_expectation": false,
+      "classification": "DEFECT",
+      "evidence": {
+        "note": "coverage check only compares first_priced/last_priced/missing_endpoint, not priced_sessions==requested_sessions"
+      }
+    },
+    {
+      "synthetic": true,
+      "dataset": "synthetic_fixture",
+      "group": "PROVENANCE",
+      "case": "null_overlay_research_source",
+      "purpose": "a null receipt must be PROVENANCE_UNVERIFIED, not silently overlay/reused",
+      "review_expected": "PROVENANCE_UNVERIFIED",
+      "observed": "overlay_only",
+      "matches_review_expectation": false,
+      "classification": "DEFECT",
+      "evidence": {
+        "returned_clock": null
+      }
+    },
+    {
+      "synthetic": true,
+      "dataset": "synthetic_fixture",
+      "group": "PROVENANCE",
+      "case": "null_research_reuse",
+      "purpose": "a null receipt must be PROVENANCE_UNVERIFIED, not silently overlay/reused",
+      "review_expected": "PROVENANCE_UNVERIFIED",
+      "observed": "reused_full",
+      "matches_review_expectation": false,
+      "classification": "DEFECT",
+      "evidence": {
+        "returned_clock": null
+      }
+    },
+    {
+      "synthetic": true,
+      "dataset": "synthetic_fixture",
+      "group": "RATING",
+      "case": "rating_'BUY'",
+      "purpose": "normalisation must not turn missing/unknown/alias grades into HOLD or invent aliases",
+      "review_expected": "BUY",
+      "observed": "BUY",
+      "matches_review_expectation": true,
+      "classification": "OK",
+      "evidence": null
+    },
+    {
+      "synthetic": true,
+      "dataset": "synthetic_fixture",
+      "group": "RATING",
+      "case": "rating_'OVERWEIGHT'",
+      "purpose": "normalisation must not turn missing/unknown/alias grades into HOLD or invent aliases",
+      "review_expected": "excluded (CONFLICTING_JUDGMENTS)",
+      "observed": "excluded",
+      "matches_review_expectation": true,
+      "classification": "OK",
+      "evidence": null
+    },
+    {
+      "synthetic": true,
+      "dataset": "synthetic_fixture",
+      "group": "RATING",
+      "case": "rating_'매수'",
+      "purpose": "normalisation must not turn missing/unknown/alias grades into HOLD or invent aliases",
+      "review_expected": "BUY or explicit JUDGMENT_UNVERIFIED (never HOLD)",
+      "observed": "excluded",
+      "matches_review_expectation": true,
+      "classification": "OK",
+      "evidence": null
+    },
+    {
+      "synthetic": true,
+      "dataset": "synthetic_fixture",
+      "group": "RATING",
+      "case": "rating_'Buy'",
+      "purpose": "normalisation must not turn missing/unknown/alias grades into HOLD or invent aliases",
+      "review_expected": "BUY or explicit JUDGMENT_UNVERIFIED (never HOLD)",
+      "observed": "excluded",
+      "matches_review_expectation": true,
+      "classification": "OK",
+      "evidence": null
+    },
+    {
+      "synthetic": true,
+      "dataset": "synthetic_fixture",
+      "group": "RATING",
+      "case": "rating_'REDUCE'",
+      "purpose": "normalisation must not turn missing/unknown/alias grades into HOLD or invent aliases",
+      "review_expected": "UNDERWEIGHT",
+      "observed": "UNDERWEIGHT",
+      "matches_review_expectation": true,
+      "classification": "OK",
+      "evidence": null
+    },
+    {
+      "synthetic": true,
+      "dataset": "synthetic_fixture",
+      "group": "RATING",
+      "case": "rating_''",
+      "purpose": "normalisation must not turn missing/unknown/alias grades into HOLD or invent aliases",
+      "review_expected": "excluded (JUDGMENT_UNVERIFIED)",
+      "observed": "excluded",
+      "matches_review_expectation": true,
+      "classification": "OK",
+      "evidence": null
+    },
+    {
+      "synthetic": true,
+      "dataset": "synthetic_fixture",
+      "group": "RATING",
+      "case": "rating_None",
+      "purpose": "normalisation must not turn missing/unknown/alias grades into HOLD or invent aliases",
+      "review_expected": "excluded (JUDGMENT_UNVERIFIED)",
+      "observed": "excluded",
+      "matches_review_expectation": true,
+      "classification": "OK",
+      "evidence": null
+    },
+    {
+      "synthetic": true,
+      "dataset": "synthetic_fixture",
+      "group": "RATING",
+      "case": "rating_'STRONG_BUY'",
+      "purpose": "normalisation must not turn missing/unknown/alias grades into HOLD or invent aliases",
+      "review_expected": "excluded (JUDGMENT_UNVERIFIED)",
+      "observed": "excluded",
+      "matches_review_expectation": true,
+      "classification": "OK",
+      "evidence": null
+    },
+    {
+      "synthetic": true,
+      "dataset": "synthetic_fixture",
+      "group": "RATING",
+      "case": "rating_'HOLD'",
+      "purpose": "normalisation must not turn missing/unknown/alias grades into HOLD or invent aliases",
+      "review_expected": "HOLD",
+      "observed": "HOLD",
+      "matches_review_expectation": true,
+      "classification": "OK",
+      "evidence": null
+    },
+    {
+      "synthetic": true,
+      "dataset": "synthetic_fixture",
+      "group": "RATING",
+      "case": "inventory_counts",
+      "purpose": "unverified/fallback rows are counted, duplicate and conflict separated",
+      "review_expected": "dup=1, conflict=1, unverified>=6 (no HOLD fallback)",
+      "observed": {
+        "원분석·재시도 실행": 2,
+        "원판단·아티팩트 검증 실패 행": 8,
+        "동일 원판단 중복": 1,
+        "동일 완료 시각 판단 충돌": 1,
+        "채택 원판단": 3,
+        "재시도에서 새로 완료된 원판단": 0
+      },
+      "matches_review_expectation": true,
+      "classification": "OK",
+      "evidence": {
+        "gaps": {
+          "20261110T044700_local-scheduler-kr-full": {
+            "JUDGMENT_UNVERIFIED|000030.KS": 1,
+            "JUDGMENT_UNVERIFIED|000040.KS": 1,
+            "JUDGMENT_UNVERIFIED|000060.KS": 1,
+            "JUDGMENT_UNVERIFIED|000070.KS": 1,
+            "JUDGMENT_UNVERIFIED|000080.KS": 1,
+            "JUDGMENT_UNVERIFIED|000100.KS": 1,
+            "JUDGMENT_UNVERIFIED|000110.KS": 1,
+            "JUDGMENT_UNVERIFIED|000120.KS": 1,
+            "CONFLICTING_JUDGMENTS|000020.KS": 1
+          },
+          "20261110T074700_manual-kr-failed-recovery": {
+            "CONFLICTING_JUDGMENTS|000020.KS": 1
+          }
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "dataset": "synthetic_fixture",
+      "group": "RATING",
+      "case": "no_fallback_hold",
+      "purpose": "only the one explicit HOLD row may be HOLD",
+      "review_expected": 1,
+      "observed": 1,
+      "matches_review_expectation": true,
+      "classification": "OK",
+      "evidence": null
+    },
+    {
+      "synthetic": true,
+      "dataset": "synthetic_fixture",
+      "group": "SEMANTICS",
+      "case": "hold_wait_starter",
+      "purpose": "conditional STARTER is kept as action metadata but not selected by C1 (BUY/OVERWEIGHT only)",
+      "review_expected": {
+        "action": "STARTER_IF_TRIGGERED",
+        "selected_by_C1": false
+      },
+      "observed": {
+        "action": "STARTER_IF_TRIGGERED",
+        "selected_by_C1": false
+      },
+      "matches_review_expectation": true,
+      "classification": "OK",
+      "evidence": null
+    }
+  ],
+  "b3_field_vs_coarse_table": [
+    {
+      "variant": "quantity_changed",
+      "coarse_key_match_rate_pct": 100.0,
+      "trades_with_field_mismatch": 20,
+      "gate0": "PASS"
+    },
+    {
+      "variant": "close_date_changed_same_month",
+      "coarse_key_match_rate_pct": 100.0,
+      "trades_with_field_mismatch": 18,
+      "gate0": "PASS"
+    },
+    {
+      "variant": "price_and_reason_changed",
+      "coarse_key_match_rate_pct": 100.0,
+      "trades_with_field_mismatch": 20,
+      "gate0": "PASS"
+    },
+    {
+      "variant": "entry_time_changed_same_day",
+      "coarse_key_match_rate_pct": 100.0,
+      "trades_with_field_mismatch": 20,
+      "gate0": "PASS"
+    },
+    {
+      "variant": "pnl_plus_minus_offset_same_month(+-4%NAV)",
+      "coarse_key_match_rate_pct": 100.0,
+      "trades_with_field_mismatch": 2,
+      "gate0": "PASS"
+    }
+  ]
+}
