@@ -1,5 +1,6 @@
 from contextlib import closing
-from datetime import datetime
+from dataclasses import replace
+from datetime import date, datetime
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -8,6 +9,8 @@ import sqlite3
 
 import pytest
 
+from tradingagents.execution import autotrading_readiness as readiness
+from tradingagents.execution.autotrader_replay import Bar, _benchmark_summary
 from tradingagents.execution.autotrading_readiness import build_readiness_report, main
 from tradingagents.execution.prism_autotrader import initialize_autotrader_db
 
@@ -73,8 +76,8 @@ def _replay_trade(ticker, opened_at, closed_at, net_pnl):
 def _replay(workspace, *, trades=None, start=START, end=END, index_return=-1.0, coverage=85.0):
     if trades is None:
         trades = [
-            _replay_trade("005930", _at(START, "10"), _at(MIDDLE, "14"), 10),
-            _replay_trade("000660", _at(MIDDLE, "10"), _at(END, "14"), -2),
+            _replay_trade("005930", _at(START, "09"), _at(MIDDLE, "15"), 10),
+            _replay_trade("000660", _at(MIDDLE, "09"), _at(END, "15"), -2),
         ]
     return _json(workspace / "minute-replay.json", {
         "schema": "tradingagents.autotrader-replay/v1",
@@ -86,12 +89,17 @@ def _replay(workspace, *, trades=None, start=START, end=END, index_return=-1.0, 
         "minute_coverage": {
             "expected_checks": 1000, "covered_checks": None if coverage is None else round(coverage * 10),
             "ratio": None if coverage is None else coverage / 100,
+            "checks_with_completed_bar": None if coverage is None else round(coverage * 10),
+            "checks_with_next_open": None if coverage is None else round(coverage * 10),
+            "ticker_sessions": 3, "daily_fallback_ticker_sessions": 0,
         },
         "closed_trades": len(trades),
         "trades": trades,
         "benchmark": {
             "ticker": "069500.KS", "total_return_pct": index_return, "max_drawdown_pct": -20.0,
             "comparable": True,
+            "coverage": {"requested_sessions": 3, "priced_sessions": 3,
+                         "first_priced": start, "last_priced": end, "missing_endpoint": None},
         },
         "experiment_manifest": {
             "code_revision": "1" * 40,
@@ -141,6 +149,33 @@ def workspace(tmp_path):
     return tmp_path
 
 
+@pytest.fixture
+def complete_trade_evidence(monkeypatch):
+    read_ledger = readiness._read_ledger
+
+    def fields(row):
+        ticker = row["ticker"]
+        return {"original_decision_id": f"decision-{ticker}", "intent_id": f"intent-{ticker}", "side": "BUY",
+                "price_evidence": "MINUTE", "fee": 0, "tax": 0, "slippage": 0, "fee_and_tax": 0,
+                "quantity": 1, "buy_price": 50, "sell_price": 50 + row["net_pnl"],
+                "exit_reason": "TARGET" if ticker == "005930" else "STOP_LOSS"}
+
+    def ledger(*args):
+        source = read_ledger(*args)
+        return replace(source, trades=tuple({**row, **fields(row)} for row in source.trades))
+
+    monkeypatch.setattr(readiness, "_read_ledger", ledger)
+
+    def replay(workspace, **options):
+        path = _replay(workspace, **options)
+        data = json.loads(path.read_text(encoding="utf-8"))
+        data["trades"] = [{**row, **fields(row)} for row in data["trades"]]
+        path.write_text(json.dumps(data), encoding="utf-8")
+        return path
+
+    return replay
+
+
 @pytest.mark.parametrize("ticker, second_pnl, expected_matches, expected_rate, expected_status", [
     ("000660", -2, 2, 100, "PASS"),
     ("035420", -2, 1, 100 / 3, "FAIL"),
@@ -158,7 +193,7 @@ def test_reconciliation_compares_entry_sessions_and_monthly_pnl(
     gate = report["gates"]["0"]
     reconciliation = gate["actual"]["replays"][0]["reconciliation"]
 
-    assert gate["status"] == expected_status
+    assert reconciliation["status"] == expected_status
     assert reconciliation["matched_trades"] == expected_matches
     assert reconciliation["match_rate_pct"] == pytest.approx(expected_rate)
     if expected_matches == 1:
@@ -175,7 +210,7 @@ def test_reconciliation_compares_entry_sessions_and_monthly_pnl(
 def test_measurement_checks_minute_coverage_at_threshold(workspace, coverage, expected_status):
     gate = _report(workspace, replay_paths=(_replay(workspace, coverage=coverage),))["gates"]["0"]
 
-    assert gate["status"] == expected_status
+    assert gate["actual"]["replays"][0]["minute"]["status"] == expected_status
     assert gate["criteria"]["min_minute_coverage_pct"] == 80.0
     reported = gate["actual"]["replays"][0]["minute"]["minute_coverage_pct"]
     assert reported == (pytest.approx(coverage) if coverage is not None else None)
@@ -222,8 +257,8 @@ def test_policy_change_restarts_shadow_season_and_ignores_later_or_other_market_
     assert actual["estimated_63_sessions_date"] == "2027-02-18"
 
 
-def test_absent_signal_audit_blocks_gate_1_but_later_gates_still_report(workspace):
-    report = _report(workspace, replay_paths=(_replay(workspace),))
+def test_absent_signal_audit_blocks_gate_1_but_later_gates_still_report(workspace, complete_trade_evidence):
+    report = _report(workspace, replay_paths=(complete_trade_evidence(workspace),))
 
     assert report["gates"]["0"]["status"] == "PASS"
     assert report["gates"]["1"]["status"] == "NOT_AVAILABLE"
@@ -308,7 +343,7 @@ def test_an_empty_wal_or_journal_does_not_block_a_complete_ledger(workspace, suf
     assert "LEDGER_WRITE_PENDING" not in report["gates"]["2"]["reasons"]
 
 
-def test_falling_benchmark_cash_lane_fails_gate_2_for_exposure_adjusted_excess(workspace):
+def test_falling_benchmark_cash_lane_fails_gate_2_for_exposure_adjusted_excess(workspace, complete_trade_evidence):
     with closing(sqlite3.connect(_ledger_path(workspace))) as db, db:
         db.execute("DELETE FROM autotrader_equity_curve")
         _snapshot(db, START, 1000, exposure=0.05)
@@ -320,7 +355,7 @@ def test_falling_benchmark_cash_lane_fails_gate_2_for_exposure_adjusted_excess(w
         "min_total_return_pct": -3.0,
         "require_exposure_adjusted_drawdown": False,
     })
-    report = _report(workspace, criteria_path=criteria, replay_paths=(_replay(workspace, index_return=-20.0),),
+    report = _report(workspace, criteria_path=criteria, replay_paths=(complete_trade_evidence(workspace, index_return=-20.0),),
                      signal_audit_path=_signal(workspace))
 
     gate = report["gates"]["2"]
@@ -492,7 +527,7 @@ def test_unverifiable_or_future_replay_period_cannot_supply_gate_0_evidence(work
     (False, True, "BLOCKED_BY_GATE_4"),
 ])
 def test_vts_and_live_limits_are_reported_from_dated_evidence(
-    workspace, vts_unknown, limits_after_cutoff, expected_verdict,
+    workspace, vts_unknown, limits_after_cutoff, expected_verdict, complete_trade_evidence,
 ):
     def leg(side, hour, status="FILLED"):
         return {"side": side, "ticker": "005930", "quantity": 1, "filled_quantity": 1,
@@ -521,7 +556,7 @@ def test_vts_and_live_limits_are_reported_from_dated_evidence(
     criteria = _json(workspace / "criteria.json", {"min_sessions": 3, "min_closed_trades": 2,
                                                    "min_exposure_adjusted_excess_pct": 0.0})
 
-    report = _report(workspace, criteria_path=criteria, replay_paths=(_replay(workspace),),
+    report = _report(workspace, criteria_path=criteria, replay_paths=(complete_trade_evidence(workspace),),
                      signal_audit_path=_signal(workspace), live_limits_path=limits)
 
     assert report["verdict"] == expected_verdict
@@ -534,8 +569,8 @@ def test_vts_and_live_limits_are_reported_from_dated_evidence(
     assert limits_gate["actual"]["configured"] is (None if limits_after_cutoff else True)
 
 
-def test_cli_writes_json_markdown_and_input_provenance(workspace):
-    replay = _replay(workspace)
+def test_cli_writes_json_markdown_and_input_provenance(workspace, complete_trade_evidence):
+    replay = complete_trade_evidence(workspace)
     signal = _signal(workspace, verdict="INCONCLUSIVE")
     criteria = _json(workspace / "criteria.json", {"min_closed_trades": 20})
     output = workspace / "output"
@@ -620,6 +655,27 @@ def test_index_return_comes_from_the_local_daily_panel_without_a_replay(workspac
     assert gate["actual"]["benchmark_source"]["price_basis"] == "unadjusted"
     assert "BENCHMARK_UNAVAILABLE" not in gate["reasons"]
     assert measured["benchmark_return_pct"] == pytest.approx(-1.0)
+
+
+@pytest.mark.parametrize("complete, mdd_status, drawdown", [(False, "UNKNOWN", None), (True, "PASS", -48.0)])
+def test_gate_2_drawdown_uses_complete_benchmark_path(workspace, complete, mdd_status, drawdown):
+    first, middle, last = days = [date.fromisoformat(day) for day in (START, MIDDLE, END)]
+    bars = {first: Bar(100, 100, 100, 100), last: Bar(52, 98, 52, 98)}
+    if complete:
+        bars[middle] = Bar(100, 100, 52, 52)
+    replay_path = _replay(workspace)
+    raw = json.loads(replay_path.read_text(encoding="utf-8"))
+    raw["benchmark"] = _benchmark_summary(lambda *_: bars, "KR", "069500", days)
+    _json(replay_path, raw)
+
+    gate = _report(workspace, replay_paths=(replay_path,))["gates"]["2"]
+    actual = gate["actual"]
+    assert actual["benchmark_mdd_status"] == mdd_status
+    assert actual["promotion"]["measured"]["benchmark_return_pct"] == -2.0
+    assert actual["promotion"]["measured"]["benchmark_max_drawdown_pct"] == drawdown
+    if not complete:
+        assert gate["status"] == "UNKNOWN"
+        assert "BENCHMARK_MDD_UNVERIFIED" in gate["reasons"]
 
 
 def test_daily_panel_missing_the_last_session_leaves_the_index_unknown(workspace):

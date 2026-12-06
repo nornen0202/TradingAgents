@@ -116,7 +116,7 @@ class LaneRecord:
     sessions: int
     initial_capital: float
     total_return_pct: float
-    max_drawdown_pct: float  # negative number, e.g. -12.5
+    max_drawdown_pct: float | None  # negative number, e.g. -12.5
     benchmark_ticker: str
     benchmark_return_pct: float | None
     benchmark_max_drawdown_pct: float | None
@@ -205,7 +205,7 @@ def lane_record_from_metrics(
         sessions=_distinct_sessions(metrics.get("equity_curve") or []),
         initial_capital=float(metrics.get("initial_capital") or 0.0),
         total_return_pct=float(metrics.get("season_return_pct") or 0.0),
-        max_drawdown_pct=float(metrics.get("max_drawdown_pct") or 0.0),
+        max_drawdown_pct=None if metrics.get("max_drawdown_pct") is None else float(metrics["max_drawdown_pct"]),
         benchmark_ticker=benchmark_ticker,
         benchmark_return_pct=benchmark_return_pct,
         benchmark_max_drawdown_pct=benchmark_max_drawdown_pct,
@@ -334,7 +334,7 @@ def evaluate_satellite_promotion(
     sessions = checked("sessions", record.sessions)
     capital = checked("initial_capital", record.initial_capital)
     total_return = checked("total_return_pct", record.total_return_pct)
-    drawdown = checked("max_drawdown_pct", record.max_drawdown_pct)
+    drawdown = checked("max_drawdown_pct", record.max_drawdown_pct, optional=True)
     benchmark_return = checked("benchmark_return_pct", record.benchmark_return_pct, optional=True)
     benchmark_drawdown = checked("benchmark_max_drawdown_pct", record.benchmark_max_drawdown_pct, optional=True)
     exposure = checked("average_exposure_pct", record.average_exposure_pct, optional=True)
@@ -429,6 +429,11 @@ def evaluate_satellite_promotion(
         block("DEEPER_DRAWDOWN_THAN_EXPOSURE_ADJUSTED_INDEX",
               f"최대 낙폭 {drawdown:.2f}%가 평균 투자 비중 {exposure:.1f}%의 지수 낙폭 {adjusted_drawdown:.2f}%보다 깊습니다.",
               drawdown, adjusted_drawdown)
+    if record.max_drawdown_pct is None and (
+        criteria.require_drawdown_not_worse or criteria.require_exposure_adjusted_drawdown
+    ):
+        block("DRAWDOWN_UNAVAILABLE", "전략의 최대 낙폭을 계산할 수 없습니다.",
+              None, "MAX_DRAWDOWN_PCT_REQUIRED", status="UNKNOWN")
     if record.benchmark_max_drawdown_pct is None and (
         criteria.require_drawdown_not_worse or criteria.require_exposure_adjusted_drawdown
     ):

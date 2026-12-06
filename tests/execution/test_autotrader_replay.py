@@ -162,8 +162,38 @@ def test_benchmark_missing_endpoint_invalidates_comparison(archive, missing, end
                                 bars_loader=_loader({"111111": stock, "222222": stock, "069500": bench}))
     assert summary["benchmark"]["total_return_pct"] is None
     assert summary["benchmark"]["comparable"] is False
+    assert summary["benchmark"]["path_complete"] is False
     assert summary["benchmark"]["coverage"]["missing_endpoint"] == endpoint
     assert summary["benchmark"]["coverage"]["priced_sessions"] == len(DAYS) - 1
+
+
+@pytest.mark.parametrize("complete, drawdown, report_mdd", [(False, None, "미확인"), (True, -48.0, "-48.00%")])
+def test_benchmark_drawdown_requires_every_requested_close(tmp_path, complete, drawdown, report_mdd):
+    days = [date(2026, 11, day) for day in range(2, 7)]
+    sessions = [(day, datetime(2026, 11, day.day, 9, tzinfo=SEOUL),
+                 datetime(2026, 11, day.day, 15, 30, tzinfo=SEOUL)) for day in days]
+    bars = {
+        days[0]: Bar(100, 100, 100, 100), days[1]: Bar(100, 100, 70, 70),
+        days[3]: Bar(52, 94, 52, 94), days[4]: Bar(94, 98, 94, 98),
+    }
+    if complete:
+        bars[days[2]] = Bar(70, 70, 52, 52)
+    summary = replay_autotrader(tmp_path / "archive", "KR", days[0], days[-1], sessions=sessions,
+                                bars_loader=_loader({"069500": bars}))
+    benchmark = summary["benchmark"]
+    assert benchmark["total_return_pct"] == -2.0
+    assert benchmark["comparable"] is True
+    assert benchmark["path_complete"] is complete
+    assert benchmark["max_drawdown_pct"] == drawdown
+
+    paths = write_replay_report(summary, tmp_path / "reports")
+    assert f"-2.00% (최대 낙폭 {report_mdd})" in paths["markdown"].read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("market, tax", [("KR", 20), ("US", 0)])
+def test_default_sale_factor_preserves_stock_costs(market, tax):
+    policy = AutotraderPolicy(slippage_bps=5, fee_bps=5, kr_sell_tax_bps=20)
+    assert autotrader_replay._net_sale_factor(policy, market) == (1 - 5 / 10_000) * (1 - (5 + tax) / 10_000)
 
 
 def test_experiment_manifest_reproduces_identical_inputs(archive):

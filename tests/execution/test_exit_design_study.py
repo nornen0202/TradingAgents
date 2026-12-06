@@ -21,11 +21,13 @@ from tradingagents.execution.exit_design_plan import EXIT_DESIGNS
 from tradingagents.execution.exit_design_study import (
     GRID_SHA256,
     _ArchiveInventory,
+    _benchmark,
     _covered_sessions,
     _study_lane,
     deflated_sharpe_ratio,
     run_exit_design_study,
 )
+from tradingagents.execution.prism_autotrader import AutotraderPolicy
 from tradingagents.research_calendar import research_sessions
 
 SEOUL = ZoneInfo("Asia/Seoul")
@@ -113,6 +115,36 @@ def test_dsr_published_treasury_example():
         0.9004, abs=0.0002,
     )
     assert deflated_sharpe_ratio(0.2, 0.1, 16, 2, 0, 3) is None
+
+
+def test_kr_benchmark_uses_etf_costs_and_keeps_legacy_stock_tax_return():
+    sessions = research_sessions("KR", date(2026, 11, 4), date(2026, 11, 5))
+    bars = {sessions[0][0]: _day_bar(91_660), sessions[-1][0]: _day_bar(84_135)}
+    policy = AutotraderPolicy(slippage_bps=5, fee_bps=5, kr_sell_tax_bps=20)
+    benchmark = _benchmark("KR", sessions, 10_000_000, policy, _loader({"069500": bars}), None)
+
+    assert benchmark["quantity"] == 108
+    assert benchmark["net_return_pct"] == pytest.approx(-8.31686063175, rel=0, abs=1e-12)
+    assert benchmark["legacy_stock_sell_tax_net_return_pct"] == -8.498501365949995
+    assert benchmark["status"] == "COST_ASSUMPTION_UNVERIFIED"
+    assert benchmark["cost_profile"] == {
+        "instrument": "kr_domestic_equity_etf", "sell_tax_bps": 0.0, "slippage_bps": 5, "fee_bps": 5,
+    }
+    assert benchmark["cost_basis"].startswith("KRX/삼성자산운용 공식 안내")
+
+
+def test_us_benchmark_keeps_original_cost_calculation():
+    sessions = research_sessions("US", date(2026, 11, 4), date(2026, 11, 5))
+    bars = {sessions[0][0]: _day_bar(100), sessions[-1][0]: _day_bar(98)}
+    policy = AutotraderPolicy(slippage_bps=5, fee_bps=5, kr_sell_tax_bps=20)
+    benchmark = _benchmark("US", sessions, 1000, policy, _loader({"SPY": bars}), None)
+    unit_cost = 100 * (1 + 5 / 10_000) * (1 + 5 / 10_000)
+    proceeds = 9 * 98 * ((1 - 5 / 10_000) * (1 - 5 / 10_000))
+
+    assert benchmark["quantity"] == 9
+    assert benchmark["net_return_pct"] == (proceeds - 9 * unit_cost) / 1000 * 100
+    assert benchmark["status"] == "MEASURED"
+    assert "legacy_stock_sell_tax_net_return_pct" not in benchmark
 
 
 def test_c5_reuses_c3_instant_conditional_and_rating_disagreement(tmp_path):

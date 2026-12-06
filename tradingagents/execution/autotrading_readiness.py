@@ -18,10 +18,12 @@ from zoneinfo import ZoneInfo
 
 from tradingagents.atomic_io import atomic_write_bytes
 from tradingagents.calendar_access import get_exchange_calendar
+from tradingagents.research_calendar import _KRX_SESSION_OVERRIDES
 from tradingagents.scheduled.market_calendar import default_calendar_name, is_supplemental_market_holiday
 
-from .autotrader_replay import _benchmark_summary, archived_bars_loader
+from .autotrader_replay import _benchmark_summary, _suspected_corporate_actions, archived_bars_loader
 from .live_guardrails import LiveRiskLimits
+from .minute_replay import MinuteReplay, ONE_MINUTE
 from .policy_history import policy_sha256
 from .satellite_promotion import PromotionCriteria, evaluate_satellite_promotion, lane_record_from_metrics, load_promotion_criteria
 
@@ -37,8 +39,10 @@ MEASUREMENT_CRITERIA = {
     "min_reconciled_trades": 20,  # matched plus unmatched closes; one matching close is not evidence of 100%
     "required_manifest_fields": ["code_revision", "policy_sha256"],
 }
+RECONCILIATION_VERSION = "ticker-entry-session-monthly-pnl/v1"
 REPLAY_SCHEMA = "tradingagents.autotrader-replay/v1"
 COMPARISON_SCHEMA = "tradingagents.lane-comparison/v1"
+PRICE_COMPARISON_SCHEMA = "tradingagents.autotrader-price-comparison/v1"
 SESSION_TARGET = 63
 
 
@@ -168,9 +172,15 @@ class Calendar:
         ]
 
     def opening(self, day: date) -> datetime:
+        override = _KRX_SESSION_OVERRIDES.get(day) if self.market == "KR" else None
+        if override is not None:
+            return datetime.combine(day, override[0], ZoneInfo(MARKET_ZONES[self.market])).astimezone(timezone.utc)
         return self.exchange.session_open(day.isoformat()).to_pydatetime()
 
     def closing(self, day: date) -> datetime:
+        override = _KRX_SESSION_OVERRIDES.get(day) if self.market == "KR" else None
+        if override is not None:
+            return datetime.combine(day, override[1], ZoneInfo(MARKET_ZONES[self.market])).astimezone(timezone.utc)
         return self.exchange.session_close(day.isoformat()).to_pydatetime()
 
 
@@ -236,7 +246,8 @@ def _read_ledger(inputs: Inputs, path: Path, market: str) -> Ledger:
                 "SELECT initial_capital, started_at FROM autotrader_accounts WHERE market=?", (market,),
             ).fetchone()
             trades = tuple(map(dict, db.execute(
-                "SELECT ticker, quantity, buy_price, net_pnl, exit_reason, opened_at, closed_at "
+                "SELECT ticker, quantity, buy_price, sell_price, fee_and_tax, net_pnl, exit_reason, "
+                "opened_at, closed_at, intent_id, source_run_id "
                 "FROM autotrader_trades WHERE market=? AND mode='shadow' ORDER BY id", (market,),
             )))
             curve = tuple(map(dict, db.execute(
@@ -428,6 +439,8 @@ def _read_replay(source: Artifact, market: str, cutoff: datetime, calendar: Cale
     if source.data is None:
         return Replay(source, source.status, "REPLAY_NOT_AVAILABLE" if source.status == NOT_AVAILABLE else "REPLAY_UNREADABLE")
     raw = source.data
+    if raw.get("schema") == PRICE_COMPARISON_SCHEMA:
+        raw = _object(_object(raw.get("modes")).get("minute"))
     if raw.get("market") != market or raw.get("schema") not in (REPLAY_SCHEMA, COMPARISON_SCHEMA):
         return Replay(source, UNKNOWN, "REPLAY_SCHEMA_OR_MARKET_UNVERIFIED")
     period = _object(raw.get("period"))
@@ -461,30 +474,113 @@ def _read_replay(source: Artifact, market: str, cutoff: datetime, calendar: Cale
         replay_cutoff = _instant(manifest_parameters["as_of"])
         if replay_cutoff is None or replay_cutoff > cutoff:
             return Replay(source, UNKNOWN, "REPLAY_CUTOFF_UNVERIFIED")
+    manifest = _object(summary.get("experiment_manifest"))
+    for field in ("available_at", "inputs_available_at", "policy_effective_at", "code_available_at"):
+        if field in manifest and ((stamp := _instant(manifest[field])) is None or stamp > cutoff):
+            return Replay(source, UNKNOWN, "REPLAY_TEMPORAL_PROVENANCE_UNVERIFIED")
     return Replay(source, PASS, "", first, last, summary, _object(raw.get("benchmark")))
-
-
-def _minute_coverage_pct(summary: dict[str, Any]) -> float | None:
-    """Percent covered, from the replay's ``minute_coverage.ratio`` (a 0-1 fraction, null when no check was expected)."""
-    block = summary.get("minute_coverage")
-    ratio = _number(block.get("ratio")) if isinstance(block, dict) else None
-    return None if ratio is None or not 0 <= ratio <= 1 else round(ratio * 100, 9)
 
 
 def _minute_check(summary: dict[str, Any]) -> dict:
     evidence_class = _identifier(summary.get("evidence_class"))
-    coverage = _minute_coverage_pct(summary)
-    threshold = MEASUREMENT_CRITERIA["min_minute_coverage_pct"]
+    block = _object(summary.get("minute_coverage"))
+    fields = ("expected_checks", "covered_checks", "checks_with_completed_bar", "checks_with_next_open",
+              "ticker_sessions", "daily_fallback_ticker_sessions")
+    counts = {field: block.get(field) for field in fields}
+    result = {"status": UNKNOWN, "reason": "MINUTE_COVERAGE_UNVERIFIED", "evidence_class": evidence_class,
+              "minute_coverage_pct": None, "raw_counts": counts}
+    if evidence_class == "DAILY_BAR_APPROXIMATION_RESEARCH_ONLY":
+        return {**result, "status": NOT_AVAILABLE, "reason": "MINUTE_REPLAY_NOT_AVAILABLE"}
+    if evidence_class not in {"MINUTE", "MINUTE_REPLAY_RESEARCH_ONLY", "MINUTE_PARTIAL_RESEARCH_ONLY"}:
+        return {**result, "reason": "MINUTE_EVIDENCE_CLASS_UNVERIFIED"}
+    if any(type(count) is not int or count < 0 for count in counts.values()) or "ratio" not in block:
+        return result
+    expected, covered, completed, next_open, sessions, fallback = counts.values()
+    if (not (covered <= completed <= expected and covered <= next_open <= expected and fallback <= sessions)
+            or covered < completed + next_open - expected or (expected and not sessions)
+            or (fallback == sessions and (covered or completed or next_open))):
+        return {**result, "reason": "MINUTE_COUNTS_CONTRADICT"}
+    if expected == 0:
+        reason = "MINUTE_NO_EXPECTED_CHECKS" if block["ratio"] is None else "MINUTE_RATIO_CONTRADICTS_COUNTS"
+        return {**result, "reason": reason}
+    fraction = covered / expected
+    stored = _number(block["ratio"])
+    if stored is None or not 0 <= stored <= 1 or not math.isclose(stored, fraction, rel_tol=1e-12, abs_tol=1e-12):
+        return {**result, "reason": "MINUTE_RATIO_CONTRADICTS_COUNTS"}
+    coverage = fraction * 100
     if evidence_class == "MINUTE_PARTIAL_RESEARCH_ONLY":
         status, reason = FAIL, "PARTIAL_MINUTE_REPLAY"
-    elif evidence_class == "MINUTE" or (evidence_class or "").startswith("MINUTE_"):
-        if coverage is None or not 0 <= coverage <= 100:
-            status, reason = UNKNOWN, "MINUTE_COVERAGE_UNVERIFIED"
-        else:
-            status, reason = (PASS, "") if coverage >= threshold else (FAIL, "MINUTE_COVERAGE_TOO_LOW")
+    elif coverage < MEASUREMENT_CRITERIA["min_minute_coverage_pct"]:
+        status, reason = FAIL, "MINUTE_COVERAGE_TOO_LOW"
     else:
-        status, reason = NOT_AVAILABLE, "MINUTE_REPLAY_NOT_AVAILABLE"
-    return {"status": status, "reason": reason, "evidence_class": evidence_class, "minute_coverage_pct": coverage}
+        status, reason = PASS, ""
+    return {**result, "status": status, "reason": reason, "minute_coverage_pct": coverage}
+
+
+def audit_minute_population(
+    *, market: str, sessions, populations, minute_loader, checks=(),
+) -> dict:
+    """Reconstruct check denominators for separately frozen candidate/holding/called rosters.
+
+    The caller supplies authoritative exchange sessions and a verified local loader.
+    Every declared ticker-session is counted, including those with no stored bars.
+    """
+    sessions = tuple(sessions)
+    calendar = {day: (opened, closed) for day, opened, closed in sessions}
+    if len(calendar) != len(sessions) or any(
+        opened.utcoffset() is None or closed.utcoffset() is None or opened >= closed
+        for opened, closed in calendar.values()
+    ):
+        raise ValueError("sessions must be unique, ordered intraday intervals with offsets")
+    counts, fill_evidence = {}, []
+    series = {}
+
+    def load(market, ticker, day):
+        key = (ticker, day)
+        if key not in series:
+            series[key] = tuple(minute_loader(market, ticker, day))
+        return series[key]
+
+    for name, roster in populations.items():
+        engine = MinuteReplay(market, load)
+        duplicate_roster_rows = 0
+        for day, (opened, closed) in calendar.items():
+            requested = [ticker.upper() for ticker in roster.get(day, ())]
+            duplicate_roster_rows += len(requested) - len(set(requested))
+            engine.start_session(day, opened, closed)
+            for ticker in sorted(set(requested)):
+                engine.uses_minute(ticker)
+            engine.finish_session()
+        roles = engine.coverage()
+        counts[name] = {
+            **roles, "inputs": engine.inputs, "duplicate_roster_rows": duplicate_roster_rows,
+            "out_of_calendar_sessions": sorted(day.isoformat() for day in roster.keys() - calendar.keys()),
+        }
+
+    engine = MinuteReplay(market, load)
+    for check in checks:
+        observ, fill = _instant(check.get("checked_at")), _instant(check.get("filled_at"))
+        day, ticker = _day(check.get("session_date")), _identifier(check.get("ticker"))
+        observed, executed, close = None, None, None
+        side = check.get("side")
+        if day in calendar and ticker and observ and fill and side in {"BUY", "SELL"}:
+            opened, closed = calendar[day]
+            engine.start_session(day, opened, closed)
+            observed = engine.observation(ticker, observ)
+            if observed is not None and fill == observ + ONE_MINUTE:
+                candidate = engine.fill(ticker, side, observed, observ)
+                if candidate is not None and candidate[1] == fill:
+                    executed = candidate[0]
+            close = engine.close_mark(ticker, require_session_close=True)
+        fill_evidence.append({
+            "ticker": ticker, "session_date": day.isoformat() if day else None, "side": side,
+            "checked_at": observ.isoformat() if observ else None, "filled_at": fill.isoformat() if fill else None,
+            "observed_price": observed, "executable_open": executed, "close_mark": close,
+            "status": PASS if executed is not None else UNKNOWN,
+        })
+    return {"populations": counts, "fills": fill_evidence,
+            "status": UNKNOWN if not counts or any(count["duplicate_roster_rows"] or count["out_of_calendar_sessions"]
+                                                  for count in counts.values()) else PASS}
 
 
 def _trade_counts(trades: Iterable[Trade], zone: ZoneInfo) -> Counter:
@@ -503,6 +599,101 @@ def _monthly_pnl(trades: Iterable[Trade], zone: ZoneInfo, capital: float) -> dic
     for trade in trades:
         amounts[trade.closed.astimezone(zone).strftime("%Y-%m")].append(trade.pnl)
     return {key: math.fsum(values) / capital * 100 for key, values in amounts.items()}
+
+
+_TRADE_NUMBERS = ("quantity", "buy_price", "sell_price", "fee_and_tax", "fee", "tax", "slippage", "net_pnl")
+_TRADE_LABELS = ("original_decision_id", "intent_id", "side", "exit_reason", "price_evidence")
+_TRADE_TIME = ("opened_at", "closed_at")
+
+
+def _trade_detail(trade: Trade) -> dict:
+    numbers = {key: _number(trade.data.get(key)) for key in _TRADE_NUMBERS}
+    for field in ("quantity", "buy_price", "sell_price"):
+        value = numbers[field]
+        if value is not None and (value <= 0 or (field == "quantity" and not value.is_integer())):
+            numbers[field] = None
+    return {
+        **{key: _identifier(trade.data.get(key)) for key in (*_TRADE_LABELS, "source_run_id")},
+        **numbers,
+        "opened_at": trade.opened.isoformat(), "closed_at": trade.closed.isoformat(),
+    }
+
+
+def trade_reconciliation(shadow: Iterable[Trade], replay: Iterable[Trade], *, market: str, zone: ZoneInfo) -> dict:
+    """Build CSV-ready rows. Match unique shared intent IDs, then unique ticker/date pairs.
+
+    Repeated IDs or unresolved same-day multiples remain ambiguous. Comparisons are exact
+    across known fields with timezone-normalized timestamps and no imputed costs.
+    """
+    def key(trade: Trade) -> tuple:
+        ticker = trade.ticker
+        if market == "KR" and len(ticker) == 9 and ticker[:6].isdigit() and ticker[6:] in (".KS", ".KQ"):
+            ticker = ticker[:6]
+        return ticker, trade.opened.astimezone(zone).date().isoformat()
+
+    shadow, replay = tuple(shadow), tuple(replay)
+    ids = [Counter(_identifier(trade.data.get("intent_id")) for trade in side) for side in (shadow, replay)]
+    unique = {value for value in ids[0].keys() & ids[1].keys()
+              if value is not None and ids[0][value] == ids[1][value] == 1}
+    by_intent = {_identifier(trade.data.get("intent_id")): trade for trade in replay}
+    groups = defaultdict(lambda: ([], []))
+    pairs = []
+    for index, trades in enumerate((shadow, replay)):
+        for trade in trades:
+            intent = _identifier(trade.data.get("intent_id"))
+            if intent in unique:
+                if index == 0:
+                    pairs.append((trade, by_intent[intent], "INTENT_ID"))
+            else:
+                groups[key(trade)][index].append(trade)
+    for _, (left, right) in sorted(groups.items()):
+        if len(left) == len(right) == 1:
+            pairs.append((left[0], right[0], "TICKER_ENTRY_SESSION"))
+        else:
+            pairs.extend((trade, None, "SHADOW_ONLY" if not right else "AMBIGUOUS") for trade in left)
+            pairs.extend((None, trade, "REPLAY_ONLY" if not left else "AMBIGUOUS") for trade in right)
+    ledger_rows, month_deltas, month_gross = [], defaultdict(list), defaultdict(list)
+    for shadow_trade, replay_trade, match_method in pairs:
+        ticker, day = key(shadow_trade or replay_trade)
+        left_detail = _trade_detail(shadow_trade) if shadow_trade else {}
+        right_detail = _trade_detail(replay_trade) if replay_trade else {}
+        mismatches, missing = [], []
+        status = match_method
+        if shadow_trade and replay_trade:
+            for field in (*_TRADE_LABELS, *_TRADE_NUMBERS, *_TRADE_TIME):
+                one, two = left_detail[field], right_detail[field]
+                if one is None or two is None:
+                    missing.append(field)
+                elif one != two:
+                    mismatches.append(field)
+            if key(shadow_trade)[0] != key(replay_trade)[0]:
+                mismatches.append("ticker")
+            status = "DETAIL_MISMATCH" if mismatches else ("DETAIL_NOT_AVAILABLE" if missing else "MATCH")
+        amounts: dict[str, float] = defaultdict(float)
+        for sign, trade in ((1, shadow_trade), (-1, replay_trade)):
+            if trade is not None:
+                month = trade.closed.astimezone(zone).strftime("%Y-%m")
+                amounts[month] += sign * trade.pnl
+        for month, amount in amounts.items():
+            month_deltas[month].append(amount)
+            month_gross[month].append(abs(amount))
+        signed = math.fsum(amounts.values())
+        ledger_rows.append({
+            "market": market, "ticker": ticker, "entry_session_date": day,
+            "currency": "KRW" if market == "KR" else "USD",
+            "match_method": match_method, "status": status,
+            "mismatches": ",".join(mismatches), "missing_fields": ",".join(missing),
+            "signed_pnl_difference": signed, "absolute_pnl_difference": abs(signed),
+            **{f"shadow_{field}": value for field, value in left_detail.items()},
+            **{f"replay_{field}": value for field, value in right_detail.items()},
+        })
+    counts = Counter(row["status"] for row in ledger_rows)
+    status = FAIL if counts["DETAIL_MISMATCH"] else (PASS if ledger_rows and counts["MATCH"] == len(ledger_rows) else UNKNOWN)
+    mismatch_counts = Counter(field for row in ledger_rows if row["mismatches"] for field in row["mismatches"].split(","))
+    return {"status": status, "tolerance": "EXACT", "rows": ledger_rows, "counts": dict(counts),
+            "mismatch_counts": dict(mismatch_counts),
+            "monthly_pnl_difference": {month: {"net": math.fsum(values), "gross": math.fsum(month_gross[month])}
+                                       for month, values in sorted(month_deltas.items())}}
 
 
 def _reconcile(
@@ -560,8 +751,20 @@ def _reconcile(
         ):
             checks.append(FAIL)
             reasons.append("MONTHLY_PNL_DIFFERENCE_TOO_LARGE")
+    market = next(market for market, timezone_name in MARKET_ZONES.items() if timezone_name == zone.key)
+    try:
+        detail = trade_reconciliation(shadow, reproduced, market=market, zone=zone)
+    except (ValueError, OverflowError):
+        detail = {"status": UNKNOWN, "reason": "DETAIL_PNL_ARITHMETIC_UNVERIFIED", "rows": []}
+    future_sources = sum(
+        1 for trade in reproduced for field in ("original_decision_finished_at", "candidate_available_at")
+        if field in trade.data and ((stamp := _instant(trade.data[field])) is None or stamp >= trade.opened)
+    )
+    future_rows = sum(any(stamp is not None and stamp > cutoff for stamp in
+                          (_instant(_object(row).get(field)) for field in _TRADE_TIME)) for row in rows)
     return {
-        "status": _combined(checks), "reasons": reasons,
+        "status": _combined(checks), "reasons": reasons, "version": RECONCILIATION_VERSION,
+        "detail": detail, "replay_future_trades": future_rows, "replay_future_source_receipts": future_sources,
         "matched_trades": matched, "match_rate_pct": rate, "reconciled_trades": union,
         "shadow_closed_trades": len(shadow), "replay_closed_trades": len(reproduced),
         "shadow_only": _unmatched(left - right), "replay_only": _unmatched(right - left),
@@ -573,6 +776,7 @@ def _reconcile(
 def _measurement_gate(
     replays: list[Replay], ledger: Ledger, points: list[Equity], cutoff: datetime,
     zone: ZoneInfo, calendar: Calendar | None, shadow_policy_hash: str | None, min_trades: int,
+    shadow_policy_effective: datetime | None = None, historical_seasons: dict[Path, Season] | None = None,
 ) -> dict:
     results, reasons = [], []
     for replay in replays:
@@ -585,22 +789,43 @@ def _measurement_gate(
         manifest = _object(summary.get("experiment_manifest"))
         revision = _identifier(manifest.get("code_revision"))
         digest = _identifier(manifest.get("policy_sha256"))
-        provenance = PASS if revision and digest else UNKNOWN
-        if provenance == PASS and shadow_policy_hash is not None and digest != shadow_policy_hash:
-            provenance = FAIL  # the replay scored a different policy than the shadow ran
+        history = (historical_seasons or {}).get(replay.source.path)
+        effective = history.effective if history else shadow_policy_effective
+        policy_hash = (history.policy_hash if history.status == PASS else None) if history else shadow_policy_hash
+        policy_known = policy_hash is not None and (effective is None or effective <= calendar.opening(replay.first))
+        if not policy_known:
+            provenance, provenance_reason = UNKNOWN, "SHADOW_POLICY_UNVERIFIED"
+        elif not revision or not digest:
+            provenance, provenance_reason = UNKNOWN, "REPLAY_PROVENANCE_UNVERIFIED"
+        elif digest != policy_hash:
+            provenance, provenance_reason = FAIL, "REPLAY_POLICY_MISMATCH"
+        else:
+            provenance, provenance_reason = PASS, ""
         minute = _minute_check(summary)
         reconciliation = _reconcile(replay, ledger, points, cutoff, zone, calendar, min_trades)
+        details = reconciliation.get("detail")
+        detail_check = details["status"] if details else UNKNOWN
+        checks = [minute["status"], reconciliation["status"], provenance]
+        if details is not None:
+            checks.append(detail_check)
+            if detail_check != PASS:
+                reasons.append("TRADE_DETAIL_MISMATCH" if detail_check == FAIL else "DETAIL_NOT_AVAILABLE")
+        if reconciliation.get("replay_future_trades"):
+            checks.append(UNKNOWN)
+            reasons.append("REPLAY_TRADE_AFTER_AS_OF")
+        if reconciliation.get("replay_future_source_receipts"):
+            checks.append(UNKNOWN)
+            reasons.append("REPLAY_SOURCE_NOT_AVAILABLE_AT_ENTRY")
         results.append({
             **result,
-            "status": _combined((minute["status"], reconciliation["status"], provenance)),
+            "status": UNKNOWN if provenance_reason == "SHADOW_POLICY_UNVERIFIED" else _combined(checks),
             "period": {"start": replay.first.isoformat(), "end": replay.last.isoformat()},
             "minute": minute, "reconciliation": reconciliation,
-            "provenance": {"status": provenance, "code_revision": revision, "policy_sha256": digest},
+            "provenance": {"status": provenance, "reason": provenance_reason, "code_revision": revision,
+                           "policy_sha256": digest},
         })
-        if provenance == FAIL:
-            reasons.append("REPLAY_POLICY_MISMATCH")
-        elif provenance != PASS:
-            reasons.append("REPLAY_PROVENANCE_UNVERIFIED")
+        if provenance_reason:
+            reasons.append(provenance_reason)
     # A supplied daily comparison can still diagnose discrepancies. When
     # minute evidence is supplied, use its own reconciliation and provenance.
     preferred = [
@@ -658,47 +883,61 @@ def _criteria(inputs: Inputs, source: Artifact | None) -> PromotionCriteria | No
 
 
 def _benchmark(
-    replays: list[Replay], first: date, last: date, market: str,
+    replays: list[Replay], days: list[date], market: str,
 ) -> tuple[float | None, float | None, list[Path]]:
-    candidates: dict[tuple[float, float], list[Path]] = defaultdict(list)
+    if not days:
+        return None, None, []
+    first, last = days[0], days[-1]
+    candidates: dict[float, list[tuple[float | None, Path]]] = defaultdict(list)
+    tickers = ("069500", "069500.KS") if market == "KR" else (BENCHMARKS[market],)
     for replay in replays:
         if replay.status != PASS or (replay.first, replay.last) != (first, last):
             continue
         block = replay.benchmark or {}
         total, drawdown = _number(block.get("total_return_pct")), _number(block.get("max_drawdown_pct"))
-        coverage = block.get("coverage")
-        if coverage is not None and (
-            not isinstance(coverage, dict) or _day(coverage.get("first_priced")) != first
-            or _day(coverage.get("last_priced")) != last or coverage.get("missing_endpoint") is not None
-        ):
+        raw_coverage = block.get("coverage")
+        coverage = _object(raw_coverage)
+        if raw_coverage is not None and (_day(coverage.get("first_priced")) != first
+                                        or _day(coverage.get("last_priced")) != last
+                                        or coverage.get("missing_endpoint") is not None):
             continue
-        tickers = ("069500", "069500.KS") if market == "KR" else (BENCHMARKS[market],)
-        if (block.get("ticker") not in tickers or block.get("comparable") is False
-                or total is None or total < -100 or drawdown is None or not -100 <= drawdown <= 0):
+        if block.get("ticker") not in tickers or block.get("comparable") is False or total is None or total < -100:
             continue
-        candidates[total, drawdown].append(replay.source.path)
+        price_basis = _object((replay.summary or {}).get("price_basis"))
+        action_warnings = _object(price_basis.get("suspected_corporate_actions"))
+        if (any(action_warnings.get(ticker) for ticker in tickers)
+                or ("path_complete" in block and block["path_complete"] is not True)
+                or type(coverage.get("priced_sessions")) is not int or coverage["priced_sessions"] != len(days)
+                or type(coverage.get("requested_sessions")) is not int or coverage["requested_sessions"] != len(days)
+                or drawdown is None or not -100 <= drawdown <= 0):
+            drawdown = None
+        candidates[total].append((drawdown, replay.source.path))
+    paths = [path for values in candidates.values() for _, path in values]
     if len(candidates) != 1:
-        return None, None, [path for files in candidates.values() for path in files]
-    (total, drawdown), paths = next(iter(candidates.items()))
-    return total, drawdown, paths
+        return None, None, paths
+    (total, values), = candidates.items()
+    mdds = {drawdown for drawdown, _ in values if drawdown is not None}
+    return total, next(iter(mdds)) if len(mdds) == 1 else None, paths
 
 
 def _panel_benchmark(
     panel: Artifact | None, market: str, days: list[date],
 ) -> tuple[float | None, float | None, list[Path], dict[str, Any] | None]:
-    """Index return over exactly ``days`` from the local unadjusted daily panel the replays also read."""
+    """Keep an endpoint return and a complete-path drawdown as separate measurements."""
     if panel is None or panel.status != PASS or not days:
         return None, None, [], None
     try:
         loader = archived_bars_loader(panel.path, market)
-        block = _benchmark_summary(loader, market, BENCHMARKS[market], days)
+        bars = loader(market, BENCHMARKS[market], days[0], days[-1])
+        actions = _suspected_corporate_actions({day: bars[day] for day in days if day in bars})
+        block = _benchmark_summary(lambda *_: bars, market, BENCHMARKS[market], days)
     except (OSError, ValueError, TypeError, KeyError, OverflowError):
         return None, None, [panel.path], None
-    total, drawdown = _number(block.get("total_return_pct")), _number(block.get("max_drawdown_pct"))
+    total = _number(block.get("total_return_pct"))
+    drawdown = None if actions else _number(block.get("max_drawdown_pct"))
     source = {"source": "DAILY_PANEL", "path": str(panel.path), "price_basis": "unadjusted",
-              "coverage": block.get("coverage")}
-    if not block.get("comparable") or total is None or drawdown is None:
-        return None, None, [panel.path], source
+              "coverage": block["coverage"], "suspected_corporate_actions": actions,
+              "mdd_status": PASS if drawdown is not None else UNKNOWN}
     return total, drawdown, [panel.path], source
 
 
@@ -786,18 +1025,23 @@ def _forward_gate(
     )
     if invalid_trades:
         reasons.append("SHADOW_TRADE_HISTORY_INCOMPLETE")
-    benchmark_return, benchmark_drawdown, benchmark_paths = _benchmark(replays, first, last, market)
+    sessions = sorted(completed)
+    benchmark_return, benchmark_drawdown, benchmark_paths = _benchmark(replays, sessions, market)
     actual["benchmark_source"] = {"source": "REPLAY"} if benchmark_return is not None else None
-    if benchmark_return is None and not benchmark_paths:
-        try:
-            sessions = calendar.days(first, last)
-        except (ValueError, OverflowError):
-            sessions = []
-        benchmark_return, benchmark_drawdown, benchmark_paths, panel_source = _panel_benchmark(panel, market, sessions)
-        actual["benchmark_source"] = panel_source
-        if benchmark_return is None and benchmark_paths:
+    if (benchmark_return is None and not benchmark_paths) or (benchmark_return is not None and benchmark_drawdown is None):
+        panel_return, panel_drawdown, panel_paths, panel_source = _panel_benchmark(panel, market, sessions)
+        if benchmark_return is None or (panel_return is not None and panel_return == benchmark_return):
+            benchmark_return, benchmark_drawdown = panel_return, panel_drawdown
+            benchmark_paths, actual["benchmark_source"] = panel_paths, panel_source
+        if panel_return is None and panel_paths:
             reasons.append("BENCHMARK_PANEL_INCOMPLETE")
-            benchmark_paths = []
+            if benchmark_return is None:
+                benchmark_paths = []
+    if benchmark_return is not None and benchmark_drawdown is None:
+        reasons.append("BENCHMARK_MDD_UNVERIFIED")
+    actual["benchmark_mdd_status"] = PASS if benchmark_drawdown is not None else UNKNOWN
+    if _object(actual["benchmark_source"]).get("suspected_corporate_actions"):
+        reasons.append("BENCHMARK_CORPORATE_ACTION_UNVERIFIED")
     evidence = [*evidence, *benchmark_paths]
     if benchmark_return is None:
         reasons.append("BENCHMARK_UNAVAILABLE" if not benchmark_paths else "BENCHMARK_CONFLICT")
@@ -812,9 +1056,12 @@ def _forward_gate(
     for point in recorded:
         peak = max(peak, point.nav)
         drawdown = min(drawdown, (point.nav / peak - 1) * 100)
+    equity_complete = (len(recorded) == len(completed) and not invalid_equity_count
+                       and all(point.positions == 0 or point.observed >= calendar.closing(point.day) for point in recorded))
+    actual["shadow_mdd_status"] = PASS if equity_complete else UNKNOWN
     metrics = {
         "initial_capital": baseline, "season_return_pct": (recorded[-1].nav / baseline - 1) * 100,
-        "max_drawdown_pct": drawdown, "closed_trades": len(policy_trades),
+        "max_drawdown_pct": drawdown if equity_complete else None, "closed_trades": len(policy_trades),
         "equity_curve": [
             {"session_date": point.day.isoformat(), "nav": point.nav, "positions_value": point.positions}
             for point in recorded
@@ -837,7 +1084,8 @@ def _forward_gate(
     actual["promotion"] = {key: result[key] for key in ("eligible", "measured", "blockers")}
     blockers = result["blockers"]
     reasons.extend(item["code"] for item in blockers)
-    if season.status != PASS or invalid_trades or benchmark_return is None:
+    if (season.status != PASS or invalid_trades or benchmark_return is None or benchmark_drawdown is None
+            or not equity_complete):
         status = UNKNOWN
     elif any(item.get("status") == FAIL for item in blockers):
         status = FAIL
@@ -987,6 +1235,14 @@ def build_readiness_report(
         calendar = None
     sources = [inputs.json(path) for path in dict.fromkeys(replay_paths)]
     replays = [_read_replay(source, market, cutoff, calendar) for source in sources]
+    historical_seasons = {}
+    if calendar is not None:
+        for replay in replays:
+            if replay.status == PASS:
+                period_end = min(cutoff, calendar.closing(replay.last))
+                historical_seasons[replay.source.path] = _check_current_policy(
+                    _read_season(policy, history, market, zone, period_end), policy, period_end,
+                )
     signal = inputs.json(signal_audit_path) if signal_audit_path is not None else None
     signal_gate, valid_signal_path = _signal_gate(signal, market, cutoff)
     criteria_source = inputs.json(criteria_path) if criteria_path is not None else None
@@ -1002,7 +1258,8 @@ def build_readiness_report(
     limits = inputs.json(live_limits_path) if live_limits_path is not None else None
     gates = {
         "0": _measurement_gate(replays, ledger, points, cutoff, zone, calendar,
-                               season.policy_hash if season.status == PASS else None, min_trades),
+                               season.policy_hash if season.status == PASS else None, min_trades, season.effective,
+                               historical_seasons),
         "1": signal_gate,
         "2": _forward_gate(
             ledger, points, invalid_equity, season, criteria, replays, valid_signal_path, market, zone, cutoff, calendar,
