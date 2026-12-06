@@ -223,3 +223,108 @@ def test_health_reports_a_stale_source_revision_without_blocking_itself(tmp_path
     assert issue["severity"] == "warning" and issue["source_revision"] == "a" * 8
     monkeypatch.delenv("TRADINGAGENTS_SOURCE_STALE_SINCE")
     assert "SOURCE_REVISION_STALE" not in _keys(evaluate_health(archive, state, now=NOW, session_resolver=_open_kr))
+
+
+def _publication(state, status="BUILDING", age=3):
+    state.mkdir(parents=True, exist_ok=True)
+    (state / "publication.json").write_text(json.dumps({
+        "status": status, "build_started_at": (NOW - timedelta(hours=age)).isoformat(),
+        "failed_at": NOW.isoformat(), "verified_at": NOW.isoformat(),
+    }), encoding="utf-8")
+
+
+def test_publication_incident_ignores_elapsed_hours_but_reports_change_and_recovery(tmp_path):
+    archive, state = tmp_path / "archive", tmp_path / "state"
+    _publication(state)
+    sent = []
+    def send(text):
+        return sent.append(text) or True
+    run_health_check(archive, state, now=NOW, sender=send, session_resolver=_closed)
+    first = json.loads((state / "health/alerts.json").read_text())["incidents"]["PUBLISH_BUILD_STUCK"]
+    result = run_health_check(archive, state, now=NOW + timedelta(hours=7), sender=send, session_resolver=_closed)
+    assert len(sent) == 1
+    assert result["publication_incidents"]["PUBLISH_BUILD_STUCK"]["incident_id"] == first["incident_id"]
+    assert "첫 발생" in sent[0] and "복구 조건" in sent[0]
+    run_health_check(archive, state, now=NOW + timedelta(hours=25), sender=send, session_resolver=_closed)
+    assert len(sent) == 2
+    _publication(state, status="BUILD_FAILED")
+    run_health_check(archive, state, now=NOW + timedelta(hours=26), sender=send, session_resolver=_closed)
+    assert len(sent) == 3 and "실패" in sent[-1]
+    _publication(state, status="DELIVERY_VERIFIED")
+    run_health_check(archive, state, now=NOW + timedelta(hours=27), sender=send, session_resolver=_closed)
+    assert len(sent) == 4 and "해소됨" in sent[-1]
+
+
+def test_health_retry_keeps_exact_delivery_after_restart(tmp_path, monkeypatch):
+    archive, state = tmp_path / "archive", tmp_path / "state"
+    _publication(state)
+    calls = []
+    def delivery(state_dir, pending):
+        calls.append(pending.copy())
+        return {"status": "NOT_SENT" if len(calls) == 1 else "SENT"}
+    monkeypatch.setattr("tradingagents.execution.automation_health._deliver_health", delivery)
+    run_health_check(archive, state, now=NOW, session_resolver=_closed)
+    run_health_check(archive, state, now=NOW + timedelta(hours=7), session_resolver=_closed)
+    assert calls[0] == calls[1]
+
+
+def test_unknown_health_delivery_never_replayed_and_does_not_block_new_critical(tmp_path, monkeypatch):
+    archive, state = tmp_path / "archive", tmp_path / "state"
+    _publication(state)
+    calls = []
+    def delivery(state_dir, pending):
+        calls.append(pending.copy())
+        return {"status": "DELIVERY_UNKNOWN" if len(calls) == 1 else "SENT"}
+    monkeypatch.setattr("tradingagents.execution.automation_health._deliver_health", delivery)
+    first = run_health_check(archive, state, now=NOW, session_resolver=_closed)
+    assert first["uncertain_deliveries"] and not first["notified"]
+    run_health_check(archive, state, now=NOW + timedelta(hours=25), session_resolver=_closed)
+    assert len(calls) == 1
+    _policy(state, kill_switch=True, season_started_at=NOW.isoformat())
+    run_health_check(archive, state, now=NOW + timedelta(hours=26), session_resolver=_closed)
+    assert len(calls) == 2 and calls[-1]["due_keys"] == ["AUTOTRADER_KILL_SWITCH"]
+
+
+@pytest.mark.parametrize("status", ["PAGES_PENDING", "BUILDING", "", "PUSHED"])
+def test_publication_recovery_requires_verified_receipt(tmp_path, status):
+    archive, state = tmp_path / "archive", tmp_path / "state"
+    _publication(state)
+    sent = []
+    def send(text):
+        return sent.append(text) or True
+    run_health_check(archive, state, now=NOW, sender=send, session_resolver=_closed)
+    _publication(state, status=status, age=0)
+    result = run_health_check(archive, state, now=NOW + timedelta(minutes=1), sender=send, session_resolver=_closed)
+    assert len(sent) == 1 and result["status"] == "WARN"
+    assert result["publication_recovery_pending"] == ["PUBLISH_BUILD_STUCK"]
+
+
+def test_health_honors_rate_limit_across_restarts(tmp_path, monkeypatch):
+    from tradingagents.notifications.telegram import TelegramNotSent
+    archive, state = tmp_path / "archive", tmp_path / "state"
+    _publication(state)
+    calls = []
+    def delivery(state_dir, pending):
+        calls.append(pending["delivery_id"])
+        if len(calls) == 1:
+            raise TelegramNotSent("rate limited", code="TELEGRAM_RATE_LIMITED", retry_after=900)
+        return {"status": "SENT"}
+    monkeypatch.setattr("tradingagents.execution.automation_health._deliver_health", delivery)
+    run_health_check(archive, state, now=NOW, session_resolver=_closed)
+    result = run_health_check(archive, state, now=NOW + timedelta(minutes=10), session_resolver=_closed)
+    assert result["delivery"]["status"] == "RETRY_DEFERRED" and len(calls) == 1
+    run_health_check(archive, state, now=NOW + timedelta(minutes=15), session_resolver=_closed)
+    assert len(calls) == 2 and calls[0] == calls[1]
+
+
+def test_corrupt_health_ledger_cannot_trigger_duplicate_send(tmp_path):
+    from tradingagents.notifications.telegram import NotificationError
+    archive, state = tmp_path / "archive", tmp_path / "state"
+    _publication(state)
+    path = state / "health/alerts.json"
+    path.parent.mkdir()
+    path.write_text("{broken", encoding="utf-8")
+    with pytest.raises(NotificationError, match="refusing a possible duplicate"):
+        run_health_check(archive, state, now=NOW, session_resolver=_closed,
+                         sender=lambda text: pytest.fail("Must not send with corrupt history"))
+    assert path.read_text(encoding="utf-8") == "{broken"

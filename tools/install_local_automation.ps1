@@ -14,7 +14,7 @@ if ($PSCmdlet.ShouldProcess($installedScript, "Install independent local analysi
     [IO.Directory]::CreateDirectory($InstallRoot) | Out-Null
     # Install the backward-compatible helper first, then atomically replace the
     # entrypoint. Running workers keep their already loaded script and source.
-    foreach ($filename in @('run_powershell_hidden.vbs', 'local_automation_launcher_notifications.ps1', 'run_local_automation.ps1')) {
+    foreach ($filename in @('run_powershell_hidden.vbs', 'local_automation_launcher_notifications.ps1', 'local_telegram_credentials.ps1', 'run_local_automation.ps1')) {
         $destination = Join-Path $InstallRoot $filename
         $temporary = "$destination.$([Guid]::NewGuid().ToString('N')).tmp"
         try {

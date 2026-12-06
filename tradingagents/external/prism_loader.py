@@ -168,7 +168,7 @@ def _telegram_env_config(value: Any | None) -> PrismTelegramRuntimeConfig:
         session_string=_env_text("TELEGRAM_SESSION_STRING", cfg.session_string),
         api_id=_env_text("TELEGRAM_API_ID", cfg.api_id),
         api_hash=_env_text("TELEGRAM_API_HASH", cfg.api_hash),
-        bot_token=_env_text("TELEGRAM_BOT_TOKEN", cfg.bot_token),
+        bot_token=cfg.bot_token,
         max_pdf_bytes=_env_int("PRISM_TELEGRAM_MAX_PDF_BYTES", cfg.max_pdf_bytes),
         fallback_to_public_preview=_env_bool(
             "PRISM_TELEGRAM_FALLBACK_TO_PUBLIC_PREVIEW",

@@ -1,13 +1,10 @@
 from __future__ import annotations
 
-import errno
 import hashlib
-import http.client
 import io
 import json
 import os
 import re
-import socket
 import time
 import urllib.error
 import urllib.parse
@@ -18,7 +15,12 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Callable, Iterator, Sequence
+
+from tradingagents.atomic_io import atomic_write_json
 from tradingagents.dataflows.market_policy import MAX_EXECUTION_AGE, aware_datetime, observation_status
+
+from .telegram_transport import NotificationError, TelegramDeliveryUnknown, TelegramNotSent
+from .telegram_transport import TelegramBotClient as TelegramBotClient
 
 
 LEDGER_SCHEMA = "tradingagents.telegram-notification-ledger/v1"
@@ -26,25 +28,6 @@ MAX_TELEGRAM_TEXT_CHARS = 3_500
 DEFAULT_FAILURE_INCIDENT_COOLDOWN_MINUTES = 360
 _CURRENT_FRESHNESS = {"LIVE_CHECKPOINT", "CURRENT_SESSION", "CURRENT_RUN_FRESH", "FRESH"}
 _MAX_ACTION_DATA_AGE = MAX_EXECUTION_AGE
-
-
-class NotificationError(RuntimeError):
-    """A safe-to-display notification failure without secret-bearing details."""
-
-
-class TelegramNotSent(NotificationError):
-    """The request failed before delivery or was explicitly rejected."""
-
-
-class TelegramDeliveryUnknown(NotificationError):
-    """Telegram may have accepted the request before its receipt was lost."""
-
-
-def _definite_connection_failure(exc):
-    reason = exc.reason if isinstance(exc, urllib.error.URLError) else exc
-    return isinstance(reason, (ConnectionRefusedError, socket.gaierror)) or (
-        isinstance(reason, OSError) and reason.errno in {errno.ENETUNREACH, errno.EHOSTUNREACH, errno.ENETDOWN}
-    )
 
 
 @dataclass(frozen=True)
@@ -496,186 +479,6 @@ class GitHubActionsClient:
         return payload
 
 
-class TelegramBotClient:
-    def __init__(
-        self,
-        *,
-        bot_token: str,
-        chat_id: str,
-        timeout_seconds: float = 20.0,
-        max_attempts: int = 4,
-        sleep: Callable[[float], None] = time.sleep,
-        opener: Callable[..., Any] = urllib.request.urlopen,
-    ) -> None:
-        if not bot_token or not chat_id:
-            raise NotificationError(
-                "TELEGRAM_BOT_TOKEN and TELEGRAM_NOTIFICATION_CHAT_ID are required."
-            )
-        normalized_chat_id = str(chat_id).strip()
-        try:
-            numeric_chat_id = int(normalized_chat_id)
-        except ValueError:
-            raise NotificationError(
-                "TELEGRAM_NOTIFICATION_CHAT_ID must be a positive numeric private-chat ID."
-            ) from None
-        # Telegram private user chats use positive numeric IDs; groups and
-        # channels use negative IDs (or channel usernames).  The notification
-        # can contain holdings and personal strategy links, so fail closed
-        # instead of permitting a group/channel destination.
-        if numeric_chat_id <= 0 or normalized_chat_id != str(numeric_chat_id):
-            raise NotificationError(
-                "TELEGRAM_NOTIFICATION_CHAT_ID must identify a private user chat."
-            )
-        self._api_base = f"https://api.telegram.org/bot{bot_token}"
-        self._endpoint = f"{self._api_base}/sendMessage"
-        self.chat_id = normalized_chat_id
-        self.timeout_seconds = max(1.0, float(timeout_seconds))
-        self.max_attempts = max(1, int(max_attempts))
-        self._sleep = sleep
-        self._opener = opener
-
-    def ensure_private_chat(self) -> None:
-        """Verify a Telegram getChat receipt before sending sensitive content."""
-
-        encoded = json.dumps({"chat_id": self.chat_id}).encode("utf-8")
-        for attempt in range(1, self.max_attempts + 1):
-            try:
-                request = urllib.request.Request(
-                    f"{self._api_base}/getChat",
-                    data=encoded,
-                    method="POST",
-                    headers={"Content-Type": "application/json", "User-Agent": "TradingAgents-notifier"},
-                )
-                with self._opener(request, timeout=self.timeout_seconds) as response:
-                    status = int(getattr(response, "status", 200))
-                    raw = response.read()
-            except urllib.error.HTTPError as exc:
-                status = int(exc.code)
-                try:
-                    raw = exc.read(16_384)
-                finally:
-                    exc.close()
-            except (urllib.error.URLError, TimeoutError, OSError):
-                if attempt >= self.max_attempts:
-                    raise NotificationError(
-                        "Telegram private-chat verification failed after retryable network errors."
-                    ) from None
-                self._sleep(min(2 ** (attempt - 1), 8))
-                continue
-            except ValueError:
-                raise NotificationError("Telegram private-chat verification request is invalid.") from None
-
-            response_payload = _json_object_or_empty(raw)
-            if status == 200 and response_payload.get("ok") is True:
-                result = (
-                    response_payload.get("result")
-                    if isinstance(response_payload.get("result"), dict)
-                    else {}
-                )
-                try:
-                    receipt_chat_id = int(result.get("id"))
-                except (TypeError, ValueError):
-                    raise NotificationError(
-                        "Telegram getChat response did not contain a valid chat receipt."
-                    ) from None
-                if receipt_chat_id != int(self.chat_id):
-                    raise NotificationError(
-                        "Telegram getChat receipt did not match the configured destination."
-                    )
-                if str(result.get("type") or "").lower() != "private":
-                    raise NotificationError(
-                        "Refusing to send sensitive notification to a non-private Telegram chat."
-                    )
-                return
-
-            retry_after = _telegram_retry_after(response_payload)
-            retryable = status == 429 or 500 <= status <= 599
-            if retryable and attempt < self.max_attempts:
-                delay = retry_after if retry_after is not None else min(2 ** (attempt - 1), 8)
-                self._sleep(max(0.0, min(float(delay), 60.0)))
-                continue
-            raise NotificationError(f"Telegram private-chat verification failed (HTTP {status}).")
-
-        raise NotificationError("Telegram private-chat verification exhausted all attempts.")
-
-    def send_message(
-        self,
-        text: str,
-        *,
-        buttons: Sequence[Sequence[dict[str, str]]] | None = None,
-        conservative: bool = False,
-    ) -> int:
-        if not text or len(text) > 4_096:
-            raise NotificationError("Telegram message text is empty or exceeds 4096 characters.")
-        payload: dict[str, Any] = {
-            "chat_id": self.chat_id,
-            "text": text,
-            "disable_web_page_preview": True,
-            "protect_content": True,
-        }
-        if buttons:
-            payload["reply_markup"] = {"inline_keyboard": [list(row) for row in buttons]}
-        encoded = json.dumps(payload, ensure_ascii=False).encode("utf-8")
-
-        for attempt in range(1, self.max_attempts + 1):
-            try:
-                request = urllib.request.Request(
-                    self._endpoint,
-                    data=encoded,
-                    method="POST",
-                    headers={"Content-Type": "application/json", "User-Agent": "TradingAgents-notifier"},
-                )
-                with self._opener(request, timeout=self.timeout_seconds) as response:
-                    status = int(getattr(response, "status", 200))
-                    raw = response.read()
-            except urllib.error.HTTPError as exc:
-                status = int(exc.code)
-                try:
-                    raw = exc.read(16_384)
-                except (OSError, http.client.HTTPException):
-                    if conservative:
-                        raise TelegramDeliveryUnknown("Telegram response was interrupted.") from None
-                    raise
-                finally:
-                    exc.close()
-            except (urllib.error.URLError, TimeoutError, OSError, http.client.HTTPException) as exc:
-                if conservative and not _definite_connection_failure(exc):
-                    raise TelegramDeliveryUnknown("Telegram receipt was lost.") from None
-                if attempt >= self.max_attempts:
-                    if conservative:
-                        raise TelegramNotSent("Telegram connection is offline.") from None
-                    raise NotificationError("Telegram delivery failed after retryable network errors.") from None
-                self._sleep(min(2 ** (attempt - 1), 8))
-                continue
-            except ValueError:
-                raise NotificationError("Telegram delivery request is invalid.") from None
-
-            response_payload = _json_object_or_empty(raw)
-            if status == 200 and response_payload.get("ok") is True:
-                result = response_payload.get("result") if isinstance(response_payload.get("result"), dict) else {}
-                message_id = result.get("message_id")
-                if isinstance(message_id, int) and (not conservative or type(message_id) is int and message_id > 0):
-                    return message_id
-                if conservative:
-                    raise TelegramDeliveryUnknown("Telegram receipt did not include a message identity.")
-                raise NotificationError("Telegram accepted the request without a message receipt.")
-
-            retry_after = _telegram_retry_after(response_payload)
-            retryable = status == 429 or 500 <= status <= 599
-            if conservative:
-                if not (400 <= status < 500 and response_payload.get("ok") is False):
-                    raise TelegramDeliveryUnknown("Telegram response could not prove delivery or rejection.")
-                if status != 429 or attempt == self.max_attempts:
-                    raise TelegramNotSent(f"Telegram rejected the notification (HTTP {status}).")
-            if retryable and attempt < self.max_attempts:
-                delay = retry_after if retry_after is not None else min(2 ** (attempt - 1), 8)
-                self._sleep(max(0.0, min(float(delay), 60.0)))
-                continue
-            raise NotificationError(f"Telegram rejected the notification (HTTP {status}).")
-
-        raise NotificationError("Telegram delivery exhausted all attempts.")
-
-
 class AtomicNotificationLedger:
     """Durable resumable delivery state; message bodies and secret URLs are never stored."""
 
@@ -724,6 +527,15 @@ class AtomicNotificationLedger:
                 if current.get("status") in {"sending", "delivery_unknown"}:
                     return {"status": "DELIVERY_UNKNOWN", "event_key": event_key,
                             "message_ids": list(current.get("message_ids") or [])}
+                retry_at = _try_datetime(str(current.get("retry_not_before") or ""))
+                if retry_at is not None:
+                    seconds = (retry_at - _normalized_utc(self._clock())).total_seconds()
+                    if seconds > 0:
+                        raise TelegramNotSent(
+                            "Telegram rate limit is still active.",
+                            code="TELEGRAM_RATE_LIMITED", retry_after=seconds,
+                        )
+                    current.pop("retry_not_before", None)
             else:
                 normalized_incident_key = str(incident_key or "").strip()
                 if normalized_incident_key and incident_cooldown_seconds > 0:
@@ -796,10 +608,12 @@ class AtomicNotificationLedger:
                     self._write(ledger)
                 try:
                     message_id = sender(chunks[index], buttons if index == 0 else None)
-                except TelegramNotSent:
-                    if prevent_ambiguous_retries:
-                        current["status"] = "pending"
-                        self._write(ledger)
+                except TelegramNotSent as exc:
+                    current["status"] = "pending"
+                    if exc.retry_after is not None:
+                        retry_at = _normalized_utc(self._clock()) + timedelta(seconds=exc.retry_after)
+                        current["retry_not_before"] = retry_at.isoformat()
+                    self._write(ledger)
                     raise
                 except TelegramDeliveryUnknown:
                     current["status"] = "delivery_unknown"
@@ -856,20 +670,7 @@ class AtomicNotificationLedger:
         return payload
 
     def _write(self, ledger: dict[str, Any]) -> None:
-        self.path.parent.mkdir(parents=True, exist_ok=True)
-        raw = (json.dumps(ledger, ensure_ascii=False, indent=2, sort_keys=True) + "\n").encode("utf-8")
-        temp_path = self.path.with_name(f".{self.path.name}.{os.getpid()}.tmp")
-        try:
-            with temp_path.open("wb") as handle:
-                handle.write(raw)
-                handle.flush()
-                os.fsync(handle.fileno())
-            os.replace(temp_path, self.path)
-        finally:
-            try:
-                temp_path.unlink(missing_ok=True)
-            except OSError:
-                pass
+        atomic_write_json(self.path, ledger)
 
 
 def chunk_text(text: str, limit: int = MAX_TELEGRAM_TEXT_CHARS) -> list[str]:
@@ -1402,6 +1203,10 @@ def _safe_receipt_metadata(value: dict[str, Any]) -> dict[str, Any]:
         "markets",
         "run_ids",
         "surfaces",
+        "telegram_project",
+        "telegram_source",
+        "telegram_scope",
+        "telegram_bot_id",
     }
     return {key: value.get(key) for key in allowed if value.get(key) is not None}
 
@@ -1414,20 +1219,6 @@ def _load_json_object(path: Path) -> dict[str, Any]:
     except (OSError, json.JSONDecodeError):
         return {}
     return payload if isinstance(payload, dict) else {}
-
-
-def _json_object_or_empty(raw: bytes) -> dict[str, Any]:
-    try:
-        payload = json.loads(raw.decode("utf-8"))
-    except (UnicodeDecodeError, json.JSONDecodeError):
-        return {}
-    return payload if isinstance(payload, dict) else {}
-
-
-def _telegram_retry_after(payload: dict[str, Any]) -> float | None:
-    parameters = payload.get("parameters") if isinstance(payload.get("parameters"), dict) else {}
-    value = parameters.get("retry_after")
-    return float(value) if isinstance(value, (int, float)) else None
 
 
 def _parse_datetime(value: str) -> datetime:
@@ -1447,10 +1238,6 @@ def _format_kst(value: str) -> str:
         return _parse_datetime(value).astimezone(ZoneInfo("Asia/Seoul")).strftime("%Y-%m-%d %H:%M KST")
     except (ValueError, KeyError):
         return value or "확인 불가"
-
-
-def _utc_now() -> str:
-    return datetime.now(timezone.utc).isoformat()
 
 
 def _normalized_utc(value: datetime) -> datetime:
@@ -1485,7 +1272,7 @@ def _exclusive_lock(path: Path, *, timeout_seconds: float, stale_seconds: float 
     while True:
         try:
             descriptor = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
-            os.write(descriptor, f"{os.getpid()}\n{_utc_now()}\n".encode("utf-8"))
+            os.write(descriptor, f"{os.getpid()}\n{datetime.now(timezone.utc).isoformat()}\n".encode("utf-8"))
             os.close(descriptor)
             break
         except FileExistsError:

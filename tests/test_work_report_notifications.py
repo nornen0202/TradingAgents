@@ -45,9 +45,11 @@ def test_delayed_partial_and_revised_reports_send_once(tmp_path, monkeypatch, pa
     sent = []
     class Client:
         chat_id = "123"
-        def __init__(self, **kwargs): pass
+        receipt_metadata = {}
+        @classmethod
+        def from_env(cls, **kwargs): return cls()
         def ensure_private_chat(self): pass
-        def send_message(self, message, *, buttons):
+        def send_message(self, message, *, buttons, delivery_id):
             sent.append((message, buttons))
             return 456
     monkeypatch.setattr(local, "TelegramBotClient", Client)

@@ -150,14 +150,15 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           UPSTREAM_RUN_ID: ${{ github.event.workflow_run.id || inputs.upstream_run_id }}
           NOTIFICATION_DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || false }}
-          TELEGRAM_BOT_TOKEN: ${{ secrets.DEPLOYMENT_TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_NOTIFICATION_CHAT_ID: ${{ secrets.DEPLOYMENT_TELEGRAM_NOTIFICATION_CHAT_ID }}
+          DEPLOYMENT_TELEGRAM_BOT_TOKEN: ${{ secrets.DEPLOYMENT_TELEGRAM_BOT_TOKEN }}
+          DEPLOYMENT_TELEGRAM_NOTIFICATION_CHAT_ID: ${{ secrets.DEPLOYMENT_TELEGRAM_NOTIFICATION_CHAT_ID }}
         run: |
           set -euo pipefail
           archive_dir="$RUNNER_TEMP/no-local-archive"
           mkdir -p "$archive_dir"
           args=(
             -m tradingagents.notifications notify
+            --telegram-scope deployment
             --repository "$GITHUB_REPOSITORY"
             --upstream-run-id "$UPSTREAM_RUN_ID"
             --archive-dir "$archive_dir"
@@ -226,11 +227,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TRADINGAGENTS_YOUTUBE_ARCHIVE_DIR: ${{ vars.TRADINGAGENTS_YOUTUBE_ARCHIVE_DIR }}
           TRADINGAGENTS_PRISM_TELEGRAM_ARCHIVE_DIR: ${{ vars.TRADINGAGENTS_PRISM_TELEGRAM_ARCHIVE_DIR }}
-          TELEGRAM_BOT_TOKEN: ${{ secrets.DEPLOYMENT_TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_NOTIFICATION_CHAT_ID: ${{ secrets.DEPLOYMENT_TELEGRAM_NOTIFICATION_CHAT_ID }}
+          DEPLOYMENT_TELEGRAM_BOT_TOKEN: ${{ secrets.DEPLOYMENT_TELEGRAM_BOT_TOKEN }}
+          DEPLOYMENT_TELEGRAM_NOTIFICATION_CHAT_ID: ${{ secrets.DEPLOYMENT_TELEGRAM_NOTIFICATION_CHAT_ID }}
         run: |
           $env:PYTHONUTF8 = '1'
           $argsList = @('-m', 'tradingagents.notifications', 'notify-local',
+            '--telegram-scope', 'deployment',
             '--local-event-id', $env:LOCAL_EVENT_ID,
             '--archive-dir', 'C:/TradingAgentsData/archive',
             '--state-dir', 'C:/Projects/TradingAgents/.runtime/local-automation')

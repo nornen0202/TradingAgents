@@ -19,13 +19,12 @@ on:
           - cloud_watchdog
           - local_watchdog
       mode:
-        description: "Collection mode: public_preview / bot_api / user_session"
+        description: "Collection mode: public_preview / user_session (dedicated Bot API is local opt-in only)"
         required: false
         default: "user_session"
         type: choice
         options:
           - public_preview
-          - bot_api
           - user_session
       lookback_minutes:
         description: "Lookback window in minutes"
@@ -142,7 +141,6 @@ jobs:
       PRISM_TELEGRAM_PRIVATE_ARCHIVE_DIR: ${{ vars.PRISM_TELEGRAM_PRIVATE_ARCHIVE_DIR }}
       PRISM_TELEGRAM_MODE: ${{ github.event.inputs.mode || vars.PRISM_TELEGRAM_MODE || 'user_session' }}
       PRISM_TELEGRAM_DOWNLOAD_PDFS: ${{ github.event.inputs.download_pdfs || vars.PRISM_TELEGRAM_DOWNLOAD_PDFS || 'true' }}
-      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
       TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID }}
       TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
       TELEGRAM_SESSION_STRING: ${{ secrets.TELEGRAM_SESSION_STRING }}

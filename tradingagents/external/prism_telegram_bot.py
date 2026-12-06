@@ -1,13 +1,18 @@
 from __future__ import annotations
 
-import json
 import os
 import re
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
 import requests
+
+from tradingagents.atomic_io import interprocess_file_lock
+from tradingagents.notifications.telegram_cursor import TelegramUpdateCursor, validated_updates
+from tradingagents.notifications.telegram_transport import (
+    TRADINGAGENTS_TELEGRAM_BOT_ID, NotificationError, TelegramBotApi, update_parameters,
+)
 
 from .prism_models import PrismIngestionResult, PrismSourceKind
 from .prism_telegram_common import (
@@ -16,7 +21,6 @@ from .prism_telegram_common import (
     PrismTelegramMessage,
     PrismTelegramRuntimeConfig,
     extract_pdf_text_summary,
-    filter_messages_by_lookback,
     looks_like_pdf_document,
     messages_to_ingestion,
     normalize_channel,
@@ -43,44 +47,77 @@ def collect_bot_api_messages(config: PrismTelegramRuntimeConfig | Any) -> PrismT
             source=_source(cfg),
             ingested_at=ingested_at,
         )
-    token = _first_text(cfg.bot_token, os.getenv("TELEGRAM_BOT_TOKEN"))
+    token = _first_text(os.getenv("PRISM_TELEGRAM_BOT_TOKEN"), cfg.bot_token)
     if not token:
         return _failed_collection(cfg, ingested_at, "telegram_bot_token_missing")
+    if cfg.mode not in {"bot_api", "bot"} or os.getenv("PRISM_TELEGRAM_BOT_POLLER_ENABLED") != "1":
+        return _failed_collection(cfg, ingested_at, "telegram_prism_bot_poller_disabled")
+    raw_bot_id = os.getenv("PRISM_TELEGRAM_BOT_ID", "").strip()
+    if not re.fullmatch(r"[1-9][0-9]{0,15}", raw_bot_id) or int(raw_bot_id) == TRADINGAGENTS_TELEGRAM_BOT_ID:
+        return _failed_collection(cfg, ingested_at, "telegram_prism_bot_identity_invalid")
+    state_dir = os.getenv("PRISM_TELEGRAM_BOT_STATE_DIR", "").strip()
+    if not state_dir:
+        return _failed_collection(cfg, ingested_at, "telegram_prism_bot_state_missing")
     try:
-        updates = _get_updates(token, cfg)
-        messages = _messages_from_updates(updates, cfg, token=token)
-        filtered = filter_messages_by_lookback(messages, now=ingested_at, lookback_minutes=cfg.lookback_minutes)
-        _write_state(cfg, updates)
-    except Exception as exc:
-        return _failed_collection(cfg, ingested_at, f"telegram_bot_api_failed:{exc}")
+        bot_id = int(raw_bot_id)
+        api = TelegramBotApi(bot_token=token, expected_bot_id=bot_id, timeout_seconds=cfg.timeout_seconds)
+        cursor = TelegramUpdateCursor(Path(state_dir).expanduser(), owner="prism_channel", bot_id=bot_id)
+        with interprocess_file_lock(cursor.lock_path, timeout=0):
+            state = cursor.read()
+            offset = cursor.offset(state, now=ingested_at)
+            payload = update_parameters(offset, cfg.max_messages, ["channel_post"])
+            updates = validated_updates(api.request("getUpdates", payload), offset=offset)
+            retained = state.get("retained_updates", [])
+            combined = validated_updates([*retained, *updates], offset=None)
+            earliest = ingested_at - timedelta(minutes=cfg.lookback_minutes) if cfg.lookback_minutes > 0 else None
+            # Keep eligible source posts in the same atomic write as the offset.
+            # A later poll can recover them if a report process stops before archiving.
+            eligible = _eligible_updates(combined, cfg, earliest=earliest, latest=ingested_at)
+            if updates:
+                cursor.advance(updates[-1]["update_id"], now=ingested_at, retained_updates=eligible)
+            messages = _messages_from_updates(eligible, cfg, token=token)
+    except TimeoutError:
+        return _failed_collection(cfg, ingested_at, "telegram_prism_bot_poller_busy")
+    except NotificationError as exc:
+        return _failed_collection(cfg, ingested_at, f"telegram_bot_api_failed:{exc.code}")
+    except (OSError, TypeError, ValueError):
+        return _failed_collection(cfg, ingested_at, "telegram_prism_bot_state_failed")
     return PrismTelegramCollection(
         enabled=True,
         ok=True,
         source_kind=PrismSourceKind.TELEGRAM_BOT_API,
         source=_source(cfg),
         ingested_at=ingested_at,
-        messages=tuple(filtered[: cfg.max_messages]),
-        warnings=tuple() if filtered else ("telegram_bot_api_no_updates",),
+        messages=tuple(messages[: cfg.max_messages]),
+        warnings=tuple() if messages else ("telegram_bot_api_no_updates",),
     )
 
 
-def _get_updates(token: str, cfg: PrismTelegramRuntimeConfig) -> list[dict[str, Any]]:
-    offset = _state_offset(cfg)
-    url = f"https://api.telegram.org/bot{token}/getUpdates"
-    payload: dict[str, Any] = {
-        "timeout": 0,
-        "limit": max(1, min(int(cfg.max_messages or 50), 100)),
-        "allowed_updates": ["message", "channel_post"],
-    }
-    if offset is not None:
-        payload["offset"] = offset
-    response = requests.post(url, json=payload, timeout=cfg.timeout_seconds)
-    response.raise_for_status()
-    data = response.json()
-    if not data.get("ok"):
-        raise RuntimeError(data.get("description") or "getUpdates returned ok=false")
-    result = data.get("result") or []
-    return [item for item in result if isinstance(item, dict)]
+def _eligible_updates(
+    updates: list[dict[str, Any]],
+    cfg: PrismTelegramRuntimeConfig,
+    *,
+    earliest: datetime | None,
+    latest: datetime,
+) -> list[dict[str, Any]]:
+    channel = normalize_channel(cfg.channel)
+    eligible = []
+    for update in updates:
+        message = update.get("channel_post")
+        if not isinstance(message, dict):
+            continue
+        chat = message.get("chat")
+        if (not isinstance(chat, dict) or chat.get("type") != "channel"
+                or normalize_channel(chat.get("username")) != channel or not channel):
+            continue
+        posted_at = _date_from_unix(message.get("date"))
+        if posted_at is None or posted_at > latest or (earliest is not None and posted_at < earliest):
+            continue
+        # Preserve only the allowed channel fields used by the collector.
+        material = {key: message[key] for key in ("message_id", "date", "text", "caption", "document")
+                    if key in message}
+        eligible.append({"update_id": update["update_id"], "channel_post": material | {"chat": chat}})
+    return eligible[-cfg.max_messages:]
 
 
 def _messages_from_updates(
@@ -92,13 +129,7 @@ def _messages_from_updates(
     channel = normalize_channel(cfg.channel)
     messages: list[PrismTelegramMessage] = []
     for update in updates:
-        raw_message = update.get("channel_post") or update.get("message")
-        if not isinstance(raw_message, dict):
-            continue
-        chat = raw_message.get("chat") if isinstance(raw_message.get("chat"), dict) else {}
-        username = normalize_channel(chat.get("username") or channel)
-        if channel and username != channel:
-            continue
+        raw_message = update["channel_post"]
         message_id = str(raw_message.get("message_id") or "")
         if not message_id:
             continue
@@ -116,7 +147,7 @@ def _messages_from_updates(
                 raw={
                     "update_id": update.get("update_id"),
                     "message_id": raw_message.get("message_id"),
-                    "chat_username": username,
+                    "chat_username": channel,
                 },
             )
         )
@@ -155,8 +186,8 @@ def _document(
         local_path = _download_file(token, file_id, cfg, filename=filename or f"{raw_message.get('message_id')}.pdf")
         summary = extract_pdf_text_summary(local_path)
         return PrismTelegramDocument(**{**document.to_dict(), "local_path": str(local_path), "text_summary": summary})
-    except Exception as exc:
-        return PrismTelegramDocument(**{**document.to_dict(), "text_summary": {"status": "failed", "warning": f"telegram_bot_pdf_download_failed:{exc}"}})
+    except (requests.RequestException, OSError, RuntimeError, ValueError):
+        return PrismTelegramDocument(**{**document.to_dict(), "text_summary": {"status": "failed", "warning": "telegram_bot_pdf_download_failed"}})
 
 
 def _download_file(token: str, file_id: str, cfg: PrismTelegramRuntimeConfig, *, filename: str) -> Path:
@@ -164,62 +195,30 @@ def _download_file(token: str, file_id: str, cfg: PrismTelegramRuntimeConfig, *,
         f"https://api.telegram.org/bot{token}/getFile",
         json={"file_id": file_id},
         timeout=cfg.timeout_seconds,
+        allow_redirects=False,
     )
     file_response.raise_for_status()
     payload = file_response.json()
     if not payload.get("ok"):
-        raise RuntimeError(payload.get("description") or "getFile returned ok=false")
+        raise RuntimeError("Telegram getFile request failed.")
     file_path = ((payload.get("result") or {}).get("file_path") or "").strip()
-    if not file_path:
-        raise RuntimeError("getFile returned no file_path")
+    if not re.fullmatch(r"[A-Za-z0-9_-]+/[A-Za-z0-9_.-]+", file_path):
+        raise RuntimeError("Telegram getFile did not include a safe file path.")
     download_url = f"https://api.telegram.org/file/bot{token}/{file_path}"
-    response = requests.get(download_url, timeout=cfg.timeout_seconds, stream=True)
-    response.raise_for_status()
     target_dir = _private_archive_dir(cfg)
     target_dir.mkdir(parents=True, exist_ok=True)
     target = target_dir / _safe_filename(filename)
     total = 0
-    with target.open("wb") as handle:
-        for chunk in response.iter_content(chunk_size=65536):
-            total += len(chunk)
-            if total > cfg.max_pdf_bytes:
-                raise RuntimeError(f"telegram_bot_pdf_too_large:{total}>{cfg.max_pdf_bytes}")
-            handle.write(chunk)
+    with requests.get(download_url, timeout=cfg.timeout_seconds, stream=True, allow_redirects=False) as response:
+        if response.status_code != 200:
+            raise RuntimeError("Telegram file download failed.")
+        with target.open("wb") as handle:
+            for chunk in response.iter_content(chunk_size=65536):
+                total += len(chunk)
+                if total > cfg.max_pdf_bytes:
+                    raise RuntimeError("Telegram file download exceeded the configured size limit.")
+                handle.write(chunk)
     return target
-
-
-def _state_offset(cfg: PrismTelegramRuntimeConfig) -> int | None:
-    path = _state_path(cfg)
-    if path is None or not path.exists():
-        return None
-    try:
-        payload = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError):
-        return None
-    try:
-        update_id = int(payload.get("last_update_id"))
-    except (TypeError, ValueError):
-        return None
-    return update_id + 1
-
-
-def _write_state(cfg: PrismTelegramRuntimeConfig, updates: list[dict[str, Any]]) -> None:
-    path = _state_path(cfg)
-    if path is None or not updates:
-        return
-    update_ids = [int(item["update_id"]) for item in updates if isinstance(item.get("update_id"), int)]
-    if not update_ids:
-        return
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(
-        json.dumps({"last_update_id": max(update_ids), "updated_at": datetime.now(timezone.utc).isoformat()}, ensure_ascii=False),
-        encoding="utf-8",
-    )
-
-
-def _state_path(cfg: PrismTelegramRuntimeConfig) -> Path | None:
-    raw = _first_text(cfg.state_path, os.getenv("PRISM_TELEGRAM_BOT_STATE_PATH"))
-    return Path(raw).expanduser() if raw else None
 
 
 def _private_archive_dir(cfg: PrismTelegramRuntimeConfig) -> Path:
@@ -248,8 +247,8 @@ def _source(cfg: PrismTelegramRuntimeConfig) -> str:
 
 def _date_from_unix(value: Any) -> datetime | None:
     try:
-        return datetime.fromtimestamp(int(value), tz=timezone.utc)
-    except (TypeError, ValueError, OSError):
+        return datetime.fromtimestamp(value, tz=timezone.utc) if type(value) is int else None
+    except (OverflowError, ValueError, OSError):
         return None
 
 

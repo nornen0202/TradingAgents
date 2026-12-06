@@ -16,6 +16,7 @@ from .telegram import (
     notification_event_key,
     notification_incident_key,
 )
+from .telegram_transport import TelegramScope
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -31,6 +32,10 @@ def _parser() -> argparse.ArgumentParser:
     local_parser.add_argument("--archive-dir", type=Path, required=True)
     local_parser.add_argument("--state-dir", type=Path, required=True)
     local_parser.add_argument("--dry-run", action="store_true")
+    local_parser.add_argument("--telegram-scope", choices=("project", "deployment"), default="project")
+
+    receiver_parser = subparsers.add_parser("receive-once", help="Handle allowlisted private Telegram commands once.")
+    receiver_parser.add_argument("--state-dir", type=Path, required=True)
 
     notify_parser = subparsers.add_parser("notify")
     _add_upstream_arguments(notify_parser)
@@ -42,6 +47,7 @@ def _parser() -> argparse.ArgumentParser:
     )
     notify_parser.add_argument("--dry-run", action="store_true")
     notify_parser.add_argument("--cards-only", action="store_true")
+    notify_parser.add_argument("--telegram-scope", choices=("project", "deployment"), default="project")
     notify_parser.add_argument(
         "--failure-incident-cooldown-minutes",
         type=int,
@@ -77,8 +83,6 @@ def _notify(args: argparse.Namespace) -> dict[str, Any]:
     if not context["should_notify"]:
         return {"status": "SKIP", "reason": context["reason"], "upstream_run_id": args.upstream_run_id}
 
-    bot_token = os.getenv("TELEGRAM_BOT_TOKEN", "")
-    chat_id = os.getenv("TELEGRAM_NOTIFICATION_CHAT_ID", "")
     chunks, buttons, composition = compose_notification(
         context,
         archive_dir=args.archive_dir,
@@ -91,6 +95,10 @@ def _notify(args: argparse.Namespace) -> dict[str, Any]:
             "reason": "no_private_action_cards",
             "upstream_run_id": args.upstream_run_id,
         }
+    source = "workflow_action_cards" if args.cards_only else "workflow_completion"
+    scope: TelegramScope = args.telegram_scope
+    client = None if args.dry_run else TelegramBotClient.from_env(source=source, scope=scope)
+    chat_id = client.chat_id if client else ""
     event_key = notification_event_key(
         repository=args.repository,
         upstream_run_id=args.upstream_run_id,
@@ -117,9 +125,8 @@ def _notify(args: argparse.Namespace) -> dict[str, Any]:
             **composition,
         }
 
-    client = TelegramBotClient(bot_token=bot_token, chat_id=chat_id)
-    if _requires_private_chat(buttons, cards_only=args.cards_only):
-        client.ensure_private_chat()
+    assert client is not None
+    client.ensure_private_chat()
     ledger = AtomicNotificationLedger(args.ledger_path)
     receipt_metadata = {
         "repository": args.repository,
@@ -127,12 +134,13 @@ def _notify(args: argparse.Namespace) -> dict[str, Any]:
         "workflow_name": context["workflow_name"],
         "conclusion": context["conclusion"],
         **composition,
+        **client.receipt_metadata,
     }
     result = ledger.deliver(
         event_key=event_key,
         chunks=chunks,
         buttons=buttons,
-        sender=lambda text, keyboard: client.send_message(text, buttons=keyboard),
+        sender=lambda text, keyboard: client.send_message(text, buttons=keyboard, delivery_id=event_key),
         receipt_metadata=receipt_metadata,
         incident_key=incident_key or None,
         incident_cooldown_seconds=max(
@@ -140,17 +148,9 @@ def _notify(args: argparse.Namespace) -> dict[str, Any]:
             int(args.failure_incident_cooldown_minutes),
         )
         * 60,
+        prevent_ambiguous_retries=True,
     )
-    return {**result, "chunk_count": len(chunks), **composition}
-
-
-def _requires_private_chat(
-    buttons: list[list[dict[str, str]]],
-    *,
-    cards_only: bool,
-) -> bool:
-    _ = buttons
-    return cards_only
+    return {**result, "chunk_count": len(chunks), **composition, **client.receipt_metadata}
 
 
 def main() -> int:
@@ -158,11 +158,17 @@ def main() -> int:
     try:
         if args.command == "notify-local":
             from .local import notify
-            result = notify(args.local_event_id, args.archive_dir, args.state_dir, dry_run=args.dry_run)
+            result = notify(args.local_event_id, args.archive_dir, args.state_dir, dry_run=args.dry_run,
+                            telegram_scope=args.telegram_scope)
+        elif args.command == "receive-once":
+            from .telegram_receiver import receive_private_commands_once
+            result = receive_private_commands_once(args.state_dir / "notifications" / "telegram-updates")
         else:
             result = _inspect(args) if args.command == "inspect" else _notify(args)
     except NotificationError as exc:
-        print(json.dumps({"status": "ERROR", "error": str(exc)}, ensure_ascii=False))
+        print(json.dumps({"status": "ERROR", "error": str(exc), "error_code": exc.code,
+                          **({"retry_after": exc.retry_after} if exc.retry_after is not None else {})},
+                         ensure_ascii=False))
         return 2
     # Result objects intentionally contain no bot token, chat ID, message body,
     # or personal strategy URL.

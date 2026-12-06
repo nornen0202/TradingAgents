@@ -1,11 +1,10 @@
 from __future__ import annotations
 
-import os
 from enum import Enum
 from pathlib import Path
 from typing import Any, Protocol
 
-import requests
+from tradingagents.notifications.telegram_transport import TelegramBotClient, TelegramNotSent
 
 
 class AlertEventType(str, Enum):
@@ -49,9 +48,19 @@ class MarkdownFileAlertAdapter:
 
 class TelegramAlertAdapter:
     def __init__(self, *, bot_token: str | None = None, chat_id: str | None = None, timeout_seconds: float = 5.0):
-        self.bot_token = bot_token or os.getenv("TELEGRAM_BOT_TOKEN")
-        self.chat_id = chat_id or os.getenv("TELEGRAM_CHAT_ID")
-        self.timeout_seconds = timeout_seconds
+        if bot_token is not None or chat_id is not None:
+            if not bot_token or not chat_id:
+                raise TelegramNotSent("Explicit Telegram credentials must include a token and private recipient.",
+                                      code="TELEGRAM_CREDENTIALS_MISSING")
+            self._client = TelegramBotClient(bot_token=bot_token, chat_id=chat_id, source="advisory_alert",
+                                             timeout_seconds=timeout_seconds)
+            return
+        try:
+            self._client = TelegramBotClient.from_env(source="advisory_alert", timeout_seconds=timeout_seconds)
+        except TelegramNotSent as exc:
+            if exc.code != "TELEGRAM_CREDENTIALS_MISSING":
+                raise
+            self._client = None
 
     def send_portfolio_summary(self, report: Any) -> None:
         self._send(_format_summary(report))
@@ -60,10 +69,8 @@ class TelegramAlertAdapter:
         self._send(_format_action(action))
 
     def _send(self, text: str) -> None:
-        if not self.bot_token or not self.chat_id:
-            return
-        url = f"https://api.telegram.org/bot{self.bot_token}/sendMessage"
-        requests.post(url, json={"chat_id": self.chat_id, "text": text}, timeout=self.timeout_seconds)
+        if self._client is not None:
+            self._client.send_message(text)
 
 
 def _format_summary(report: Any) -> str:

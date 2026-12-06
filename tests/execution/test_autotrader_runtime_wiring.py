@@ -18,6 +18,7 @@ from tradingagents.execution.prism_autotrader import (
     _load_us_last_price,
     run_autotrader_tick,
 )
+from tradingagents.notifications.telegram import TelegramBotClient, TelegramDeliveryUnknown, TelegramNotSent
 
 
 US_NOW = datetime(2026, 12, 1, 10, 0, tzinfo=ZoneInfo("America/New_York"))
@@ -93,6 +94,9 @@ def test_default_quote_loader_routes_us_to_overseas_price(monkeypatch):
 
 
 def test_default_telegram_sender_requires_both_settings(monkeypatch):
+    monkeypatch.delenv("TRADINGAGENTS_TELEGRAM_BOT_TOKEN", raising=False)
+    monkeypatch.delenv("TRADINGAGENTS_TELEGRAM_NOTIFICATION_CHAT_ID", raising=False)
+    monkeypatch.delenv("TRADINGAGENTS_TELEGRAM_ALLOW_LEGACY_ENV", raising=False)
     monkeypatch.delenv("TELEGRAM_BOT_TOKEN", raising=False)
     monkeypatch.delenv("TELEGRAM_NOTIFICATION_CHAT_ID", raising=False)
     assert prism_autotrader._default_telegram_sender() is None
@@ -152,6 +156,53 @@ def test_failed_notifications_are_retried_once_delivery_works(tmp_path):
         trader._flush_notifications(conn, "KR", now)
         assert conn.execute("SELECT sent FROM autotrader_notifications WHERE delivery_key='k1'").fetchone()[0] == 1
     assert delivered == ["첫 메시지"]
+
+
+def test_shadow_outbox_retries_known_rejection_and_quarantines_unknown(tmp_path):
+    now = datetime(2026, 12, 1, 10, 0, tzinfo=ZoneInfo("Asia/Seoul"))
+    attempts = []
+
+    class Sender(TelegramBotClient):
+        receipt_metadata = {}
+
+        def __init__(self):
+            pass
+
+        def ensure_private_chat(self):
+            pass
+
+        def send_message(self, message, *, delivery_id):
+            attempts.append(delivery_id)
+            if message == "unknown":
+                raise TelegramDeliveryUnknown("fixture")
+            if attempts.count(delivery_id) == 1:
+                raise TelegramNotSent("fixture")
+            return 17
+
+    def trader():
+        return PrismAutoTrader(
+            tmp_path / "archive", tmp_path / "state",
+            policy=AutotraderPolicy(mode="shadow", enabled=True, telegram_enabled=True),
+            clock=lambda: now, telegram_sender=Sender(),
+            session_resolver=lambda **_: {"is_open": False, "phase": "closed"},
+        )
+
+    first_run = trader()
+    first_run.tick_market("KR")
+    with sqlite3.connect(first_run.db_path) as conn:
+        first_run._queue_notification(conn, "KR", "TEST", "retry-key", "retry", now)
+        first_run._queue_notification(conn, "KR", "TEST", "unknown-key", "unknown", now)
+        first_run._flush_notifications(conn, "KR", now)
+        assert dict(conn.execute("SELECT delivery_key, sent FROM autotrader_notifications")) == {
+            "retry-key": 0, "unknown-key": -1,
+        }
+    restarted = trader()
+    with sqlite3.connect(restarted.db_path) as conn:
+        restarted._flush_notifications(conn, "KR", now)
+        assert dict(conn.execute("SELECT delivery_key, sent FROM autotrader_notifications")) == {
+            "retry-key": 1, "unknown-key": -1,
+        }
+    assert attempts == ["prism-autotrader:retry-key", "prism-autotrader:unknown-key", "prism-autotrader:retry-key"]
 
 
 def test_latest_run_lookup_stops_at_runs_older_than_the_entry_window(tmp_path, monkeypatch):

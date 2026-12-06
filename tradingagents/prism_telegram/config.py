@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 import os
 from pathlib import Path
 from typing import Any
@@ -33,7 +33,7 @@ class PrismTelegramSourceSettings:
     session_string: str | None = None
     api_id: str | None = None
     api_hash: str | None = None
-    bot_token: str | None = None
+    bot_token: str | None = field(default=None, repr=False)
     max_pdf_bytes: int = 20_000_000
     fallback_to_public_preview: bool = True
 
@@ -119,7 +119,7 @@ def load_prism_telegram_config(path: str | Path = "config/prism_telegram_daily.t
         session_string=_env_text("TELEGRAM_SESSION_STRING", source_raw.get("session_string")),
         api_id=_env_text("TELEGRAM_API_ID", source_raw.get("api_id")),
         api_hash=_env_text("TELEGRAM_API_HASH", source_raw.get("api_hash")),
-        bot_token=_env_text("TELEGRAM_BOT_TOKEN", source_raw.get("bot_token")),
+        bot_token=_env_text("PRISM_TELEGRAM_BOT_TOKEN", source_raw.get("bot_token")),
         max_pdf_bytes=max(
             1024,
             _env_int("PRISM_TELEGRAM_MAX_PDF_BYTES", int(source_raw.get("max_pdf_bytes", 20_000_000) or 20_000_000)),

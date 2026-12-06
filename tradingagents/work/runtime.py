@@ -1043,12 +1043,20 @@ _REPORT_FORBIDDEN_KEYS = {
     "secret",
     "session_file",
     "telegram_session",
+    "telegram_bot_token",
+    "telegram_notification_chat_id",
+    "tradingagents_telegram_bot_token",
+    "tradingagents_telegram_notification_chat_id",
+    "deployment_telegram_bot_token",
+    "deployment_telegram_notification_chat_id",
+    "prism_telegram_bot_token",
     "token",
 }
 _REPORT_FORBIDDEN_KEYS_COLLAPSED = {key.replace("_", "") for key in _REPORT_FORBIDDEN_KEYS}
 _REPORT_SECRET_MARKERS = (
     "MOBILE_DASHBOARD_KEY",
     "TELEGRAM_BOT_TOKEN",
+    "TELEGRAM_NOTIFICATION_CHAT_ID",
     "KIS_APP_KEY",
     "KIS_APP_SECRET",
     "OPENAI_API_KEY",
