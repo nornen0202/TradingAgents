@@ -24,7 +24,7 @@ from tradingagents.scheduled.market_calendar import default_calendar_name, is_su
 from .autotrader_replay import _benchmark_summary, _suspected_corporate_actions, archived_bars_loader
 from .live_guardrails import LiveRiskLimits
 from .minute_replay import MinuteReplay, ONE_MINUTE
-from .policy_history import policy_sha256
+from .policy_history import analysis_model_ids, policy_hash_with_models, policy_sha256
 from .satellite_promotion import PromotionCriteria, evaluate_satellite_promotion, lane_record_from_metrics, load_promotion_criteria
 
 
@@ -364,6 +364,8 @@ class Season:
     policy_hash: str | None
     status: str
     reason: str
+    execution_policy_hash: str | None = None
+    analysis_models: dict[str, str] | None = None
 
 
 def _read_season(policy: Artifact, history: Artifact, market: str, zone: ZoneInfo, cutoff: datetime) -> Season:
@@ -378,7 +380,7 @@ def _read_season(policy: Artifact, history: Artifact, market: str, zone: ZoneInf
     if not isinstance(changes, list):
         reason = "POLICY_HISTORY_NOT_AVAILABLE" if history.status == NOT_AVAILABLE else "POLICY_HISTORY_UNVERIFIED"
         return Season(started, started, None, UNKNOWN, reason)
-    known: dict[datetime, str] = {}
+    known: dict[datetime, tuple[str, str, dict[str, str] | None]] = {}
     for entry in changes:
         row = _object(entry)
         effective = _instant(row.get("effective_at"))
@@ -387,24 +389,38 @@ def _read_season(policy: Artifact, history: Artifact, market: str, zone: ZoneInf
         if row.get("market") in tuple(MARKET_ZONES) and row.get("market") != market:
             continue
         digest = _identifier(row.get("policy_hash"))
-        if (effective is None or digest is None or row.get("market") not in (None, market)
-                or (effective in known and known[effective] != digest)):
+        if effective is None or digest is None or row.get("market") not in (None, market):
             return Season(started, started, None, UNKNOWN, "POLICY_HISTORY_UNVERIFIED")
-        known[effective] = digest
-    effective_start, current = started, None
-    for timestamp, digest in sorted(known.items()):
+        execution_hash, models = digest, None
+        if "analysis_models" in row or "execution_policy_hash" in row:
+            execution_hash = _identifier(row.get("execution_policy_hash"))
+            raw_models = _object(row.get("analysis_models"))
+            try:
+                models = analysis_model_ids(raw_models)
+            except ValueError:
+                models = {}
+            if (execution_hash is None or not models or models != raw_models
+                    or policy_hash_with_models(execution_hash, models) != digest):
+                return Season(started, started, None, UNKNOWN, "POLICY_HISTORY_UNVERIFIED")
+        identity = (digest, execution_hash, models)
+        if effective in known and known[effective] != identity:
+            return Season(started, started, None, UNKNOWN, "POLICY_HISTORY_UNVERIFIED")
+        known[effective] = identity
+    effective_start, current, execution_hash, models = started, None, None, None
+    ordered = sorted(known.items())
+    for timestamp, (digest, base_hash, model_ids) in ordered:
         if timestamp > started and current is not None and digest != current:
             effective_start = timestamp
-        current = digest
+        current, execution_hash, models = digest, base_hash, model_ids
     if not any(timestamp <= started for timestamp in known):
         return Season(started, started, None, UNKNOWN, "POLICY_HISTORY_NOT_ANCHORED")
     config_effective = _instant(raw.get("policy_effective_at"))
     config_hash = _identifier(raw.get("policy_hash"))
     if config_effective is not None and config_effective <= cutoff and config_hash is not None:
-        hashes_at_config = [digest for timestamp, digest in sorted(known.items()) if timestamp <= config_effective]
-        if not hashes_at_config or hashes_at_config[-1] != config_hash:
+        hashes_at_config = [identity[:2] for timestamp, identity in ordered if timestamp <= config_effective]
+        if not hashes_at_config or config_hash not in hashes_at_config[-1]:
             return Season(started, effective_start, current, UNKNOWN, "POLICY_HISTORY_CONFLICT")
-    return Season(started, effective_start, current, PASS, "")
+    return Season(started, effective_start, current, PASS, "", execution_hash, models)
 
 
 def _check_current_policy(season: Season, policy: Artifact, cutoff: datetime) -> Season:
@@ -419,7 +435,7 @@ def _check_current_policy(season: Season, policy: Artifact, cutoff: datetime) ->
         current = policy_sha256(policy.path)
     except (OSError, ValueError, TypeError):
         return season
-    if saved > cutoff or current == season.policy_hash:
+    if saved > cutoff or current == season.execution_policy_hash:
         return season
     return replace(season, status=UNKNOWN, reason="POLICY_CHANGE_UNRECORDED")
 
@@ -815,7 +831,7 @@ def _measurement_gate(
         digest = _identifier(manifest.get("policy_sha256"))
         history = (historical_seasons or {}).get(replay.source.path)
         effective = history.effective if history else shadow_policy_effective
-        policy_hash = (history.policy_hash if history.status == PASS else None) if history else shadow_policy_hash
+        policy_hash = (history.execution_policy_hash if history.status == PASS else None) if history else shadow_policy_hash
         policy_known = policy_hash is not None and (effective is None or effective <= calendar.opening(replay.first))
         if not policy_known:
             provenance, provenance_reason = UNKNOWN, "SHADOW_POLICY_UNVERIFIED"
@@ -989,6 +1005,7 @@ def _forward_gate(
         "season_started_at": season.original.isoformat() if season.original else None,
         "effective_season_started_at": effective.isoformat() if effective else None,
         "policy_hash": season.policy_hash, "policy_continuity": season.status,
+        "execution_policy_hash": season.execution_policy_hash, "analysis_models": season.analysis_models,
         "sessions": None, "closed_trades": None, "estimated_63_sessions_date": None, "promotion": None,
     }
     reasons = [reason for reason in (season.reason, ledger.reason) if reason]
@@ -1282,7 +1299,7 @@ def build_readiness_report(
     limits = inputs.json(live_limits_path) if live_limits_path is not None else None
     gates = {
         "0": _measurement_gate(replays, ledger, points, cutoff, zone, calendar,
-                               season.policy_hash if season.status == PASS else None, min_trades, season.effective,
+                               season.execution_policy_hash if season.status == PASS else None, min_trades, season.effective,
                                historical_seasons),
         "1": signal_gate,
         "2": _forward_gate(

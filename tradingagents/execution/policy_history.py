@@ -1,8 +1,7 @@
 """Record the shadow autotrader policy hash so the readiness report can verify policy continuity.
 
-The hash is the one ``autotrader_replay`` writes as ``experiment_manifest.policy_sha256``: SHA-256 of the
-policy fields loaded from ``enabled.json`` (sorted JSON, ``live_orders_confirmed`` excluded). A replay of
-the same ``enabled.json`` therefore carries the same hash as the shadow season it is reconciled against.
+The execution policy hash matches ``autotrader_replay``'s ``experiment_manifest.policy_sha256``.
+When analysis model IDs are supplied, the history hashes them together with that execution hash.
 
 This module never edits ``enabled.json``. ``record`` appends one entry to a ``policy-history.json`` file the
 operator names explicitly, and only when the hash differs from the last applicable entry.
@@ -10,6 +9,7 @@ operator names explicitly, and only when the hash differs from the last applicab
 from __future__ import annotations
 
 import argparse
+from collections.abc import Mapping
 from dataclasses import asdict
 from datetime import datetime, timezone
 import hashlib
@@ -22,17 +22,38 @@ from tradingagents.atomic_io import atomic_write_bytes
 from .prism_autotrader import AutotraderPolicy
 
 MARKETS = ("KR", "US")
+MODEL_FIELDS = ("quick_model", "deep_model", "judge_model", "writer_model")
 
 
-def policy_sha256(enabled_json: Path) -> str:
-    """Hash the policy in ``enabled_json`` exactly as a replay of that file would."""
+def analysis_model_ids(settings: Mapping[str, Any] | None) -> dict[str, str]:
+    models = {}
+    for field in MODEL_FIELDS:
+        value = (settings or {}).get(field)
+        if value is None:
+            continue
+        if not isinstance(value, str) or not value.strip():
+            raise ValueError(f"{field} must be a nonempty model identifier")
+        models[field] = value.strip()
+    return models
+
+
+def _sha256(data: dict) -> str:
+    return hashlib.sha256(json.dumps(data, sort_keys=True, default=str).encode("utf-8")).hexdigest()
+
+
+def policy_hash_with_models(execution_hash: str, models: Mapping[str, str]) -> str:
+    return _sha256({"execution_policy_hash": execution_hash, "analysis_models": models}) if models else execution_hash
+
+
+def policy_sha256(enabled_json: Path, *, analysis_models: Mapping[str, Any] | None = None) -> str:
+    """Hash the execution policy, optionally including analysis model identifiers."""
     raw = json.loads(Path(enabled_json).read_text(encoding="utf-8-sig"))
     if not isinstance(raw, dict):
         raise ValueError(f"{enabled_json}: expected a JSON object")
     allowed = set(AutotraderPolicy.__dataclass_fields__)
     policy = AutotraderPolicy(**{key: value for key, value in raw.items() if key in allowed})
     data = {key: value for key, value in asdict(policy).items() if key != "live_orders_confirmed"}
-    return hashlib.sha256(json.dumps(data, sort_keys=True, default=str).encode("utf-8")).hexdigest()
+    return policy_hash_with_models(_sha256(data), analysis_model_ids(analysis_models))
 
 
 def _instant(value: Any) -> datetime | None:
@@ -45,17 +66,17 @@ def _instant(value: Any) -> datetime | None:
     return parsed.astimezone(timezone.utc) if parsed.utcoffset() is not None else None
 
 
-def _last_hash(changes: list[dict[str, Any]], market: str | None) -> str | None:
+def _last_entry(changes: list[dict[str, Any]], market: str | None) -> dict[str, Any]:
     applicable = [
-        (when, row["policy_hash"]) for row in changes
+        (when, row["policy_hash"], index) for index, row in enumerate(changes)
         if (when := _instant(row.get("effective_at"))) is not None and row.get("market") in (None, market)
     ]
-    return max(applicable)[1] if applicable else None
+    return changes[max(applicable)[2]] if applicable else {}
 
 
 def record_policy_change(
     enabled_json: Path, history: Path, *, market: str | None = None, effective_at: datetime | None = None,
-    now: datetime | None = None,
+    now: datetime | None = None, analysis_models: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Append the current policy hash to ``history`` unless it already is the latest entry.
 
@@ -64,7 +85,9 @@ def record_policy_change(
     """
     if market is not None and market not in MARKETS:
         raise ValueError("market must be KR, US or omitted for both")
-    digest = policy_sha256(enabled_json)
+    models = analysis_model_ids(analysis_models)
+    execution_hash = policy_sha256(enabled_json)
+    digest = policy_hash_with_models(execution_hash, models)
     path = Path(history)
     payload: dict[str, Any] = {"changes": []}
     if path.exists():
@@ -72,8 +95,10 @@ def record_policy_change(
         if not isinstance(payload, dict) or not isinstance(payload.get("changes"), list):
             raise ValueError(f"{path}: expected an object with a changes list")
     changes = payload["changes"]
-    if _last_hash(changes, market) == digest:
-        return {"status": "UNCHANGED", "policy_hash": digest}
+    last = _last_entry(changes, market)
+    # Omitted model IDs mean "not stated", not "models removed": an unchanged execution policy is no change.
+    if last.get("policy_hash") == digest or (not models and last.get("execution_policy_hash") == execution_hash):
+        return {"status": "UNCHANGED", "policy_hash": last["policy_hash"]}
     if effective_at is None:
         if not any(row.get("market") in (None, market) for row in changes):
             season = json.loads(Path(enabled_json).read_text(encoding="utf-8-sig")).get("season_started_at")
@@ -81,7 +106,9 @@ def record_policy_change(
         effective_at = effective_at or (now or datetime.now(timezone.utc))
     if effective_at.utcoffset() is None:
         raise ValueError("effective_at must include a UTC offset")
-    entry = {"effective_at": effective_at.isoformat(), "policy_hash": digest}
+    entry: dict[str, Any] = {"effective_at": effective_at.isoformat(), "policy_hash": digest}
+    if models:
+        entry.update(execution_policy_hash=execution_hash, analysis_models=models)
     if market is not None:
         entry["market"] = market
     changes.append(entry)
@@ -99,15 +126,21 @@ def main(argv: Sequence[str] | None = None) -> int:
     record.add_argument("--history", type=Path, required=True)
     record.add_argument("--market", choices=MARKETS, help="omit to apply to both markets")
     record.add_argument("--effective-at", help="ISO timestamp with UTC offset (default: season start, then now)")
+    for command in (show, record):
+        for field in MODEL_FIELDS:
+            command.add_argument(f"--{field.replace('_', '-')}", help="effective analysis model identifier")
     args = parser.parse_args(argv)
+    models = {field: getattr(args, field) for field in MODEL_FIELDS}
     try:
         if args.command == "hash":
-            print(policy_sha256(args.enabled_json))
+            print(policy_sha256(args.enabled_json, analysis_models=models))
             return 0
         effective = None
         if args.effective_at is not None and (effective := _instant(args.effective_at)) is None:
             parser.error("--effective-at must be ISO with a UTC offset")
-        result = record_policy_change(args.enabled_json, args.history, market=args.market, effective_at=effective)
+        result = record_policy_change(
+            args.enabled_json, args.history, market=args.market, effective_at=effective, analysis_models=models,
+        )
     except (OSError, ValueError) as exc:
         parser.error(str(exc))
     print(json.dumps(result, ensure_ascii=False))

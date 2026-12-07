@@ -724,3 +724,34 @@ def test_unrecorded_policy_change_is_flagged_when_the_file_predates_as_of(worksp
     recorded = _report(workspace)["gates"]["2"]
     assert recorded["actual"]["policy_continuity"] == "PASS"
     assert "POLICY_CHANGE_UNRECORDED" not in recorded["reasons"]
+
+
+def test_model_change_resets_season_and_replay_still_checks_execution_hash(workspace):
+    import os
+    from tradingagents.execution.policy_history import policy_sha256, record_policy_change
+
+    enabled = _policy(workspace)
+    execution_hash = policy_sha256(enabled)
+    history = _policy_history(workspace, (_at(START, "08"), execution_hash, "KR"))
+    saved = datetime.fromisoformat(_at(START, "08")).timestamp()
+    os.utime(enabled, (saved, saved))
+    assert _report(workspace)["gates"]["2"]["actual"]["analysis_models"] is None
+
+    def record(day, model):
+        return record_policy_change(enabled, history, market="KR", analysis_models={"judge_model": model},
+                                    effective_at=datetime.fromisoformat(_at(day, "08")))["entry"]
+
+    change = record(MIDDLE, "judge-2")
+    record("2026-11-19", "judge-3")
+    replay = _replay(workspace, start=MIDDLE)
+    data = json.loads(replay.read_text(encoding="utf-8"))
+    data["experiment_manifest"]["policy_sha256"] = execution_hash
+    _json(replay, data)
+
+    gates = _report(workspace, replay_paths=(replay,))["gates"]
+    actual = gates["2"]["actual"]
+    assert datetime.fromisoformat(actual["effective_season_started_at"]) == datetime.fromisoformat(_at(MIDDLE, "08"))
+    assert actual["policy_continuity"] == "PASS"
+    assert actual["policy_hash"] == change["policy_hash"] != execution_hash
+    assert actual["analysis_models"] == {"judge_model": "judge-2"}
+    assert gates["0"]["actual"]["replays"][0]["provenance"]["status"] == "PASS"
