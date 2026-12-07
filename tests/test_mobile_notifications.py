@@ -8,6 +8,8 @@ import urllib.error
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+import yaml
+
 from tradingagents.notifications.telegram import (
     AtomicNotificationLedger,
     NotificationError,
@@ -1009,6 +1011,29 @@ class CompositionTests(unittest.TestCase):
 
 
 class WorkflowDefinitionTests(unittest.TestCase):
+    def test_workflow_run_is_filtered_to_main_and_delivery_retries_remain_enabled(self):
+        path = Path(__file__).parents[1] / ".github" / "workflows" / "tradingagents-mobile-notifications.yml"
+        workflow = yaml.safe_load(path.read_text(encoding="utf-8"))
+        triggers = workflow[True]
+
+        self.assertEqual(triggers["workflow_run"], {
+            "workflows": [
+                "Daily Codex Analysis",
+                "Intraday Overlay Refresh",
+                "Account Portfolio Report Verify",
+                "Daily YouTube Verified Reports",
+                "Daily PRISM Telegram Reports",
+                "Work Report Pages Refresh",
+            ],
+            "types": ["completed"],
+            "branches": ["main"],
+        })
+        self.assertEqual(set(triggers["workflow_dispatch"]["inputs"]), {
+            "upstream_run_id", "upstream_run_attempt", "dry_run", "local_event_id",
+        })
+        self.assertIs(workflow["concurrency"]["cancel-in-progress"], False)
+        self.assertIs(workflow["jobs"]["notify_remote"]["concurrency"]["cancel-in-progress"], False)
+
     def test_central_workflow_is_remote_safe_and_secret_scoped(self):
         path = Path(__file__).parents[1] / ".github" / "workflows" / "tradingagents-mobile-notifications.yml"
         text = path.read_text(encoding="utf-8")

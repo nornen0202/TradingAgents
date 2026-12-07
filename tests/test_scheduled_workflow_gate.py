@@ -399,10 +399,16 @@ def test_local_youtube_does_not_require_redundant_site_build(monkeypatch):
     assert covered and "delivery remains owned by the local publisher" in reason
 
 
-def test_both_youtube_gates_receive_backend_owner():
+def test_both_youtube_gates_cover_the_native_schedule_and_receive_backend_owner():
     import yaml
 
     workflow = yaml.safe_load(Path(".github/workflows/daily-youtube-reports.yml").read_text(encoding="utf-8"))
+    triggers = workflow[True]
+    schedules = [entry["cron"] for entry in triggers["schedule"]]
+    assert schedules == ["20 20 * * *", "55 21 * * *"]
+    assert triggers["workflow_dispatch"]["inputs"]["recovery_source"]["options"] == [
+        "manual", "cloud_watchdog", "local_watchdog",
+    ]
     gates = [
         step for job in workflow["jobs"].values() for step in job.get("steps", [])
         if step.get("run") == "python .github/scripts/scheduled_workflow_gate.py"
@@ -412,6 +418,8 @@ def test_both_youtube_gates_receive_backend_owner():
         step["env"]["TRADINGAGENTS_AUTOMATION_BACKEND"] == "${{ vars.TRADINGAGENTS_AUTOMATION_BACKEND }}"
         for step in gates
     )
+    assert all(set(gate.load_schedule_targets(step["env"]["SCHEDULE_GATE_TARGETS_JSON"])) == set(schedules)
+               for step in gates)
 
 
 def test_scheduled_youtube_waits_for_active_build_before_coverage_marker():

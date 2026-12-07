@@ -1363,8 +1363,6 @@ class YouTubeDailyTests(unittest.TestCase):
 
         self.assertIn("Target: after the US intraday overlay window", workflow)
         self.assertIn("20 20 * * *", workflow)
-        self.assertIn("55 20 * * *", workflow)
-        self.assertIn("25 21 * * *", workflow)
         self.assertIn("55 21 * * *", workflow)
         self.assertIn("every day including", workflow)
         self.assertIn("schedule_gate", workflow)
