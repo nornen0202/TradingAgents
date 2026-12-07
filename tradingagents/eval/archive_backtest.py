@@ -20,6 +20,7 @@ from tradingagents.dataflows.vendor_exceptions import VendorInputError
 from tradingagents.decision_provenance import research_origin
 from tradingagents.eval.decision_scores import aggregate, evaluation_sessions, score_decision, yahoo_bars
 from tradingagents.scheduled.strategy_research_sources import _decision, _read
+from tradingagents.schemas.decision import is_conviction_score
 
 MARKETS = {"KR": ("Asia/Seoul", "069500.KS"), "US": ("America/New_York", "SPY")}
 _RUN = re.compile(r"\d{8}T\d{6}_[A-Za-z0-9_-]+")
@@ -56,8 +57,33 @@ def _candidate_gap(gaps, reason, row, market):
     gaps[reason, ticker] += 1
 
 
+def _recorded_sectors(manifest, market):
+    universe = manifest.get("active_universe")
+    if not isinstance(universe, dict) or universe.get("market") != market:
+        return None, {}
+    recorded_at = aware_datetime(universe.get("asof"))
+    candidates = universe.get("candidates")
+    if recorded_at is None or not isinstance(candidates, list):
+        return None, {}
+    sectors = defaultdict(set)
+    for candidate in candidates:
+        if not isinstance(candidate, dict) or not (sector := _known_sector(candidate.get("sector"))):
+            continue
+        try:
+            ticker = _judgment_ticker(candidate, market, strict=True)
+        except (KeyError, VendorInputError):
+            continue
+        sectors[ticker].add(sector)
+    return recorded_at, sectors
+
+
+def _known_sector(value):
+    sector = " ".join(value.casefold().split()) if isinstance(value, str) else ""
+    return sector if sector not in {"", "unknown", "n/a", "none"} else None
+
+
 def _judgments(archive, start, end, cutoff, *, full_market=None, candidate_evidence=None,
-               eligible_rows=None):
+               eligible_rows=None, rank_metadata=False):
     """Extract verified judgments, with complete original-run cohorts for a full-market audit."""
     root = (archive / "runs").resolve()
     if not root.is_dir():
@@ -114,6 +140,9 @@ def _judgments(archive, start, end, cutoff, *, full_market=None, candidate_evide
                 "gaps": Counter(), "keys": set(), "overlaps_date_range": False,
             })
             evidence["overlaps_date_range"] |= started.astimezone(zone).date() <= end and ended.astimezone(zone).date() >= start
+            if rank_metadata:
+                evidence["rank_published_at"] = ended
+                evidence["rank_sectors"] = defaultdict(set)
             gaps = evidence["gaps"]
             if not isinstance(manifest.get("tickers"), list):
                 gaps["TICKER_ROSTER_UNVERIFIED", None] += 1
@@ -126,6 +155,7 @@ def _judgments(archive, start, end, cutoff, *, full_market=None, candidate_evide
         if not isinstance(ticker_rows, list):
             inventory["판단 형식 결측"] += 1
             continue
+        sector_at, sectors = _recorded_sectors(manifest, market) if rank_metadata else (None, {})
         for row_index, row in enumerate(ticker_rows):
             if not isinstance(row, dict):
                 inventory["판단 형식 결측"] += 1
@@ -212,6 +242,17 @@ def _judgments(archive, start, end, cutoff, *, full_market=None, candidate_evide
                     batch_metrics=manifest.get("batch_metrics"),
                     ticker_phase_finished_at=manifest.get("ticker_phase_finished_at") or ended.isoformat(),
                 )
+            if rank_metadata:
+                score = decision.get("conviction_score")
+                judgment["conviction_score"] = score if is_conviction_score(score) else None
+                if gaps is not None:
+                    labels = evidence["rank_sectors"][ticker]
+                    if sector_at is not None and sector_at <= began:
+                        labels.update(sectors.get(ticker, ()))
+                    row_sector_at = aware_datetime(row.get("sector_as_of"))
+                    if row_sector_at is not None and row_sector_at <= finished:
+                        if sector := _known_sector(row.get("sector")):
+                            labels.add(sector)
             if gaps is not None:
                 claims[key].add(run_id)
                 evidence["keys"].add(tuple(judgment["dedup_key"]))

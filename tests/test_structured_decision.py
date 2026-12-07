@@ -10,6 +10,7 @@ class StructuredDecisionTests(unittest.TestCase):
         {
           "rating": "BUY",
           "confidence": 0.78,
+          "conviction_score": 100,
           "time_horizon": "medium",
           "entry_logic": "Buy on pullbacks above support.",
           "exit_logic": "Exit on a break below support.",
@@ -23,6 +24,8 @@ class StructuredDecisionTests(unittest.TestCase):
         processor = SignalProcessor()
 
         self.assertEqual(decision.rating.value, "BUY")
+        self.assertEqual(decision.conviction_score, 100)
+        self.assertEqual(parse_structured_decision(decision.to_json()).conviction_score, 100)
         self.assertEqual(decision.portfolio_stance.value, "BULLISH")
         self.assertEqual(processor.process_signal(payload), "BUY")
 
@@ -45,7 +48,15 @@ class StructuredDecisionTests(unittest.TestCase):
         self.assertEqual(decision.data_coverage.social_source.value, "unavailable")
         self.assertEqual(decision.risk_action.value, "NONE")
         self.assertIn("risk_action", decision.to_dict())
+        self.assertIsNone(decision.to_dict()["conviction_score"])
         self.assertFalse(decision.profit_taking_plan.enabled)
+
+        for value in (-1, 101, True, 50.0, "50"):
+            with self.subTest(value=value):
+                self.assertEqual(parse_structured_decision({**decision.to_dict(), "conviction_score": value}), decision)
+        for value in (None, 0):
+            with self.subTest(value=value):
+                self.assertEqual(parse_structured_decision({**decision.to_dict(), "conviction_score": value}).conviction_score, value)
 
     def test_profit_taking_plan_parses_and_falls_back_from_level(self):
         payload = """

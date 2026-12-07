@@ -99,10 +99,12 @@ def _signal_metadata(row, entry_open, cutoff):
     row.update(market_regime=regime or "UNKNOWN", market_regime_source=regime_source)
 
 
-def _prepare_rows(rows, sessions, cutoff):
+def _prepare_rows(rows, sessions, cutoff, *, entry_clocks=None):
     openings = [slot[1] for slot in sessions]
     for row in rows:
-        position = bisect_right(openings, aware_datetime(row["executed_at"]))
+        executed_at = aware_datetime(row["executed_at"])
+        entry_clock = executed_at if entry_clocks is None else entry_clocks.get(tuple(row["dedup_key"]), executed_at)
+        position = bisect_right(openings, entry_clock)
         entry, opening, _ = sessions[position]
         _signal_metadata(row, opening, cutoff)
         row.update(entry_session=entry, entry_at=opening.isoformat(), returns={})
@@ -115,11 +117,13 @@ def _prepare_rows(rows, sessions, cutoff):
             }
 
 
-def _price_inputs(rows, market, cutoff, benchmark, snapshot_file, fetch):
+def _price_inputs(rows, market, cutoff, benchmark, snapshot_file, fetch, *, history_first=None):
     windows = [(row["entry_session"], result["exit_session"]) for row in rows
                for result in row["returns"].values() if result["status"] != "PENDING"]
     first = min((start for start, _ in windows), default=None)
     last = max((end for _, end in windows), default=None)
+    if first is not None and history_first is not None:
+        first = min(first, history_first)
     symbols = sorted({benchmark, *(row["ticker"] for row in rows
                                    if row["returns"]["1"]["status"] != "PENDING")}) if windows else []
     identity = {"schema": SCHEMA, "source": "Yahoo adjusted daily OHLC", "market": market,
@@ -391,12 +395,12 @@ def _gate(summary):
     }}
 
 
-def run_signal_alpha_audit(archive, market, start, end, as_of, output_dir, *, price_snapshot=None, fetch=yahoo_bars):
+def _audit_scope(archive, market, start, end, as_of, output_dir):
     start, end = _day(start), _day(end)
     market = market.upper()
     if market not in MARKETS:
         raise ValueError("Market must be KR or US.")
-    zone, benchmark = MARKETS[market]
+    zone, _ = MARKETS[market]
     cutoff = aware_datetime(as_of)
     if (cutoff is None or cutoff > datetime.now(timezone.utc) or start > end
             or end > cutoff.astimezone(ZoneInfo(zone)).date()):
@@ -407,10 +411,13 @@ def run_signal_alpha_audit(archive, market, start, end, as_of, output_dir, *, pr
         raise ValueError("Output directory must be outside the read-only archive.")
     if output.exists():
         raise ValueError("Output directory must be new.")
-    revision = _code_revision()
+    return archive, market, start, end, cutoff, output
+
+
+def _load_cohorts(archive, market, start, end, cutoff, *, rank_metadata=False):
     evidence = {}
     judgments, inventory, sources = _judgments(archive, start, end, cutoff, full_market=market,
-                                               candidate_evidence=evidence)
+                                               candidate_evidence=evidence, rank_metadata=rank_metadata)
     first_day, last_day = start.isoformat(), end.isoformat()
     rows = [row for row in judgments if first_day <= row["decision_date"] <= last_day]
     by_key = {tuple(row["dedup_key"]): row for row in judgments}
@@ -425,6 +432,15 @@ def run_signal_alpha_audit(archive, market, start, end, as_of, output_dir, *, pr
         cohorts[source] = [by_key[key] for key in sorted(verified)]
         member_keys.update(verified)
     members = [by_key[key] for key in sorted(member_keys)]
+    return rows, members, cohorts, evidence, inventory, sources
+
+
+def run_signal_alpha_audit(archive, market, start, end, as_of, output_dir, *, price_snapshot=None, fetch=yahoo_bars):
+    archive, market, start, end, cutoff, output = _audit_scope(archive, market, start, end, as_of, output_dir)
+    _, benchmark = MARKETS[market]
+    revision = _code_revision()
+    rows, members, cohorts, evidence, inventory, sources = _load_cohorts(archive, market, start, end, cutoff)
+    first_day, last_day = start.isoformat(), end.isoformat()
     first = min((date.fromisoformat(row["decision_date"]) for row in members), default=start)
     last = max((date.fromisoformat(row["decision_date"]) for row in members), default=end)
     sessions = list(exchange_sessions(market, min(start, first), max(end, last) + timedelta(days=4 * max(HORIZONS))))

@@ -366,6 +366,7 @@ class StructuredDecision:
     profit_taking_plan: ProfitTakingPlan = ProfitTakingPlan()
     conditional_entry_action: EntryAction = EntryAction.NONE
     conditional_entry_valid_until: str | None = None
+    conviction_score: int | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -376,6 +377,7 @@ class StructuredDecision:
             "conditional_entry_valid_until": self.conditional_entry_valid_until,
             "setup_quality": self.setup_quality.value,
             "confidence": self.confidence,
+            "conviction_score": self.conviction_score,
             "time_horizon": self.time_horizon.value,
             "entry_logic": self.entry_logic,
             "exit_logic": self.exit_logic,
@@ -416,6 +418,7 @@ def build_decision_output_instructions(context: str) -> str:
         '"profit_taking_plan":{"enabled":false,"stage_1_price":131100,"stage_1_fraction":0.20,"stage_2_price":135000,"stage_2_fraction":0.30,"trailing_stop_price":121700,"trailing_stop_fraction":0.25,"keep_core_fraction":0.45,"reentry_condition":"10EMA/VWAP retest holds after cooldown","reason_codes":["EXTENDED_MOVE","PROFIT_TAKING"]},'
         '"setup_quality":"WEAK | DEVELOPING | COMPELLING",'
         '"confidence":0.0,'
+        '"conviction_score":null,'
         '"time_horizon":"short | medium | long",'
         '"entry_logic":"...",'
         '"exit_logic":"...",'
@@ -439,6 +442,8 @@ def build_decision_output_instructions(context: str) -> str:
         '"entry_window":"open | mid | late",'
         '"trigger_quality":"weak | medium | strong"}}. '
         "Treat rating as the legacy medium-term investment/allocation view, not the same-day execution action. "
+        "Include conviction_score as an integer from 0 to 100 for the portfolio manager final decision. "
+        "For earlier decision stages use null. "
         "The user is a discretionary investor, not a quantitative intraday trader. Deliver a useful conditional investment plan even with delayed or prior-session prices. "
         "Use dated daily evidence, explicit price ranges (low/high), a review period measured in days or weeks, invalidation, and staged sizing. "
         "Missing live quotes, current account quantities, VWAP or minute bars alone do not invalidate a supported investment thesis or prevent a conditional price-zone plan. "
@@ -1132,6 +1137,10 @@ def _parse_risk_action(
     return risk_action, reason, tuple(dict.fromkeys(reason_codes)), confidence, risk_level
 
 
+def is_conviction_score(value: Any) -> bool:
+    return type(value) is int and 0 <= value <= 100
+
+
 def parse_structured_decision(payload: str | Mapping[str, Any]) -> StructuredDecision:
     data = _extract_json_object(payload)
     # Validate raw rows before the legacy level parsers can drop a bad row or
@@ -1165,6 +1174,10 @@ def parse_structured_decision(payload: str | Mapping[str, Any]) -> StructuredDec
         raise StructuredDecisionValidationError("Field 'confidence' must be numeric.") from exc
     if not 0.0 <= confidence <= 1.0:
         raise StructuredDecisionValidationError("Field 'confidence' must be between 0 and 1 inclusive.")
+
+    conviction_score = data.get("conviction_score")
+    if not is_conviction_score(conviction_score):
+        conviction_score = None
 
     try:
         time_horizon = TimeHorizon(str(data["time_horizon"]).strip().lower())
@@ -1272,6 +1285,7 @@ def parse_structured_decision(payload: str | Mapping[str, Any]) -> StructuredDec
         entry_action=entry_action,
         setup_quality=setup_quality,
         confidence=confidence,
+        conviction_score=conviction_score,
         time_horizon=time_horizon,
         entry_logic=_require_string(data, "entry_logic"),
         exit_logic=_require_string(data, "exit_logic"),
