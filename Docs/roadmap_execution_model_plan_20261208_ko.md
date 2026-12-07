@@ -108,7 +108,7 @@ R3과 R5는 둘 다 `prism_autotrader.py`를 고치므로 R3이 먼저 머지되
 2. 포트폴리오 매니저 프롬프트가 이 필드를 채우게 한다. 자연어 트리거 문장은 그대로 두고 구조화 필드를 함께 낸다.
 3. `prism_autotrader.py::_conditional_entry_plan`과 진입 게이트가 필드를 판정한다. `close_confirm`이면 직전 정규장 종가가 수준을 넘은 뒤 세션부터, `retest_next_session`이면 그다음 세션부터, `no_open_buy`면 개장 후 30분 이내 진입 금지, `volume_confirm`이면 확인 세션 거래량이 20일 평균 이상. 판정에 필요한 자료가 없으면 진입하지 않는다(fail-closed).
 4. 종목 판단이 `NONE/watch_only`인데 후보 단계에서 `STARTER_IF_TRIGGERED`로 바뀌는 경로(`portfolio/candidates.py`의 RULE+DEEP 부근)를 찾아, 의도된 승격이면 근거 필드를 남기고 아니면 차단한다. 어느 쪽인지 PR 본문에 근거와 함께 쓴다.
-5. 일봉 대체 진입이 15:29에 당일 종가를 쓰는 재현 근사(`autotrader_replay.py`의 DAILY_FALLBACK)를 직전 확정 가격으로 바꾸거나 근사 체결로 분리 집계한다.
+5. 일봉 대체 진입이 15:29에 당일 종가를 쓰는 재현 근사(`minute_replay.py`의 DAILY_FALLBACK 경로)를 직전 확정 가격으로 바꾸거나 근사 체결로 분리 집계한다.
 6. 테스트: 003230 사례를 합성 입력으로 고정(진입 0건), 각 조건의 경계, 필드 없는 구 보고서는 현행과 동일, 자료 결측 시 미진입.
 
 완료 기준: 위 회귀 통과. 구조화 필드가 없는 기존 보고서의 재현 결과가 바이트 단위로 같다. 이 변경은 진입 규칙을 바꾸므로 PR 본문에 "정책 변경, 머지 후 시즌 재시작 필요"를 명시한다.
