@@ -1,3 +1,4 @@
+import csv
 from datetime import date, timedelta
 import json
 
@@ -29,7 +30,8 @@ def _rows(day, *, first_rating="BUY", tickers=TICKERS):
     ]
 
 
-def _run(archive, day, label, rows, *, market="US", mode="full", retry=False, completed=None, declared_count=None):
+def _run(archive, day, label, rows, *, market="US", mode="full", retry=False, completed=None, declared_count=None,
+         overlay_source_run_id=None):
     run_id = f"{day.replace('-', '')}T130000_{label}"
     folder = archive / "runs" / day[:4] / run_id
     folder.mkdir(parents=True)
@@ -40,6 +42,8 @@ def _run(archive, day, label, rows, *, market="US", mode="full", retry=False, co
         manifest["research_recovery"] = {"source_run_id": "original"}
     if declared_count is not None:
         manifest["summary"] = {"total_tickers": declared_count}
+    if overlay_source_run_id is not None:
+        manifest["overlay_source_run_id"] = overlay_source_run_id
     (folder / "run.json").write_text(json.dumps(manifest), encoding="utf-8")
     return run_id
 
@@ -404,3 +408,133 @@ def test_bootstrap_reproducibility_and_fixed_gate():
     assert status(positive, flat) == "PASS"
     assert status(positive, negative) == "FAIL"
     assert status(positive, {"ci95": [-.01, 0]}) == "INCONCLUSIVE"
+
+
+
+def test_raw_funnel_conserves_rows_with_real_c1_codes_and_offline_snapshot(archive, tmp_path):
+    from tradingagents.eval.evidence_manifest import input_receipt, offline_guard, verify_inputs
+    from tradingagents.eval.signal_funnel_audit import audit_signal_funnel, write_signal_funnel
+
+    bad = _rows(DAYS[-1])[:1]
+    bad[0]["research_reuse"] = None
+    bad[0]["decision"]["rating"] = "HOLD"
+    _run(archive, DAYS[-1], "null_receipt", bad)
+    seed = tmp_path / "seed"
+    _audit(archive, seed)
+    snapshot = seed / "price-inputs.json"
+    receipts = [input_receipt(path) for path in archive.rglob("run.json")] + [input_receipt(snapshot)]
+    output = tmp_path / "offline"
+
+    def unavailable_price(*args):
+        raise AssertionError("unexpected price request")
+
+    with offline_guard(output, readonly=(archive, seed)) as audit:
+        output.mkdir()
+        report = _audit(archive, output / "c1", fetch=unavailable_price, snapshot=snapshot)
+        funnel = audit_signal_funnel(archive, report)
+        write_signal_funnel(output / "funnel", funnel)
+        assert not verify_inputs(receipts)
+
+    assert audit.blocked == []
+    assert funnel["denominator_conserved"]
+    assert funnel["records"] == len(report["records"])
+    assert any(row["reason"] == "PROVENANCE_UNVERIFIED" and row["run_id"].endswith("null_receipt")
+               for row in funnel["rows"])
+    assert sum(funnel["states"].values()) == funnel["raw_count"]
+    assert sum(row["count"] for row in funnel["crosswalk"]) == len(report["records"])
+    assert json.loads((output / "funnel" / "signal_funnel.json").read_text(encoding="utf-8"))["status"] == "PASS"
+
+
+@pytest.mark.parametrize("market, target_conserved", [("US", False), ("KR", True)])
+def test_raw_funnel_detects_manifest_declared_count_mismatch(archive, tmp_path, market, target_conserved):
+    from tradingagents.eval.signal_funnel_audit import audit_signal_funnel
+
+    run_id = _run(archive, DAYS[0], "bad_roster", [], market=market, declared_count=1)
+    report = _audit(archive, tmp_path / "report")
+    funnel = audit_signal_funnel(archive, report)
+    run = next(run for run in funnel["runs"] if run["run_id"] == run_id)
+    assert run["status"] == "DECLARED_COUNT_MISMATCH"
+    assert funnel["status"] == "UNKNOWN"
+    assert funnel["denominator_conserved"] is False
+    assert funnel["target_market_denominator_conserved"] is target_conserved
+    assert sum(funnel["states"].values()) == funnel["raw_count"]
+
+
+def test_raw_funnel_overlay_lineage_and_row_market_denominators(archive, tmp_path):
+    from tradingagents.eval.evidence_manifest import offline_guard
+    from tradingagents.eval.signal_funnel_audit import audit_signal_funnel, write_signal_funnel
+
+    with offline_guard(tmp_path, readonly=(archive,)) as baseline_guard:
+        baseline_report = _audit(archive, tmp_path / "baseline")
+        baseline_funnel = audit_signal_funnel(archive, baseline_report)
+
+    day = DAYS[0]
+    source_day = "2024-11-01"  # An existing source can predate the discovery window.
+    source = _run(archive, source_day, "baseline", _rows(source_day)[:1])
+    later_source = f"{DAYS[-1].replace('-', '')}T130000_original"
+
+    def overlay(label, *, source_id=None, row=None, row_day=day, market="US"):
+        return _run(archive, row_day, label, [row if row is not None else _rows(row_day)[0]], market=market,
+                    mode="overlay_only", overlay_source_run_id=source_id)
+
+    present = overlay("manifest_link", source_id=source)
+    missing = overlay("missing_link", source_id="20241101T130000_missing")
+    future = overlay("future_link", source_id=later_source)
+    outside = overlay("outside_date", source_id=source, row_day="2024-11-19")
+    other_market = overlay("outside_market", source_id=source, market="KR")
+    original_start = _rows(source_day)[0]["started_at"]
+    receipt = overlay("row_link", row={**_rows(day)[0], "overlay_research_source": {"source_run_id": source}})
+    clock_only = overlay("clock_only", row={**_rows(day)[0], "overlay_research_source": {"analysis_started_at": original_start}})
+    after_cutoff_source = _run(archive, source_day, "late_completion", [], completed="2025-01-02T00:00:00Z")
+    after_cutoff = overlay("after_cutoff", row={**_rows(day)[0], "overlay_research_source": {
+        "analysis_started_at": original_start, "source_run_id": after_cutoff_source,
+    }})
+    wrong_market_source = _run(archive, source_day, "wrong_market", [], market="KR")
+    wrong_market = overlay("wrong_source_market", source_id=wrong_market_source)
+    invalid_time = overlay("invalid_clock", row={**_rows(day)[0], "overlay_research_source": {"analysis_started_at": "invalid"}})
+    null_receipt = overlay("null_overlay_receipt", source_id=source,
+                           row={**_rows(day)[0], "overlay_research_source": None})
+    empty_receipt = overlay("empty_overlay_receipt", source_id=source,
+                            row={**_rows(day)[0], "overlay_research_source": {}})
+
+    output = tmp_path / "funnel"
+    with offline_guard(tmp_path, readonly=(archive,)) as audit:
+        report = _audit(archive, tmp_path / "report")
+        funnel = audit_signal_funnel(archive, report)
+        write_signal_funnel(output, funnel)
+
+    assert baseline_guard.blocked == audit.blocked == []
+    rows = {row["run_id"]: row for row in funnel["rows"] if row["origin"] == "overlay_only"}
+    for run_id in (present, receipt):
+        assert (rows[run_id]["state"], rows[run_id]["reason"]) == ("EXPECTED_EXCLUSION", "OVERLAY_ONLY_RUN")
+    for run_id in (missing, future, invalid_time, clock_only, after_cutoff, wrong_market):
+        assert (rows[run_id]["state"], rows[run_id]["reason"]) == ("UNVERIFIED", "OVERLAY_SOURCE_UNVERIFIED")
+    for run_id in (outside, other_market):
+        assert (rows[run_id]["state"], rows[run_id]["reason"]) == ("OUT_OF_SCOPE", "MARKET_OR_DATE_OUT_OF_SCOPE")
+    for run_id in (null_receipt, empty_receipt):
+        assert (rows[run_id]["state"], rows[run_id]["reason"]) == ("UNVERIFIED", "PROVENANCE_UNVERIFIED")
+    assert "ROW_RECEIPT_ABSENT" in rows[present]["diagnostics"]
+    assert "ROW_RECEIPT_ABSENT" in rows[missing]["diagnostics"]
+    assert "ROW_RECEIPT_ABSENT" not in rows[receipt]["diagnostics"]
+
+    assert report["records"] == baseline_report["records"]
+    adopted = [row for row in funnel["rows"] if row["state"] == "ADOPTED"]
+    assert adopted == [row for row in baseline_funnel["rows"] if row["state"] == "ADOPTED"]
+    assert len(adopted) == len(report["records"]) == 15
+    assert funnel["denominator_conserved"] and funnel["target_market_denominator_conserved"]
+    assert funnel["states"]["OUT_OF_SCOPE"] == 2
+    assert funnel["states_by_row_market"]["KR"] == {"OUT_OF_SCOPE": 1}
+    assert funnel["states_by_row_market"]["US"]["OUT_OF_SCOPE"] == 1
+    for market in ("KR", "US"):
+        raw_count = sum(row["market"] == market for row in funnel["rows"])
+        assert sum(funnel["states_by_row_market"][market].values()) == raw_count
+    assert funnel["target_market_raw_count"] == funnel["raw_count"] - 1
+
+    payload = json.loads((output / "signal_funnel.json").read_text(encoding="utf-8"))
+    assert payload["states_by_row_market"] == funnel["states_by_row_market"]
+    with (output / "signal_funnel.csv").open(encoding="utf-8", newline="") as stream:
+        csv_rows = {row["stage"]: row for row in csv.DictReader(stream)}
+    assert csv_rows["OUT_OF_SCOPE"] == {
+        "stage": "OUT_OF_SCOPE", "count": "2", "denominator": str(funnel["raw_count"]),
+        "target_market_count": "1", "target_market_denominator": str(funnel["target_market_raw_count"]),
+    }

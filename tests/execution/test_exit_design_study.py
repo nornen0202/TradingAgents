@@ -21,11 +21,14 @@ from tradingagents.execution.exit_design_plan import EXIT_DESIGNS
 from tradingagents.execution.exit_design_study import (
     GRID_SHA256,
     _ArchiveInventory,
+    _benchmark,
     _covered_sessions,
+    _fold,
     _study_lane,
     deflated_sharpe_ratio,
     run_exit_design_study,
 )
+from tradingagents.execution.prism_autotrader import AutotraderPolicy
 from tradingagents.research_calendar import research_sessions
 
 SEOUL = ZoneInfo("Asia/Seoul")
@@ -113,6 +116,59 @@ def test_dsr_published_treasury_example():
         0.9004, abs=0.0002,
     )
     assert deflated_sharpe_ratio(0.2, 0.1, 16, 2, 0, 3) is None
+
+
+def test_kr_benchmark_uses_etf_costs_and_keeps_legacy_stock_tax_return():
+    sessions = research_sessions("KR", date(2026, 11, 4), date(2026, 11, 5))
+    bars = {sessions[0][0]: _day_bar(91_660), sessions[-1][0]: _day_bar(84_135)}
+    policy = AutotraderPolicy(slippage_bps=5, fee_bps=5, kr_sell_tax_bps=20)
+    benchmark = _benchmark("KR", sessions, 10_000_000, policy, _loader({"069500": bars}), None)
+
+    assert benchmark["quantity"] == 108
+    assert benchmark["net_return_pct"] == pytest.approx(-8.31686063175, rel=0, abs=1e-12)
+    assert benchmark["legacy_stock_sell_tax_net_return_pct"] == -8.498501365949995
+    assert benchmark["status"] == "COST_ASSUMPTION_UNVERIFIED"
+    assert benchmark["cost_profile"] == {
+        "instrument": "kr_domestic_equity_etf", "sell_tax_bps": 0.0, "slippage_bps": 5, "fee_bps": 5,
+    }
+    assert benchmark["cost_basis"].startswith("KRX/삼성자산운용 공식 안내")
+
+
+def test_us_benchmark_keeps_original_cost_calculation():
+    sessions = research_sessions("US", date(2026, 11, 4), date(2026, 11, 5))
+    bars = {sessions[0][0]: _day_bar(100), sessions[-1][0]: _day_bar(98)}
+    policy = AutotraderPolicy(slippage_bps=5, fee_bps=5, kr_sell_tax_bps=20)
+    benchmark = _benchmark("US", sessions, 1000, policy, _loader({"SPY": bars}), None)
+    unit_cost = 100 * (1 + 5 / 10_000) * (1 + 5 / 10_000)
+    proceeds = 9 * 98 * ((1 - 5 / 10_000) * (1 - 5 / 10_000))
+
+    assert benchmark["quantity"] == 9
+    assert benchmark["net_return_pct"] == (proceeds - 9 * unit_cost) / 1000 * 100
+    assert benchmark["status"] == "MEASURED"
+    assert "legacy_stock_sell_tax_net_return_pct" not in benchmark
+
+
+@pytest.mark.parametrize("benchmark_status, excess_status", [
+    ("COST_ASSUMPTION_UNVERIFIED", "COST_ASSUMPTION_UNVERIFIED"),
+    ("MEASURED", "MEASURED"),
+])
+def test_fold_attaches_cost_evidence_to_numeric_benchmark_excess(monkeypatch, tmp_path, benchmark_status, excess_status):
+    import tradingagents.execution.exit_design_study as study
+
+    day, opened, closed = research_sessions("KR", date(2026, 11, 16), date(2026, 11, 16))[0]
+    monkeypatch.setattr(study, "_covered_sessions", lambda *args: {day})
+    monkeypatch.setattr(study, "replay_autotrader", lambda *args, **kwargs: {})
+    monkeypatch.setattr(study, "_study_lane", lambda *args, **kwargs: {"net_return_pct": 3})
+    monkeypatch.setattr(study, "_benchmark", lambda *args: {"net_return_pct": 1, "status": benchmark_status})
+    result = _fold(
+        archive=tmp_path, prepared=_PreparedRuns(tmp_path, []), inventory=_ArchiveInventory("KR"),
+        market="KR", start=day, end=day, sessions=[(day, opened, closed)], bars=_loader({}),
+        minute_root=None, minute_loader=None, policy=AutotraderPolicy(), scratch=tmp_path, revision={}, controls=True,
+    )
+    for lane in result["lanes"]:
+        assert lane["excess_vs_benchmark_pct_points"] == 2
+        assert lane["benchmark_cost_status"] == benchmark_status
+        assert lane["excess_status"] == excess_status
 
 
 def test_c5_reuses_c3_instant_conditional_and_rating_disagreement(tmp_path):

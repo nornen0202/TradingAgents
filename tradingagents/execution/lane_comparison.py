@@ -197,7 +197,8 @@ def write_comparison_report(comparison: Mapping[str, Any], out_dir: Path) -> dic
     bench_text = (("비교 불가: 요청 구간 " + {"start": "시작", "end": "종료"}.get(missing_endpoint, "양끝") + "일 가격이 없음")
                   if bench["total_return_pct"] is None and missing_endpoint
                   else "가격 없음" if bench["total_return_pct"] is None
-                  else f"{bench['total_return_pct']:+.2f}% (최대 낙폭 {bench['max_drawdown_pct']:.2f}%)")
+                  else f"{bench['total_return_pct']:+.2f}% (최대 낙폭 "
+                       f"{'미확인(경로 불완전)' if bench['max_drawdown_pct'] is None else format(bench['max_drawdown_pct'], '.2f') + '%'})")
 
     def pct(value: Any) -> str:
         return "-" if value is None else f"{float(value):+.2f}%"

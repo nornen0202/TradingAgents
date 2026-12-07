@@ -40,7 +40,7 @@ def test_drawdown_includes_initial_capital_and_benchmark_open():
     assert total == pytest.approx(-10.0)
     assert curve[0] == 1.0 and _max_drawdown(curve) == pytest.approx(-10.0)
     assert _max_drawdown([100.0, 105.0, 99.75]) == pytest.approx(-5.0)  # a first-day gain still counts
-    assert _bench_return({date(2026, 11, 23): Bar(100.0, 101.0, 99.0, 100.0)}, [date(2026, 11, 23)]) == (None, [])
+    assert _bench_return({date(2026, 11, 23): Bar(100.0, 101.0, 99.0, 100.0)}, [date(2026, 11, 23)]) == (0.0, [1.0, 1.0])
 
 
 # --- R18: recommendation vs benchmark use the same session endpoints --------------------------------

@@ -56,7 +56,8 @@ def _candidate_gap(gaps, reason, row, market):
     gaps[reason, ticker] += 1
 
 
-def _judgments(archive, start, end, cutoff, *, full_market=None, candidate_evidence=None):
+def _judgments(archive, start, end, cutoff, *, full_market=None, candidate_evidence=None,
+               eligible_rows=None):
     """Extract verified judgments, with complete original-run cohorts for a full-market audit."""
     root = (archive / "runs").resolve()
     if not root.is_dir():
@@ -80,6 +81,10 @@ def _judgments(archive, start, end, cutoff, *, full_market=None, candidate_evide
         if not manifest:
             inventory["완료 원장 없음"] += 1
             continue
+        settings = manifest.get("settings")
+        if settings is not None and not isinstance(settings, dict):
+            inventory["시장 미확인 실행"] += 1
+            continue
         mode, _ = research_origin(manifest, {})
         if mode == "overlay_only":
             inventory["오버레이 실행"] += 1
@@ -99,7 +104,8 @@ def _judgments(archive, start, end, cutoff, *, full_market=None, candidate_evide
         inventory["원분석·재시도 실행"] += 1
         sources.append({"run_id": run_id, "market": market, "manifest_sha256": hashlib.sha256(raw).hexdigest()})
         zone = ZoneInfo(MARKETS[market][0])
-        finalization = (manifest.get("research_recovery") or {}).get("finalization_only") is True
+        recovery = manifest.get("research_recovery")
+        finalization = isinstance(recovery, dict) and recovery.get("finalization_only") is True
         gaps = None
         ticker_rows = manifest.get("tickers", [])
         is_full = (settings.get("run_mode") or manifest.get("run_mode")) == "full"
@@ -117,7 +123,10 @@ def _judgments(archive, start, end, cutoff, *, full_market=None, candidate_evide
                 declared = summary["total_tickers"]
                 if declared != len(ticker_rows):
                     gaps["TICKER_ROW_COUNT_MISMATCH", None] += abs(declared - len(ticker_rows))
-        for row in ticker_rows:
+        if not isinstance(ticker_rows, list):
+            inventory["판단 형식 결측"] += 1
+            continue
+        for row_index, row in enumerate(ticker_rows):
             if not isinstance(row, dict):
                 inventory["판단 형식 결측"] += 1
                 _candidate_gap(gaps, "INVALID_TICKER_ROW", {}, market)
@@ -206,6 +215,8 @@ def _judgments(archive, start, end, cutoff, *, full_market=None, candidate_evide
             if gaps is not None:
                 claims[key].add(run_id)
                 evidence["keys"].add(tuple(judgment["dedup_key"]))
+            if eligible_rows is not None:
+                eligible_rows[(manifest_path.relative_to(root).as_posix(), row_index)] = judgment
             if key in judgments:
                 if judgments[key] and judgment["original_decision_sha256"] == judgments[key]["original_decision_sha256"]:
                     inventory["동일 원판단 중복"] += 1

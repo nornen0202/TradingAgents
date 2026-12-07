@@ -27,6 +27,7 @@ from tradingagents.schemas.decision import DecisionRating
 
 from .autotrader_replay import (
     BENCHMARKS,
+    KR_DOMESTIC_EQUITY_ETF,
     PURE_RULES,
     BarsLoader,
     _PreparedRuns,
@@ -178,8 +179,17 @@ def _benchmark(
     bars_loader: BarsLoader, minute_loader: MinuteBarsLoader | None,
 ) -> dict[str, Any]:
     ticker = BENCHMARKS[market]
+    instrument = KR_DOMESTIC_EQUITY_ETF if (market, ticker) == ("KR", "069500") else "stock"
+    cost_fields = {}
+    if instrument == KR_DOMESTIC_EQUITY_ETF:
+        cost_fields = {
+            "legacy_stock_sell_tax_net_return_pct": None,
+            "cost_profile": {"instrument": instrument, "sell_tax_bps": 0.0,
+                             "slippage_bps": policy.slippage_bps, "fee_bps": policy.fee_bps},
+            "cost_basis": "KRX/삼성자산운용 공식 안내(제공 자료, 이번 작업에서 재조회하지 않음)",
+        }
     if not sessions:
-        return {"ticker": ticker, "net_return_pct": None, "status": "NO_OBSERVED_SESSIONS"}
+        return {"ticker": ticker, "net_return_pct": None, "status": "NO_OBSERVED_SESSIONS", **cost_fields}
     bars = bars_loader(market, ticker, sessions[0][0], sessions[-1][0])
     minute = MinuteReplay(market, minute_loader) if minute_loader else None
     closes = []
@@ -209,8 +219,13 @@ def _benchmark(
         unit_cost = entry_price * (1 + policy.slippage_bps / 10_000) * (1 + policy.fee_bps / 10_000)
         quantity = whole_share_quantity(capital, unit_cost)
         if quantity > 0:
-            proceeds = quantity * closes[-1] * _net_sale_factor(policy, market)
-            net = (proceeds - quantity * unit_cost) / capital * 100
+            sale_notional, entry_cost = quantity * closes[-1], quantity * unit_cost
+            proceeds = sale_notional * _net_sale_factor(policy, market, instrument=instrument)
+            net = (proceeds - entry_cost) / capital * 100
+            if instrument == KR_DOMESTIC_EQUITY_ETF:
+                legacy_proceeds = sale_notional * _net_sale_factor(policy, market)
+                cost_fields["legacy_stock_sell_tax_net_return_pct"] = (legacy_proceeds - entry_cost) / capital * 100
+                status = "COST_ASSUMPTION_UNVERIFIED"
         else:
             status = "INSUFFICIENT_CAPITAL"
     coverage = minute.coverage() if minute else None
@@ -218,7 +233,8 @@ def _benchmark(
     return {"ticker": ticker, "status": status, "net_return_pct": net, "quantity": quantity,
             "entry_at": entry_at.isoformat() if entry_at else None, "raw_entry_price": entry_price,
             "last_close": closes[-1], "sessions_with_close": sum(close is not None for close in closes),
-            "evidence_class": evidence, "minute_input_sha256": _digest(minute.inputs) if minute else None}
+            "evidence_class": evidence, "minute_input_sha256": _digest(minute.inputs) if minute else None,
+            **cost_fields}
 
 
 def _report_evidence(coverage: Mapping | None) -> str:
@@ -367,10 +383,16 @@ def _fold(
     capital = policy.kr_initial_capital if market == "KR" else policy.us_initial_capital
     control = run_lane(None, scratch / PURE_RULES)
     benchmark = _benchmark(market, observed, capital, policy, bars, minute_loader if minute_days else None)
+    benchmark_status = benchmark["status"]
     for row in lanes:
         for name, baseline in (("c4", control), ("benchmark", benchmark)):
             left, right = row["net_return_pct"], baseline["net_return_pct"]
             row[f"excess_vs_{name}_pct_points"] = left - right if left is not None and right is not None else None
+        row["benchmark_cost_status"] = benchmark_status
+        row["excess_status"] = (
+            "COST_ASSUMPTION_UNVERIFIED" if benchmark_status != "MEASURED" else
+            "MEASURED" if row["excess_vs_benchmark_pct_points"] is not None else "NOT_AVAILABLE"
+        )
     return {
         **result, "lanes": lanes, "pure_rules": control, "benchmark": benchmark,
         "minute_inputs_sha256": _digest([row.get("minute_input_sha256") for row in [*lanes, control, benchmark]])

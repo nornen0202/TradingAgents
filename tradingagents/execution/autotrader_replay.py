@@ -67,6 +67,7 @@ from .rules_signal import PURE_RULES_PARAMETERS, pure_rules_trade_plan
 REPLAY_SCHEMA = "tradingagents.autotrader-replay/v1"
 PRICE_MODES = ("daily", "minute")
 BENCHMARKS = {"KR": "069500", "US": "SPY"}  # KODEX 200, SPDR S&P 500
+KR_DOMESTIC_EQUITY_ETF = "kr_domestic_equity_etf"
 PURE_RULES = "pure_rules"
 # Individual securities in the repo's published 2019 ETF cohort (research_sources.UNIVERSE).
 REPRESENTATIVE_TICKERS = {
@@ -432,39 +433,43 @@ def _max_drawdown(values: Iterable[float]) -> float:
 
 def _bench_return(bars: Mapping[date, Bar], days: list[date]) -> tuple[float | None, list[float]]:
     priced = [bars[d] for d in days if d in bars]
-    if len(priced) < 2:
+    if not priced:
         return None, []
-    base = priced[0].open
+    base = float(priced[0].open)
     # The curve starts at the first open (1.0): a first-day loss is a drawdown from
     # the capital the strategy started with, not from that day's close.
-    curve = [1.0] + [bar.close / base for bar in priced]
-    return (priced[-1].close / base - 1.0) * 100.0, curve
+    curve = [1.0] + [float(bar.close) / base for bar in priced]
+    return (curve[-1] - 1.0) * 100.0, curve
 
 
 def _benchmark_summary(bars_loader: BarsLoader, market: str, ticker: str, days: list[date]) -> dict[str, Any]:
-    """Benchmark return over the *requested* sessions, or an explicit "not comparable".
+    """Measure benchmark performance over the requested sessions.
 
-    A benchmark that lacks the first or last requested session would silently
-    measure a shorter period than the strategy, so no return is reported then.
+    ``comparable`` refers to the endpoint return. Drawdown uses the first open
+    and every requested session's close, so it requires a complete price path.
     """
     try:
         bars = bars_loader(market, ticker, days[0], days[-1]) or {}
     except Exception:
         bars = {}
-    priced = [day for day in days if day in bars]
-    endpoints = bool(days) and days[0] in bars and days[-1] in bars
-    value, curve = _bench_return(bars, days) if endpoints else (None, [])
+    close_bars = {day: bars[day] for day in days if day in bars and (finite(bars[day].close) or 0) > 0}
+    priced = list(close_bars)
+    start_priced = bool(days) and days[0] in close_bars and (finite(bars[days[0]].open) or 0) > 0
+    endpoints = start_priced and days[-1] in close_bars
+    path_complete = endpoints and len(priced) == len(days)
+    value, curve = _bench_return(close_bars, days) if endpoints else (None, [])
     return {
         "ticker": ticker,
         "total_return_pct": None if value is None else round(value, 3),
-        "max_drawdown_pct": round(_max_drawdown(curve), 3) if curve else None,
+        "max_drawdown_pct": round(_max_drawdown(curve), 3) if path_complete and curve else None,
         "comparable": value is not None,
+        "path_complete": path_complete,
         "coverage": {
             "requested_sessions": len(days), "priced_sessions": len(priced),
             "first_priced": priced[0].isoformat() if priced else None,
             "last_priced": priced[-1].isoformat() if priced else None,
             "missing_endpoint": None if endpoints else (
-                "start" if days and days[0] not in bars else "end"),
+                "start" if days and not start_priced else "end"),
         },
         "price_sha256": _bars_digest(bars),
     }
@@ -910,7 +915,8 @@ def replay_autotrader(
             ("분봉이 있는 날에도 점검 사이 가격 접촉을 놓칠 수 있습니다. 일봉으로 근사한 날의 저가·고가는 장중 순서를 보장하지 않습니다."
              if minute else
              "일봉 근사입니다. 정오 저가 손절은 오후에 생긴 저가를 정오에 당겨 쓰므로, 재투자 가능한 전체 포트폴리오 수익률의 하한이 아닙니다. 장중 인과성이 필요한 성과는 분봉 재생으로 따로 검증해야 합니다."),
-            "비교 지수는 요청 구간의 첫날 시가와 마지막 날 종가가 모두 있을 때만 수익률을 냅니다. 지수 추종 비용은 반영하지 않습니다.",
+            "비교 지수 수익률은 요청 구간의 첫날 시가와 마지막 날 종가를 사용합니다. "
+            "최대 낙폭은 모든 요청 세션의 종가가 필요합니다. 지수 추종 비용은 반영하지 않습니다.",
         ],
         "evidence_class": "DAILY_BAR_APPROXIMATION_RESEARCH_ONLY",
     }
@@ -924,8 +930,8 @@ def replay_autotrader(
     return summary
 
 
-def _net_sale_factor(policy: AutotraderPolicy, market: str) -> float:
-    tax = policy.kr_sell_tax_bps if market == "KR" else 0.0
+def _net_sale_factor(policy: AutotraderPolicy, market: str, *, instrument: str = "stock") -> float:
+    tax = policy.kr_sell_tax_bps if market == "KR" and instrument != KR_DOMESTIC_EQUITY_ETF else 0.0
     return (1.0 - policy.slippage_bps / 10_000) * (1.0 - (policy.fee_bps + tax) / 10_000)
 
 
@@ -1093,6 +1099,8 @@ def write_replay_report(summary: Mapping[str, Any], out_dir: Path) -> dict[str, 
     json_path = out_dir / f"{stem}.json"
     atomic_write_json(json_path, dict(summary))
     bench = summary["benchmark"]
+    drawdown = bench.get("max_drawdown_pct")
+    drawdown_text = "미확인" if drawdown is None else f"{drawdown:.2f}%"
     unit = "원" if summary["market"] == "KR" else "USD"
     lines = [
         f"# 자동매매 규칙 재현 백테스트 ({summary['market']}, {summary['period']['start']} ~ {summary['period']['end']})",
@@ -1101,7 +1109,7 @@ def write_replay_report(summary: Mapping[str, Any], out_dir: Path) -> dict[str, 
         f"- 전략 수익률: {summary['total_return_pct']:+.2f}% (최대 낙폭 {summary['max_drawdown_pct']:.2f}%)",
         f"- 비교 지수 {bench['ticker']}: "
         + ("가격 없음" if bench["total_return_pct"] is None else
-           f"{bench['total_return_pct']:+.2f}% (최대 낙폭 {bench['max_drawdown_pct']:.2f}%)"),
+           f"{bench['total_return_pct']:+.2f}% (최대 낙폭 {drawdown_text})"),
         f"- 청산 거래 {summary['closed_trades']}건, 승률 "
         + ("-" if summary["win_rate_pct"] is None else f"{summary['win_rate_pct']:.1f}%")
         + f", 실현 손익 {summary['realized_pnl']:,.0f}{unit}, 비용 {summary['costs_paid']:,.0f}{unit}",

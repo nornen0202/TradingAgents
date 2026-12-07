@@ -485,3 +485,11 @@ def test_opt_in_comparison_cli_uses_the_local_archive_price_panel(tmp_path, monk
     assert pure["average_exposure_pct"] > 0
     assert pure["exposure_adjusted_return_pct"] < 0  # fills pay slippage and fees even on flat closes
     assert "순수 규칙(고정 유니버스)" in next(out_dir.glob("*.md")).read_text(encoding="utf-8")
+
+
+def test_comparison_report_shows_benchmark_drawdown_unverified_when_path_incomplete(lane_archive, tmp_path):
+    """An intermediate-close gap leaves the endpoint return but nulls the drawdown; the report must not crash on it."""
+    comparison = compare_lanes(lane_archive, "KR", DAYS[0], DAYS[-1], bars_loader=_loader(_lane_bars()), sessions=SESSIONS)
+    comparison["benchmark"] = {**comparison["benchmark"], "total_return_pct": -2.0, "max_drawdown_pct": None}
+    text = write_comparison_report(comparison, tmp_path / "out")["markdown"].read_text(encoding="utf-8")
+    assert "-2.00% (최대 낙폭 미확인(경로 불완전))" in text
