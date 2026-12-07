@@ -5,9 +5,12 @@ import json
 import os
 from pathlib import Path
 import sqlite3
+import subprocess
+from types import SimpleNamespace
 
 import pytest
 
+from tradingagents.execution import automation_health
 from tradingagents.execution.automation_health import evaluate_health, run_health_check
 
 
@@ -385,3 +388,105 @@ def test_corrupt_health_ledger_cannot_trigger_duplicate_send(tmp_path):
         run_health_check(archive, state, now=NOW, session_resolver=_closed,
                          sender=lambda text: pytest.fail("Must not send with corrupt history"))
     assert path.read_text(encoding="utf-8") == "{broken"
+
+
+@pytest.fixture
+def task_query(monkeypatch):
+    rows = {}
+    monkeypatch.setattr(automation_health, "os", SimpleNamespace(name="nt", environ=os.environ, getenv=os.getenv))
+
+    def query(command, **kwargs):
+        assert "Schedule.Service" in command[-1]
+        assert kwargs["timeout"] == 20
+        if rows.get("failure"):
+            raise subprocess.TimeoutExpired(command, kwargs["timeout"])
+        return SimpleNamespace(stdout=json.dumps({name.lower(): row for name, row in rows.items()}).encode())
+
+    monkeypatch.setattr(automation_health.subprocess, "run", query)
+    return rows
+
+
+def test_scheduled_task_results_are_persisted_with_numeric_codes(tmp_path, task_query):
+    names = automation_health.SCHEDULED_TASK_NAMES
+    last_run = (NOW - timedelta(minutes=20)).isoformat()
+    task_query.update({name: {"enabled": True, "last_run_at": last_run, "last_task_result": 0} for name in names})
+    task_query[names[1]]["last_task_result"] = 7
+    task_query[names[2]]["last_run_at"] = (NOW + timedelta(days=1)).isoformat()
+    task_query[names[3]] = {"enabled": False, "last_task_result": 267011}
+
+    report = run_health_check(tmp_path / "archive", tmp_path, now=NOW, session_resolver=_closed,
+                              check_scheduled_tasks=True, sender=lambda text: pytest.fail("Unexpected alert"))
+    tasks = report["scheduled_tasks"]
+    assert report["status"] == "OK"
+    assert tasks[names[0]] == {"registered": True, "enabled": True, "last_run_at": last_run, "last_task_result": 0}
+    assert tasks[names[1]]["last_task_result"] == 7
+    assert tasks[names[2]]["last_run_at"] is None and tasks[names[2]]["last_task_result"] is None
+    assert tasks[names[3]] == {"registered": True, "enabled": False, "last_run_at": None, "last_task_result": None}
+    assert json.loads((tmp_path / "health/status.json").read_text(encoding="utf-8"))["scheduled_tasks"] == tasks
+
+
+def test_empty_scheduler_warns_once_and_query_failure_does_not_clear_missing_tasks(tmp_path, task_query):
+    sent = []
+
+    def check(minutes):
+        return run_health_check(tmp_path / "archive", tmp_path, now=NOW + timedelta(minutes=minutes),
+                                session_resolver=_closed, check_scheduled_tasks=True,
+                                sender=lambda text: sent.append(text) or True)
+
+    names = automation_health.SCHEDULED_TASK_NAMES
+    missing = {f"SCHEDULED_TASK_MISSING:{name}" for name in names}
+    report = check(0)
+    assert report["status"] == "WARN" and _keys(report) == missing
+    assert all(row["registered"] is False for row in report["scheduled_tasks"].values())
+    check(1)
+    assert len(sent) == 1
+
+    task_query["failure"] = True
+    report = check(2)
+    assert _keys(report) == {"SCHEDULED_TASK_QUERY_FAILED"}
+    assert all(row["registered"] is None for row in report["scheduled_tasks"].values())
+    assert len(sent) == 2 and "해소됨" not in sent[-1]
+
+    task_query.clear()
+    task_query.update({name: {} for name in names})
+    assert check(3)["status"] == "OK"
+    assert len(sent) == 3 and all(f"해소됨: {key}" in sent[-1] for key in missing)
+
+
+@pytest.mark.skipif(os.name != "nt", reason="Windows PowerShell required")
+def test_windows_task_query_includes_hidden_tasks_and_reports_never_run(monkeypatch):
+    run = subprocess.run
+    scheduler = r"""
+function New-Object {
+    param($ComObject)
+    if ($ComObject -ne 'Schedule.Service') { throw 'Unexpected COM object' }
+    $service = [pscustomobject]@{}
+    $service | Add-Member -MemberType ScriptMethod -Name Connect -Value {}
+    $service | Add-Member -MemberType ScriptMethod -Name GetFolder -Value {
+        param($path)
+        if ($path -ne '\TradingAgents') { throw 'Unexpected folder' }
+        $folder = [pscustomobject]@{}
+        $folder | Add-Member -MemberType ScriptMethod -Name GetTasks -Value {
+            param($flags)
+            if ($flags -ne 1) { throw 'Hidden tasks were excluded' }
+            [pscustomobject]@{Name='LOCALAUTOMATION-HEALTH'; Enabled=$true; LastRunTime=[datetime]'1999-11-30'; LastTaskResult=267011}
+            [pscustomobject]@{Name='Unrelated'; Enabled=$true; LastRunTime=[datetime]::Now; LastTaskResult=0}
+        }
+        $folder
+    }
+    $service
+}
+"""
+
+    def run_with_fake_scheduler(command, **kwargs):
+        return run([*command[:-1], scheduler + command[-1]], **kwargs)
+
+    monkeypatch.setattr(automation_health.subprocess, "run", run_with_fake_scheduler)
+    tasks, issues = automation_health._scheduled_task_health(NOW)
+    assert tasks["LocalAutomation-health"] == {
+        "registered": True, "enabled": True, "last_run_at": None, "last_task_result": None,
+    }
+    assert "Unrelated" not in tasks
+    assert _keys({"issues": issues}) == {
+        f"SCHEDULED_TASK_MISSING:{name}" for name in automation_health.SCHEDULED_TASK_NAMES[1:]
+    }

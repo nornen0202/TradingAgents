@@ -3,8 +3,8 @@
 The local lanes can stop without any error: a HALT file left behind, a
 scheduled task that no longer starts, or a lane that keeps running but never
 produces an order. Each of these happened for days without a message. This
-module checks the observable outputs only (files, receipts and the simulator
-ledger), never places orders, and sends one Telegram message per new problem
+module reads local evidence (files, receipts, the simulator ledger and task
+registration), never places orders, and sends one Telegram message per new problem
 plus one when it clears.
 """
 from __future__ import annotations
@@ -18,6 +18,7 @@ import os
 from pathlib import Path
 import shutil
 import sqlite3
+import subprocess
 from typing import Any, Callable, Iterable
 from zoneinfo import ZoneInfo
 
@@ -107,6 +108,82 @@ def _regular_open(session: dict[str, Any]) -> bool:
 
 def _issue(key: str, severity: str, message: str, **detail: Any) -> dict[str, Any]:
     return {"key": key, "severity": severity, "message": message, **detail}
+
+
+SCHEDULED_TASK_FOLDER = r"\TradingAgents"
+SCHEDULED_TASK_NAMES = (
+    "LocalAutomation-health",
+    "LocalAutomation-minute-collection-kr",
+    "LocalAutomation-minute-collection-us",
+    "LocalAutomation-backup-ledgers",
+)
+
+
+def _scheduled_task_health(now: datetime) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    if os.name != "nt":
+        return {}, []
+
+    names = ", ".join(f"'{name}'" for name in SCHEDULED_TASK_NAMES)
+    script = rf"""
+$ErrorActionPreference = 'Stop'
+$scheduler = New-Object -ComObject 'Schedule.Service'
+$scheduler.Connect()
+try {{
+    $folder = $scheduler.GetFolder('{SCHEDULED_TASK_FOLDER}')
+}} catch {{
+    if ($_.Exception.GetBaseException().HResult -notin @(-2147024894, -2147024893)) {{ throw }}
+    '{{}}'
+    exit 0
+}}
+$rows = @{{}}
+foreach ($task in $folder.GetTasks(1)) {{
+    if ($task.Name -notin @({names})) {{ continue }}
+    $lastRun = $task.LastRunTime
+    $lastRunAt = if ($lastRun.Year -ge 2000) {{ $lastRun.ToUniversalTime().ToString('o') }}
+    $rows[$task.Name.ToLowerInvariant()] = @{{
+        enabled = $task.Enabled
+        last_run_at = $lastRunAt
+        last_task_result = $task.LastTaskResult
+    }}
+}}
+$rows | ConvertTo-Json -Compress
+"""
+    powershell = Path(os.environ.get("SystemRoot", r"C:\Windows")) / "System32/WindowsPowerShell/v1.0/powershell.exe"
+    try:
+        completed = subprocess.run(
+            [str(powershell), "-NoProfile", "-NonInteractive", "-Command", script],
+            check=True, capture_output=True, timeout=20,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+        )
+        rows = json.loads(completed.stdout)
+        if not isinstance(rows, dict) or any(not isinstance(row, dict) for row in rows.values()):
+            raise ValueError("Invalid task scheduler response")
+    except (OSError, ValueError, subprocess.SubprocessError):
+        rows = None
+
+    tasks = {}
+    issues = []
+    if rows is None:
+        issues.append(_issue("SCHEDULED_TASK_QUERY_FAILED", "warning", "Windows 예약 작업 등록 상태를 조회하지 못했습니다."))
+    for name in SCHEDULED_TASK_NAMES:
+        row = (rows or {}).get(name.lower())
+        registered = None if rows is None else row is not None
+        row = row or {}
+        last_run = _instant(row.get("last_run_at"))
+        if last_run is not None and last_run > now:
+            last_run = None
+        result = row.get("last_task_result")
+        tasks[name] = {
+            "registered": registered,
+            "enabled": row.get("enabled"),
+            "last_run_at": last_run.isoformat() if last_run is not None else None,
+            "last_task_result": result if last_run is not None and type(result) is int else None,
+        }
+        if registered is False:
+            issues.append(_issue(f"SCHEDULED_TASK_MISSING:{name}", "warning",
+                                 f"Windows 예약 작업 {SCHEDULED_TASK_FOLDER}\\{name}이 등록되지 않았습니다.",
+                                 task_name=name))
+    return tasks, issues
 
 
 def _recent_entry_count(db_path: Path, mode: str, since: datetime) -> int | None:
@@ -451,23 +528,34 @@ def run_health_check(
     session_resolver: Callable[[str, datetime], dict[str, Any]] | None = None,
     realert_after: timedelta = DEFAULT_REALERT_AFTER,
     dry_run: bool = False,
+    check_scheduled_tasks: bool = False,
 ) -> dict[str, Any]:
     if dry_run:
         return _run_health_check(archive_dir, state_dir, now=now, sender=sender,
-                                 session_resolver=session_resolver, realert_after=realert_after, dry_run=True)
+                                 session_resolver=session_resolver, realert_after=realert_after, dry_run=True,
+                                 check_scheduled_tasks=check_scheduled_tasks)
     with interprocess_file_lock(Path(state_dir) / "health" / "check.lock"):
         return _run_health_check(archive_dir, state_dir, now=now, sender=sender,
-                                 session_resolver=session_resolver, realert_after=realert_after)
+                                 session_resolver=session_resolver, realert_after=realert_after,
+                                 check_scheduled_tasks=check_scheduled_tasks)
 
 
 def _run_health_check(
     archive_dir: Path, state_dir: Path, *, now=None, sender=None,
-    session_resolver=None, realert_after=DEFAULT_REALERT_AFTER, dry_run=False,
+    session_resolver=None, realert_after=DEFAULT_REALERT_AFTER, dry_run=False, check_scheduled_tasks=False,
 ) -> dict[str, Any]:
     """Evaluate, persist and notify once per new or long-standing problem."""
     now = now or datetime.now(timezone.utc)
     state_dir = Path(state_dir)
     report = evaluate_health(archive_dir, state_dir, now=now, session_resolver=session_resolver)
+    scheduled_tasks = {}
+    if check_scheduled_tasks:
+        scheduled_tasks, task_issues = _scheduled_task_health(now)
+        if scheduled_tasks:
+            report["scheduled_tasks"] = scheduled_tasks
+        report["issues"].extend(task_issues)
+        if task_issues and report["status"] == "OK":
+            report["status"] = "WARN"
     ledger_path = state_dir / "health" / "alerts.json"
     ledger = _read_json(ledger_path)
     if ledger_path.exists() and not isinstance(ledger.get("active"), dict):
@@ -504,7 +592,13 @@ def _run_health_check(
     unresolved_publication = sorted(key for key in active if key.startswith("PUBLISH_")
                                    and key not in current and not publication_verified
                                    and not any(k.startswith("PUBLISH_") for k in current))
-    cleared = sorted(key for key in active if key not in current and key not in unresolved_publication)
+    # A failed or skipped query cannot confirm that a missing task was registered.
+    unresolved_tasks = {f"SCHEDULED_TASK_MISSING:{name}" for name in SCHEDULED_TASK_NAMES
+                        if scheduled_tasks.get(name, {}).get("registered") is not True}
+    if not scheduled_tasks:
+        unresolved_tasks.add("SCHEDULED_TASK_QUERY_FAILED")
+    cleared = sorted(key for key in active
+                     if key not in current and key not in unresolved_publication and key not in unresolved_tasks)
     report["publication_recovery_pending"] = unresolved_publication
     if unresolved_publication and report["status"] == "OK":
         report["status"] = "WARN"
