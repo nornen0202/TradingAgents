@@ -110,3 +110,6 @@ def test_decision_and_risk_stages_receive_clock(monkeypatch, module_name, factor
     clock_builder.assert_called_once_with(state)
     assert "2026-09-30T09:20:00-04:00" in prompt
     assert "unverified statements in the debate do not establish" in prompt
+    if factory == "create_portfolio_manager":
+        assert "Always supply conviction_score as an integer from 0 to 100" in prompt
+        assert "among candidates analyzed today" in prompt

@@ -41,6 +41,7 @@ def create_portfolio_manager(llm, memory):
 
 Use the common decision schema and be explicit about rating (legacy), portfolio_stance, entry_action, risk_action, risk_action_reason, risk_action_reason_codes, risk_action_level, setup_quality, confidence, time horizon, entry logic, exit logic, position sizing, risk limits, catalysts, invalidators, watchlist_triggers, data_coverage, and execution_levels.
 NO_TRADE is allowed as a legacy rating, but do not collapse all outcomes into NO_TRADE.
+Always supply conviction_score as an integer from 0 to 100 expressing relative conviction in this candidate's forward upside among candidates analyzed today, including candidates with WAIT or no immediate entry. Use same-day peer evidence when available and a consistent scale across candidates: 0 for weakest, 50 for typical, 100 for strongest. Base the score on the strength of the thesis, evidence and upside versus downside. Keep it independent of confidence in the chosen rating and of whether an entry trigger has fired.
 Always distinguish: (1) directional stance, (2) immediate entry decision, (3) sell-side/downside-risk action, (4) watchlist maintenance triggers, and (5) whether a starter could be justified when conditions are met.
 You must evaluate both buy-side and sell-side risk. Do not default every constructive thesis to BULLISH + WAIT.
 For held positions, explicitly decide whether the position should be held, trimmed for funding, reduced for risk, partially profit-taken, stopped out, or exited.

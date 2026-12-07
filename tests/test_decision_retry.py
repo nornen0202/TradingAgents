@@ -49,6 +49,22 @@ class _RepairingLLM:
         return self.responses.pop(0)
 
 
+@pytest.mark.parametrize("score", ["81", 81.0, -1, 101, True])
+def test_invalid_conviction_score_keeps_buy_without_retry(score):
+    buy = {**json.loads(_valid_decision()), "rating": "BUY", "portfolio_stance": "BULLISH", "entry_action": "ADD"}
+
+    def decide(conviction):
+        llm = _RepairingLLM()
+        llm.responses = [_Response(json.dumps({**buy, "conviction_score": conviction}))] * 4
+        _, decision = invoke_structured_decision_with_retry(llm, "Decide.", context="portfolio manager final decision")
+        assert len(llm.calls) == 1
+        return json.loads(decision)
+
+    valid = decide(81)
+    assert (valid["rating"], valid["entry_action"], valid["conviction_score"]) == ("BUY", "ADD", 81)
+    assert decide(score) == {**valid, "conviction_score": None}
+
+
 def test_structured_decision_retry_repairs_missing_required_fields_for_message_prompts():
     llm = _RepairingLLM()
 
