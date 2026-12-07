@@ -70,7 +70,7 @@ R3과 R5는 둘 다 `prism_autotrader.py`를 고치므로 R3이 먼저 머지되
 - 외부 API 호출 없는 합성 픽스처 테스트로 정상·빈 응답·미래 날짜·누락·중복을 검증한다(AGENTS.md 규칙).
 - 작업 트리는 `git worktree add C:\Projects\TradingAgents-r<n> -b codex/R<n>-<이름> fork/main`. 주 작업 트리 `C:\Projects\TradingAgents`는 건드리지 않는다.
 - PR은 `nornen0202/TradingAgents` 대상, 본문에 변경 요약·테스트 결과·남은 한계. 문서는 한국어로 `Docs/`.
-- **머지 기준:** CI가 통과하면 바로 머지한다. GitHub Actions가 실행되지 않는 동안에는 소유자가 정한 대체 기준(이 문서의 머지 PR 본문 참조)을 따르고, 정해지지 않았으면 PR을 열어 둔 채 다음 작업으로 넘어간다.
+- **머지 기준:** CI가 통과하면 바로 머지한다. GitHub Actions가 실행되지 않는 동안에는 소유자 결정(2026-12-08)에 따라 **로컬 전체 테스트(`python -m pytest -q`)와 `ruff check . --select E9,F63,F7,F82`가 통과하면 머지한다.** 통과 결과(통과·실패·건너뜀 수, 실행 환경)를 PR 본문에 적는다. main에서도 같은 환경에서 실패하는 테스트는 그 사실을 확인해 적고 제외할 수 있다. Actions가 복구되면 CI 통과 기준으로 돌아간다.
 - 모델: R3은 `gpt-6.2-astra`, 나머지는 `gpt-6.2-sol`. 추론 강도 `high`.
 - 진행 기록은 공유 Git 디렉터리의 `codex_roadmap_wave1_progress.md`(커밋하지 않음)에 `TODO / RUNNING / PR #n / MERGED / BLOCKED(이유)`.
 
@@ -147,7 +147,7 @@ R3과 R5는 둘 다 `prism_autotrader.py`를 고치므로 R3이 먼저 머지되
 
 1. L1 레인 세부 값(거래당 위험 0.5%, 2×ATR, 추격 +1%)과 주 가설. 사전등록 뒤에는 못 바꾼다.
 2. 위성 자본 상한 금액.
-3. GitHub Actions가 멈춘 동안의 머지 기준.
+3. GitHub Actions가 멈춘 원인 확인(머지 기준은 2026-12-08에 로컬 전체 테스트 통과로 정함).
 
 ## 출처
 
