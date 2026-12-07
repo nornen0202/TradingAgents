@@ -682,6 +682,18 @@ def replay_autotrader(
             clock["mid_quoted"].add(name)
             return bar.low
 
+        def fill_price_evidence(checked_at: datetime, filled_at: datetime) -> dict[str, str | None]:
+            if filled_at > checked_at:
+                return {"source": "REPLAY_MINUTE_OPEN", "observed_at": filled_at.isoformat()}
+            if clock["phase"] == "open":
+                return {"source": "REPLAY_DAILY_OPEN", "observed_at": clock["opened"].isoformat()}
+            source = {
+                "mid": "REPLAY_DAILY_LOW_UNVERIFIED_TIME",
+                "high": "REPLAY_DAILY_TARGET_UNVERIFIED_TIME",
+                "close": "REPLAY_DAILY_CLOSE_UNVERIFIED_TIME",
+            }[clock["phase"]]
+            return {"source": source, "observed_at": None}
+
         options = {"clock_state": clock, "pure_rules": pure_rules, "minute": minute} if strict_replay else {}
         if _study:
             options.update(
@@ -692,7 +704,7 @@ def replay_autotrader(
         trader = trader_type(
             scratch, scratch / "state", policy=policy, clock=lambda: clock["now"],
             session_resolver=lambda market, now_local: {"is_open": True, "phase": "regular"},
-            quote_loader=quote, bars_loader=history, **options,
+            quote_loader=quote, bars_loader=history, fill_price_evidence=fill_price_evidence, **options,
         )
         universe: tuple[str, ...] = ()
         universe_receipt = None
@@ -791,7 +803,9 @@ def replay_autotrader(
             conn.row_factory = sqlite3.Row
             trades = [dict(r) for r in conn.execute(
                 "SELECT ticker, quantity, buy_price, sell_price, fee_and_tax, net_pnl, return_pct, holding_days, "
-                "exit_reason, opened_at, closed_at, source_run_id, max_favorable_pct FROM autotrader_trades "
+                "exit_reason, opened_at, closed_at, source_run_id, max_favorable_pct, fee, tax, slippage, "
+                "price_evidence AS fill_price_evidence, original_decision_id, "
+                "reconcile_key AS intent_id, 'BUY' AS side FROM autotrader_trades "
                 "WHERE market=? ORDER BY closed_at",
                 (market,))]
             open_positions = [dict(r) for r in conn.execute(
@@ -804,6 +818,9 @@ def replay_autotrader(
                 minute.annotate(row)
             for position in open_positions:
                 position["current_price"] = last_marks[position["ticker"]]
+        for trade in trades:
+            if trade["fill_price_evidence"] is not None:
+                trade["fill_price_evidence"] = json.loads(trade["fill_price_evidence"])
         recorded_runs = {run["run_id"] for run in runs}
         lineage_inputs = {
             path.relative_to(scratch).as_posix(): hashlib.sha256(path.read_bytes()).hexdigest()

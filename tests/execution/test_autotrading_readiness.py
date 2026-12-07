@@ -1,5 +1,4 @@
 from contextlib import closing
-from dataclasses import replace
 from datetime import date, datetime
 from hashlib import sha256
 import json
@@ -9,7 +8,6 @@ import sqlite3
 
 import pytest
 
-from tradingagents.execution import autotrading_readiness as readiness
 from tradingagents.execution.autotrader_replay import Bar, _benchmark_summary
 from tradingagents.execution.autotrading_readiness import build_readiness_report, main
 from tradingagents.execution.prism_autotrader import initialize_autotrader_db
@@ -150,23 +148,29 @@ def workspace(tmp_path):
 
 
 @pytest.fixture
-def complete_trade_evidence(monkeypatch):
-    read_ledger = readiness._read_ledger
-
+def complete_trade_evidence():
     def fields(row):
         ticker = row["ticker"]
         return {"original_decision_id": f"decision-{ticker}", "intent_id": f"intent-{ticker}", "side": "BUY",
-                "price_evidence": "MINUTE", "fee": 0, "tax": 0, "slippage": 0, "fee_and_tax": 0,
+                "fill_price_evidence": {
+                    "entry": {"source": "FIXTURE", "observed_at": row["opened_at"]},
+                    "exit": {"source": "FIXTURE", "observed_at": row["closed_at"]},
+                },
+                "fee": 0, "tax": 0, "slippage": 0, "fee_and_tax": 0,
                 "quantity": 1, "buy_price": 50, "sell_price": 50 + row["net_pnl"],
                 "exit_reason": "TARGET" if ticker == "005930" else "STOP_LOSS"}
 
-    def ledger(*args):
-        source = read_ledger(*args)
-        return replace(source, trades=tuple({**row, **fields(row)} for row in source.trades))
-
-    monkeypatch.setattr(readiness, "_read_ledger", ledger)
-
     def replay(workspace, **options):
+        with closing(sqlite3.connect(_ledger_path(workspace))) as db, db:
+            db.row_factory = sqlite3.Row
+            for row in db.execute("SELECT * FROM autotrader_trades WHERE market='KR' AND mode='shadow'").fetchall():
+                receipt = fields(row)
+                db.execute(
+                    "UPDATE autotrader_trades SET reconcile_key=?, original_decision_id=?, "
+                    "intent_id=?, price_evidence=?, fee=0, tax=0, slippage=0 WHERE id=?",
+                    (receipt["intent_id"], receipt["original_decision_id"], f"sell-{row['id']}",
+                     json.dumps(receipt["fill_price_evidence"]), row["id"]),
+                )
         path = _replay(workspace, **options)
         data = json.loads(path.read_text(encoding="utf-8"))
         data["trades"] = [{**row, **fields(row)} for row in data["trades"]]
@@ -174,6 +178,49 @@ def complete_trade_evidence(monkeypatch):
         return path
 
     return replay
+
+
+@pytest.mark.parametrize("field, value", [("quantity", 2), ("buy_price", 51), ("exit_reason", "DIFFERENT")])
+def test_reconciliation_fails_for_trade_detail_mismatch(workspace, complete_trade_evidence, field, value):
+    replay = complete_trade_evidence(workspace)
+    data = json.loads(replay.read_text(encoding="utf-8"))
+    data["trades"][0][field] = value
+    _json(replay, data)
+    gate = _report(workspace, replay_paths=(replay,))["gates"]["0"]
+    assert gate["status"] == "FAIL"
+    assert gate["actual"]["replays"][0]["reconciliation"]["detail"]["mismatch_counts"] == {field: 1}
+
+
+@pytest.mark.parametrize("legacy_schema", [False, True])
+def test_reconciliation_leaves_legacy_evidence_unknown(workspace, complete_trade_evidence, legacy_schema):
+    replay = complete_trade_evidence(workspace)
+    fields = ("reconcile_key", "original_decision_id", "price_evidence", "fee", "tax", "slippage")
+    path = _ledger_path(workspace)
+    with closing(sqlite3.connect(path)) as db, db:
+        if legacy_schema:
+            for field in fields:
+                db.execute(f"ALTER TABLE autotrader_trades DROP COLUMN {field}")
+        else:
+            assignments = ", ".join(f"{field}=NULL" for field in fields)
+            db.execute(f"UPDATE autotrader_trades SET {assignments} WHERE ticker='005930'")
+    before = sha256(path.read_bytes()).hexdigest()
+    gate = _report(workspace, replay_paths=(replay,))["gates"]["0"]
+    assert sha256(path.read_bytes()).hexdigest() == before
+    assert gate["status"] == "UNKNOWN"
+    counts = gate["actual"]["replays"][0]["reconciliation"]["detail"]["counts"]
+    assert counts == ({"DETAIL_NOT_AVAILABLE": 2} if legacy_schema else {"MATCH": 1, "DETAIL_NOT_AVAILABLE": 1})
+
+
+@pytest.mark.parametrize("observed_at", [None, "bad-date", _at(MIDDLE, "16")])
+def test_reconciliation_requires_dated_price_evidence(workspace, complete_trade_evidence, observed_at):
+    replay = complete_trade_evidence(workspace)
+    data = json.loads(replay.read_text(encoding="utf-8"))
+    data["trades"][0]["fill_price_evidence"]["exit"]["observed_at"] = observed_at
+    _json(replay, data)
+    gate = _report(workspace, replay_paths=(replay,))["gates"]["0"]
+    assert gate["status"] == "UNKNOWN"
+    counts = gate["actual"]["replays"][0]["reconciliation"]["detail"]["counts"]
+    assert counts == {"MATCH": 1, "DETAIL_NOT_AVAILABLE": 1}
 
 
 @pytest.mark.parametrize("ticker, second_pnl, expected_matches, expected_rate, expected_status", [

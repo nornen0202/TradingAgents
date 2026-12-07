@@ -81,6 +81,13 @@ def _object(value: Any) -> dict[str, Any]:
     return value if isinstance(value, dict) else {}
 
 
+def _read_fill_price_evidence(raw: str | None) -> dict[str, Any] | None:
+    try:
+        return _object(json.loads(raw)) or None
+    except (ValueError, TypeError, RecursionError):
+        return None
+
+
 def _identifier(value: Any) -> str | None:
     if isinstance(value, str) and value.strip().lower() not in {"", "unknown", "none", "n/a", "not_available"}:
         return value.strip()
@@ -245,11 +252,20 @@ def _read_ledger(inputs: Inputs, path: Path, market: str) -> Ledger:
             account = db.execute(
                 "SELECT initial_capital, started_at FROM autotrader_accounts WHERE market=?", (market,),
             ).fetchone()
+            columns = {row[1] for row in db.execute("PRAGMA table_info(autotrader_trades)")}
+            evidence = ", ".join(
+                name if name in columns else f"NULL AS {name}"
+                for name in ("reconcile_key", "original_decision_id", "fee", "tax", "slippage")
+            )
+            price_evidence = "price_evidence" if "price_evidence" in columns else "NULL"
             trades = tuple(map(dict, db.execute(
                 "SELECT ticker, quantity, buy_price, sell_price, fee_and_tax, net_pnl, exit_reason, "
-                "opened_at, closed_at, intent_id, source_run_id "
+                f"opened_at, closed_at, intent_id, source_run_id, 'BUY' AS side, {evidence}, "
+                f"{price_evidence} AS fill_price_evidence "
                 "FROM autotrader_trades WHERE market=? AND mode='shadow' ORDER BY id", (market,),
             )))
+            for trade in trades:
+                trade["fill_price_evidence"] = _read_fill_price_evidence(trade["fill_price_evidence"])
             curve = tuple(map(dict, db.execute(
                 "SELECT session_date, observed_at, nav, positions_value FROM autotrader_equity_curve "
                 "WHERE market=? AND mode='shadow' ORDER BY session_date", (market,),
@@ -608,11 +624,34 @@ def _monthly_pnl(trades: Iterable[Trade], zone: ZoneInfo, capital: float) -> dic
 
 
 _TRADE_NUMBERS = ("quantity", "buy_price", "sell_price", "fee_and_tax", "fee", "tax", "slippage", "net_pnl")
-_TRADE_LABELS = ("original_decision_id", "intent_id", "side", "exit_reason", "price_evidence")
+_TRADE_LABELS = ("original_decision_id", "side", "exit_reason")
 _TRADE_TIME = ("opened_at", "closed_at")
+_KIS_QUOTE_RECEIPT_WINDOW = timedelta(minutes=2)
 
 
-def _trade_detail(trade: Trade) -> dict:
+def _trade_price_evidence(trade: Trade, zone: ZoneInfo, *, shadow: bool) -> str | None:
+    raw = _object(trade.data.get("fill_price_evidence"))
+    evidence = {}
+    for leg, filled_at in (("entry", trade.opened), ("exit", trade.closed)):
+        observation = _object(raw.get(leg))
+        source = _identifier(observation.get("source"))
+        observed_at = _instant(observation.get("observed_at"))
+        if source is None or observed_at is None or source.endswith("_UNVERIFIED_TIME"):
+            return None
+        if observed_at.astimezone(zone).date() != filled_at.astimezone(zone).date():
+            return None
+        if source == "REPLAY_MINUTE_OPEN" and observed_at != filled_at:
+            return None
+        if shadow and source == "KIS_MINUTE_CLOSE":
+            if abs(observed_at - filled_at) > _KIS_QUOTE_RECEIPT_WINDOW:
+                return None
+        elif observed_at > filled_at:
+            return None
+        evidence[leg] = {"source": source, "observed_at": observed_at.isoformat()}
+    return json.dumps(evidence, sort_keys=True)
+
+
+def _trade_detail(trade: Trade, intent: str | None, zone: ZoneInfo, *, shadow: bool) -> dict:
     numbers = {key: _number(trade.data.get(key)) for key in _TRADE_NUMBERS}
     for field in ("quantity", "buy_price", "sell_price"):
         value = numbers[field]
@@ -621,26 +660,35 @@ def _trade_detail(trade: Trade) -> dict:
     return {
         **{key: _identifier(trade.data.get(key)) for key in (*_TRADE_LABELS, "source_run_id")},
         **numbers,
+        "intent_id": intent,
+        "fill_price_evidence": _trade_price_evidence(trade, zone, shadow=shadow),
         "opened_at": trade.opened.isoformat(), "closed_at": trade.closed.isoformat(),
     }
 
 
 def _inconsistent_trade_pnl(detail: dict) -> bool:
     quantity, buy, sell, net = (detail[field] for field in ("quantity", "buy_price", "sell_price", "net_pnl"))
-    components = [detail[field] for field in ("fee", "tax", "slippage")]
-    if None in (quantity, buy, sell, net, *components):
+    fee, tax, costs = (detail[field] for field in ("fee", "tax", "fee_and_tax"))
+    if None not in (fee, tax, costs):
+        # Three independently rounded amounts can each contribute half a unit at four decimals.
+        fee_error = Decimal(str(fee)) + Decimal(str(tax)) - Decimal(str(costs))
+        if abs(fee_error) > Decimal("0.00015"):
+            return True
+    if None in (quantity, buy, sell, net, fee, tax):
         return False
-    costs = detail["fee_and_tax"]
     if costs is None:
-        costs = math.fsum(components)
-    return not math.isclose(net, quantity * (sell - buy) - costs, rel_tol=0, abs_tol=1e-6)
+        costs = math.fsum((fee, tax))
+    # R1 stores the effective sell price, costs and P&L rounded to four decimals.
+    # Slippage is already reflected in the effective prices.
+    tolerance = 0.00005 * (quantity + 2) + 1e-6
+    return not math.isclose(net, quantity * (sell - buy) - costs, rel_tol=0, abs_tol=tolerance)
 
 
 def trade_reconciliation(shadow: Iterable[Trade], replay: Iterable[Trade], *, market: str, zone: ZoneInfo) -> dict:
-    """Build CSV-ready rows. Match unique shared intent IDs, then unique ticker/date pairs.
+    """Build CSV-ready rows. Match shared reconciliation keys, then unique ticker/date pairs.
 
     Repeated IDs or unresolved same-day multiples remain ambiguous. Comparisons are exact
-    across known fields with timezone-normalized timestamps and no imputed costs.
+    across known execution fields. The two price observations may have independent sources.
     """
     def key(trade: Trade) -> tuple:
         ticker = trade.ticker
@@ -649,19 +697,24 @@ def trade_reconciliation(shadow: Iterable[Trade], replay: Iterable[Trade], *, ma
         return ticker, trade.opened.astimezone(zone).date().isoformat()
 
     shadow, replay = tuple(shadow), tuple(replay)
-    ids = [Counter(_identifier(trade.data.get("intent_id")) for trade in side) for side in (shadow, replay)]
+    def intent_id(trade: Trade, index: int) -> str | None:
+        order_intent = trade.data.get("intent_id")
+        return _identifier(trade.data.get("reconcile_key", order_intent) if index == 0 else order_intent)
+
+    ids = [Counter(intent_id(trade, index) for trade in trades) for index, trades in enumerate((shadow, replay))]
     shared = (ids[0].keys() & ids[1].keys()) - {None}
     unique = {value for value in shared if ids[0][value] == ids[1][value] == 1}
-    by_intent = {_identifier(trade.data.get("intent_id")): trade for trade in replay}
+    by_intent = {intent_id(trade, 1): trade for trade in replay}
     groups = defaultdict(lambda: ([], []))
     pairs = []
     for index, trades in enumerate((shadow, replay)):
         for trade in trades:
-            intent = _identifier(trade.data.get("intent_id"))
+            intent = intent_id(trade, index)
             if intent in unique:
                 if index == 0:
-                    pairs.append((trade, by_intent[intent], "INTENT_ID"))
-            elif intent in shared:
+                    method = "RECONCILE_KEY" if "reconcile_key" in trade.data else "INTENT_ID"
+                    pairs.append((trade, by_intent[intent], method))
+            elif intent is not None and (ids[0][intent] > 1 or ids[1][intent] > 1):
                 pairs.append((trade, None, "AMBIGUOUS") if index == 0 else (None, trade, "AMBIGUOUS"))
             else:
                 groups[key(trade)][index].append(trade)
@@ -674,12 +727,20 @@ def trade_reconciliation(shadow: Iterable[Trade], replay: Iterable[Trade], *, ma
     ledger_rows, month_deltas, month_gross = [], defaultdict(list), defaultdict(list)
     for shadow_trade, replay_trade, match_method in pairs:
         ticker, day = key(shadow_trade or replay_trade)
-        left_detail = _trade_detail(shadow_trade) if shadow_trade else {}
-        right_detail = _trade_detail(replay_trade) if replay_trade else {}
+        left_detail = (
+            _trade_detail(shadow_trade, intent_id(shadow_trade, 0), zone, shadow=True) if shadow_trade else {}
+        )
+        right_detail = (
+            _trade_detail(replay_trade, intent_id(replay_trade, 1), zone, shadow=False) if replay_trade else {}
+        )
         mismatches, missing = [], []
         status = match_method
         if shadow_trade and replay_trade:
-            for field in (*_TRADE_LABELS, *_TRADE_NUMBERS, *_TRADE_TIME):
+            if match_method != "RECONCILE_KEY":
+                missing.append("reconcile_key")
+            if left_detail["fill_price_evidence"] is None or right_detail["fill_price_evidence"] is None:
+                missing.append("fill_price_evidence")
+            for field in (*_TRADE_LABELS, "intent_id", *_TRADE_NUMBERS, *_TRADE_TIME):
                 one, two = left_detail[field], right_detail[field]
                 if one is None or two is None:
                     missing.append(field)
@@ -689,7 +750,7 @@ def trade_reconciliation(shadow: Iterable[Trade], replay: Iterable[Trade], *, ma
                 mismatches.append("ticker")
             if mismatches:
                 status = "DETAIL_MISMATCH"
-            elif _inconsistent_trade_pnl(left_detail) or _inconsistent_trade_pnl(right_detail):
+            elif any(_inconsistent_trade_pnl(detail) for detail in (left_detail, right_detail)):
                 status = "DETAIL_INCONSISTENT"
             else:
                 status = "DETAIL_NOT_AVAILABLE" if missing else "MATCH"

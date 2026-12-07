@@ -80,7 +80,9 @@ C2의 `timestamp`는 국내 KIS의 `stck_cntg_hour`와 해외 KIS의 현지 기�
 
 한 봉만 있는 날은 두 봉이 모두 필요한 점검을 충족하지 못한다. 비율 80% 미만 또는 분모 0이면 `MINUTE_PARTIAL_RESEARCH_ONLY`, 80% 이상이면 `MINUTE_REPLAY_RESEARCH_ONLY`다. 비율은 평가에 들어온 종목·거래일에 따라 달라진다. 80% 이상이더라도 누락된 체결과 일봉 근사가 남을 수 있다.
 
-거래의 `price_evidence`는 보유 기간 중 일봉 근사 대상일이 한 번이라도 있으면 `DAILY_FALLBACK`, 그 외에는 `MINUTE`다. `entry_execution`, `exit_execution`에 점검 시각, 관측가, 슬리피지 전 체결가 및 각 체결의 근거를 남긴다. 보유 시간(분)은 두 체결 시각 사이의 경과 시간으로 휴장 시간도 포함한다.
+v1 출력의 거래별 `price_evidence`는 보유 기간 중 일봉 근사 대상일이 한 번이라도 있으면 문자열 `DAILY_FALLBACK`, 그 외에는 문자열 `MINUTE`다. `entry_execution`, `exit_execution`에 점검 시각, 관측가, 슬리피지 전 체결가 및 각 체결의 근거를 남긴다. 보유 시간(분)은 두 체결 시각 사이의 경과 시간으로 휴장 시간도 포함한다.
+
+새로 생성한 v1 출력에는 `fill_price_evidence`도 포함된다. `entry`와 `exit`에 각각 `source`와 `observed_at`을 저장한다. 분봉 시가 체결의 관측 시각은 해당 봉의 시작 시각이다. 일봉 저가·목표가·종가 근사처럼 실제 장중 관측 시각을 확인할 수 없으면 출처에 `_UNVERIFIED_TIME`을 붙이고 관측 시각을 `null`로 둔다.
 
 MFE와 MAE는 매수 체결가 기준으로 보유 구간 안에 완성된 분봉의 고가·저가와 체결가의 최대 유리·불리 변동을 계산한다. 매도 봉은 매도 시가에서 체결되므로 그 봉의 이후 고가·저가는 포함하지 않는다. `holding_minute_coverage`로 관측한 봉 수와 보유 중 정규장 예상 봉 수를 확인할 수 있다. 일부 봉이 빠진 값은 MFE와 MAE 절댓값의 하한이며, 보유 중 일봉 근사 대상일이 있으면 두 값은 `null`이다. 청산 사유별 표의 순손익은 수수료·세금 차감 후 금액이다.
 

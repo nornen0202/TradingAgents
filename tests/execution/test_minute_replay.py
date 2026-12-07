@@ -97,6 +97,11 @@ def test_policy_checks_completed_prices_and_fills_next_open_in_stop_target_order
                                         "raw_fill_price": 83, "price_evidence": "MINUTE"}
     assert winner["opened_at"] == _at(session, 6).isoformat()
     assert winner["closed_at"] == loser["closed_at"] == _at(session, 11).isoformat()
+    assert winner["price_evidence"] == "MINUTE"
+    assert winner["fill_price_evidence"] == {
+        "entry": {"source": "REPLAY_MINUTE_OPEN", "observed_at": winner["opened_at"]},
+        "exit": {"source": "REPLAY_MINUTE_OPEN", "observed_at": winner["closed_at"]},
+    }
     slip = POLICY.slippage_bps / 10_000
     assert winner["buy_price"] == pytest.approx(108 * (1 + slip))
     assert winner["sell_price"] == pytest.approx(114 * (1 - slip))
