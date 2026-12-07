@@ -55,6 +55,63 @@ def _keys(report):
     return {item["key"] for item in report["issues"]}
 
 
+def _minute_receipt(state, markets):
+    path = state / "health" / "minute-collection.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps({"schema": "tradingagents.minute-collection/v1", "markets": markets}), encoding="utf-8")
+
+
+def _minute_result(day, status="failed", *, finished=None):
+    return {"status": status, "started_at": f"{day}T22:00:00+00:00",
+            "finished_at": finished or f"{day}T22:10:00+00:00"}
+
+
+def test_minute_collection_alerts_across_holiday_and_clears_after_retry(tmp_path):
+    archive, state = tmp_path / "archive", tmp_path / "state"
+    markets = {
+        "US": {"2026-11-25": _minute_result("2026-11-25"), "2026-11-27": _minute_result("2026-11-27")},
+        "KR": {"2026-11-27": _minute_result("2026-11-27")},
+    }
+    _minute_receipt(state, markets)
+    messages = []
+
+    def send(message):
+        messages.append(message)
+        return True
+
+    report = run_health_check(archive, state, now=NOW, session_resolver=_closed, sender=send)
+    minute_issue, = [item for item in report["issues"] if item["key"].startswith("MINUTE_COLLECTION_FAILED")]
+    assert minute_issue["key"] == "MINUTE_COLLECTION_FAILED:US"
+    assert minute_issue["session_dates"] == ["2026-11-25", "2026-11-27"]
+    assert report["notified"] and len(messages) == 1
+
+    markets["US"]["2026-11-27"] = _minute_result("2026-11-27", "success")
+    _minute_receipt(state, markets)
+    report = run_health_check(archive, state, now=NOW + timedelta(minutes=1), session_resolver=_closed, sender=send)
+    assert "MINUTE_COLLECTION_FAILED:US" not in _keys(report)
+    assert report["notified"] and len(messages) == 2
+
+
+@pytest.mark.parametrize("history", [
+    {},
+    {"2026-11-27": _minute_result("2026-11-27")},  # a retry can only leave one result on a session date
+    {"2026-11-25": _minute_result("2026-11-25"), "2026-11-26": _minute_result("2026-11-26")},
+    {"2026-11-25": _minute_result("2026-11-25"), "2026-11-30": _minute_result("2026-11-30")},
+    {"2026-11-27": _minute_result("2026-11-27"), "2026-11-30": {"status": "failed"}},
+    {"2026-11-27": _minute_result("2026-11-27"), "2026-11-30": {
+        "status": "failed", "started_at": "2026-11-30T20:00:00+00:00", "finished_at": "2026-11-30T22:10:00+00:00",
+    }},
+    {"2026-11-27": _minute_result("2026-11-27"),
+     "2026-11-30": _minute_result("2026-11-30", finished="2026-12-02T22:10:00+00:00")},
+    {"2026-11-27": _minute_result("2026-11-27"), "2026-12-02": _minute_result("2026-12-02")},
+])
+def test_minute_collection_alert_requires_two_observed_adjacent_completed_sessions(tmp_path, history):
+    archive, state = tmp_path / "archive", tmp_path / "state"
+    _minute_receipt(state, {"US": history})
+    report = evaluate_health(archive, state, now=NOW, session_resolver=_closed)
+    assert "MINUTE_COLLECTION_FAILED:US" not in _keys(report)
+
+
 def test_halt_file_is_critical_even_when_markets_are_closed(tmp_path):
     archive, state = tmp_path / "archive", tmp_path / "state"
     _policy(state)

@@ -31,6 +31,27 @@ python -m tradingagents.dataflows.minute_store backfill --market US --date 2026-
 - 기존 `KisClient`의 앱키 설정과 토큰 캐시를 사용한다. 수집기 인스턴스의 토큰 발급과 시세 GET은 재시도를 포함해 시작 간격을 1.05초 이상 둔다. 같은 키를 다른 프로세스와 공유할 때 적용되는 KIS 합산 한도는 별도로 고려한다. 저장 경로는 아카이브와 분리된 출력 폴더로 지정한다. 위 스크립트는 수동 실행 예시다.
 - KR은 KRX 시장 코드 `J`로 장 마감 시각부터 같은 날짜의 `FID_INPUT_HOUR_1`을 줄여 페이지를 읽는다. US는 `NAS`, `NYS`, `AMS` 시세 응답으로 거래소를 찾고 종목당 한 번의 연속 조회로 필요한 날짜를 덮는다. 요청 개수는 페이지당 120이다. 비어 있는 응답은 실행 기록에 남기고 추후 재수집할 수 있다. 커서 정체나 조회 오류는 해당 요청의 오류로 보고한다.
 
+## Windows 일일 예약 수집
+
+소유자가 한국 표준시로 설정된 Windows 호스트에서 `tools/install_minute_collection.ps1`을 실행하면 `\TradingAgents\`에 `LocalAutomation-minute-collection-KR`과 `LocalAutomation-minute-collection-US`가 등록된다. 기존 로컬 자동화의 숨김 실행기 `run_powershell_hidden.vbs`와 로그인한 사용자 권한을 사용한다. 아래 명령의 `-WhatIf`는 등록할 작업을 미리 보여준다. 실제 등록은 소유자가 `-WhatIf`를 빼고 실행한다.
+
+```powershell
+.\tools\install_minute_collection.ps1 -ArchiveRoot $ArchiveDir -OutputRoot $OutputRoot -WhatIf
+```
+
+- KR은 17:00 KST에 당일 거래일을, US는 07:00 KST에 전날 미국 현지 거래일을 요청한다. 미국 서머타임과 표준시 모두 정규장 마감 뒤다. 휴장일과 마감 직후 미완료 세션은 거래소 캘린더로 건너뛴다. Windows가 늦게 실행하면 가장 최근 예약 시각에 해당하는 날짜 한 건을 요청한다.
+- 아카이브 스냅샷의 shadow 보유 종목과 요청일을 포함한 최근 5달력일 후보에, 수집 시작 시점에 유효한 같은 시장의 shadow `QUEUED` 대기 종목을 더한다. 생성·갱신·만료 시각을 검증하고 갱신 날짜는 요청일 이하여야 한다. 과거 재수집 시에는 스냅샷에 남아 있는 대기 상태만 확인할 수 있다. 오래된 스냅샷에 대기 테이블이 없으면 기존 대상과 벤치마크를 수집한다. US 벤치마크는 `SPY`다.
+- 기본 Python은 저장소의 `.venv\Scripts\python.exe`다. 필요한 경우 `-PythonExe`를 지정한다. `-RuntimeRoot`는 자동화 상태 점검 작업과 같은 경로를 지정한다. 기본은 저장소의 `.runtime`이다.
+- `<RuntimeRoot>/local-automation/health/minute-collection.json`은 시장별 최근 10개 거래일 결과를 보관한다. 결과에는 대상 종목 수, 최초 저장 또는 동일한 재수집으로 확인한 봉 수, 실패 종목, 시작·완료 시각이 들어간다. 조회·저장 오류, 빈 응답 또는 기존 봉과 충돌한 종목이 있으면 해당 거래일은 실패다. 휴장일은 결과 이력에 추가하지 않는다. 같은 거래일을 재수집하면 해당 결과를 갱신한다.
+- `automation_health`는 같은 시장에서 연속한 두 실제 거래일의 결과가 모두 실패일 때 경보한다. 중간 휴장일은 건너뛰고, 중간 거래일 결과가 없으면 연속 실패로 계산하지 않는다. 작업 시작 전 오류나 강제 종료로 결과 파일이 생기지 않은 경우는 이 경보의 집계 대상에서 빠진다.
+
+특정 거래일을 수동으로 다시 수집하면서 예약 수집과 같은 대상·결과 이력을 사용하려면 기존 `collect` 명령에 `--state-dir`를 추가한다.
+
+```powershell
+$StateDir = Join-Path (Get-Location) '.runtime\local-automation'
+python -m tradingagents.dataflows.minute_store collect --market US --date 2026-12-01 --from-archive $ArchiveDir --lookback-days 5 --root $OutputRoot --state-dir $StateDir
+```
+
 ## 저장과 읽기 계약
 
 `<root>/<market>/<YYYY-MM-DD>/<ticker>.jsonl.gz`에는 시간순으로 한 줄에 한 봉을 저장한다. 필드는 `timestamp`(현지 오프셋 포함 ISO 8601), `open`, `high`, `low`, `close`, `volume`, `source`, `fetched_at`(UTC)이다. KR 파일명은 영문이 섞일 수 있는 여섯 자리 코드이며 입력 시 `A` 접두사와 `.KS`·`.KQ` 접미사를 허용한다. US 파일명은 표준 대문자 표기다. [KRX 종목코드 예시](https://data.krx.co.kr/comm/srt/srtLoader/index.cmd?screenId=MDCSTAT305)

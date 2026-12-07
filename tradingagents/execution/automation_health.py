@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from contextlib import closing
 from dataclasses import dataclass
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 import json
 import hashlib
 import os
@@ -174,6 +174,57 @@ def _publication_issues(state_dir: Path, now: datetime) -> list[dict[str, Any]]:
     return issues
 
 
+def _minute_collection_issues(state_dir: Path, now: datetime) -> list[dict[str, Any]]:
+    receipt = _read_json(state_dir / "health" / "minute-collection.json")
+    markets = receipt.get("markets")
+    if receipt.get("schema") != "tradingagents.minute-collection/v1" or not isinstance(markets, dict):
+        return []
+
+    from tradingagents.research_calendar import research_sessions
+
+    issues = []
+    for market in MARKETS:
+        history = markets.get(market)
+        if not isinstance(history, dict):
+            continue
+        attempts = {}
+        today = now.astimezone(ZoneInfo(MARKET_ZONES[market])).date()
+        for raw_day, row in history.items():
+            try:
+                day = date.fromisoformat(raw_day)
+            except ValueError:
+                continue
+            if raw_day != day.isoformat() or day > today or not isinstance(row, dict):
+                continue
+            started, finished = _instant(row.get("started_at")), _instant(row.get("finished_at"))
+            if (started is not None and finished is not None and started <= finished <= now
+                    and row.get("status") in ("success", "failed")):
+                attempts[day] = (started, row["status"])
+        if len(attempts) < 2:
+            continue
+        # Only real adjacent exchange sessions can form a streak. A missing
+        # receipt on an intervening session breaks it, while holidays do not.
+        latest = max(attempts)
+        first = date.fromordinal(max(1, latest.toordinal() - 14))
+        try:
+            sessions = research_sessions(market, first, latest)
+        except Exception:  # keep the other checks available on calendar failure
+            continue
+        reported = [day for day, _, close in sessions
+                    if day in attempts and close + timedelta(minutes=1) <= attempts[day][0]]
+        if len(reported) < 2 or any(attempts[day][1] != "failed" for day in reported[-2:]):
+            continue
+        prior_day, latest_day = reported[-2:]
+        if [day for day, _, _ in sessions if prior_day <= day <= latest_day] != [prior_day, latest_day]:
+            continue
+        issues.append(_issue(
+            f"MINUTE_COLLECTION_FAILED:{market}", "warning",
+            f"{market} 정규장 1분봉 수집이 {prior_day}·{latest_day} 2거래일 연속 실패했습니다.",
+            market=market, session_dates=[prior_day.isoformat(), latest_day.isoformat()],
+        ))
+    return issues
+
+
 REFRESH_MAX_AGE_SECONDS = 120
 REFRESH_WINDOW = timedelta(minutes=30)
 
@@ -299,6 +350,7 @@ def evaluate_health(
                                      market=market, blockers=other))
 
     issues.extend(_publication_issues(state_dir, now))
+    issues.extend(_minute_collection_issues(state_dir, now))
 
     db_for_intents = archive_dir / "paper" / "autotrader.sqlite"
     stuck = _stuck_intents(db_for_intents, now)

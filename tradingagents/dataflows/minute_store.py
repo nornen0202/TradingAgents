@@ -432,10 +432,12 @@ def _archive_object(raw: bytes) -> dict:
     return payload if isinstance(payload, dict) else {}
 
 
-def _shadow_rows(archive: Path, market: str) -> tuple[list[tuple], str]:
+def _shadow_rows(
+    archive: Path, market: str, *, include_pending: bool,
+) -> tuple[list[tuple], list[tuple], str]:
     path = _inside(archive, archive / "paper" / "autotrader.sqlite")
     if not path.is_file():
-        return [], "missing"
+        return [], [], "missing"
     with path.open("rb") as stream:
         header = stream.read(20)
     # SQLite's mode=ro can still create WAL shared-memory files. The project's
@@ -449,12 +451,23 @@ def _shadow_rows(archive: Path, market: str) -> tuple[list[tuple], str]:
             "WHERE market=? AND mode='shadow' AND quantity>0",
             (market, market),
         ).fetchall()
-    return rows, "read"
+        pending = []
+        if include_pending and db.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='autotrader_pending_entries'"
+        ).fetchone():
+            pending = db.execute(
+                "SELECT ticker, created_at, updated_at, expires_at FROM autotrader_pending_entries "
+                "WHERE market=? AND mode='shadow' AND status='QUEUED'",
+                (market,),
+            ).fetchall()
+    return rows, pending, "read"
 
 
-def _universe(archive: Path, market: str, sessions: dict, now: datetime, lookback_days: int) -> dict:
+def _universe(
+    archive: Path, market: str, sessions: dict, now: datetime, lookback_days: int, *, include_pending: bool,
+) -> dict:
     candidates = _candidate_runs(archive, market, _lookback_start(min(sessions), lookback_days), max(sessions), now)
-    positions, shadow_status = _shadow_rows(archive, market)
+    positions, pending, shadow_status = _shadow_rows(archive, market, include_pending=include_pending)
     result = {}
     for day, (opening, close) in sessions.items():
         start = _lookback_start(day, lookback_days)
@@ -465,9 +478,15 @@ def _universe(archive: Path, market: str, sessions: dict, now: datetime, lookbac
             if (opened is not None and opened <= close
                     and (is_open or (closed is not None and max(opened, opening) <= closed <= now))):
                 held.append(ticker)
+        queued = []
+        for ticker, created_raw, updated_raw, expires_raw in pending:
+            created, updated, expires = map(instant, (created_raw, updated_raw, expires_raw))
+            if (created is not None and updated is not None and expires is not None
+                    and created <= updated <= now < expires and updated.astimezone(_ZONES[market]).date() <= day):
+                queued.append(ticker)
         tickers = {_BENCHMARKS[market]}
         invalid = 0
-        for ticker in [*held, *(ticker for _, entries, _ in chosen for ticker in entries)]:
+        for ticker in [*held, *queued, *(ticker for _, entries, _ in chosen for ticker in entries)]:
             try:
                 tickers.add(_ticker(market, ticker))
             except ValueError:
@@ -477,6 +496,8 @@ def _universe(archive: Path, market: str, sessions: dict, now: datetime, lookbac
             "shadow_input_sha256": _sha(_json_bytes(sorted(held, key=str))), "shadow_status": shadow_status,
             "invalid_tickers": invalid,
         }
+        if include_pending:
+            result[day]["shadow_pending_sha256"] = _sha(_json_bytes(sorted(queued, key=str)))
     return result
 
 
@@ -505,8 +526,11 @@ def _collect(args: argparse.Namespace) -> int:
     archive = (args.from_archive or Path(os.getenv("TRADINGAGENTS_ARCHIVE_DIR") or "archive")).resolve()
     if root.is_relative_to(archive) or archive.is_relative_to(root):
         raise ValueError("Use an output root outside the read-only archive.")
-    if args.from_archive and not archive.is_dir():
-        raise ValueError("Archive directory does not exist.")
+    receipt_path = args.state_dir / "health" / "minute-collection.json" if args.state_dir else None
+    if receipt_path is not None:
+        for path in (receipt_path, receipt_path.with_suffix(".lock")):
+            if path.resolve().is_relative_to(archive):
+                raise ValueError("Use a state directory outside the read-only archive.")
 
     retention = _retention_start(market, local_today)
     first = last if args.command == "collect" else retention
@@ -515,11 +539,58 @@ def _collect(args: argparse.Namespace) -> int:
     if last < retention:
         first = retention
     sessions = _sessions(market, first, last, now)
+    if receipt_path is None or not sessions:
+        return _run_collection(args, now, root, archive, first, sessions)
+
+    summary = {"status": "failed", "started_at": now.isoformat(), "ticker_count": 0,
+               "bar_count": 0, "failed_tickers": []}
+    try:
+        return _run_collection(args, now, root, archive, first, sessions, summary)
+    except Exception as exc:
+        summary["error_type"] = type(exc).__name__
+        raise
+    finally:
+        summary["finished_at"] = _now().isoformat()
+        _write_collection_summary(receipt_path, market, last, summary)
+
+
+def _write_collection_summary(path: Path, market: str, day: date, summary: dict) -> None:
+    schema = "tradingagents.minute-collection/v1"
+    with interprocess_file_lock(path.with_suffix(".lock")):
+        try:
+            payload = _archive_object(path.read_bytes())
+        except FileNotFoundError:
+            payload = {}
+        by_market = payload.get("markets") if payload.get("schema") == schema else None
+        if not isinstance(by_market, dict):
+            by_market = {}
+        history = by_market.get(market)
+        if not isinstance(history, dict):
+            history = {}
+        key = day.isoformat()
+        prior = history.get(key)
+        prior_start = instant(prior.get("started_at")) if isinstance(prior, dict) else None
+        if prior_start is not None and prior_start > instant(summary["started_at"]):
+            return
+        history[key] = summary
+        # Keep a bounded per-market history, keyed by session so retries replace a result.
+        by_market[market] = dict(sorted(history.items())[-10:])
+        atomic_write_json(path, {"schema": schema, "markets": by_market})
+
+
+def _run_collection(
+    args: argparse.Namespace, now: datetime, root: Path, archive: Path, first: date,
+    sessions: dict, summary: dict | None = None,
+) -> int:
+    market, last = args.market, args.date
+    if args.from_archive and not archive.is_dir():
+        raise ValueError("Archive directory does not exist.")
     if args.tickers:
         tickers = sorted({_ticker(market, ticker) for ticker in args.tickers})
         universe = {day: {"tickers": tickers} for day in sessions}
     else:
-        universe = _universe(archive, market, sessions, now, args.lookback_days) if sessions else {}
+        universe = (_universe(archive, market, sessions, now, args.lookback_days,
+                              include_pending=summary is not None) if sessions else {})
 
     parameters = {
         "command": args.command, "market": market, "requested_date": last.isoformat(),
@@ -536,6 +607,8 @@ def _collect(args: argparse.Namespace) -> int:
             days_by_ticker[ticker].extend(days)
         jobs = list(days_by_ticker.items())
     fetches = []
+    if summary is not None:
+        summary.update(ticker_count=len(jobs), failed_tickers=sorted(ticker for ticker, _ in jobs))
     if jobs:
         client = KisClient.from_api_keys(environment="real", min_request_interval_seconds=_REQUEST_INTERVAL_SECONDS)
     for ticker, days in jobs:
@@ -584,6 +657,15 @@ def _collect(args: argparse.Namespace) -> int:
         "no_sessions": None if sessions else "outside_retention" if first > last else "closed_or_unfinished",
     })
     print(json.dumps({"note": str(note_path), "sessions": len(sessions), "errors": errors}))
+    if summary is not None:
+        failed = []
+        for entry in fetches:
+            bars = sum(output["bars"] for output in entry["outputs"] if output["status"] in {"written", "unchanged"})
+            summary["bar_count"] += bars
+            if not bars or "error" in entry:
+                failed.append(entry["ticker"])
+        summary.update(status="failed" if failed else "success", failed_tickers=sorted(failed))
+        return int(bool(failed))
     return int(errors > 0)
 
 
@@ -607,11 +689,17 @@ def main(argv: list[str] | None = None) -> int:
         symbols.add_argument("--from-archive", type=Path)
         sub.add_argument("--lookback-days", type=_positive_int, default=5, help="Calendar days of archive candidates")
         if command == "backfill":
+            sub.set_defaults(state_dir=None)
             sub.add_argument("--days", type=_positive_int, help="Calendar days to scan, capped by KIS retention")
         else:
             sub.set_defaults(days=None)
+            sub.add_argument("--state-dir", type=Path,
+                             help="Enable scheduled archive collection and write a session health summary")
+    args = parser.parse_args(argv)
+    if args.state_dir is not None and not args.from_archive:
+        parser.error("--state-dir requires --from-archive")
     try:
-        return _collect(parser.parse_args(argv))
+        return _collect(args)
     except (OSError, ValueError, sqlite3.Error) as exc:
         parser.error(str(exc))
 

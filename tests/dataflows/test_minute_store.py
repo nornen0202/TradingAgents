@@ -285,6 +285,99 @@ def test_default_universe_uses_archive_candidates_shadow_and_benchmark(cli, tmp_
     assert note["universe"][DAY]["tickers"] == ["005380", "005930", "069500", "373220"]
 
 
+def _collection_history(state):
+    receipt = json.loads((state / "health" / "minute-collection.json").read_text(encoding="utf-8"))
+    assert receipt["schema"] == "tradingagents.minute-collection/v1"
+    return receipt["markets"]
+
+
+def test_scheduled_collection_adds_only_eligible_shadow_queue_entries(cli, tmp_path):
+    _, _, client, _, invoke = cli
+    archive, state = tmp_path / "archive", tmp_path / "state"
+    _archive_run(archive, "20261126_boundary", "US", "2026-11-26T12:00:00-05:00", "NVDA")
+    _archive_run(archive, "20261125_too_old", "US", "2026-11-25T12:00:00-05:00", "IBM")
+    _archive_run(archive, "20261130_future", "US", "2026-11-30T22:00:00-05:00", "F")
+    ledger = archive / "paper" / "autotrader.sqlite"
+    ledger.parent.mkdir()
+    created, updated, expires = "2026-11-30T16:30:00-05:00", "2026-11-30T16:31:00-05:00", "2026-12-01T16:30:00-05:00"
+    with closing(sqlite3.connect(ledger)) as db, db:
+        db.executescript("""
+            CREATE TABLE autotrader_positions (ticker, market, mode, quantity, opened_at);
+            CREATE TABLE autotrader_trades (ticker, market, mode, quantity, opened_at, closed_at);
+            CREATE TABLE autotrader_pending_entries (ticker, market, mode, status, created_at, updated_at, expires_at);
+            INSERT INTO autotrader_positions VALUES ('MSFT','US','shadow',3,'2026-11-30T11:00:00-05:00');
+        """)
+        db.executemany("INSERT INTO autotrader_pending_entries VALUES (?, ?, ?, ?, ?, ?, ?)", [
+            ("AAPL", "US", "shadow", "QUEUED", created, updated, expires),
+            ("aapl", "US", "shadow", "QUEUED", created, updated, expires),
+            ("MSFT", "US", "shadow", "QUEUED", created, updated, expires),
+            ("META", "US", "shadow", "QUEUED", "2026-11-30T22:00:00-05:00",
+             "2026-11-30T22:00:00-05:00", expires),
+            ("AMZN", "US", "shadow", "QUEUED", created, "2026-11-30T22:00:00-05:00", expires),
+            ("TSLA", "US", "shadow", "QUEUED", created, updated, updated),
+            ("GOOG", "US", "shadow", "EXECUTED", created, updated, expires),
+            ("JPM", "US", "shadow", "QUEUED", created, None, expires),
+            ("NKE", "US", "shadow", "QUEUED", created, updated, "invalid"),
+            ("ORCL", "US", "kis_live", "QUEUED", created, updated, expires),
+            ("005930", "KR", "shadow", "QUEUED", created, updated, expires),
+        ])
+    before = ledger.read_bytes()
+    client.overseas_time_itemchartprice.return_value = ({"output2": [us("20261130", "093000")]}, {})
+    _, default_note = invoke("--from-archive", str(archive), market="US")
+    assert default_note["universe"][DAY]["tickers"] == ["MSFT", "NVDA", "SPY"]
+
+    code, note = invoke("--from-archive", str(archive), "--state-dir", str(state), market="US")
+    assert code == 0
+    assert note["universe"][DAY]["tickers"] == ["AAPL", "MSFT", "NVDA", "SPY"]
+    assert len(note["universe"][DAY]["shadow_pending_sha256"]) == 64
+    assert _collection_history(state)["US"][DAY] == {
+        "status": "success", "started_at": NOW.isoformat(), "finished_at": NOW.isoformat(),
+        "ticker_count": 4, "bar_count": 4, "failed_tickers": [],
+    }
+    assert ledger.read_bytes() == before and list(ledger.parent.iterdir()) == [ledger]
+
+
+def test_scheduled_summary_counts_failures_and_replaces_same_day(cli, tmp_path):
+    _, _, client, _, invoke = cli
+    archive, state = tmp_path / "archive", tmp_path / "state"
+    _archive_run(archive, "20261130_us", "US", "2026-11-30T12:00:00-05:00", "AAPL")
+    _archive_run(archive, "20261130_kr_a", "KR", "2026-11-30T12:00:00+09:00", "005930")
+    _archive_run(archive, "20261130_kr_b", "KR", "2026-11-30T12:00:00+09:00", "000660")
+    flags = ("--from-archive", str(archive), "--state-dir", str(state))
+    client.overseas_time_itemchartprice.return_value = ({"output2": [us("20261130", "093000")]}, {})
+    assert invoke(*flags, market="US")[0] == 0
+    client.domestic_time_dailychartprice.side_effect = [
+        kis.KisApiError("fixture request failure"), ({}, {}), ({"output2": [kr("090000"), kr("090100")]}, {}),
+    ]
+    assert invoke(*flags)[0] == 1
+    row = _collection_history(state)["KR"][DAY]
+    assert (row["status"], row["ticker_count"], row["bar_count"], row["failed_tickers"]) == (
+        "failed", 3, 2, ["000660", "005930"],
+    )
+
+    client.domestic_time_dailychartprice.side_effect = None
+    client.domestic_time_dailychartprice.return_value = ({"output2": [kr("090000"), kr("090100")]}, {})
+    assert invoke(*flags)[0] == 0
+    assert invoke(*flags, market="US", day="2026-11-26")[0] == 0  # Thanksgiving
+    markets = _collection_history(state)
+    assert set(markets["KR"]) == set(markets["US"]) == {DAY}
+    assert markets["KR"][DAY]["status"] == "success"
+    assert markets["KR"][DAY]["bar_count"] == 6  # includes the unchanged benchmark
+    assert markets["US"][DAY]["status"] == "success"
+
+
+def test_scheduled_summary_records_startup_failure_without_error_text(cli, tmp_path):
+    _, _, _, factory, invoke = cli
+    archive, state = tmp_path / "archive", tmp_path / "state"
+    archive.mkdir()
+    factory.side_effect = ValueError("fixture sensitive error text")
+    with pytest.raises(SystemExit, match="2"):
+        invoke("--from-archive", str(archive), "--state-dir", str(state))
+    row = _collection_history(state)["KR"][DAY]
+    assert row == {"status": "failed", "started_at": NOW.isoformat(), "finished_at": NOW.isoformat(),
+                   "ticker_count": 1, "bar_count": 0, "failed_tickers": ["069500"], "error_type": "ValueError"}
+
+
 def test_kis_history_gets_reuse_token_and_pace_retries(monkeypatch):
     elapsed, starts = [100.0], []
     monkeypatch.setattr(kis, "monotonic", lambda: elapsed[0])
