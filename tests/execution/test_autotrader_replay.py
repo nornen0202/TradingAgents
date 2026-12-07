@@ -1,17 +1,21 @@
 from __future__ import annotations
 
-from datetime import date, datetime
+from contextlib import closing
+from datetime import date, datetime, timedelta
+from hashlib import sha256
 import json
 from pathlib import Path
+import sqlite3
 import subprocess
 from zoneinfo import ZoneInfo
 
 import pytest
 
 from tradingagents.atomic_io import atomic_write_json
-from tradingagents.execution import autotrader_replay
+from tradingagents.execution import autotrader_replay, prism_autotrader
 from tradingagents.execution.autotrader_replay import Bar, replay_autotrader, write_replay_report
-from tradingagents.execution.prism_autotrader import AutotraderPolicy
+from tradingagents.execution.autotrading_readiness import Inputs, _read_ledger, _trades_in_period, trade_reconciliation
+from tradingagents.execution.prism_autotrader import AutotraderPolicy, PrismAutoTrader, initialize_autotrader_db
 
 SEOUL = ZoneInfo("Asia/Seoul")
 DAYS = [date(2026, 11, 23), date(2026, 11, 24), date(2026, 11, 25), date(2026, 11, 26)]
@@ -19,10 +23,14 @@ SESSIONS = [(d, datetime(d.year, d.month, d.day, 9, 0, tzinfo=SEOUL), datetime(d
             for d in DAYS]
 
 
-def _run(archive, finished, tickers):
+def _run(archive, finished, tickers, *, overlay_source=None):
     run = archive / "runs" / "2026" / f"{finished:%Y%m%dT%H%M%S}_kr_full"
-    atomic_write_json(run / "run.json", {"run_id": run.name, "status": "success", "settings": {"market": "KR"},
-                                         "finished_at": finished.isoformat()})
+    manifest = {"run_id": run.name, "status": "success", "settings": {"market": "KR"},
+                "finished_at": finished.isoformat()}
+    if overlay_source:
+        manifest["settings"]["run_mode"] = "overlay_only"
+        manifest["overlay_source_run_id"] = overlay_source
+    atomic_write_json(run / "run.json", manifest)
     atomic_write_json(run / "portfolio-private" / "portfolio_candidates.json", {
         "batch_metrics": {"market_regime": "constructive"},
         "candidates": [{
@@ -31,6 +39,7 @@ def _run(archive, finished, tickers):
             "position_metrics": {"current_price": price, "currency": "KRW"}, "data_health": {},
         } for ticker, price in tickers.items()],
     })
+    return run.name
 
 
 def _loader(table):
@@ -77,6 +86,110 @@ def test_replay_uses_live_rules_for_fills_stops_targets_and_costs(archive):
     assert len(summary["equity_curve"]) == 4 and summary["max_drawdown_pct"] <= 0
     assert summary["mfe_measurement"] == {"method": "daily_sampled_lower_bound", "is_lower_bound": True,
                                           "observed_prices": ["open", "low", "target_if_reached", "close"]}
+
+
+def test_replay_reconciles_shadow_fills_after_restart(tmp_path, monkeypatch):
+    archive = tmp_path / "archive"
+    day, opened, closed = SESSIONS[0]
+    ticker = "111111"
+    original_run = _run(archive, opened - timedelta(hours=2), {ticker: 10_000})
+    overlay_run = _run(archive, opened - timedelta(hours=1), {ticker: 10_000}, overlay_source=original_run)
+    policy = AutotraderPolicy(default_stop_loss_pct=5)
+    summary = replay_autotrader(
+        archive, "KR", day, day, sessions=SESSIONS[:1], policy=policy, work_dir=tmp_path / "replay",
+        bars_loader=_loader({ticker: {day: Bar(10_050, 10_050, 8_803.14159, 9_000)}}),
+    )
+    replay_trade, = summary["trades"]
+
+    clock = {"now": opened + timedelta(minutes=1), "price": 10_050}
+
+    def quote_loader(_market, _ticker, checked_at):
+        clock["now"] = checked_at + timedelta(seconds=65)
+        return clock["price"]
+
+    monkeypatch.setattr(prism_autotrader, "_default_quote_loader", quote_loader)
+    trader_options = {
+        "policy": policy, "clock": lambda: clock["now"],
+        "session_resolver": lambda **_: {"is_open": True, "phase": "regular"},
+    }
+    trader = PrismAutoTrader(archive, tmp_path / "state", **trader_options)
+    assert len(trader.tick_market("KR")["entries_executed"]) == 1
+    clock.update(now=opened + (closed - opened) / 2, price=8_803.14159)
+    trader = PrismAutoTrader(archive, tmp_path / "state", **trader_options)
+    assert len(trader.tick_market("KR")["exits_executed"]) == 1
+
+    ledger = _read_ledger(Inputs(), trader.db_path, "KR")
+    shadow_trade, = ledger.trades
+    assert replay_trade["source_run_id"] == shadow_trade["source_run_id"] == overlay_run
+    assert replay_trade["original_decision_id"] == shadow_trade["original_decision_id"] == f"{original_run}:{ticker}"
+    assert replay_trade["intent_id"] == shadow_trade["reconcile_key"]
+    order_key = f"SELL|KR|shadow|{ticker}|{shadow_trade['opened_at']}|{day.isoformat()}"
+    assert shadow_trade["intent_id"] == sha256(order_key.encode()).hexdigest()[:32]
+    buy, sell, quantity = (replay_trade[key] for key in ("buy_price", "sell_price", "quantity"))
+    assert replay_trade["fee"] == pytest.approx((buy + sell) * quantity * 0.0005, abs=0.0001)
+    assert replay_trade["tax"] == pytest.approx(sell * quantity * 0.002, abs=0.0001)
+    assert replay_trade["slippage"] == pytest.approx((10_050 + 8_803.14159) * quantity * 0.0005, abs=0.0001)
+    assert replay_trade["fill_price_evidence"] == {
+        "entry": {"source": "REPLAY_DAILY_OPEN", "observed_at": opened.isoformat()},
+        "exit": {"source": "REPLAY_DAILY_LOW_UNVERIFIED_TIME", "observed_at": None},
+    }
+    assert shadow_trade["fill_price_evidence"] == {
+        "entry": {"source": "KIS_MINUTE_CLOSE", "observed_at": (opened + timedelta(seconds=125)).isoformat()},
+        "exit": {"source": "KIS_MINUTE_CLOSE", "observed_at": clock["now"].isoformat()},
+    }
+    period = {"first": day, "last": day, "cutoff": closed, "zone": SEOUL}
+    shadow, invalid_shadow = _trades_in_period(ledger.trades, **period)
+    replay, invalid_replay = _trades_in_period([replay_trade], **period)
+    assert invalid_shadow == invalid_replay == 0
+    result = trade_reconciliation(shadow, replay, market="KR", zone=SEOUL)
+    assert result["status"] == "UNKNOWN"
+    assert result["rows"][0]["match_method"] == "RECONCILE_KEY"
+    assert result["rows"][0]["missing_fields"] == "fill_price_evidence"
+    assert trade_reconciliation(shadow * 2, replay, market="KR", zone=SEOUL)["counts"] == {"AMBIGUOUS": 3}
+
+
+def test_shadow_ledger_migration_preserves_old_rows(tmp_path):
+    path = tmp_path / "paper" / "autotrader.sqlite"
+    initialize_autotrader_db(path)
+    trade_columns = ("fee", "tax", "slippage", "price_evidence", "original_decision_id", "reconcile_key")
+    position_columns = ("entry_slippage", "entry_price_evidence", "original_decision_id")
+    with closing(sqlite3.connect(path)) as db, db:
+        for table, columns in (("autotrader_trades", trade_columns), ("autotrader_positions", position_columns)):
+            for column in columns:
+                db.execute(f"ALTER TABLE {table} DROP COLUMN {column}")
+        db.execute(
+            "INSERT INTO autotrader_trades "
+            "(intent_id, market, ticker, mode, quantity, buy_price, sell_price, fee_and_tax, net_pnl, "
+            "return_pct, slot_fraction, holding_days, exit_reason, opened_at, closed_at) "
+            "VALUES ('legacy', 'KR', '111111', 'shadow', 1, 100, 110, 0, 10, 10, 1, 0, 'TARGET', ?, ?)",
+            tuple(at.isoformat() for at in SESSIONS[0][1:]),
+        )
+    initialize_autotrader_db(path)
+    initialize_autotrader_db(path)
+    ledger = _read_ledger(Inputs(), path, "KR")
+    legacy, = ledger.trades
+    assert legacy["intent_id"] == "legacy"
+    assert all(legacy[column] is None for column in (*trade_columns[:3], "fill_price_evidence", *trade_columns[4:]))
+    with closing(sqlite3.connect(path)) as db:
+        assert set(position_columns) <= {row[1] for row in db.execute("PRAGMA table_info(autotrader_positions)")}
+
+
+def test_daily_close_fill_has_no_intraday_observation_claim(tmp_path):
+    day, _, closed = SESSIONS[0]
+    next_day = SESSIONS[1][0]
+    ticker = "111111"
+    _run(tmp_path, closed - timedelta(minutes=5), {ticker: 10_000})
+    summary = replay_autotrader(
+        tmp_path, "KR", day, next_day, sessions=SESSIONS[:2],
+        bars_loader=_loader({ticker: {day: Bar(10_000, 10_000, 10_000, 10_000),
+                                      next_day: Bar(8_800, 8_900, 8_700, 8_800)}}),
+    )
+    row, = summary["trades"]
+    assert row["opened_at"] == (closed - timedelta(minutes=1)).isoformat()
+    assert row["buy_price"] == pytest.approx(10_000 * 1.0005)
+    assert row["fill_price_evidence"]["entry"] == {
+        "source": "REPLAY_DAILY_CLOSE_UNVERIFIED_TIME", "observed_at": None,
+    }
 
 
 def test_gap_above_entry_band_cancels_instead_of_chasing(archive):

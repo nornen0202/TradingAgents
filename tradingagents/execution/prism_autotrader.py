@@ -113,6 +113,7 @@ class _ShadowBuy:
     observed_price: float
     quantity: int
     reserved_cash: float
+    quote_observed_at: datetime | None
 
 
 @dataclass(frozen=True)
@@ -523,9 +524,20 @@ def initialize_autotrader_db(db_path: Path, policy: AutotraderPolicy | None = No
             );
             """
         )
+        conn.execute("BEGIN IMMEDIATE")
         trade_columns = {str(row[1]) for row in conn.execute("PRAGMA table_info(autotrader_trades)")}
-        if "max_favorable_pct" not in trade_columns:
-            conn.execute("ALTER TABLE autotrader_trades ADD COLUMN max_favorable_pct REAL")
+        for column, kind in (
+            ("max_favorable_pct", "REAL"), ("fee", "REAL"), ("tax", "REAL"), ("slippage", "REAL"),
+            ("price_evidence", "TEXT"), ("original_decision_id", "TEXT"), ("reconcile_key", "TEXT"),
+        ):
+            if column not in trade_columns:
+                conn.execute(f"ALTER TABLE autotrader_trades ADD COLUMN {column} {kind}")
+        position_columns = {str(row[1]) for row in conn.execute("PRAGMA table_info(autotrader_positions)")}
+        for column, kind in (
+            ("entry_slippage", "REAL"), ("entry_price_evidence", "TEXT"), ("original_decision_id", "TEXT"),
+        ):
+            if column not in position_columns:
+                conn.execute(f"ALTER TABLE autotrader_positions ADD COLUMN {column} {kind}")
         pending_columns = {str(row[1]) for row in conn.execute("PRAGMA table_info(autotrader_pending_entries)")}
         if "min_entry_price" not in pending_columns:
             conn.execute("ALTER TABLE autotrader_pending_entries ADD COLUMN min_entry_price REAL")
@@ -942,6 +954,7 @@ class PrismAutoTrader:
         broker_executor: Callable[[str, str, str, str, int, float, datetime], dict[str, Any]] | None = None,
         telegram_sender: TelegramBotClient | Callable[[str], bool] | None = None,
         bars_loader: Callable[[str, str, date, date], Mapping[date, Any]] | None = None,
+        fill_price_evidence: Callable[[datetime, datetime], dict[str, str | None]] | None = None,
     ) -> None:
         self.archive_dir = Path(archive_dir)
         self.state_dir = Path(state_dir)
@@ -949,6 +962,7 @@ class PrismAutoTrader:
         self.clock = clock or (lambda: datetime.now(timezone.utc))
         self.session_resolver = session_resolver or _default_session_resolver
         self.quote_loader = quote_loader or _default_quote_loader
+        self._fill_price_evidence = fill_price_evidence
         self.broker_executor = broker_executor or _default_broker_executor
         self.telegram_sender = telegram_sender
         self._bars_loader = bars_loader
@@ -1217,6 +1231,23 @@ class PrismAutoTrader:
         """Resolve an authorized shadow order to a raw fill; the ledger applies costs."""
         return price, now
 
+    def _shadow_quote_observed_at(self) -> datetime | None:
+        if self._fill_price_evidence is not None:
+            return None
+        try:
+            return instant(self.clock())
+        except Exception:
+            # A missing evidence timestamp must not prevent settlement.
+            return None
+
+    def _shadow_price_evidence(
+        self, checked_at: datetime, filled_at: datetime, quote_observed_at: datetime | None,
+    ) -> dict[str, str | None]:
+        if self._fill_price_evidence is not None:
+            return self._fill_price_evidence(checked_at, filled_at)
+        source = "KIS_MINUTE_CLOSE" if self.quote_loader is _default_quote_loader else "INJECTED_QUOTE"
+        return {"source": source, "observed_at": quote_observed_at.isoformat() if quote_observed_at else None}
+
     def _position_levels(self, pending, raw_fill, effective_buy):
         stop = min(float(pending["stop_loss"]), effective_buy * (1 - self.policy.min_stop_distance_pct / 100))
         return round(stop, 4), float(pending["target_price"])
@@ -1339,6 +1370,7 @@ class PrismAutoTrader:
             for pos in positions:
                 ticker = pos["ticker"]
                 live_price = self.quote_loader(market, ticker, now) if is_open else None
+                quote_observed_at = self._shadow_quote_observed_at() if live_price is not None else None
                 if is_open and (live_price is None or live_price <= 0):
                     quote_misses.append(ticker)
                 if live_price is not None and live_price > 0:
@@ -1434,13 +1466,42 @@ class PrismAutoTrader:
                         "UPDATE autotrader_order_intents SET status='SUBMITTED', broker_order_no=?, updated_at=? WHERE intent_id=?",
                         (exec_res.get("order_no"), fill_stamp, sell_intent_id),
                     )
+                    original_decision_id = pos.get("original_decision_id")
+                    reconcile_key = None
+                    if original_decision_id and (entry_stamp := instant(pos["opened_at"])):
+                        entry_day = entry_stamp.astimezone(zone).date().isoformat()
+                        identity = json.dumps([market, ticker, original_decision_id, entry_day], separators=(",", ":"))
+                        reconcile_key = hashlib.sha256(identity.encode()).hexdigest()
+                    try:
+                        entry_evidence = json.loads(pos["entry_price_evidence"])
+                    except (ValueError, TypeError, RecursionError):
+                        entry_evidence = None
+                    if isinstance(entry_evidence, dict):
+                        source, observed_at = entry_evidence.get("source"), entry_evidence.get("observed_at")
+                        entry_evidence = (
+                            {"source": source, "observed_at": observed_at}
+                            if isinstance(source, str) and source.strip()
+                            and "observed_at" in entry_evidence
+                            and (observed_at is None or (isinstance(observed_at, str) and instant(observed_at)))
+                            else None
+                        )
+                    price_evidence = json.dumps({
+                        "entry": entry_evidence if isinstance(entry_evidence, dict) else None,
+                        "exit": self._shadow_price_evidence(now, filled_at, quote_observed_at),
+                    })
+                    fee = buy_cost + gross * (self.policy.fee_bps / 10_000.0)
+                    tax = gross * (tax_bps / 10_000.0)
+                    entry_slippage = pos.get("entry_slippage")
+                    slippage = (entry_slippage + (raw_fill - eff_sell) * int(pos["quantity"])
+                                if entry_slippage is not None else None)
                     conn.execute(
                         """
                         INSERT INTO autotrader_trades (
                             intent_id, market, ticker, display_name, sector, mode, quantity,
                             buy_price, sell_price, fee_and_tax, net_pnl, return_pct, slot_fraction,
-                            holding_days, exit_reason, source_run_id, opened_at, closed_at, max_favorable_pct
-                        ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+                            holding_days, exit_reason, source_run_id, opened_at, closed_at, max_favorable_pct,
+                            fee, tax, slippage, price_evidence, original_decision_id, reconcile_key
+                        ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
                         """,
                         (
                             sell_intent_id, market, ticker, pos.get("display_name") or ticker, pos.get("sector"),
@@ -1449,6 +1510,8 @@ class PrismAutoTrader:
                             float(pos["slot_fraction"]), holding_days, exit_reason, pos.get("source_run_id"),
                             pos["opened_at"], fill_stamp,
                             round((max(float(pos["peak_price"]), eff_sell) / buy_p - 1.0) * 100.0, 4),
+                            round(fee, 4), round(tax, 4), round(slippage, 4) if slippage is not None else None,
+                            price_evidence, original_decision_id, reconcile_key,
                         ),
                     )
                     msg = format_sell_telegram_message(
@@ -1718,6 +1781,7 @@ class PrismAutoTrader:
                         if live_price is None or live_price <= 0:
                             quote_misses.append(ticker)
                             continue
+                        quote_observed_at = self._shadow_quote_observed_at()
                         floor = item.get("min_entry_price")
                         kind = str(item.get("trigger_kind") or "")
                         ceiling = float(item["max_entry_price"])
@@ -1773,7 +1837,7 @@ class PrismAutoTrader:
                         if deferred_buys:
                             decision_cash -= reserve
                             take_entry_slot(ticker, sec, qty, observed_buy)
-                        yield _ShadowBuy(item, sec, live_price, qty, reserve)
+                        yield _ShadowBuy(item, sec, live_price, qty, reserve, quote_observed_at)
 
                 # Next-open execution plans every order and reserves its cash and
                 # slot before consulting any next-open prices. Immediate shadow
@@ -1829,14 +1893,17 @@ class PrismAutoTrader:
                         continue
 
                     stop_loss, target_price = self._position_levels(item, raw_price, eff_buy)
+                    analysis_run_id = item.get("analysis_run_id")
+                    original_decision_id = f"{analysis_run_id}:{ticker}" if analysis_run_id else None
                     conn.execute("UPDATE autotrader_accounts SET cash = cash - ?, updated_at=? WHERE market=?", (total_cost, fill_stamp, market))
                     conn.execute(
                         """
                         INSERT INTO autotrader_positions (
                             market, ticker, display_name, sector, mode, quantity, buy_price,
                             current_price, peak_price, stop_loss, target_price, slot_fraction,
-                            runner_active, buy_score, regime, source_run_id, opened_at, updated_at
-                        ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,0,?,?,?,?,?)
+                            runner_active, buy_score, regime, source_run_id, opened_at, updated_at,
+                            entry_slippage, entry_price_evidence, original_decision_id
+                        ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,0,?,?,?,?,?,?,?,?)
                         """,
                         (
                             market, ticker, item.get("display_name") or ticker, sec, self.policy.mode,
@@ -1844,6 +1911,9 @@ class PrismAutoTrader:
                             stop_loss, target_price, float(item["slot_fraction"]),
                             float(item["buy_score"]), item["regime"], item["source_run_id"],
                             fill_stamp, fill_stamp,
+                            (eff_buy - raw_price) * qty,
+                            json.dumps(self._shadow_price_evidence(now, filled_at, order.quote_observed_at)),
+                            original_decision_id,
                         ),
                     )
                     conn.execute("UPDATE autotrader_pending_entries SET status='EXECUTED', updated_at=? WHERE intent_id=?", (fill_stamp, item["intent_id"]))

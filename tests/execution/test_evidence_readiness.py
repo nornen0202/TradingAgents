@@ -111,6 +111,16 @@ def trade(ticker, **patch):
     return Trade(ticker, OPENED, CLOSED, row["net_pnl"], row)
 
 
+def keyed_trade(ticker="005930", **patch):
+    return trade(ticker, **({
+        "reconcile_key": f"sample-{ticker}",
+        "fill_price_evidence": {
+            "entry": {"source": "REPLAY_MINUTE_OPEN", "observed_at": OPENED.isoformat()},
+            "exit": {"source": "REPLAY_MINUTE_OPEN", "observed_at": CLOSED.isoformat()},
+        },
+    } | patch))
+
+
 def test_exact_detail_defeats_same_day_pair_and_offsetting_monthly_pnl():
     shadow = [trade("005930"), trade("000660")]
     replay = [trade("005930", quantity=3, buy_price=101, net_pnl=30),
@@ -124,13 +134,66 @@ def test_exact_detail_defeats_same_day_pair_and_offsetting_monthly_pnl():
 
 
 def test_detail_distinguishes_exact_empty_ambiguous_and_missing():
-    full = trade("005930")
+    full = keyed_trade()
     assert trade_reconciliation([full], [full], market="KR", zone=ZONE)["status"] == "PASS"
     assert trade_reconciliation([], [], market="KR", zone=ZONE)["status"] == "UNKNOWN"
     ambiguous = trade_reconciliation([full, full], [full], market="KR", zone=ZONE)
     assert ambiguous["counts"] == {"AMBIGUOUS": 3}
-    missing = trade_reconciliation([full], [trade("005930", tax=None)], market="KR", zone=ZONE)
+    missing = trade_reconciliation([full], [keyed_trade(tax=None)], market="KR", zone=ZONE)
     assert missing["counts"] == {"DETAIL_NOT_AVAILABLE": 1}
+
+
+@pytest.mark.parametrize("with_receipt", [False, True])
+def test_legacy_order_intent_only_pairs_rows(with_receipt):
+    evidence = keyed_trade().data["fill_price_evidence"] if with_receipt else None
+    row = trade("005930", fill_price_evidence=evidence)
+    result = trade_reconciliation([row], [row], market="KR", zone=ZONE)
+    assert result["status"] == "UNKNOWN"
+    detail, = result["rows"]
+    assert detail["match_method"] == "INTENT_ID"
+    assert detail["status"] == "DETAIL_NOT_AVAILABLE"
+    assert detail["missing_fields"] == ("reconcile_key" if with_receipt else "reconcile_key,fill_price_evidence")
+
+
+@pytest.mark.parametrize("source, offset, on_shadow, status", [
+    ("REPLAY_MINUTE_OPEN", timedelta(days=-1), False, "UNKNOWN"),
+    ("REPLAY_MINUTE_OPEN", timedelta(minutes=-1), False, "UNKNOWN"),
+    ("REPLAY_MINUTE_OPEN", timedelta(minutes=1), False, "UNKNOWN"),
+    ("KIS_MINUTE_CLOSE", timedelta(minutes=2), True, "PASS"),
+    ("KIS_MINUTE_CLOSE", timedelta(minutes=2, seconds=1), True, "UNKNOWN"),
+    ("KIS_MINUTE_CLOSE", timedelta(minutes=-3), True, "UNKNOWN"),
+    ("KIS_MINUTE_CLOSE", timedelta(seconds=1), False, "UNKNOWN"),
+    ("INJECTED_QUOTE", timedelta(seconds=1), True, "UNKNOWN"),
+    ("REPLAY_DAILY_CLOSE_UNVERIFIED_TIME", timedelta(), False, "UNKNOWN"),
+])
+@pytest.mark.parametrize("leg", ["entry", "exit"])
+def test_each_fill_evidence_must_belong_to_its_fill(source, offset, on_shadow, status, leg):
+    shadow, replay = keyed_trade(), keyed_trade()
+    row = shadow if on_shadow else replay
+    stamp = row.opened if leg == "entry" else row.closed
+    row.data["fill_price_evidence"][leg] = {"source": source, "observed_at": (stamp + offset).isoformat()}
+    result = trade_reconciliation([shadow], [replay], market="KR", zone=ZONE)
+    assert result["status"] == status
+    if status == "UNKNOWN":
+        assert result["rows"][0]["missing_fields"] == "fill_price_evidence"
+
+
+def test_kis_receipt_window_cannot_cross_exchange_local_date():
+    zone = ZoneInfo("America/New_York")
+    opened = datetime(2026, 11, 16, 4, 59, tzinfo=timezone.utc)
+    closed = opened + timedelta(days=1)
+    good = keyed_trade(ticker="AAPL").data
+    good["fill_price_evidence"] = {
+        "entry": {"source": "REPLAY_MINUTE_OPEN", "observed_at": opened.isoformat()},
+        "exit": {"source": "REPLAY_MINUTE_OPEN", "observed_at": closed.isoformat()},
+    }
+    bad = {**good, "fill_price_evidence": {**good["fill_price_evidence"],
+           "entry": {"source": "KIS_MINUTE_CLOSE", "observed_at": (opened + timedelta(minutes=1)).isoformat()}}}
+    shadow = Trade("AAPL", opened, closed, good["net_pnl"], bad)
+    replay = Trade("AAPL", opened, closed, good["net_pnl"], good)
+    result = trade_reconciliation([shadow], [replay], market="US", zone=zone)
+    assert result["status"] == "UNKNOWN"
+    assert result["rows"][0]["missing_fields"] == "fill_price_evidence"
 
 
 @pytest.mark.parametrize("shadow_hash, status, reason", [
@@ -213,7 +276,15 @@ def test_shared_trade_intent_cannot_match_across_conflicting_tickers():
     ({"net_pnl": 39, "fee_and_tax": None}, "DETAIL_INCONSISTENT"),
 ])
 def test_identical_trade_detail_must_be_internally_consistent(patch, expected):
-    row = trade("005930", **patch)
+    row = keyed_trade(**patch)
     result = trade_reconciliation([row], [row], market="KR", zone=ZONE)
     assert result["counts"] == {expected: 1}
     assert result["status"] == ("PASS" if expected == "MATCH" else "UNKNOWN")
+
+
+@pytest.mark.parametrize("fee, status", [(1.0001, "PASS"), (1.0002, "UNKNOWN"), (100, "UNKNOWN")])
+def test_fee_and_tax_sum_tolerance_is_independent_of_quantity(fee, status):
+    row = keyed_trade(quantity=100, fee=fee, tax=1, fee_and_tax=2, net_pnl=998)
+    result = trade_reconciliation([row], [row], market="KR", zone=ZONE)
+    assert result["status"] == status
+    assert result["counts"] == ({"MATCH": 1} if status == "PASS" else {"DETAIL_INCONSISTENT": 1})

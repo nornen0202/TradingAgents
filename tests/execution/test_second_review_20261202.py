@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from contextlib import closing
 from datetime import datetime, timedelta, timezone
 import sqlite3
 from zoneinfo import ZoneInfo
@@ -64,6 +65,30 @@ def _trader(tmp_path, now, quote, *, market="KR", **policy):
 def _rows(db, sql):
     with sqlite3.connect(db) as conn:
         return conn.execute(sql).fetchall()
+
+
+@pytest.mark.parametrize("corrupt_evidence", ["{", '"not an object"'])
+def test_corrupt_entry_evidence_preserves_stop_and_cash_settlement(tmp_path, corrupt_evidence):
+    _run(tmp_path, "20261201T000000_kr_full", NOW - timedelta(hours=2))
+    trader, clock, db = _trader(tmp_path, NOW, 101.0)
+    assert trader.tick_market("KR")["entries_executed"]
+    with closing(sqlite3.connect(db)) as conn, conn:
+        conn.execute("UPDATE autotrader_positions SET entry_price_evidence=?", (corrupt_evidence,))
+        quantity, = conn.execute("SELECT quantity FROM autotrader_positions").fetchone()
+        cash_before, = conn.execute("SELECT cash FROM autotrader_accounts WHERE market='KR'").fetchone()
+    clock.update(now=NOW + timedelta(minutes=5), quote=90.0)
+    assert trader.tick_market("KR")["exits_executed"][0]["return_pct"] < 0
+
+    assert _rows(db, "SELECT COUNT(*) FROM autotrader_positions") == [(0,)]
+    evidence, = _rows(db, "SELECT price_evidence FROM autotrader_trades")[0]
+    assert json.loads(evidence)["entry"] is None
+    assert json.loads(evidence)["exit"]["source"] == "INJECTED_QUOTE"
+    assert _rows(db, "SELECT status FROM autotrader_order_intents WHERE side='SELL'") == [("SUBMITTED",)]
+    settled = quantity * 90 * (1 - trader.policy.slippage_bps / 10_000)
+    settled *= 1 - (trader.policy.fee_bps + trader.policy.kr_sell_tax_bps) / 10_000
+    assert _rows(db, "SELECT cash FROM autotrader_accounts WHERE market='KR'")[0][0] == pytest.approx(
+        cash_before + settled
+    )
 
 
 # --- P0-03: minute republications do not renew a thesis or buy a name back ----------------------------
