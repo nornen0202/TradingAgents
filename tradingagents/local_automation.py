@@ -1098,7 +1098,7 @@ def main():
     if args.command == "health":
         from tradingagents.execution.automation_health import run_health_check
 
-        result = run_health_check(args.archive_dir, args.state_dir, dry_run=args.dry_run)
+        result = run_health_check(args.archive_dir, args.state_dir, dry_run=args.dry_run, check_scheduled_tasks=True)
         print(json.dumps(result, ensure_ascii=False))
         return 0
     if args.command == "autotrader":
