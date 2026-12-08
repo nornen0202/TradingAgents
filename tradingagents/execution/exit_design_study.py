@@ -51,7 +51,7 @@ from .exit_design_plan import (
     ExitDesign,
 )
 from .minute_replay import MIN_COVERAGE, MinuteBarsLoader, MinuteReplay, _reason_category
-from .prism_autotrader import MARKET_ZONES, AutotraderPolicy, whole_share_quantity
+from .prism_autotrader import MARKET_ZONES, AutotraderPolicy, policy_payload, whole_share_quantity
 
 SCHEMA = "tradingagents.exit-design-study/v1"
 PREREGISTRATION = ("d54c5db7a9a83e12df0004b2ad142c0904bdc57a", "6e9031d1eb9f4174fc62ab067170ba704267750c")
@@ -464,7 +464,7 @@ def run_exit_design_study(
             "market": market, "train_start": TRAIN_START.isoformat(), "train_end": TRAIN_END.isoformat(),
             "evaluation_start": EVALUATION_START.isoformat(), "evaluation_end": evaluation_end.isoformat(),
             "as_of": as_of.isoformat(), "calendar_version": RESEARCH_CALENDAR_VERSION,
-            "report_cutoff": "before_open", "entry_mode": "llm_gate", "policy": asdict(policy),
+            "report_cutoff": "before_open", "entry_mode": "llm_gate", "policy": policy_payload(policy),
             "archive": str(archive), "daily_bars": str(daily_bars), "minute_root": str(minute_root) if minute_root else None,
             "price_basis": "unadjusted", "atr_sessions": ATR_SESSIONS, "sharpe_tie_decimals": SHARPE_TIE_DECIMALS,
             "minimum_sharpe_sessions": MIN_SHARPE_SESSIONS, "training_metric": "unannualized_net_daily_sharpe",

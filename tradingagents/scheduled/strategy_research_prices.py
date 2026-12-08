@@ -80,7 +80,7 @@ def validated_quote(raw, market, days, now):
     }
 
 
-def _rows(payload, market, start, end):
+def _rows(payload, market, start, end, *, require_volume=True):
     names = (("stck_bsop_date", "stck_oprc", "stck_clpr", "stck_hgpr", "stck_lwpr", "acml_vol") if market == "KR"
              else ("xymd", "open", "clos", "high", "low", "tvol"))
     rows = payload.get("output2") if isinstance(payload, dict) else None
@@ -97,9 +97,17 @@ def _rows(payload, market, start, end):
             day = datetime.strptime(token, "%Y%m%d").date()
             if not start <= day <= end:
                 continue
-            opening, close, high, low, volume = (float(row[key]) for key in names[1:])
-            if not all(positive(value) for value in (opening, close, high, low, volume)) or not low <= min(opening, close) <= max(opening, close) <= high:
+            opening, close, high, low = (float(row[key]) for key in names[1:5])
+            if not all(positive(value) for value in (opening, close, high, low)) or not low <= min(opening, close) <= max(opening, close) <= high:
                 continue
+            try:
+                volume = float(row[names[5]])
+            except (KeyError, TypeError, ValueError):
+                volume = None
+            if require_volume and (volume is None or not positive(volume)):
+                continue
+            if volume is not None and (not math.isfinite(volume) or volume < 0):
+                volume = None
         except (KeyError, TypeError, ValueError):
             continue
         if day in result:

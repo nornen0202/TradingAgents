@@ -10,7 +10,7 @@ Implements the end-to-end execution architecture benchmarked from dragon1086/pri
 from __future__ import annotations
 
 from contextlib import closing
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field, fields
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal, ROUND_FLOOR
 from functools import lru_cache
@@ -28,6 +28,7 @@ from tradingagents.atomic_io import atomic_write_json, interprocess_file_lock
 from tradingagents.notifications.telegram import AtomicNotificationLedger, NotificationError, TelegramBotClient
 from tradingagents.charting.bars import finite, instant
 from tradingagents.schemas.decision import EntryConditions, StructuredDecisionValidationError
+from . import lane_options
 
 AUTOTRADER_SCHEMA = "tradingagents.prism-autotrader/v1"
 MARKET_ZONES = {"KR": "Asia/Seoul", "US": "America/New_York"}
@@ -46,6 +47,10 @@ REGIME_BUY_RULES: dict[str, dict[str, float]] = {
     "sideways": {"min_score": 6.2, "rr_floor": 1.3, "max_loss_pct": 6.0},
     "defensive": {"min_score": 7.0, "rr_floor": 1.5, "max_loss_pct": 5.0},
 }
+
+
+def _lane_option(default):
+    return field(default=default, metadata={"r5": True})
 
 
 @dataclass(frozen=True)
@@ -83,6 +88,25 @@ class AutotraderPolicy:
     exposure_mode: str = "off"  # "off" | "shadow" (record only) | "live" (caps new-entry slots)
     exposure_under_pressure_slot_ratio: float = 0.5
     exposure_correction_slot_ratio: float = 0.0
+    sizing_mode: str = _lane_option("notional")
+    risk_per_trade_pct: float = _lane_option(0.0)
+    atr_stop_multiple: float = _lane_option(0.0)
+    max_stop_distance_pct: float = _lane_option(0.0)
+    max_symbol_weight_pct: float = _lane_option(0.0)
+    exit_mode: str = _lane_option("target")
+    breakeven_r_multiple: float = _lane_option(0.0)
+    trail_atr_multiple: float = _lane_option(0.0)
+    max_daily_new_buys: int = _lane_option(0)
+    universe_filter: str = _lane_option("off")
+    min_avg_daily_value_kr: float = _lane_option(0)
+    min_avg_daily_value_us: float = _lane_option(0)
+    earnings_blackout_before: int = _lane_option(0)
+    earnings_blackout_after: int = _lane_option(0)
+    entry_order: str = _lane_option("buy_score")
+
+    @property
+    def has_lane_options(self) -> bool:
+        return any(getattr(self, f.name) != f.default for f in _LANE_FIELDS)
 
     def __post_init__(self) -> None:
         if self.mode not in {"shadow", "kis_vts", "kis_live"}:
@@ -106,6 +130,39 @@ class AutotraderPolicy:
                 raise ValueError("exposure slot ratios must be between 0.0 and 1.0")
         if not 0.0 <= self.min_stop_distance_pct <= 7.0:
             raise ValueError("min_stop_distance_pct must be between 0 and 7")
+        for name, choices in (("sizing_mode", ("notional", "risk")), ("exit_mode", ("target", "breakeven_trail")),
+                              ("universe_filter", ("off", "satellite_v1")), ("entry_order", ("buy_score", "buy_matrix_total"))):
+            if getattr(self, name) not in choices:
+                raise ValueError(f"Unsupported {name}")
+        for f in _LANE_FIELDS:
+            if isinstance(f.default, str):
+                continue
+            value = getattr(self, f.name)
+            if type(value) not in (int, float) or not math.isfinite(value) or value < 0:
+                raise ValueError(f"{f.name} must be finite and nonnegative")
+            if f.name.endswith("_pct") and value > 100:
+                raise ValueError(f"{f.name} exceeds 100%")
+            if f.type == "int" and type(value) is not int:
+                raise ValueError(f"{f.name} must be an integer")
+        if self.has_lane_options and self.mode != "shadow":
+            raise ValueError("R5 options require shadow mode")
+        if self.sizing_mode == "risk" and not self.risk_per_trade_pct:
+            raise ValueError("risk sizing requires risk_per_trade_pct")
+        if self.exit_mode == "breakeven_trail" and not all((
+                self.breakeven_r_multiple, self.trail_atr_multiple, self.atr_stop_multiple)):
+            raise ValueError("breakeven_trail requires positive breakeven_r_multiple, trail_atr_multiple and atr_stop_multiple")
+
+
+_LANE_FIELDS = tuple(f for f in fields(AutotraderPolicy) if f.metadata.get("r5"))
+
+
+def policy_payload(policy: AutotraderPolicy) -> dict[str, Any]:
+    """Canonical evidence representation, preserving the original shadow policy identity."""
+    payload = asdict(policy)
+    for f in _LANE_FIELDS:
+        if payload[f.name] == f.default:
+            del payload[f.name]
+    return payload
 
 
 @dataclass(frozen=True)
@@ -116,6 +173,8 @@ class _ShadowBuy:
     quantity: int
     reserved_cash: float
     quote_observed_at: datetime | None
+    nav_at_check: float
+    levels: tuple[float, float] | None
 
 
 @dataclass(frozen=True)
@@ -537,6 +596,27 @@ def evaluate_prism_buy_gate(
     )
 
 
+def _initialize_lane_schema(conn: sqlite3.Connection) -> None:
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS autotrader_entry_skips (
+            market TEXT NOT NULL, session_date TEXT NOT NULL, ticker TEXT NOT NULL,
+            intent_id TEXT NOT NULL, reason TEXT NOT NULL, detail TEXT, observed_at TEXT NOT NULL,
+            PRIMARY KEY(intent_id, reason, session_date))
+    """)
+    for table, columns in (
+        ("autotrader_pending_entries", {"matrix_total": "REAL", "earnings_date": "TEXT"}),
+        ("autotrader_positions", {"initial_stop": "REAL", "risk_budget_at_entry": "REAL", "atr_stop": "INTEGER",
+                                  "breakeven_r": "REAL", "trail_multiple": "REAL", "breakeven_armed": "INTEGER",
+                                  "highest_close": "REAL"}),
+        ("autotrader_trades", {"initial_stop": "REAL", "risk_budget_at_entry": "REAL", "exit_stop": "REAL",
+                               "gapped_below_stop": "INTEGER"}),
+    ):
+        existing = {r[1] for r in conn.execute(f"PRAGMA table_info({table})")}
+        for name, kind in columns.items():
+            if name not in existing:
+                conn.execute(f"ALTER TABLE {table} ADD COLUMN {name} {kind}")
+
+
 def initialize_autotrader_db(db_path: Path, policy: AutotraderPolicy | None = None) -> None:
     policy = policy or AutotraderPolicy()
     db_path.parent.mkdir(parents=True, exist_ok=True)
@@ -672,6 +752,8 @@ def initialize_autotrader_db(db_path: Path, policy: AutotraderPolicy | None = No
         for column, kind in (("trigger_kind", "TEXT"), ("pullback_ceiling", "REAL"), ("analysis_run_id", "TEXT")):
             if column not in pending_columns:
                 conn.execute(f"ALTER TABLE autotrader_pending_entries ADD COLUMN {column} {kind}")
+        if policy.has_lane_options:
+            _initialize_lane_schema(conn)
         now_iso = datetime.now(timezone.utc).isoformat()
         for market, capital in (("KR", policy.kr_initial_capital), ("US", policy.us_initial_capital)):
             conn.execute(
@@ -806,6 +888,8 @@ def format_buy_telegram_message(market: str, ticker: str, name: str, price: floa
     price_str = f"{price:,.0f}원" if market == "KR" else f"${price:,.2f}"
     stop_str = f"{gate.stop_loss:,.0f}원" if market == "KR" else f"${gate.stop_loss:,.2f}"
     target_str = f"{gate.target_price:,.0f}원" if market == "KR" else f"${gate.target_price:,.2f}"
+    exit_line = (f"• 목표가: {target_str} | 손절가: {stop_str} (손익비 {gate.reward_risk:.2f})"
+                 if gate.target_price else f"• 본전·추적 청산 | 초기 손절가: {stop_str}")
     mode_badge = {"shadow": "🧪 모의(Shadow)", "kis_vts": "🧪 KIS 모의투자", "kis_live": "💰 KIS 실전투자"}.get(mode, mode)
     notional = price * qty
     notional_str = f"{notional:,.0f}{unit}" if market == "KR" else f"${notional:,.2f}"
@@ -814,7 +898,7 @@ def format_buy_telegram_message(market: str, ticker: str, name: str, price: floa
         f"• 종목: {name} ({ticker})\n"
         f"• 체결가/수량: {price_str} × {qty}주 ({notional_str})\n"
         f"• 슬롯 비중: 1슬롯의 {gate.slot_fraction * 100:.0f}% (점수 {gate.effective_score:.1f}/10, 국면 {gate.regime})\n"
-        f"• 목표가: {target_str} | 손절가: {stop_str} (손익비 {gate.reward_risk:.2f})"
+        f"{exit_line}"
     )
 
 
@@ -1080,6 +1164,8 @@ class PrismAutoTrader:
         broker_executor: Callable[[str, str, str, str, int, float, datetime], dict[str, Any]] | None = None,
         telegram_sender: TelegramBotClient | Callable[[str], bool] | None = None,
         bars_loader: Callable[[str, str, date, date], Mapping[date, Any]] | None = None,
+        instrument_loader: Callable[[str, str], str | None] | None = None,
+        earnings_loader: Callable[[str, str, Mapping], date | str | None] | None = None,
         fill_price_evidence: Callable[[datetime, datetime], dict[str, str | None]] | None = None,
     ) -> None:
         self.archive_dir = Path(archive_dir)
@@ -1092,7 +1178,10 @@ class PrismAutoTrader:
         self.broker_executor = broker_executor or _default_broker_executor
         self.telegram_sender = telegram_sender
         self._bars_loader = bars_loader
-        self._bars_cache: dict[tuple[str, str, date], Mapping[date, Any]] = {}
+        self.instrument_loader = instrument_loader or lane_options.default_instrument_loader
+        self.earnings_loader = earnings_loader or lane_options.default_earnings_loader
+        self._bars_cache: dict[tuple[str, str, date, date], Mapping[date, Any]] = {}
+        self._instrument_kinds: dict[tuple[str, str], str] = {}
         self.db_path = self.archive_dir / "paper" / "autotrader.sqlite"
         if self.policy.mode == "shadow" and self.policy.enabled is True and not self.policy.kill_switch and not (self.state_dir / "HALT").exists():
             initialize_autotrader_db(self.db_path, self.policy)
@@ -1246,21 +1335,26 @@ class PrismAutoTrader:
             blockers.append("LIVE_PROMOTION_GATE_BLOCKED")
         return len(blockers) == 0, blockers
 
-    def _daily_bars(self, market: str, ticker: str, as_of: date, *, retry_empty: bool = False) -> Mapping[date, Any]:
+    def _daily_bars(self, market: str, ticker: str, as_of: date, *, retry_empty: bool = False,
+                    since: date | None = None) -> Mapping[date, Any]:
         """Only completed days. A condition gate may retry an empty result on its next check."""
-        key = (market, ticker.upper(), as_of)
+        start = as_of - timedelta(days=RULES_HISTORY_CALENDAR_DAYS)
+        start = min(start, since) if since is not None else start
+        key = (market, ticker.upper(), as_of, start)
         if key not in self._bars_cache:
             loader = self._bars_loader
             try:
                 if loader is None:
                     from .autotrader_replay import kis_bars_loader
-                    loader = self._bars_loader = kis_bars_loader()
-                bars = loader(market, ticker, as_of - timedelta(days=RULES_HISTORY_CALENDAR_DAYS), as_of - timedelta(days=1))
+                    loader = self._bars_loader = kis_bars_loader(require_volume=not self.policy.has_lane_options)
+                bars = loader(market, ticker, start, as_of - timedelta(days=1))
             except Exception:
                 bars = {}
             if not isinstance(bars, Mapping):
                 bars = {}
-            self._bars_cache[key] = {d: b for d, b in bars.items() if type(d) is date and d < as_of}
+            first_day = start if self.policy.has_lane_options else date.min
+            self._bars_cache[key] = {d: b for d, b in bars.items()
+                                     if type(d) is date and first_day <= d < as_of}
         bars = self._bars_cache[key]
         if retry_empty and not bars:
             del self._bars_cache[key]
@@ -1387,11 +1481,94 @@ class PrismAutoTrader:
         return round(stop, 4), float(pending["target_price"])
 
     def _position_exit_reason(self, position, *, price, days, risk):
+        if position.get("breakeven_r") and price <= position["stop_loss"]:
+            if not position["breakeven_armed"]:
+                return "INITIAL_STOP"
+            return "TRAILING_STOP" if position["stop_loss"] > position["buy_price"] else "BREAKEVEN_STOP"
         return risk_exit_reason(
             price=price, entry=float(position["buy_price"]), stop=float(position["stop_loss"]),
-            target=float(position["target_price"]), peak=float(position["peak_price"]),
+            target=math.inf if position.get("breakeven_r") else float(position["target_price"]), peak=float(position["peak_price"]),
             runner=bool(position["runner_active"]), days=days, risk=risk, policy=self.policy,
+            absolute_stop_pct=None if position.get("atr_stop") else 7.0,
         )
+
+    def _lane_atr(self, market, ticker, day):
+        try:
+            sessions = _confirmation_sessions(market, day)
+        except (ValueError, OverflowError):
+            return None
+        if len(sessions) < 2 or sessions[-1][0] != day:
+            return None
+        return lane_options.wilder_atr(self._daily_bars(market, ticker, day, retry_empty=True), sessions[-2][0])
+
+    def _lane_levels(self, item, raw_price, entry, day):
+        stop, target = self._position_levels(item, raw_price, entry)
+        if self.policy.atr_stop_multiple:
+            atr = self._lane_atr(item["market"], item["ticker"], day)
+            if atr is None:
+                return stop, target, "ATR_UNAVAILABLE"
+            stop = min(stop, entry - self.policy.atr_stop_multiple * atr)
+        distance_pct = (entry - stop) / entry * 100
+        if stop <= 0 or (self.policy.max_stop_distance_pct and distance_pct > self.policy.max_stop_distance_pct):
+            return stop, target, "STOP_TOO_WIDE"
+        return stop, 0.0 if self.policy.exit_mode == "breakeven_trail" else target, None
+
+    def _risk_quantity(self, market, entry, stop, nav, cash):
+        return lane_options.risk_quantity(market, entry, stop, nav, cash, self.policy.fee_bps,
+                                          self.policy.risk_per_trade_pct, self.policy.max_symbol_weight_pct)
+
+    def _update_lane_trail(self, conn, pos, price, day, zone):
+        entry = pos["buy_price"]
+        armed = pos["breakeven_armed"] or price >= entry + pos["breakeven_r"] * (entry - pos["initial_stop"])
+        # Accumulate closes even before arming. Long-held positions can outlive the ATR lookback.
+        opened = instant(pos["opened_at"]).astimezone(zone).date()
+        highest = pos["highest_close"]
+        stop = pos["stop_loss"]
+        if opened < day:
+            bars = self._daily_bars(pos["market"], pos["ticker"], day, since=opened, retry_empty=True)
+            closes = (finite(getattr(b, "close", None)) for d, b in bars.items() if opened <= d < day)
+            highest = max((c for c in closes if c is not None and c > 0), default=highest)
+            if pos["highest_close"] is not None:
+                highest = max(highest, pos["highest_close"])
+        if armed:
+            stop = max(stop, entry)
+            if highest is not None:
+                atr = self._lane_atr(pos["market"], pos["ticker"], day)
+                if atr is not None:
+                    stop = max(stop, highest - pos["trail_multiple"] * atr)
+        conn.execute("UPDATE autotrader_positions SET stop_loss=?, breakeven_armed=?, highest_close=? WHERE id=?",
+                     (stop, int(armed), highest, pos["id"]))
+        pos.update(stop_loss=stop, breakeven_armed=armed, highest_close=highest)
+
+    def _lane_entry_filter(self, item, day):
+        market, ticker = item["market"], item["ticker"]
+        if self.policy.universe_filter == "satellite_v1":
+            # A queued name is re-checked every tick; ask the quote API only until it answers.
+            classification = self._instrument_kinds.get((market, ticker))
+            if classification is None:
+                try:
+                    classification = self.instrument_loader(market, ticker)
+                except Exception:
+                    classification = None
+                if classification is not None:
+                    self._instrument_kinds[market, ticker] = classification
+            detail = lane_options.instrument_detail(market, ticker, classification)
+            if detail:
+                return "UNIVERSE_EXCLUDED", detail
+        minimum = self.policy.min_avg_daily_value_kr if market == "KR" else self.policy.min_avg_daily_value_us
+        if minimum:
+            detail = lane_options.liquidity_detail(self._daily_bars(market, ticker, day, retry_empty=True), minimum)
+            if detail:
+                return "UNIVERSE_EXCLUDED", detail
+        before, after = self.policy.earnings_blackout_before, self.policy.earnings_blackout_after
+        if before or after:
+            try:
+                event = date.fromisoformat(item["earnings_date"])
+            except (TypeError, ValueError):
+                return "EARNINGS_DATE_UNKNOWN", None
+            if lane_options.earnings_blocked(market, day, event, before, after):
+                return "EARNINGS_BLACKOUT", event.isoformat()
+        return None, None
 
     def _defer_shadow_buys(self, now: datetime) -> bool:
         return False
@@ -1403,6 +1580,7 @@ class PrismAutoTrader:
         now = self._now()
         zone = ZoneInfo(MARKET_ZONES[market])
         local_now = now.astimezone(zone)
+        lane = self.policy.has_lane_options
         safe, blockers = self._check_mode_safety(market)
         candidate_runtime = None
         if self.policy.mode == "kis_vts":
@@ -1458,6 +1636,11 @@ class PrismAutoTrader:
             for c in candidate_list
             if isinstance(c, Mapping)
         }
+        entry_skips: dict[str, int] = {}
+
+        def skip(reason: str) -> None:
+            key = reason.split(":", 1)[0] if not reason.startswith(("rules:", "veto:")) else ":".join(reason.split(":")[:2])
+            entry_skips[key] = entry_skips.get(key, 0) + 1
 
         with (
             interprocess_file_lock(self.state_dir / f"autotrader-{market.lower()}.lock", timeout=10),
@@ -1466,6 +1649,15 @@ class PrismAutoTrader:
         ):
             conn.row_factory = sqlite3.Row
             conn.execute("BEGIN IMMEDIATE")
+
+            def record_skip(item, reason, detail=None, observed_at=now):
+                skip(reason)
+                if lane:
+                    conn.execute("INSERT OR IGNORE INTO autotrader_entry_skips "
+                                 "(market, session_date, ticker, intent_id, reason, detail, observed_at) "
+                                 "VALUES (?,?,?,?,?,?,?)",
+                                 (market, observed_at.astimezone(zone).date().isoformat(), item["ticker"],
+                                  item["intent_id"], reason, detail, observed_at.isoformat()))
 
             # The shadow fill simulator has no outside effect, and each fill below commits with its
             # ledger rows. A SUBMITTING intent found under the lane lock is therefore a tick that died
@@ -1481,15 +1673,17 @@ class PrismAutoTrader:
 
             # Expire stale pending entries
             # expires_at is written with whatever offset the plan's clock had, so compare instants.
-            for queued_id, expires_at in conn.execute(
-                "SELECT intent_id, expires_at FROM autotrader_pending_entries WHERE market=? AND mode=? AND status='QUEUED'",
+            for pending in conn.execute(
+                "SELECT intent_id, ticker, expires_at FROM autotrader_pending_entries WHERE market=? AND mode=? AND status='QUEUED'",
                 (market, self.policy.mode),
             ).fetchall():
-                expiry = instant(expires_at)
+                expiry = instant(pending["expires_at"])
                 if expiry is None or expiry <= now:
+                    if lane:
+                        record_skip(pending, "EXPIRED")
                     conn.execute(
                         "UPDATE autotrader_pending_entries SET status='EXPIRED', updated_at=? WHERE intent_id=?",
-                        (now.isoformat(), queued_id),
+                        (now.isoformat(), pending["intent_id"]),
                     )
 
             # Loop A + B: Mark-to-market & Intraday LLM-free Exit Guard
@@ -1511,6 +1705,9 @@ class PrismAutoTrader:
                     peak_price = max(float(pos["peak_price"]), live_price)
                     peak_ret = (peak_price - float(pos["buy_price"])) / float(pos["buy_price"]) * 100.0
                     runner_active = int(pos["runner_active"]) or int(peak_ret >= self.policy.runner_activate_pct)
+                    if pos.get("breakeven_r"):
+                        runner_active = 0
+                        self._update_lane_trail(conn, pos, live_price, local_now.date(), zone)
                     conn.execute(
                         "UPDATE autotrader_positions SET current_price=?, peak_price=?, runner_active=?, updated_at=? WHERE id=?",
                         (live_price, peak_price, runner_active, now.isoformat(), pos["id"]),
@@ -1648,6 +1845,11 @@ class PrismAutoTrader:
                             price_evidence, original_decision_id, reconcile_key,
                         ),
                     )
+                    if pos.get("initial_stop") is not None:
+                        conn.execute("UPDATE autotrader_trades SET initial_stop=?, risk_budget_at_entry=?, "
+                                     "exit_stop=?, gapped_below_stop=? WHERE intent_id=?",
+                                     (pos["initial_stop"], pos["risk_budget_at_entry"], pos["stop_loss"],
+                                      int(raw_fill < pos["stop_loss"]), sell_intent_id))
                     msg = format_sell_telegram_message(
                         market, ticker, pos.get("display_name") or ticker, buy_p, eff_sell,
                         int(pos["quantity"]), realized_ret_pct, holding_days, exit_reason, self.policy.mode,
@@ -1710,31 +1912,38 @@ class PrismAutoTrader:
             rules_mode = self.policy.entry_mode != "llm_gate"
             rules_day = local_now.date()
             rules_cache = self._cached_rules(market, rules_day) if (rules_mode or self.policy.exposure_mode != "off") else {}
-            entry_skips: dict[str, int] = {}
-
-            def skip(reason: str) -> None:
-                key = reason.split(":", 1)[0] if not reason.startswith(("rules:", "veto:")) else ":".join(reason.split(":")[:2])
-                entry_skips[key] = entry_skips.get(key, 0) + 1
-
-            if candidate_list and source_run_id and not analysis_fresh and not analysis_overrides:
+            if not lane and candidate_list and source_run_id and not analysis_fresh and not analysis_overrides:
                 skip("ANALYSIS_NOT_FRESH_OR_UNVERIFIED")
-            if (safe and not entries_blocked and unknown_count == 0 and candidate_list and source_run_id
-                    and (analysis_fresh or analysis_overrides)):
+            entry_blockers = [r for r in blockers if r in {
+                "DAILY_LOSS_CIRCUIT_BREAKER", "SOURCE_REVISION_STALE_NEW_ENTRIES_BLOCKED", "UNRESOLVED_UNKNOWN_ORDER"}]
+            if lane and entry_blockers:
+                for pending in conn.execute("SELECT intent_id, ticker FROM autotrader_pending_entries "
+                                            "WHERE market=? AND mode=? AND status='QUEUED'", (market, self.policy.mode)):
+                    record_skip(pending, entry_blockers[0])
+            if (candidate_list and source_run_id and
+                    (lane or (safe and not entries_blocked and unknown_count == 0 and (analysis_fresh or analysis_overrides)))):
                 for cand in candidate_list:
                     if not isinstance(cand, Mapping):
                         continue
                     ticker = str(cand.get("canonical_ticker") or "").strip().upper()
-                    if not ticker or ticker in held_tickers:
+                    if not ticker:
+                        continue
+                    intent_id = hashlib.sha256(f"BUY|{market}|{self.policy.mode}|{source_run_id}|{ticker}".encode()).hexdigest()[:32]
+                    intent = {"intent_id": intent_id, "ticker": ticker}
+                    if ticker in held_tickers:
+                        continue
+                    if entry_blockers:
+                        record_skip(intent, entry_blockers[0])
                         continue
                     cand_analysis, cand_fresh = analysis_for(ticker)
                     analysis_run_id = cand_analysis[0] if cand_analysis else None
                     if not cand_fresh:
-                        skip("ANALYSIS_NOT_FRESH_OR_UNVERIFIED")
+                        record_skip(intent, "ANALYSIS_NOT_FRESH_OR_UNVERIFIED")
                         continue
                     if not self._entry_observation_due(ticker):
                         continue
                     if self._recent_loss_exit(conn, market, ticker, now):
-                        skip("LOSS_REENTRY_COOLDOWN")
+                        record_skip(intent, "LOSS_REENTRY_COOLDOWN")
                         continue
                     if conn.execute(
                         "SELECT 1 FROM autotrader_pending_entries WHERE market=? AND mode=? AND ticker=? "
@@ -1743,7 +1952,7 @@ class PrismAutoTrader:
                     ).fetchone():
                         # One analysis, one entry per name: a profit taken on it is not a new thesis, and
                         # minute republications of the report must not buy the name back.
-                        skip("ANALYSIS_ALREADY_ENTERED")
+                        record_skip(intent, "ANALYSIS_ALREADY_ENTERED")
                         continue
                     from tradingagents.performance.price_evidence import native_reference
                     dh = cand.get("data_health") if isinstance(cand.get("data_health"), Mapping) else {}
@@ -1762,6 +1971,8 @@ class PrismAutoTrader:
                     if (ref_price is None or ref_price <= 0) and is_open:
                         ref_price = self._entry_quote(market, ticker, now, require_fresh=bool(plan and "entry_conditions" in plan))
                     if ref_price is None or ref_price <= 0:
+                        if lane:
+                            record_skip(intent, "REFERENCE_PRICE_MISSING")
                         continue
                     sec = str(cand.get("sector") or "").strip()
                     # A triggered-only plan waits for its level, so judge its reward:risk where it
@@ -1794,7 +2005,10 @@ class PrismAutoTrader:
                     gate_reasons = ("invalid_entry_conditions",) if plan and plan["kind"] == "INVALID" else gate.reasons
                     if not gate.allowed or gate_reasons:
                         for reason in gate_reasons[:1]:
-                            skip(reason)
+                            if lane and reason.startswith("stop_too_wide:"):
+                                record_skip(intent, "STOP_TOO_WIDE", reason)
+                            else:
+                                record_skip(intent, reason)
                         # The latest report no longer supports buying this name, so an
                         # older queued plan for it must not fill. Capacity limits are not
                         # a verdict on the name and leave the queue alone.
@@ -1805,7 +2019,6 @@ class PrismAutoTrader:
                                 (now.isoformat(), market, self.policy.mode, ticker, source_run_id),
                             )
                         continue
-                    intent_id = hashlib.sha256(f"BUY|{market}|{self.policy.mode}|{source_run_id}|{ticker}".encode()).hexdigest()[:32]
                     existing_pending = conn.execute(
                         "SELECT status FROM autotrader_pending_entries WHERE intent_id=?", (intent_id,)
                     ).fetchone()
@@ -1856,6 +2069,17 @@ class PrismAutoTrader:
                         ),
                     )
                     entries_queued.append(ticker)
+                    if lane:
+                        matrix = cand.get("buy_matrix")
+                        total = _num(matrix.get("total_score")) if isinstance(matrix, Mapping) else None
+                        event = None
+                        if self.policy.earnings_blackout_before or self.policy.earnings_blackout_after:
+                            try:
+                                event = self.earnings_loader(market, ticker, cand)
+                            except Exception:
+                                event = None
+                        conn.execute("UPDATE autotrader_pending_entries SET matrix_total=?, earnings_date=? WHERE intent_id=?",
+                                     (total, str(event) if event is not None else None, intent_id))
 
             exposure: dict[str, Any] | None = None
             entry_slot_cap = int(self.policy.max_slots)
@@ -1877,14 +2101,24 @@ class PrismAutoTrader:
                 (now.isoformat(), market, self.policy.mode),
             )
 
+            if lane:
+                for cancelled in conn.execute(
+                    "SELECT intent_id, ticker, status FROM autotrader_pending_entries WHERE market=? AND mode=? "
+                    "AND updated_at=? AND status IN ('SUPERSEDED','CANCELLED_SIGNAL_CHANGED')",
+                    (market, self.policy.mode, now.isoformat()),
+                ):
+                    record_skip(cancelled, cancelled["status"])
+
             # Execute queued entries if regular session is open!
             if is_open and safe and not entries_blocked and unknown_count == 0:
+                order_by = ("matrix_total DESC, buy_score DESC, julianday(created_at), rowid"
+                            if self.policy.entry_order == "buy_matrix_total" else "buy_score DESC, created_at ASC")
                 queued_rows = [dict(r) for r in conn.execute(
-                    "SELECT * FROM autotrader_pending_entries WHERE market=? AND mode=? AND status='QUEUED' "
-                    "ORDER BY buy_score DESC, created_at ASC",
+                    f"SELECT * FROM autotrader_pending_entries WHERE market=? AND mode=? AND status='QUEUED' ORDER BY {order_by}",
                     (market, self.policy.mode),
                 )]
                 decision_cash = known_cash
+                decision_nav = nav_now
                 slot_unit = nav_now / float(self.policy.max_slots)
                 slip = (self.policy.slippage_bps / 10_000.0) if self.policy.mode == "shadow" else 0.0
                 fee_multiplier = 1.0 + self.policy.fee_bps / 10_000.0
@@ -1903,27 +2137,43 @@ class PrismAutoTrader:
                     nonlocal decision_cash
                     for item in queued_rows:
                         if len(open_positions) >= self.policy.max_slots:
+                            if lane:
+                                record_skip(item, "max_slots_reached")
+                                continue
                             break
                         if len(open_positions) >= entry_slot_cap:
                             blockers.append(f"EXPOSURE_{(exposure or {}).get('state', 'CAP')}")
+                            if lane:
+                                record_skip(item, blockers[-1])
+                                continue
                             break
                         ticker = item["ticker"]
                         if ticker in held_tickers:
+                            if lane:
+                                record_skip(item, "SKIPPED_HELD")
                             conn.execute("UPDATE autotrader_pending_entries SET status='SKIPPED_HELD', updated_at=? WHERE intent_id=?", (now.isoformat(), item["intent_id"]))
                             continue
                         sec = str(item.get("sector") or "").strip()
                         if sec and sec.upper() != "UNKNOWN" and sector_counts.get(sec, 0) >= self.policy.max_same_sector:
+                            if lane:
+                                record_skip(item, "sector_cap_reached")
                             continue
                         kind = str(item.get("trigger_kind") or "")
                         live_price = self._entry_quote(market, ticker, now, require_fresh=kind.startswith("{"))
                         if live_price is None or live_price <= 0:
                             quote_misses.append(ticker)
+                            if lane and self._entry_observation_due(ticker):
+                                record_skip(item, "ENTRY_QUOTE_MISSING")
                             continue
                         quote_observed_at = self._shadow_quote_observed_at()
                         floor = item.get("min_entry_price")
                         ceiling = float(item["max_entry_price"])
+                        if lane and live_price > ceiling:
+                            record_skip(item, "CHASE_LIMIT")
                         if live_price <= float(item["stop_loss"]):
                             # The plan's own invalidation: the thesis failed before the entry.
+                            if lane:
+                                record_skip(item, "CANCELLED_PRICE_BAND")
                             conn.execute(
                                 "UPDATE autotrader_pending_entries SET status='CANCELLED_PRICE_BAND', updated_at=? WHERE intent_id=?",
                                 (now.isoformat(), item["intent_id"]),
@@ -1937,7 +2187,7 @@ class PrismAutoTrader:
                                 if kind not in {"BREAKOUT", "PULLBACK", "EITHER"}:
                                     raise ValueError("unknown structured trigger")
                             except (TypeError, ValueError, KeyError):
-                                skip("invalid_entry_conditions")
+                                record_skip(item, "invalid_entry_conditions")
                                 continue
                             needs_bars = conditions.close_confirm or conditions.volume_confirm or conditions.retest_next_session
                             blocker = _entry_condition_blocker(
@@ -1950,7 +2200,7 @@ class PrismAutoTrader:
                                 conn.execute("UPDATE autotrader_pending_entries SET trigger_kind=? WHERE intent_id=?",
                                              (json.dumps(queued_plan), item["intent_id"]))
                             if blocker:
-                                skip(blocker)
+                                record_skip(item, blocker)
                                 continue
                         if kind == "PULLBACK":
                             if live_price > ceiling:
@@ -1960,9 +2210,13 @@ class PrismAutoTrader:
                                            and live_price <= float(item["pullback_ceiling"]))
                             breakout_ok = floor is not None and float(floor) <= live_price <= ceiling
                             if not (pullback_ok or breakout_ok):
+                                if lane and live_price <= ceiling:
+                                    record_skip(item, "TRIGGER_NOT_MET")
                                 continue  # price is between the zone and the breakout level
                         else:
                             if floor is not None and live_price < float(floor):
+                                if lane:
+                                    record_skip(item, "TRIGGER_NOT_MET")
                                 continue  # older queued breakout plan: keep waiting until it expires
                             if live_price > ceiling:
                                 conn.execute(
@@ -1975,19 +2229,38 @@ class PrismAutoTrader:
                         rr_floor = REGIME_BUY_RULES.get(str(item.get("regime") or ""), REGIME_BUY_RULES["constructive_but_selective"])["rr_floor"]
                         reward_risk = (target - live_price) / max(live_price - check_stop, 1e-9)
                         if target <= live_price or reward_risk + 1e-9 < rr_floor:
+                            if lane:
+                                record_skip(item, "CANCELLED_REWARD_RISK")
                             conn.execute(
                                 "UPDATE autotrader_pending_entries SET status='CANCELLED_REWARD_RISK', updated_at=? WHERE intent_id=?",
                                 (now.isoformat(), item["intent_id"]),
                             )
                             continue
                         acct_cash = decision_cash if deferred_buys else available_cash()
-                        order_budget = min(acct_cash * 0.98, slot_unit * float(item["slot_fraction"]))
                         observed_buy = live_price * (1.0 + slip)
                         unit_cost = observed_buy * fee_multiplier
-                        qty = whole_share_quantity(order_budget, unit_cost)
-                        if qty <= 0 and unit_cost <= min(acct_cash * 0.95, nav_now * float(self.policy.one_share_nav_ceiling)):
-                            qty = 1
+                        levels = None
+                        if lane:
+                            reason, detail = self._lane_entry_filter(item, rules_day)
+                            if reason:
+                                record_skip(item, reason, detail)
+                                if reason != "EARNINGS_DATE_UNKNOWN":
+                                    continue
+                            stop, target, reason = self._lane_levels(item, live_price, observed_buy, rules_day)
+                            if reason:
+                                record_skip(item, reason)
+                                continue
+                            levels = stop, target
+                        if self.policy.sizing_mode == "risk":
+                            qty = self._risk_quantity(market, observed_buy, stop, decision_nav, acct_cash)
+                        else:
+                            order_budget = min(acct_cash * 0.98, slot_unit * float(item["slot_fraction"]))
+                            qty = whole_share_quantity(order_budget, unit_cost)
+                            if qty <= 0 and unit_cost <= min(acct_cash * 0.95, nav_now * float(self.policy.one_share_nav_ceiling)):
+                                qty = 1
                         if qty <= 0:
+                            if lane:
+                                record_skip(item, "RISK_BUDGET_UNDER_ONE_SHARE" if self.policy.sizing_mode == "risk" else "SKIPPED_BUDGET")
                             conn.execute(
                                 "UPDATE autotrader_pending_entries SET status='SKIPPED_BUDGET', updated_at=? WHERE intent_id=?",
                                 (now.isoformat(), item["intent_id"]),
@@ -1997,7 +2270,7 @@ class PrismAutoTrader:
                         if deferred_buys:
                             decision_cash -= reserve
                             take_entry_slot(ticker, sec, qty, observed_buy)
-                        yield _ShadowBuy(item, sec, live_price, qty, reserve, quote_observed_at)
+                        yield _ShadowBuy(item, sec, live_price, qty, reserve, quote_observed_at, decision_nav, levels)
 
                 # Next-open execution plans every order and reserves its cash and
                 # slot before consulting any next-open prices. Immediate shadow
@@ -2017,12 +2290,48 @@ class PrismAutoTrader:
                         remaining_reservations -= order.reserved_cash
                     fill = self._shadow_fill(ticker, "BUY", order.observed_price, now)
                     if fill is None:
+                        if lane:
+                            record_skip(item, "FILL_UNAVAILABLE")
                         continue
                     raw_price, filled_at = fill
                     fill_stamp = filled_at.isoformat()
                     eff_buy = raw_price * (1.0 + slip)
+                    if lane:
+                        fill_day = filled_at.astimezone(zone).date()
+                        if self.policy.max_daily_new_buys:
+                            midnight = datetime.combine(fill_day, datetime.min.time(), zone)
+                            filled_count = conn.execute(
+                                "SELECT COUNT(*) FROM (SELECT opened_at FROM autotrader_positions WHERE market=? AND mode=? "
+                                "UNION ALL SELECT opened_at FROM autotrader_trades WHERE market=? AND mode=?) "
+                                "WHERE julianday(opened_at)>=julianday(?) AND julianday(opened_at)<julianday(?)",
+                                (market, self.policy.mode, market, self.policy.mode, midnight.isoformat(),
+                                 (midnight + timedelta(days=1)).isoformat()),
+                            ).fetchone()[0]
+                            if filled_count >= self.policy.max_daily_new_buys:
+                                record_skip(item, "DAILY_BUY_LIMIT", observed_at=filled_at)
+                                continue
+                        if raw_price > item["max_entry_price"]:
+                            record_skip(item, "CHASE_LIMIT", observed_at=filled_at)
+                            continue
+                        if raw_price == order.observed_price and fill_day == rules_day:
+                            stop_loss, target_price = order.levels
+                        else:
+                            stop_loss, target_price, reason = self._lane_levels(item, raw_price, eff_buy, fill_day)
+                            if reason:
+                                record_skip(item, reason, observed_at=filled_at)
+                                continue
+                        if self.policy.sizing_mode == "risk" and deferred_buys:
+                            cash = min(settlement_cash - remaining_reservations, available_cash())
+                            # The fill price determines risk per share. Cash committed to the other
+                            # planned entries is still unavailable, even if one of them later fails.
+                            qty = self._risk_quantity(market, eff_buy, stop_loss, order.nav_at_check, cash)
+                            if qty <= 0:
+                                record_skip(item, "RISK_BUDGET_UNDER_ONE_SHARE", observed_at=filled_at)
+                                continue
                     total_cost = eff_buy * qty * fee_multiplier
                     if deferred_buys and total_cost > min(settlement_cash - remaining_reservations, available_cash()):
+                        if lane:
+                            record_skip(item, "UNFILLED_INSUFFICIENT_CASH", observed_at=filled_at)
                         conn.execute(
                             "UPDATE autotrader_pending_entries SET status='UNFILLED_INSUFFICIENT_CASH', "
                             "updated_at=? WHERE intent_id=?",
@@ -2047,14 +2356,21 @@ class PrismAutoTrader:
                             (now.isoformat(), item["intent_id"]),
                         )
                         blockers.append(f"ORDER_OUTCOME_UNKNOWN:{ticker}")
+                        if lane:
+                            record_skip(item, "UNKNOWN_OUTCOME", type(exc).__name__)
                         continue
                     if not exec_res.get("accepted"):
+                        if lane:
+                            record_skip(item, "ORDER_REJECTED")
                         conn.execute("UPDATE autotrader_order_intents SET status='FAILED', updated_at=? WHERE intent_id=?", (now.isoformat(), item["intent_id"]))
                         continue
 
-                    stop_loss, target_price = self._position_levels(item, raw_price, eff_buy)
+                    if not lane:
+                        stop_loss, target_price = self._position_levels(item, raw_price, eff_buy)
                     analysis_run_id = item.get("analysis_run_id")
                     original_decision_id = f"{analysis_run_id}:{ticker}" if analysis_run_id else None
+                    ledger_buy = eff_buy if lane else round(eff_buy, 4)
+                    slot_fraction = (qty * eff_buy / slot_unit if self.policy.sizing_mode == "risk" else float(item["slot_fraction"]))
                     conn.execute("UPDATE autotrader_accounts SET cash = cash - ?, updated_at=? WHERE market=?", (total_cost, fill_stamp, market))
                     conn.execute(
                         """
@@ -2067,8 +2383,8 @@ class PrismAutoTrader:
                         """,
                         (
                             market, ticker, item.get("display_name") or ticker, sec, self.policy.mode,
-                            qty, round(eff_buy, 4), round(eff_buy, 4), round(eff_buy, 4),
-                            stop_loss, target_price, float(item["slot_fraction"]),
+                            qty, ledger_buy, ledger_buy, ledger_buy,
+                            stop_loss, target_price, slot_fraction,
                             float(item["buy_score"]), item["regime"], item["source_run_id"],
                             fill_stamp, fill_stamp,
                             (eff_buy - raw_price) * qty,
@@ -2077,16 +2393,25 @@ class PrismAutoTrader:
                         ),
                     )
                     conn.execute("UPDATE autotrader_pending_entries SET status='EXECUTED', updated_at=? WHERE intent_id=?", (fill_stamp, item["intent_id"]))
+                    if lane:
+                        trail = self.policy.exit_mode == "breakeven_trail"
+                        budget = order.nav_at_check * self.policy.risk_per_trade_pct / 100 if self.policy.sizing_mode == "risk" else None
+                        conn.execute("UPDATE autotrader_positions SET initial_stop=?, risk_budget_at_entry=?, atr_stop=?, "
+                                     "breakeven_r=?, trail_multiple=?, breakeven_armed=0 WHERE market=? AND ticker=? AND mode=?",
+                                     (stop_loss, budget, int(self.policy.atr_stop_multiple > 0),
+                                      self.policy.breakeven_r_multiple if trail else None,
+                                      self.policy.trail_atr_multiple if trail else None, market, ticker, self.policy.mode))
                     conn.execute(
                         "UPDATE autotrader_order_intents SET status='SUBMITTED', broker_order_no=?, updated_at=? WHERE intent_id=?",
                         (exec_res.get("order_no"), fill_stamp, item["intent_id"]),
                     )
-                    rr = (float(item["target_price"]) - eff_buy) / max(eff_buy - float(item["stop_loss"]), 1e-9)
+                    displayed_stop = stop_loss if lane else float(item["stop_loss"])
+                    displayed_target = target_price if lane else float(item["target_price"])
+                    rr = (displayed_target - eff_buy) / max(eff_buy - displayed_stop, 1e-9) if displayed_target else 0
                     gate_summary = PrismBuyGateResult(
-                        True, float(item["buy_score"]), 5.5, item["regime"], float(item["stop_loss"]),
-                        float(item["target_price"]), round(rr, 2),
-                        round((eff_buy - float(item["stop_loss"])) / eff_buy * 100.0, 2),
-                        float(item["slot_fraction"]), (),
+                        True, float(item["buy_score"]), 5.5, item["regime"], displayed_stop,
+                        displayed_target, round(rr, 2), round((eff_buy - displayed_stop) / eff_buy * 100.0, 2),
+                        slot_fraction, (),
                     )
                     msg = format_buy_telegram_message(market, ticker, item.get("display_name") or ticker, eff_buy, qty, gate_summary, self.policy.mode)
                     self._queue_notification(conn, market, "BUY", f"buy:{item['intent_id']}", msg, now)
@@ -2094,6 +2419,7 @@ class PrismAutoTrader:
                         settlement_cash -= total_cost
                     else:
                         take_entry_slot(ticker, sec, qty, eff_buy)
+                        decision_nav -= eff_buy * qty * self.policy.fee_bps / 10_000
                     entries_executed.append({"ticker": ticker, "quantity": qty, "buy_price": round(eff_buy, 4)})
                     conn.commit()
                     conn.execute("BEGIN IMMEDIATE")

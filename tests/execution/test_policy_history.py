@@ -1,12 +1,12 @@
-from dataclasses import asdict
 from datetime import datetime, timezone
 import hashlib
 import json
+from pathlib import Path
 
 import pytest
 
 from tradingagents.execution.policy_history import main, policy_sha256, record_policy_change
-from tradingagents.execution.prism_autotrader import load_autotrader_policy
+from tradingagents.execution.prism_autotrader import load_autotrader_policy, policy_payload
 
 
 SEASON = "2026-11-16T08:00:00+09:00"
@@ -25,10 +25,11 @@ def enabled(tmp_path):
 
 def test_hash_matches_the_replay_manifest_method(enabled):
     policy = load_autotrader_policy(enabled.parent)
-    data = {k: v for k, v in asdict(policy).items() if k != "live_orders_confirmed"}
+    data = {k: v for k, v in policy_payload(policy).items() if k != "live_orders_confirmed"}
     expected = hashlib.sha256(json.dumps(data, sort_keys=True, default=str).encode("utf-8")).hexdigest()
 
-    assert policy_sha256(enabled) == expected
+    frozen = json.loads((Path(__file__).parents[1] / "fixtures" / "r5_default_golden.json").read_bytes())
+    assert policy_sha256(enabled) == expected == frozen["replay"]["experiment_manifest"]["policy_sha256"]
 
 
 def test_live_order_flag_and_unknown_keys_do_not_change_the_hash(enabled):
