@@ -12,10 +12,8 @@ on:
     # weekends. Avoid minute 0 because GitHub may delay or drop scheduled
     # workflows during the start-of-hour load spike.
     - cron: '20 20 * * *'
-    # Backup probes. The gate skips duplicates and waits while Daily Codex US
-    # or US overlay publish jobs are still active.
-    - cron: '55 20 * * *'
-    - cron: '25 21 * * *'
+    # Keep one native fallback even if the local watchdog (due from 06:50
+    # KST) is unavailable. The gate still checks coverage and active blockers.
     - cron: '55 21 * * *'
   workflow_dispatch:
     inputs:
@@ -88,8 +86,6 @@ jobs:
           SCHEDULE_GATE_TARGETS_JSON: >-
             {
               "20 20 * * *": {"profile": "youtube", "window_start": "05:00", "target_jobs": ["build_youtube_pages", "youtube_coverage"], "blockers": [{"name": "daily-codex-us-pages", "workflow_file": "daily-codex-analysis.yml", "window_start": "17:45", "target_jobs": ["analyze_us", "build_pages"]}, {"name": "intraday-overlay-us-publish", "workflow_file": "intraday-overlay-refresh.yml", "window_start": "22:30", "target_jobs": ["overlay_refresh_us", "publish_overlay_site", "deploy_overlay"]}]},
-              "55 20 * * *": {"profile": "youtube", "window_start": "05:00", "target_jobs": ["build_youtube_pages", "youtube_coverage"], "blockers": [{"name": "daily-codex-us-pages", "workflow_file": "daily-codex-analysis.yml", "window_start": "17:45", "target_jobs": ["analyze_us", "build_pages"]}, {"name": "intraday-overlay-us-publish", "workflow_file": "intraday-overlay-refresh.yml", "window_start": "22:30", "target_jobs": ["overlay_refresh_us", "publish_overlay_site", "deploy_overlay"]}]},
-              "25 21 * * *": {"profile": "youtube", "window_start": "05:00", "target_jobs": ["build_youtube_pages", "youtube_coverage"], "blockers": [{"name": "daily-codex-us-pages", "workflow_file": "daily-codex-analysis.yml", "window_start": "17:45", "target_jobs": ["analyze_us", "build_pages"]}, {"name": "intraday-overlay-us-publish", "workflow_file": "intraday-overlay-refresh.yml", "window_start": "22:30", "target_jobs": ["overlay_refresh_us", "publish_overlay_site", "deploy_overlay"]}]},
               "55 21 * * *": {"profile": "youtube", "window_start": "05:00", "target_jobs": ["build_youtube_pages", "youtube_coverage"], "blockers": [{"name": "daily-codex-us-pages", "workflow_file": "daily-codex-analysis.yml", "window_start": "17:45", "target_jobs": ["analyze_us", "build_pages"]}, {"name": "intraday-overlay-us-publish", "workflow_file": "intraday-overlay-refresh.yml", "window_start": "22:30", "target_jobs": ["overlay_refresh_us", "publish_overlay_site", "deploy_overlay"]}]}
             }
         run: python .github/scripts/scheduled_workflow_gate.py
@@ -190,8 +186,6 @@ jobs:
           SCHEDULE_GATE_TARGETS_JSON: >-
             {
               "20 20 * * *": {"profile": "youtube", "window_start": "05:00", "target_jobs": ["build_youtube_pages", "youtube_coverage"]},
-              "55 20 * * *": {"profile": "youtube", "window_start": "05:00", "target_jobs": ["build_youtube_pages", "youtube_coverage"]},
-              "25 21 * * *": {"profile": "youtube", "window_start": "05:00", "target_jobs": ["build_youtube_pages", "youtube_coverage"]},
               "55 21 * * *": {"profile": "youtube", "window_start": "05:00", "target_jobs": ["build_youtube_pages", "youtube_coverage"]}
             }
         run: python .github/scripts/scheduled_workflow_gate.py

@@ -5,6 +5,13 @@ on:
   push:
     branches:
       - main
+    # PRs always report the required check. On main, keep code and CI inputs.
+    paths:
+      - '**'
+      - '!Docs/**/*.md'
+      - 'Docs/chatgpt_work_migration_ko.md'
+      - 'Docs/list_api_keys.md'
+      - 'Docs/prompts_*_for_chatgpt.md'
 
 permissions:
   contents: read

@@ -11,8 +11,25 @@ def test_ci_does_not_run_twice_for_pull_request_branches() -> None:
     workflow = yaml.safe_load(Path(".github/workflows/ci.yml").read_text(encoding="utf-8"))
     triggers = workflow[True]
 
-    assert "pull_request" in triggers
+    assert triggers["pull_request"] is None
     assert triggers["push"]["branches"] == ["main"]
+    assert triggers["push"]["paths"] == [
+        "**",
+        "!Docs/**/*.md",
+        "Docs/chatgpt_work_migration_ko.md",
+        "Docs/list_api_keys.md",
+        "Docs/prompts_*_for_chatgpt.md",
+    ]
+
+
+def test_codeql_keeps_main_and_pr_scans_with_a_monthly_baseline():
+    workflow = yaml.safe_load(Path(".github/workflows/codeql.yml").read_text(encoding="utf-8"))
+
+    assert workflow[True] == {
+        "push": {"branches": ["main"], "paths-ignore": ["Docs/**/*.md"]},
+        "pull_request": {"branches": ["main"]},
+        "schedule": [{"cron": "17 18 1 * *"}],
+    }
 
 
 def test_browser_validation_has_its_own_budget_and_required_gate():
