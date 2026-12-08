@@ -31,7 +31,7 @@ class DayUniverse:
                 and (symbol in self.owned if side == "SELL" else side == "BUY" and symbol in self.buys))
 
 
-def select(archive, source, market, session, now, scope, owned):
+def select(archive, source, market, session, now, scope, owned, omitted=()):
     """Choose 30 verified entry names. Long positions are separate, sell-only authority."""
     from .prism_candidate_runtime import SOURCE_ARTIFACTS, baseline
 
@@ -45,19 +45,33 @@ def select(archive, source, market, session, now, scope, owned):
     held_symbols = frozenset(_symbol(ticker, market) for ticker in held)
     selected, identity = set(), None
     try:
-        parent, _ = baseline(archive, source, market, now)
-        original, manifest = _read(parent), _read(source / "run.json")
+        missing = set(omitted)
+        if missing:
+            # The caller verified this partial cohort and its partial full run.
+            manifest = _read(source / "run.json")
+            root = manifest["overlay_source_run_id"]
+            parent = archive / "runs" / root[:4] / root / "run.json"
+            original = _read(parent)
+        else:
+            parent, _ = baseline(archive, source, market, now)
+            original, manifest = _read(parent), _read(source / "run.json")
         active = original["active_universe"]
         selected = set(active["selected_tickers"])
         coverage = active["coverage"]
-        selected_rows = set(rows_by_ticker(original))
-        execution_rows = set(rows_by_ticker(manifest))
+        if missing:
+            selected_rows, execution_rows = ({row["ticker"] for row in run["tickers"] if row.get("status") == "success"}
+                                             for run in (original, manifest))
+        else:
+            selected_rows = set(rows_by_ticker(original))
+            execution_rows = set(rows_by_ticker(manifest))
+        researched = selected - missing
         produced = instant(active["asof"])
         original_started = instant(original["started_at"])
-        if (len(active["selected_tickers"]) != 30 or len(selected) != 30 or selected != selected_rows
-                or selected != execution_rows or active["market"].upper() != market
-                or coverage.get("selection_complete") is not True or coverage.get("analysis_complete") is not True
-                or coverage.get("analysis_expected_count") != 30 or coverage.get("analysis_successful_count") != 30
+        if (len(active["selected_tickers"]) != 30 or len(selected) != 30 or not missing <= selected
+                or researched != selected_rows or researched != execution_rows or active["market"].upper() != market
+                or coverage.get("selection_complete") is not True or coverage.get("analysis_complete") is not (not missing)
+                or coverage.get("analysis_expected_count") != 30
+                or coverage.get("analysis_successful_count") != len(researched)
                 or produced is None or original_started is None or not produced <= now
                 or produced.astimezone(zone).date() != session_date or original_started.astimezone(zone).date() != session_date):
             raise ValueError("Incomplete or non-current active universe")
@@ -67,11 +81,11 @@ def select(archive, source, market, session, now, scope, owned):
         if (len(instruments) != 30 or {item["canonical_ticker"] for item in instruments} != selected
                 or any((item.get("country"), item.get("currency")) != (market, currency) for item in instruments)):
             raise ValueError("Invalid native instrument scope")
-        symbols = frozenset(_symbol(ticker, market) for ticker in selected)
-        if len(symbols) != len(selected):
+        symbols = frozenset(_symbol(ticker, market) for ticker in researched)
+        if len(symbols) != len(researched):
             raise ValueError("Duplicate native symbol")
         identity = digest(parent)
     except (OSError, ValueError, TypeError, KeyError, AttributeError):
         symbols, selected = frozenset(), set()
     policy = DayUniverse(market, scope, session_date, symbols, held_symbols, identity)
-    return policy, selected | held
+    return policy, (selected - set(omitted)) | held

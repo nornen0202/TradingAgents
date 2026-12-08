@@ -99,13 +99,17 @@ def _original_entry_research(read, ticker, contract, generated, candidate):
     return analysis, original
 
 
-def plan(source, market, now, tickers, owned):
+def plan(source, market, now, tickers, owned, omitted=()):
     def read(name):
         return json.loads((source / name).read_text(encoding="utf-8-sig"))
 
     manifest, bundle = read("run.json"), read("decision_bundle_v2.json")
     generated = _at(bundle["generated_at"])
-    if (manifest.get("status") != "success" or str(bundle.get("market")).upper() != market
+    # A partial run is usable only with the omissions the caller verified for it.
+    completed = manifest.get("status") == "success" or (
+        manifest.get("status") == "partial_failure" and omitted
+        and list(omitted) == (manifest.get("overlay_universe") or {}).get("missing_candidate_tickers"))
+    if (not completed or str(bundle.get("market")).upper() != market
             or str((manifest.get("settings") or {}).get("market")).upper() != market
             or not generated <= _at(manifest["finished_at"]) <= now):
         raise ValueError("STRATEGY_SOURCE_UNVERIFIED")
@@ -125,7 +129,9 @@ def plan(source, market, now, tickers, owned):
         decision = (row.get("raw_codes") or {}).get("decision_now")
         side = "BUY" if decision in BUY else "SELL" if decision in SELL else None
         reason = None
-        if side is None:
+        if ticker in omitted:
+            reason = "CANDIDATE_RESEARCH_OMITTED"
+        elif side is None:
             reason = "NO_AUTHORIZED_EXECUTION_ACTION"
         elif ticker not in tickers:
             reason = "OUTSIDE_APPROVED_UNIVERSE"
@@ -219,6 +225,10 @@ def plan(source, market, now, tickers, owned):
         if reason:
             counts[reason] += 1
             rejected[ticker] = reason
+    for ticker in omitted:
+        if ticker not in seen:
+            counts["CANDIDATE_RESEARCH_OMITTED"] += 1
+            rejected[ticker] = "CANDIDATE_RESEARCH_OMITTED"
     diagnostic = {"allocation_mode": MODE, "eligible_candidates": len(result),
                   "reason_counts": dict(counts), "ticker_blockers": rejected,
                   "research_entry_actions": dict(Counter((row.get("structured_decision") or {}).get("entry_action", "MISSING") for row in research)),

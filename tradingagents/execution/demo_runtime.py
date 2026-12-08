@@ -518,10 +518,12 @@ def _plan_native(archive, source, market, now, tickers, owned, session, scope, b
                  lane=None, prism_candidate_gate=False):
     if source is None:
         return [], {}
+    from .verified_partial import strategy_omissions
+    omitted = strategy_omissions(archive, source, market, now, owned)
     if native_active_universe:
         from .kis_strategy_universe import select
-        broker.day_universe, tickers = select(archive, source, market, session, now, scope, owned)
-    signals, diagnostics = demo_strategy_plan.plan(source, market, now, tickers, owned)
+        broker.day_universe, tickers = select(archive, source, market, session, now, scope, owned, omitted)
+    signals, diagnostics = demo_strategy_plan.plan(source, market, now, tickers, owned, omitted)
     if prism_candidate_gate and lane is not None:
         from . import prism_candidate_runtime
         signals, bridged = prism_candidate_runtime.supplement_native_signals(
@@ -626,7 +628,16 @@ def advance(archive, root, validation_root, market, *, clock, tickers, broker_fa
             issues.append("AMBIGUOUS_ORDER")
         required = (("decision_bundle_v2.json", "portfolio-private/portfolio_candidates.json")
                     if allocation_mode == demo_strategy_plan.MODE else None)
-        source = None if prism_halted else _latest_source(archive, market.lower(), at(clock()), required_artifacts=required)
+        accept_partial = None
+        if allocation_mode == demo_strategy_plan.MODE:
+            from .verified_partial import strategy_omissions
+            def accept_partial(run):
+                return bool(strategy_omissions(archive, run, market, at(clock()), current["owned"]))
+
+        def latest(archive, market_key, instant_now):
+            return _latest_source(archive, market_key, instant_now, required_artifacts=required,
+                                  accept_partial=accept_partial)
+        source = None if prism_halted else latest(archive, market.lower(), at(clock()))
         try:
             result["source_diagnostics"] = diagnose_source(source, at(clock()),
                 include_proposals=allocation_mode != demo_strategy_plan.MODE)
@@ -639,7 +650,7 @@ def advance(archive, root, validation_root, market, *, clock, tickers, broker_fa
                 signals = candidates(source, market, at(clock()), tickers) if source else []
             if not signals and not pending and not issues and not halted and not near_close and result["gate_passed"]:
                 selected, handoff = await_completed_source(archive, root.parent, market, source, clock=clock,
-                    selector=lambda archive, market, now: _latest_source(archive, market, now, required_artifacts=required))
+                    selector=latest)
                 if handoff is not None:
                     result["source_refresh_handoff"] = handoff
                     session = session_resolver(market=market, now_local=at(clock()))

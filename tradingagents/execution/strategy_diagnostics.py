@@ -12,6 +12,7 @@ PLAN_REASONS = frozenset({
     "ENTRY_NOT_AUTHORIZED_BY_RESEARCH", "ENTRY_AUTHORIZATION_MISMATCH", "ENTRY_RESEARCH_EXPIRED",
     "ENTRY_RESEARCH_REVIEW_REQUIRED", "ENTRY_RESEARCH_EVIDENCE_INCOMPLETE",
     "STRATEGY_AUTHORIZATION_EXPIRED", "SELL_SIZE_REQUIRES_EXPLICIT_ALLOCATION", "STRATEGY_EVIDENCE_UNVERIFIED",
+    "CANDIDATE_RESEARCH_OMITTED",
 })
 REFRESH_FIELDS = ("market", "session_date", "started_at", "finished_at", "status",
                   "consecutive_failures", "real_orders_enabled", "error_type", "source_run_id", "source_diagnostics",

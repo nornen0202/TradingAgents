@@ -31,8 +31,8 @@ def _read(path, default=None):
     return json.loads(path.read_text(encoding="utf-8-sig"))
 
 
-def _latest_source(archive, market, now, *, required_artifacts=None):
-    return _select_source(archive, market, now, required_artifacts=required_artifacts)[0]
+def _latest_source(archive, market, now, *, required_artifacts=None, accept_partial=None):
+    return _select_source(archive, market, now, required_artifacts=required_artifacts, accept_partial=accept_partial)[0]
 
 
 def _recent_manifest_paths(archive):
@@ -41,7 +41,7 @@ def _recent_manifest_paths(archive):
             yield run / "run.json"
 
 
-def _select_source(archive, market, now, *, required_artifacts=None):
+def _select_source(archive, market, now, *, required_artifacts=None, accept_partial=None):
     if required_artifacts is None:
         required_artifacts = ("decision_bundle_v2.json", "portfolio-private/account_snapshot.json", "portfolio-private/proposed_orders.json")
     # Avoid probing every archived manifest before reading the newest run.
@@ -60,6 +60,11 @@ def _select_source(archive, market, now, *, required_artifacts=None):
             active = manifest.get("active_universe") or {}
             strict = active.get("mode") in {"full_required_coverage", "adaptive_required_coverage"}
             incomplete = strict and (active.get("coverage") or {}).get("complete") is not True
+            if manifest.get("status") == "partial_failure" and accept_partial is not None and accept_partial(path.parent):
+                # Only this caller's verified cohort. It never falls back to an older run.
+                if all((path.parent / name).is_file() for name in required_artifacts):
+                    return path.parent, False
+                return None, True
             if manifest.get("status") == "partial_failure" or (manifest.get("status") == "success" and incomplete):
                 return None, True
             if manifest.get("status") != "success":
