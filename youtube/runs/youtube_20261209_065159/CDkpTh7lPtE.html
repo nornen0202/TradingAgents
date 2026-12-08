@@ -1,0 +1,667 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>YouTube 투자자용 검증 리포트 - 양자컴퓨터가 비트코인을 무너뜨리나...지금 알아야 할 핵심 쟁점은? | 서동주, 김동환, 백훈종 스매시파이 대표 [크립토 PLUS]</title>
+  <style>
+:root {
+  color-scheme: light;
+  --bg: #f7f8fb;
+  --panel: #ffffff;
+  --text: #172033;
+  --muted: #667085;
+  --line: #d9dee8;
+  --accent: #0f766e;
+  --accent-2: #2563eb;
+  --warn: #b45309;
+  --bad: #b42318;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+main { width: min(1120px, calc(100% - 32px)); margin: 0 auto; padding: 32px 0 56px; }
+a { color: var(--accent-2); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.hero { padding: 28px 0 22px; border-bottom: 1px solid var(--line); margin-bottom: 28px; }
+.hero.compact { padding-top: 12px; }
+.hero h1 { margin: 0; font-size: clamp(28px, 4vw, 44px); line-height: 1.15; letter-spacing: 0; }
+.hero p { max-width: 760px; color: var(--muted); margin: 12px 0 0; }
+.eyebrow { color: var(--accent); font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0; margin: 0 0 8px; }
+section { margin: 28px 0; }
+h2, h3, h4, h5 { letter-spacing: 0; line-height: 1.25; }
+.synthesis-callout { padding: clamp(20px, 4vw, 34px); border: 1px solid #6ee7d8; border-radius: 18px; background: linear-gradient(135deg, #ecfdf9 0%, #eff6ff 100%); box-shadow: 0 18px 44px rgba(15, 118, 110, .12); }
+.synthesis-callout.unavailable { border-color: var(--line); background: var(--panel); box-shadow: none; }
+.synthesis-callout h2 { margin: 0; font-size: clamp(24px, 3.2vw, 36px); }
+.synthesis-callout .lead { max-width: 900px; font-size: 17px; color: #334155; }
+.cta-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.primary-link, .secondary-link { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 16px; border-radius: 999px; font-weight: 800; }
+.primary-link { color: white; background: var(--accent); }
+.secondary-link { color: var(--accent-2); border: 1px solid #93c5fd; background: white; }
+.primary-link:hover, .secondary-link:hover { text-decoration: none; filter: brightness(.97); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.card, .run { display: flex; flex-direction: column; gap: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; color: var(--text); min-height: 128px; }
+.run { padding: 16px; }
+.card:hover, .run:hover { border-color: var(--accent-2); text-decoration: none; }
+.thumb { display: flex; align-items: center; justify-content: center; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; background: #e9edf5; border-radius: 8px 8px 0 0; color: var(--muted); font-size: 13px; font-weight: 700; }
+.thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.thumb-empty span { padding: 0 14px; text-align: center; }
+.card-body { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px 16px; }
+.card strong { line-height: 1.35; }
+.source-line { color: #3f4a5f; font-weight: 600; }
+.runs { display: grid; gap: 10px; }
+.badge { display: inline-flex; width: fit-content; border-radius: 999px; padding: 2px 9px; background: #e6f4f1; color: var(--accent); font-size: 12px; font-weight: 700; }
+.status-contradicted, .status-llm_failed { background: #fee4e2; color: var(--bad); }
+.status-unverified, .status-stale { background: #fff4d6; color: var(--warn); }
+small, .muted { color: var(--muted); }
+.topnav { display: flex; gap: 14px; margin-bottom: 16px; font-size: 14px; }
+.stats { display: flex; flex-wrap: wrap; gap: 10px; }
+.stats span { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; }
+.report { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: min(5vw, 36px); }
+.report-head { border-bottom: 1px solid var(--line); margin-bottom: 24px; padding-bottom: 20px; }
+.report-head h1 { margin: 0; font-size: clamp(24px, 3.5vw, 38px); line-height: 1.2; }
+.meta { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
+.scope-note { padding: 12px 14px; border-left: 4px solid var(--warn); border-radius: 6px; background: #fff7ed; color: #7c2d12; }
+.synthesis-report h2 { margin-top: 34px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.synthesis-report h3 { margin: 24px 0 8px; color: #0f4c5c; }
+.synthesis-report p, .synthesis-report li { overflow-wrap: anywhere; }
+pre { overflow: auto; background: #111827; color: #f9fafb; border-radius: 8px; padding: 14px; }
+code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+details { margin-top: 28px; border-top: 1px solid var(--line); padding-top: 18px; }
+@media (max-width: 640px) {
+  main { width: min(100% - 20px, 1120px); padding-top: 18px; }
+  .report { padding: 18px; }
+  .synthesis-callout { border-radius: 14px; padding: 18px; }
+  .cta-row a { width: 100%; }
+  .mobile-report { border-radius: 12px; }
+}
+</style>
+</head>
+<body>
+  <main>
+<nav class="topnav"><a href="index.html">실행 목록</a><a href="../../index.html">YouTube 홈</a></nav>
+<article class="report">
+  <header class="report-head">
+    <p class="eyebrow">youtube_20261209_065159</p>
+    <h1>양자컴퓨터가 비트코인을 무너뜨리나...지금 알아야 할 핵심 쟁점은? | 서동주, 김동환, 백훈종 스매시파이 대표 [크립토 PLUS]</h1>
+    <div class="meta">
+      <span class="badge status-asr_uncertain">asr_uncertain</span>
+      <a href="https://www.youtube.com/watch?v=CDkpTh7lPtE">원본 영상</a>
+    </div>
+  </header>
+  <h2>비트코인과 양자컴퓨터: 보안 우려는 어디까지 확인됐나</h2>
+<p><a href="https://www.youtube.com/watch?v=CDkpTh7lPtE">삼프로TV 3PROTV 영상</a> · 2026년 12월 8일 공개 · 2026년 12월 9일 기준</p>
+<p><strong>핵심 판단:</strong> 제공된 자료에는 비트코인의 서명 체계 <code>secp256k1</code>이나 해시 함수 <code>SHA-256</code>이 실제로 뚫렸다는 증거가 없다. 보안 우려가 BTC 급락을 일으켰다거나 유명인의 발언이 반등을 이끌었다는 설명도 검증되지 않았다. 투자자가 구분할 것은 <strong>공격이 실제로 가능한지</strong>, <strong>어떤 코인이 노출되는지</strong>, <strong>탈취된 물량이 실제 매도로 이어지는지</strong>다. 세 질문의 답은 서로 다르다.</p>
+<h3>영상 주장과 확인된 사실·근거</h3>
+<p>| 쟁점·영상 구간 | 영상 주장 | 확인된 사실·근거 |</p>
+<p>|---|---|---|</p>
+<p>| AI 연구·정부 대응 <a href="https://www.youtube.com/watch?v=CDkpTh7lPtE&amp;t=10s">00:10</a>–<a href="https://www.youtube.com/watch?v=CDkpTh7lPtE&amp;t=356s">05:56</a> | 차마스 팔리하피티야가 앤트로픽 연구를 리만 가설 해결 및 비트코인 암호 위협과 연결했다고 소개했다. 12월 6일 앤트로픽·OpenAI 공동성명, 별도의 정부·기업 공동성명, NSA의 연구 중단 요청 및 신모델 출시 전 검사도 거론했다. | 논문·X 게시물·성명·NSA 문서 원문이 모두 없어 <strong>미검증</strong>이다. 수학 연구의 성과, 장래 위험 경고, 법적 중단 명령, 자발적 모델 평가, 실제 개별 검사나 암호 침해를 같은 사건으로 볼 수 없다. |</p>
+<p>| BTC 가격 <a href="https://www.youtube.com/watch?v=CDkpTh7lPtE&amp;t=10s">00:10</a> | 보안 우려와 유동성이 하락 요인이었고, 머스크의 X 및 팀 풀 인터뷰 발언이 41,000달러에서 약 16% 반등하는 데 기여했다고 해석했다. | 정확히 16%를 적용하면 <strong>47,560달러</strong>지만 이는 계산값이지 관측가가 아니다. 자동자막으로 도착가를 판독하기 어렵고, 거래소·시각·현물 시계열이 없어 반등률과 이전 방송의 약 55,000달러도 미확인이다. 머스크·부테린 등의 발언 원문과 가격 기여도도 확인되지 않았다. |</p>
+<p>| 암호와 공개키 노출 <a href="https://www.youtube.com/watch?v=CDkpTh7lPtE&amp;t=356s">05:56</a> | NIST P-256의 잠재적 약화와 비트코인의 <code>secp256k1</code> 침해를 구분했다. P2PKH는 지출 시 공개키가 드러나고 초기 P2PK는 이미 노출돼 있다고 설명했다. | 제공 자료로는 표준·스크립트 문서나 공격 결과를 독립 확인하지 못했다. P-256 약화 가설을 <code>secp256k1</code>이나 <code>SHA-256</code> 침해 증거로 옮겨 쓸 수 없다. 112비트 권고의 적용 기간과 범위는 미확인이고, 80비트 약화는 가정, <code>secp256k1</code>에 문제가 없을 가능성 90%는 출연자 판단이다. 동일 연산속도의 단순 모델에서 85비트와 80비트의 작업량 차이는 32배지만 방송의 시간 예시는 2배여서 계산 전제가 필요하다. |</p>
+<p>| 초기 물량 <a href="https://www.youtube.com/watch?v=CDkpTh7lPtE&amp;t=738s">12:18</a> | 공개키 노출 가능 물량으로 100만~200만 BTC, 사토시 추정분으로 110만 BTC를 제시했다. 각각 200만 BTC와 110만 BTC를 유통량의 약 10%, 5%로 설명했다. | <strong>22,000 × 50 BTC = 110만 BTC</strong>라는 산술만 확인된다. 22,000의 단위가 주소인지 블록·출력인지, 기준 블록과 유통량 분모가 무엇인지, 사토시 귀속이 맞는지는 미확인이다. 노출 잔액은 분실량·탈취량·거래소 유입량·실제 매도량과 같지 않다. |</p>
+<p>| 전환·합의 <a href="https://www.youtube.com/watch?v=CDkpTh7lPtE&amp;t=1115s">18:35</a> | 5년 조건을 언급한 동결안, 무동결, 아워글래스의 블록당 순지출 1 BTC 제한을 비교했다. P2MR과 예일대에 귀속한 별도 제안, 블랙록·피델리티·스트레티지·블록의 컨소시엄 참여도 거론했다. | 제안 원문·적용 범위·활성화 상태·공식 회원 명단은 미확인이다. 200만 BTC 전체에 네트워크 공통 1 BTC/블록 한도와 평균 10분의 블록 간격을 가정하면 <strong>약 38년</strong>으로, 방송의 32년은 재현되지 않는다. 이 계산 역시 실제 제안의 효과를 입증하지 않는다. P2MR 논의, 양자내성 서명 지원, 기존 출력 이전은 별도 단계다. |</p>
+<h3>관련 종목: 클라우드플레어와 코어위브</h3>
+<ul>
+<li><strong>클라우드플레어(NET), <a href="https://www.youtube.com/watch?v=CDkpTh7lPtE&amp;t=10s">00:10</a>:</strong> 영상은 매튜 프린스의 X 댓글 삭제, 2027년까지의 양자내성 전환 추진, 해당 금요일의 13% 초과 상승을 언급했다. 12월 4일은 후보 거래일일 뿐이며, 회사 발표 원문·댓글 보존본·해당일 종가와 장중 고가가 없다. 전환 목표와 실제 적용 범위, 주가 상승과 사업 수혜는 각각 검증해야 한다. 시세조작 의혹과 SEC 제보 접수 여부는 확인되지 않았다.</li>
+<li><strong>코어위브(CRWV), <a href="https://www.youtube.com/watch?v=CDkpTh7lPtE&amp;t=10s">00:10</a>:</strong> 영상은 차마스의 재무 위험 지적, 장기채 유통수익률 15% 초과, 네오클라우드 동종주 약세를 전했다. 채권 식별자·만기·거래일·수익률 기준이 없어 이 수치를 쿠폰이나 현재 조달금리로 볼 수 없다. 주가 스냅샷 하나로는 동종주 약세나 발언과의 인과관계도 확인할 수 없다.</li>
+</ul>
+<h3>BTC 상승 논리, 반론, 무효화 조건</h3>
+<p><strong>상승 논리:</strong> 실용적인 서명 공격에 대한 증거 없이 공포가 가격에 과도하게 반영됐고, 실제 공격이 가능해지기 전에 지갑·수탁사·노드가 감당할 만한 비용으로 이전할 수 있다면 보안 우려가 완화될 여지가 있다. 노출 물량이 여러 키에 흩어져 있고 키별 공격 비용이 높다면, 설령 일부가 탈취돼도 전체 추정 잔액이 동시에 시장에 나오는 시나리오보다는 충격이 작을 수 있다. 다만 현재 자료는 과도한 가격 반영이나 전환 가능성을 입증하지 못한다.</p>
+<p><strong>반론:</strong> 공개키가 노출된 출력에 대한 공격이 이전보다 앞서 실용화되면 탈취 위험이 커진다. 동결은 기존 소유자의 지출 권한과 네트워크 합의를 둘러싼 갈등을 낳을 수 있고, 속도 제한은 조건에 따라 정상 지출에도 영향을 줄 수 있다. 서명이 커지는 설계는 블록 공간과 검증 비용을 늘릴 수 있지만, 수수료 상승이나 노드 중앙화는 실제 설계와 사용량을 봐야 판단할 수 있다. 영상이 인용한 비트코인 캐시 분기 사례만으로 이번 결과를 예단할 수 없으며, 2TB가 모든 개인 노드의 최소 요건이라는 해석이나 비트코인이 알트코인·기존 금융보다 쉽게 전환할 수 있다는 비교도 미검증이다.</p>
+<p><strong>판단을 바꿀 조건:</strong> 현실적인 비용과 시간으로 <code>secp256k1</code> 공개키에서 개인키를 복구하는 결과가 독립 재현되고 이전이 지연된다면, 위험이 과장됐다는 논리는 약해진다. 반대로 재현 가능한 집계에서 실제 노출 잔액이 추정치보다 작거나, 공격이 실용화되기 전에 이전이 광범위하게 이뤄지고 노출 잔액이 감소한다면 대량 매도 시나리오는 약해진다. 오래된 출력이 움직였다는 사실만으로는 탈취나 매도를 뜻하지 않는다. 또한 반등이 머스크 발언보다 먼저 시작된 것으로 확인되면 해당 발언을 반등의 시발점으로 보는 해석은 성립하기 어렵다.</p>
+<h3>가까운 시일에 확인할 항목</h3>
+<p>1. <strong>공격 증거:</strong> 논문과 공식 문서에서 표적 곡선, 성공 조건, 필요한 시간·장비, 독립 재현 여부를 확인한다. 리만 가설 관련 연구의 실제 결론과 X 게시자의 해석, 정부 권고와 의무 조치를 각각 분리한다.</p>
+<p>2. <strong>시장 반응:</strong> 동일 거래소의 BTC/USD 현물 분봉·거래량·호가 깊이와 파생 청산을 게시물 시각 및 거시 이벤트와 같은 시간대로 맞춘다. NET은 후보 거래일의 전일·당일 정규장 종가와 장중 고가를, CRWV는 발행 문서의 CUSIP·만기와 FINRA TRACE 거래 수익률을 확인하고 각각 동종주·지수와 비교한다.</p>
+<p>3. <strong>온체인 노출과 매도 압력:</strong> 기준 블록을 고정해 P2PK, 재사용 등으로 공개키가 드러난 출력, Taproot 등 출력 유형을 구분하고 중복을 제거한다. 오래된 출력의 이동, 거래소 유입, 실제 매도 압력은 별도 지표로 추적한다.</p>
+<p>4. <strong>전환 진행:</strong> 제안 원문과 개발자 논의에서 적용 출력, 유예기간, 지출 한도, 테스트 및 활성화 상태를 확인한다. 이후 지갑·수탁사의 지원과 실제 이전율, 거래 무게·검증 비용, 아카이벌·프루닝 설정별 저장 요건을 본다. 기관 참여는 공식 명단과 각사 발표가 일치할 때만 반영한다.</p>
+<h3>자료의 한계</h3>
+<ul>
+<li>외부 수집 자료 6건 모두 핵심 주장을 직접 뒷받침하지 못했다. E1~E5는 배정된 주장과 무관했고, <a href="https://finance.yahoo.com/markets/crypto/articles/strategy-mstr-not-easy-buy-213300317.html">E6 스트레티지 기사</a>는 제공된 제목만으로 컨소시엄 참여를 판단할 수 없다. 수집 상태가 <code>verified</code>여도 주장 검증을 뜻하지 않는다. NET·CRWV 단일 스냅샷과 상품·통화가 불명확한 BTC 스냅샷은 사건 검증에서 제외했다. 뉴스·공시 조회 장애 역시 뉴스나 공시가 없었다는 증거가 아니다.</li>
+<li><code>transcript_quality</code>는 <code>good</code>(1.0)이지만 한국어 자동자막 956개 세그먼트 기준이며 원음·수동 자막은 대조하지 못했다. 타임스탬프는 발언의 정확한 초가 아니라 청크 경계다. 엔터티 추출 단계의 <code>source_confidence</code>는 BTC 0.86, NET 0.79, CRWV 0.82였으나 개별 주장 검증 단계에서는 모두 0.0이다. 이는 독립 근거가 없다는 뜻이지 거짓이라는 뜻이 아니다. <code>asr_confidence</code>도 상대적 판독 신뢰도다. BTC 도착가가 포함된 구간은 0.30, 전환 제안은 0.42, 암호 설명은 0.54로 숫자·명칭·곡선 구분에 특히 원음 확인이 필요하다.</li>
+<li><strong>미검증 — 수동 확인 필요:</strong> 제공되지 않은 블룸버그·모닝스타 또는 기타 비공개 출처의 주장, 비공개 NSA 접촉·검사, 삭제 댓글의 원문과 동기, SEC 제보 접수, 미공개 컨소시엄 논의, 초기 코인의 실제 소유·분실 여부는 확인되지 않았다. <a href="https://www.youtube.com/watch?v=CDkpTh7lPtE&amp;t=1464s">24:24</a> 이후 백훈종 대표의 매수 관련 발언은 개인 의견이며, <a href="https://www.youtube.com/watch?v=CDkpTh7lPtE&amp;t=1804s">30:04</a> 이후 김승주 교수의 매수는 진행진 전언으로 실제 체결이나 가격 바닥의 증거가 아니다.</li>
+</ul>
+  <details>
+    <summary>공개 요약 JSON</summary>
+    <pre>{
+  &quot;version&quot;: 4,
+  &quot;video_id&quot;: &quot;CDkpTh7lPtE&quot;,
+  &quot;title&quot;: &quot;양자컴퓨터가 비트코인을 무너뜨리나...지금 알아야 할 핵심 쟁점은? | 서동주, 김동환, 백훈종 스매시파이 대표 [크립토 PLUS]&quot;,
+  &quot;url&quot;: &quot;https://www.youtube.com/watch?v=CDkpTh7lPtE&quot;,
+  &quot;channel&quot;: &quot;삼프로TV 3PROTV&quot;,
+  &quot;channel_id&quot;: &quot;UChlv4GSd7OQl3js-jkLOnFA&quot;,
+  &quot;source_url&quot;: &quot;https://www.youtube.com/@3protv/videos&quot;,
+  &quot;thumbnail_url&quot;: &quot;https://i.ytimg.com/vi/CDkpTh7lPtE/maxresdefault.jpg&quot;,
+  &quot;published_at&quot;: &quot;2026-12-08T03:18:11+00:00&quot;,
+  &quot;status&quot;: &quot;asr_uncertain&quot;,
+  &quot;strategy_source_tier&quot;: &quot;STANDARD&quot;,
+  &quot;strategy_evidence_weight&quot;: &quot;STANDARD&quot;,
+  &quot;strategy_validation_policy&quot;: &quot;STANDARD_REVIEW&quot;,
+  &quot;transcript_status&quot;: &quot;available&quot;,
+  &quot;transcript_source&quot;: &quot;automatic&quot;,
+  &quot;transcript_chars&quot;: 16432,
+  &quot;transcript_quality&quot;: {
+    &quot;status&quot;: &quot;good&quot;,
+    &quot;score&quot;: 1.0,
+    &quot;warnings&quot;: [],
+    &quot;source&quot;: &quot;automatic&quot;,
+    &quot;language&quot;: &quot;Korean&quot;,
+    &quot;model_or_format&quot;: &quot;json3&quot;,
+    &quot;chars&quot;: 16432,
+    &quot;segments&quot;: 956,
+    &quot;duration_seconds&quot;: 1863,
+    &quot;repeated_ngram_ratio&quot;: 0.0
+  },
+  &quot;generated_at&quot;: &quot;2026-12-09T06:51:59.779312+09:00&quot;,
+  &quot;llm_status&quot;: &quot;success&quot;,
+  &quot;research_status&quot;: &quot;success&quot;,
+  &quot;claim_verification_status&quot;: &quot;success&quot;,
+  &quot;research_pipeline_version&quot;: 4,
+  &quot;evidence_count&quot;: 6,
+  &quot;claim_status_summary&quot;: {
+    &quot;unverified&quot;: 11,
+    &quot;asr_uncertain&quot;: 1
+  },
+  &quot;claims&quot;: [
+    {
+      &quot;claim_id&quot;: &quot;C1&quot;,
+      &quot;claim_text&quot;: &quot;차마스 팔리하피티야가 앤트로픽 논문을 공유하며 AI가 리만 가설을 풀었고 비트코인 암호에도 위협이 될 수 있다는 취지로 말했다는 주장.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:00:10&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.55,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;해당 없음&quot;,
+        &quot;observed&quot;: &quot;해당 없음&quot;
+      },
+      &quot;investor_implication&quot;: &quot;논문과 게시물 원문을 확인하기 전에는 AI가 암호를 돌파했거나 BTC 보안 위험이 높아졌다는 근거로 쓰지 않는다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C2&quot;,
+      &quot;claim_text&quot;: &quot;12월 6일 앤트로픽·OpenAI 공동성명이 ECC·RSA 위험을 다뤘으며, 별도로 빅테크와 미국 정부기관의 공동성명도 있었다는 주장.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:00:10&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.61,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;12월 6일 발표&quot;,
+        &quot;observed&quot;: &quot;발표 연도·날짜 미확인&quot;
+      },
+      &quot;investor_implication&quot;: &quot;업계와 정부가 공동으로 암호 침해를 확인했다는 식으로 전달하지 않는다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C3&quot;,
+      &quot;claim_text&quot;: &quot;NSA가 ‘2일’ 자료를 발표해 미국 주요 AI 연구소와 빅테크에 암호 연구 중단을 요구했고, 앤트로픽·OpenAI의 신모델을 출시 전에 검사한다는 주장.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:05:56&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.61,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;‘2일’ 발표&quot;,
+        &quot;observed&quot;: &quot;월·연도와 공식 문서 번호 미확인&quot;
+      },
+      &quot;investor_implication&quot;: &quot;담당 기관과 의무 범위를 확인하기 전에는 연구 중단이나 출시 지연을 규제 사실로 반영하지 않는다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C4&quot;,
+      &quot;claim_text&quot;: &quot;NIST P-256은 명목상 128비트급이고 비트코인의 secp256k1과 다르다는 설명과 함께, P-256 약화 가능성, 미국의 112비트 권고, 보안 강도별 계산시간, P2PKH·P2PK 공개키 노출 및 SHA-256 침해와의 구분이 제시됐다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:05:56&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.54,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;2011~2025년 112비트 권고; 128·100·85·80비트에 약 4조·4억·2억·1억 년; secp256k1 무사 가능성 약 90%&quot;,
+        &quot;observed&quot;: &quot;공식 적용 기간, 공격 성과, 계산 모델 및 90%의 실증 근거 미확인&quot;
+      },
+      &quot;investor_implication&quot;: &quot;특정 곡선의 약화 가능성을 비트코인 서명 또는 SHA-256의 실제 침해로 확대하지 않는다. 공개키 노출은 출력 유형과 주소 재사용 여부를 나눠 확인한다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C5&quot;,
+      &quot;claim_text&quot;: &quot;매튜 프린스가 RSA보다 심각하다는 X 댓글을 남겼다가 삭제했고, 클라우드플레어의 2027년 양자내성 전환 홍보 이후 해당 금요일 NET이 13% 넘게 올랐다는 주장.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:00:10&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.69,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;2027년까지 전환 추진; 해당 금요일 NET 13% 초과 상승&quot;,
+        &quot;observed&quot;: &quot;2026-12-04는 후보일뿐이며 공식 기한과 수익률은 미확인&quot;
+      },
+      &quot;investor_implication&quot;: &quot;공식 전환 범위와 동일 거래일 수익률을 확인하기 전에는 보안 수혜나 위법행위를 투자 근거로 삼지 않는다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C6&quot;,
+      &quot;claim_text&quot;: &quot;차마스가 코어위브의 재무 위험과 장기채 유통수익률 15% 초과를 언급했고, 그 무렵 CRWV와 네오클라우드 동종주가 약세였다는 주장.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:00:10&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.69,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;코어위브 장기채 유통수익률 15% 초과&quot;,
+        &quot;observed&quot;: &quot;채권 종목·만기·기준일 및 만기수익률/최저수익률 구분 미확인&quot;
+      },
+      &quot;investor_implication&quot;: &quot;15% 수치를 쿠폰이나 현재 조달금리로 인용하지 않는다. 종목과 거래를 식별한 뒤 동종주·지수·동시 공시를 비교한다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C7&quot;,
+      &quot;claim_text&quot;: &quot;BTC가 41,000달러에서 약 16% 반등했고 머스크의 X·팀 풀 인터뷰 발언이 기여했다는 해석. 하락 요인으로 보안 우려와 유동성이 거론됐고 이전 방송은 약 55,000달러, 이번 방송은 4만 달러대로 언급됐다.&quot;,
+      &quot;status&quot;: &quot;asr_uncertain&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:00:10&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.3,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;41,000달러에서 약 16% 반등; 도착가 자동자막 ‘48,불’; 이전 약 55,000달러, 이번 4만 달러대&quot;,
+        &quot;observed&quot;: &quot;47,560달러는 정확히 16%를 가정한 계산값이며 실제 가격과 이전 방송 시점은 미확인&quot;
+      },
+      &quot;investor_implication&quot;: &quot;반등률과 촉매를 확정 사실로 제시하지 않는다. 동일 거래소·시간대의 가격과 주문장·청산 자료를 발언 시각과 대조한다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C8&quot;,
+      &quot;claim_text&quot;: &quot;공개키 노출 초기 물량은 100만~200만 BTC, 200만 BTC는 유통량의 약 10%, 사토시 추정분 110만 BTC는 약 5%이고 약 22,000개 주소에 분산됐다는 주장. 초기 50 BTC 보상과 탈취 후 매도 충격 가능성도 언급됐다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:12:18&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.75,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;100만~200만 BTC; 200만 약 10%; 110만 약 5%; 약 22,000개 주소; 초기 50 BTC 보상&quot;,
+        &quot;observed&quot;: &quot;22,000×50 BTC=110만 BTC만 산술 확인. 주소 단위·귀속·유통량·초기 보상 근거 미확인&quot;
+      },
+      &quot;investor_implication&quot;: &quot;추정 노출 잔액을 확정 매도 압력으로 환산하지 않는다. 실제 유입·매도 물량과 집행 시간, 호가 깊이를 따로 가정해야 한다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C9&quot;,
+      &quot;claim_text&quot;: &quot;P2MR과 예일대에 귀속된 ‘에스프레소’가 소프트포크 전환 경로라는 설명과, 5년 조건부 동결·무동결·아워글래스의 블록당 순지출 1 BTC 제한 및 약 32년 추산.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:18:35&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.42,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;5년 동결 조건; 순지출 1 BTC/블록; 200만 BTC에 약 32년&quot;,
+        &quot;observed&quot;: &quot;1 BTC/블록을 전체 잔액에 적용하고 10분/블록으로 계산하면 약 38년. 제안의 실제 전제 미확인&quot;
+      },
+      &quot;investor_implication&quot;: &quot;제안 소개를 채택이나 보호 개시로 해석하지 않는다. 32년 추산은 적용 잔액·블록 간격·예외 규칙이 확인되기 전까지 사용하지 않는다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C10&quot;,
+      &quot;claim_text&quot;: &quot;블랙록·피델리티·스트레티지·블록이 비트코인 양자내성 대응 컨소시엄에 참여한다는 주장.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:18:35&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.75,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;4개 회사 참여&quot;,
+        &quot;observed&quot;: &quot;공식 명단·각사 역할·피델리티의 정확한 법인 미확인&quot;
+      },
+      &quot;investor_implication&quot;: &quot;참여 보도를 기관 합의나 전환 일정의 근거로 사용하지 않는다. 회사·계열사·개인과 회원·후원·회의 참석을 구분한다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C11&quot;,
+      &quot;claim_text&quot;: &quot;2016~2017년 블록 크기 논쟁과 2017년 BCH 분기를 근거로, 큰 양자내성 서명이 수수료·저장 비용·중앙화를 높일 수 있고 비트코인 전환이 알트코인·기존 금융보다 쉬울 수 있다는 주장. 개인 노드에는 2TB 이상이 필요하다는 발언도 있었다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:18:35&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.6,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;2016~2017년 논쟁; 2017년 BCH 분기; 노드 저장장치 2TB 이상&quot;,
+        &quot;observed&quot;: &quot;분기 원자료와 방송 시점의 노드 구성별 최소·권장 용량 미확인&quot;
+      },
+      &quot;investor_implication&quot;: &quot;역사적 분기를 이번 전환의 결과로 투영하지 않는다. 후보 설계별 비용과 대표 시스템별 이전 요건을 비교한다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C12&quot;,
+      &quot;claim_text&quot;: &quot;백훈종은 종전 월 1회 분할매수보다 적극적인 현금 매수를 선호하고 대출 매수를 만류했으며, 진행진은 김승주 교수가 보안 우려를 설명한 뒤 매수했다고 전했다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:24:24&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.71,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;이전 방송 월 1회 분할매수 의견&quot;,
+        &quot;observed&quot;: &quot;이전 회차 원음·발언 날짜·실제 거래 내역 미확인&quot;
+      },
+      &quot;investor_implication&quot;: &quot;백 대표 의견은 개인 판단으로, 김 교수 관련 내용은 진행진 전언으로만 다룬다. 바닥 확인이나 실제 거래의 증거로 쓰지 않는다.&quot;
+    }
+  ],
+  &quot;entities&quot;: [
+    {
+      &quot;ticker&quot;: &quot;BTC&quot;,
+      &quot;name&quot;: &quot;비트코인&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;claims&quot;: [
+        &quot;출연진은 차마스 팔리하피티야의 논문 공유와 매튜 프린스의 X 발언이 보안 공포를 키웠고, 일론 머스크의 X 및 팀 풀 인터뷰 발언이 반등 심리에 기여했다고 해석했다. 유동성 영향과 각 발언의 가격 기여도는 확인되지 않았다.&quot;,
+        &quot;출연진은 NIST P-256이 약화됐을 가능성과 비트코인의 secp256k1 침해를 구분했다. P2PKH는 지출 전 공개키를 가리지만 지출 시 공개하며, 초기 P2PK는 공개키가 이미 노출돼 있다고 설명했다. 영상은 SHA-256이 깨졌다는 증거를 제시하지 않았다.&quot;,
+        &quot;초기 P2PK 물량에 대해서는 동결, 무동결, 출금 속도 제한을 논의했다. 백훈종 대표는 사유재산권을 이유로 동결안의 통과 가능성을 낮게 보고, 아워글래스 같은 속도 제한과 소프트포크를 선호했다.&quot;
+      ],
+      &quot;numeric_claims&quot;: [
+        &quot;영상은 41,000달러에서 16% 반등했다고 언급했다. 도착 가격은 자동자막에 ‘48,불’로 기록돼 정확한 수치를 확정할 수 없다. 이전 방송 시점은 약 55,000달러, 이번 방송의 가격대는 4만 달러대로 언급됐다.&quot;,
+        &quot;초기 P2PK 등 취약 가능 물량으로 100만~200만 BTC가 거론됐다. 출연진은 200만 BTC를 유통량의 약 10%, 사토시 추정분 110만 BTC를 약 5%로 설명했다. 초기 채굴 패턴에 따른 추정 물량은 약 22,000개 주소에 분산되고, 초기 채굴 보상 50 BTC가 예로 제시됐다. 사토시 귀속은 확정되지 않았다.&quot;,
+        &quot;대응안의 조건으로 5년이 언급된 동결안과 블록당 순지출 1 BTC 제한안이 소개됐다. 백 대표는 속도 제한을 적용할 경우 분실 코인으로 가정한 200만 BTC가 모두 탈취되기까지 약 32년이 걸린다고 추산했다.&quot;
+      ],
+      &quot;verification_notes&quot;: [
+        &quot;공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다.&quot;
+      ],
+      &quot;market_snapshot&quot;: {
+        &quot;ticker&quot;: &quot;BTC&quot;,
+        &quot;as_of&quot;: &quot;2026-12-08T22:35:42.049374+00:00&quot;,
+        &quot;current_price&quot;: 20.979999542236328,
+        &quot;market_cap&quot;: null,
+        &quot;forward_pe&quot;: null,
+        &quot;trailing_pe&quot;: null,
+        &quot;fifty_two_week_high&quot;: 43.36,
+        &quot;fifty_two_week_low&quot;: 20.36,
+        &quot;average_target_price&quot;: null,
+        &quot;source&quot;: &quot;yfinance&quot;,
+        &quot;status&quot;: &quot;verified&quot;
+      },
+      &quot;external_context_status&quot;: &quot;verified&quot;
+    },
+    {
+      &quot;ticker&quot;: &quot;NET&quot;,
+      &quot;name&quot;: &quot;클라우드플레어&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;claims&quot;: [
+        &quot;출연진은 CEO 매튜 프린스가 X에서 RSA보다 심각한 상황이라고 답했다가 해당 댓글을 삭제했고, 이후 회사의 양자내성 전환 홍보가 나왔다고 전했다. 회사가 보안 공포의 수혜를 봤다는 해석과 시세조작 의혹은 입증된 사실이 아니다.&quot;
+      ],
+      &quot;numeric_claims&quot;: [
+        &quot;출연진은 클라우드플레어가 2027년까지 양자내성 전환을 추진한다는 홍보를 냈고, 언급된 금요일 거래에서 주가가 13% 넘게 올랐다고 말했다.&quot;
+      ],
+      &quot;verification_notes&quot;: [
+        &quot;공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다.&quot;
+      ],
+      &quot;market_snapshot&quot;: {
+        &quot;ticker&quot;: &quot;NET&quot;,
+        &quot;as_of&quot;: &quot;2026-12-08T22:35:44.309955+00:00&quot;,
+        &quot;current_price&quot;: 376.0,
+        &quot;market_cap&quot;: 134755487880.0,
+        &quot;forward_pe&quot;: 201.17064,
+        &quot;trailing_pe&quot;: null,
+        &quot;fifty_two_week_high&quot;: 389.0,
+        &quot;fifty_two_week_low&quot;: 158.83,
+        &quot;average_target_price&quot;: 346.35938,
+        &quot;source&quot;: &quot;yfinance&quot;,
+        &quot;status&quot;: &quot;verified&quot;
+      },
+      &quot;external_context_status&quot;: &quot;verified&quot;
+    },
+    {
+      &quot;ticker&quot;: &quot;CRWV&quot;,
+      &quot;name&quot;: &quot;코어위브&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;claims&quot;: [
+        &quot;출연진은 차마스 팔리하피티야가 코어위브의 재무 위험을 지적한 뒤 코어위브와 네오클라우드 주식이 약세를 보였다고 전했다. 발언이 하락을 일으켰다고 확인한 것은 아니다.&quot;
+      ],
+      &quot;numeric_claims&quot;: [
+        &quot;코어위브 장기채의 유통수익률이 15%를 넘었다는 발언이 소개됐다.&quot;
+      ],
+      &quot;verification_notes&quot;: [
+        &quot;공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다.&quot;
+      ],
+      &quot;market_snapshot&quot;: {
+        &quot;ticker&quot;: &quot;CRWV&quot;,
+        &quot;as_of&quot;: &quot;2026-12-08T22:35:46.855572+00:00&quot;,
+        &quot;current_price&quot;: 44.869998931884766,
+        &quot;market_cap&quot;: 24953360641.873642,
+        &quot;forward_pe&quot;: -24.909649,
+        &quot;trailing_pe&quot;: null,
+        &quot;fifty_two_week_high&quot;: 138.25,
+        &quot;fifty_two_week_low&quot;: 37.4,
+        &quot;average_target_price&quot;: 111.025,
+        &quot;source&quot;: &quot;yfinance&quot;,
+        &quot;status&quot;: &quot;verified&quot;
+      },
+      &quot;external_context_status&quot;: &quot;verified&quot;
+    }
+  ],
+  &quot;evidence&quot;: [
+    {
+      &quot;evidence_id&quot;: &quot;E1&quot;,
+      &quot;claim_id&quot;: &quot;C1&quot;,
+      &quot;title&quot;: &quot;Dow Jones Futures: Stocks Bounce But Watch These Levels With Fed Rate Hike, Nvidia 10-Q Ahead&quot;,
+      &quot;source_url&quot;: &quot;https://finance.yahoo.com/m/07fba4a0-6912-3eae-ac22-c1448333b503/dow-jones-futures%3A-stocks.html&quot;,
+      &quot;publisher&quot;: &quot;Investor&#x27;s Business Daily&quot;,
+      &quot;published_at&quot;: &quot;2026-12-08T22:27:09+00:00&quot;,
+      &quot;source_tier&quot;: &quot;market_or_news&quot;,
+      &quot;excerpt&quot;: &quot;Dow Jones Futures: Stocks Bounce But Watch These Levels With Fed Rate Hike, Nvidia 10-Q Ahead Oops, something went wrong Skip to navigation Skip to main content Skip to right column Home News Finance Sports More News US Politics World Tech Science Originals...&quot;
+    },
+    {
+      &quot;evidence_id&quot;: &quot;E2&quot;,
+      &quot;claim_id&quot;: &quot;C1&quot;,
+      &quot;title&quot;: &quot;Trading Day: Tech rebound doesn&#x27;t include Nvidia&quot;,
+      &quot;source_url&quot;: &quot;https://finance.yahoo.com/markets/stocks/articles/trading-day-tech-rebound-doesnt-220148746.html&quot;,
+      &quot;publisher&quot;: &quot;Reuters&quot;,
+      &quot;published_at&quot;: &quot;2026-12-08T22:12:24+00:00&quot;,
+      &quot;source_tier&quot;: &quot;market_or_news&quot;,
+      &quot;excerpt&quot;: &quot;Trading Day: Tech rebound doesn&#x27;t include Nvidia Oops, something went wrong Skip to navigation Skip to main content Skip to right column Home News Finance Sports More News US Politics World Tech Science Originals 2026 Elections Weather Newsletters Finance M...&quot;
+    },
+    {
+      &quot;evidence_id&quot;: &quot;E3&quot;,
+      &quot;claim_id&quot;: &quot;C3&quot;,
+      &quot;title&quot;: &quot;Rio Tinto invests $2.9 billion to extend life of Kennecott copper mine&quot;,
+      &quot;source_url&quot;: &quot;https://finance.yahoo.com/markets/commodities/articles/rio-tinto-invests-2-9-222600561.html&quot;,
+      &quot;publisher&quot;: &quot;Business Wire&quot;,
+      &quot;published_at&quot;: &quot;2026-12-08T22:26:00+00:00&quot;,
+      &quot;source_tier&quot;: &quot;market_or_news&quot;,
+      &quot;excerpt&quot;: &quot;Rio Tinto invests $2.9 billion to extend life of Kennecott copper mine Oops, something went wrong Skip to navigation Skip to main content Skip to right column Home News Finance Sports More News US Politics World Tech Science Originals 2026 Elections Weather...&quot;
+    },
+    {
+      &quot;evidence_id&quot;: &quot;E4&quot;,
+      &quot;claim_id&quot;: &quot;C3&quot;,
+      &quot;title&quot;: &quot;Lundin Gold Announces 2027 Production Guidance&quot;,
+      &quot;source_url&quot;: &quot;https://finance.yahoo.com/markets/commodities/articles/lundin-gold-announces-2027-production-222242728.html&quot;,
+      &quot;publisher&quot;: &quot;MT Newswires&quot;,
+      &quot;published_at&quot;: &quot;2026-12-08T22:22:42+00:00&quot;,
+      &quot;source_tier&quot;: &quot;market_or_news&quot;,
+      &quot;excerpt&quot;: &quot;Lundin Gold Announces 2027 Production Guidance Oops, something went wrong Skip to navigation Skip to main content Skip to right column Home News Finance Sports More News US Politics World Tech Science Originals 2026 Elections Weather Newsletters Finance My...&quot;
+    },
+    {
+      &quot;evidence_id&quot;: &quot;E6&quot;,
+      &quot;claim_id&quot;: &quot;C10&quot;,
+      &quot;title&quot;: &quot;Strategy (MSTR) Is Not an Easy Buy After Bitcoin’s Latest Sell-Off&quot;,
+      &quot;source_url&quot;: &quot;https://finance.yahoo.com/markets/crypto/articles/strategy-mstr-not-easy-buy-213300317.html&quot;,
+      &quot;publisher&quot;: &quot;TipRanks&quot;,
+      &quot;published_at&quot;: &quot;2026-12-08T21:33:00+00:00&quot;,
+      &quot;source_tier&quot;: &quot;news&quot;,
+      &quot;excerpt&quot;: &quot;&quot;
+    }
+  ],
+  &quot;source_policy&quot;: {
+    &quot;raw_transcript_published&quot;: false,
+    &quot;raw_transcript_in_evidence&quot;: false,
+    &quot;research_pipeline_version&quot;: 4,
+    &quot;closed_source_claims&quot;: &quot;unverified_external_source&quot;,
+    &quot;auto_caption_warning&quot;: true,
+    &quot;local_asr_warning&quot;: false
+  }
+}</pre>
+  </details>
+</article>
+</main>
+  <style>
+.reader-contents { margin: 16px 0; padding: 12px 16px; border: 1px solid var(--line, #64748b); border-radius: 12px; }
+.reader-contents > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 750; }
+.reader-contents nav { display: grid; gap: 4px; max-height: 45vh; overflow: auto; margin: 8px 0; }
+.reader-contents a { display: block; min-height: 44px; padding: 10px; border-radius: 6px; color: inherit; overflow-wrap: anywhere; }
+.reader-contents a:hover { background: #80808020; }
+.reader-contents .reader-subsection { padding-inline-start: 24px; font-size: .92em; }
+.reader-prose, .report { overflow-wrap: anywhere; line-height: 1.8; }
+.reader-prose p, .reader-prose li { max-width: 85ch; }
+.reader-prose h2, .reader-prose h3, .reader-prose h4, [data-reader-heading] { scroll-margin-top: 100px; line-height: 1.45; }
+.reader-prose h2 { margin-top: 1.8em; padding-bottom: 8px; border-bottom: 1px solid var(--line, #64748b); }
+.reader-prose h3 { margin-top: 1.5em; }
+.reader-prose li { margin: .5em 0; }
+.reader-prose pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.reader-prose blockquote { margin: 16px 0; padding: 4px 16px; border-left: 3px solid var(--accent, #64748b); }
+.reader-table { overflow: auto; max-width: 100%; margin: 16px 0; border: 1px solid var(--line, #64748b); border-radius: 10px; }
+.reader-table table { border-collapse: collapse; width: 100%; margin: 0; font-size: .92rem; }
+.reader-table th, .reader-table td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line, #64748b); min-width: 110px; max-width: 400px; overflow-wrap: anywhere; white-space: normal; }
+.reader-table th { background: #80808018; }
+.reader-table tr:nth-child(even) { background: #80808008; }
+.reader-search { display: grid; gap: 8px; margin: 16px 0; }
+.reader-search label { font-weight: 700; }
+.reader-search input { box-sizing: border-box; width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid var(--line, #64748b); border-radius: 10px; background: var(--panel, #fff); color: var(--text, #132238); font: inherit; }
+.reader-search p { margin: 0; font-size: .86rem; }
+.reader-back { position: fixed; bottom: max(14px, env(safe-area-inset-bottom)); right: 14px; z-index: 30; min-height: 44px; border: 1px solid #778899; border-radius: 99px; padding: 10px 16px; background: #18344a; color: #fff; font: 700 14px system-ui; cursor: pointer; box-shadow: 0 3px 12px #0003; }
+[data-reader-source] { margin-top: 20px; }
+[data-reader-source] > summary { min-height: 44px; cursor: pointer; }
+[data-reader-source] pre { font-size: .85rem; }
+[data-reader-source] pre, .reader-prose { min-width: 0; }
+.reader-contents :focus-visible, .reader-search :focus-visible, .reader-back:focus-visible, .reader-table:focus-visible { outline: 3px solid var(--accent, #008c95); outline-offset: 3px; }
+.reader-search + .grid > [hidden] { display: none !important; }
+@media (max-width: 600px) { .reader-prose { font-size: 1rem; } .reader-contents { padding: 8px 12px; } }
+@media print { .reader-back, .reader-search, .reader-contents, [data-reader-source] { display: none !important; } .reader-table { overflow: visible; } .reader-prose { color: #000; background: #fff; } }
+</style><script>
+(() => {
+  'use strict';
+  let serial = 0;
+  const rendered = new WeakMap();
+  const node = (tag, text) => { const el = document.createElement(tag); if (text != null) el.textContent = text; return el; };
+  function inline(parent, text) {
+    const pattern = /(`[^`]+`|\*\*[^*]+\*\*|\[[^\]]+\]\(https?:\/\/[^\s)]+\))/g;
+    let start = 0;
+    for (const match of String(text).matchAll(pattern)) {
+      parent.append(document.createTextNode(text.slice(start, match.index)));
+      const value = match[0];
+      if (value.startsWith('`')) parent.append(node('code', value.slice(1, -1)));
+      else if (value.startsWith('**')) parent.append(node('strong', value.slice(2, -2)));
+      else {
+        const link = value.match(/^\[([^\]]+)\]\((.+)\)$/);
+        const a = node('a', link[1]); a.href = link[2]; a.rel = 'noopener noreferrer'; parent.append(a);
+      }
+      start = match.index + value.length;
+    }
+    parent.append(document.createTextNode(text.slice(start)));
+  }
+  const cells = line => line.trim().replace(/^\|/, '').replace(/\|$/, '').split(/(?<!\\)\|/).map(v => v.trim().replace(/\\\|/g, '|'));
+  function markdown(source) {
+    const article = node('article'); article.className = 'reader-prose';
+    const lines = source.split(/\r?\n/); let list = null;
+    for (let i = 0; i < lines.length; i += 1) {
+      const line = lines[i], value = line.trim();
+      if (!value) { list = null; continue; }
+      if (/^```/.test(value)) {
+        const code = []; i += 1;
+        while (i < lines.length && !/^```/.test(lines[i].trim())) code.push(lines[i++]);
+        const pre = node('pre'); pre.append(node('code', code.join('\n'))); article.append(pre); list = null; continue;
+      }
+      if (i + 1 < lines.length && value.includes('|') && cells(lines[i + 1]).every(v => /^:?-{3,}:?$/.test(v))) {
+        const table = node('table'), head = node('thead'), body = node('tbody');
+        const row = (values, tag) => { const tr = node('tr'); values.forEach(v => { const cell = node(tag); if (tag === 'th') cell.scope = 'col'; inline(cell, v); tr.append(cell); }); return tr; };
+        head.append(row(cells(line), 'th')); i += 2;
+        while (i < lines.length && lines[i].trim() && lines[i].includes('|')) body.append(row(cells(lines[i++]), 'td'));
+        i -= 1; table.append(head, body); article.append(table); list = null; continue;
+      }
+      const heading = value.match(/^(#{1,6})\s+(.+)$/);
+      if (heading) { const h = node('h' + Math.min(4, heading[1].length + 1)); inline(h, heading[2]); article.append(h); list = null; continue; }
+      const bullet = value.match(/^(?:[-*+] |\d+\. )(.+)$/);
+      if (bullet) {
+        const tag = /^\d/.test(value) ? 'ol' : 'ul';
+        if (!list || list.tagName.toLowerCase() !== tag) { list = node(tag); if (tag === 'ol') list.start = parseInt(value, 10); article.append(list); }
+        const li = node('li'); inline(li, bullet[1]); list.append(li); continue;
+      }
+      list = null;
+      if (/^(---+|\*\*\*+)$/.test(value)) { article.append(node('hr')); continue; }
+      const p = node(value.startsWith('> ') ? 'blockquote' : 'p'); inline(p, value.startsWith('> ') ? value.slice(2) : line); article.append(p);
+    }
+    return article;
+  }
+  function contents(root) {
+    root.querySelectorAll(':scope > .reader-contents').forEach(el => el.remove());
+    const headings = [...root.querySelectorAll('h2,h3,h4')].filter(h => !h.closest('.card,.run-card,.reader-contents,[data-reader-source],[hidden]'));
+    if (headings.length < 2) return;
+    const details = node('details'); details.className = 'reader-contents';
+    details.append(node('summary', '이 리포트 목차 · ' + headings.length + '개 항목'));
+    const nav = node('nav'); nav.setAttribute('aria-label', '리포트 목차');
+    headings.forEach(h => {
+      if (!h.id) h.id = 'reader-section-' + (++serial);
+      h.dataset.readerHeading = ''; h.tabIndex = -1;
+      const a = node('a', h.textContent); a.href = '#' + h.id;
+      if (h.tagName !== 'H2') a.className = 'reader-subsection';
+      a.addEventListener('click', event => {
+        event.preventDefault();
+        for (let ancestor = h.parentElement; ancestor; ancestor = ancestor.parentElement) if (ancestor.tagName === 'DETAILS') ancestor.open = true;
+        h.scrollIntoView({block: 'start'}); h.focus({preventScroll: true});
+      }); nav.append(a);
+    });
+    details.append(nav); root.prepend(details);
+  }
+  function enhance(root) {
+    if (!root) return;
+    root.querySelectorAll('pre[data-report-markdown]').forEach(pre => {
+      const previous = rendered.get(pre);
+      if (previous && previous.source === pre.textContent) return;
+      const article = markdown(pre.textContent);
+      if (previous) previous.article.replaceWith(article);
+      else {
+        const details = node('details'); details.dataset.readerSource = '';
+        details.append(node('summary', 'Markdown 원문 보기'));
+        pre.before(article, details); details.append(pre);
+      }
+      rendered.set(pre, {source: pre.textContent, article});
+    });
+    root.querySelectorAll('table').forEach(table => {
+      if (table.closest('.reader-table,.account-table-wrap,.summary-scroll')) return;
+      const wrap = node('div'); wrap.className = 'reader-table'; wrap.tabIndex = 0;
+      wrap.setAttribute('role', 'region'); wrap.setAttribute('aria-label', '리포트 표 · 가로로 스크롤하여 전체 보기');
+      table.before(wrap); wrap.append(table);
+    });
+    root.querySelectorAll('.grid').forEach(grid => {
+      const cards = [...grid.querySelectorAll(':scope > a.card')];
+      if (cards.length < 2 || grid.dataset.readerSearch) return;
+      grid.dataset.readerSearch = 'true';
+      const box = node('div'); box.className = 'reader-search';
+      const input = node('input'); input.type = 'search'; input.placeholder = '제목 · 종목 · 채널 · 키워드'; input.id = 'report-search-' + (++serial);
+      const label = node('label', '리포트 찾기'); label.htmlFor = input.id;
+      const status = node('p'); status.setAttribute('role', 'status'); status.setAttribute('aria-live', 'polite');
+      const update = () => {
+        const terms = input.value.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean); let count = 0;
+        cards.forEach(card => { card.hidden = !terms.every(t => card.textContent.toLocaleLowerCase().includes(t)); if (!card.hidden) count += 1; });
+        status.textContent = cards.length + '개 중 ' + count + '개 표시' + (count ? '' : ' · 검색어를 지우거나 다른 키워드를 입력하세요.');
+      };
+      input.addEventListener('input', update); box.append(label, input, status); grid.before(box); update();
+    });
+    contents(root);
+  }
+  window.TradingAgentsReader = {enhance};
+  const main = document.querySelector('main');
+  if (main && !main.hasAttribute('data-reader-dynamic')) enhance(main);
+  if (main) {
+    const top = node('button', '↑ 맨 위'); top.type = 'button'; top.className = 'reader-back'; top.setAttribute('aria-label', '리포트 맨 위로 이동');
+    top.addEventListener('click', () => { const target = document.querySelector('h1') || main; target.tabIndex = -1; target.scrollIntoView({block: 'start'}); target.focus({preventScroll: true}); });
+    document.body.append(top);
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,577 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>YouTube 투자자용 검증 리포트 - 미국 정부가 직접 투자한다…AI 패권 경쟁의 다음 승자는? | 최홍석 우리자산운용 ETF솔루션본부 본부장 [아침N투자]</title>
+  <style>
+:root {
+  color-scheme: light;
+  --bg: #f7f8fb;
+  --panel: #ffffff;
+  --text: #172033;
+  --muted: #667085;
+  --line: #d9dee8;
+  --accent: #0f766e;
+  --accent-2: #2563eb;
+  --warn: #b45309;
+  --bad: #b42318;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+main { width: min(1120px, calc(100% - 32px)); margin: 0 auto; padding: 32px 0 56px; }
+a { color: var(--accent-2); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.hero { padding: 28px 0 22px; border-bottom: 1px solid var(--line); margin-bottom: 28px; }
+.hero.compact { padding-top: 12px; }
+.hero h1 { margin: 0; font-size: clamp(28px, 4vw, 44px); line-height: 1.15; letter-spacing: 0; }
+.hero p { max-width: 760px; color: var(--muted); margin: 12px 0 0; }
+.eyebrow { color: var(--accent); font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0; margin: 0 0 8px; }
+section { margin: 28px 0; }
+h2, h3, h4, h5 { letter-spacing: 0; line-height: 1.25; }
+.synthesis-callout { padding: clamp(20px, 4vw, 34px); border: 1px solid #6ee7d8; border-radius: 18px; background: linear-gradient(135deg, #ecfdf9 0%, #eff6ff 100%); box-shadow: 0 18px 44px rgba(15, 118, 110, .12); }
+.synthesis-callout.unavailable { border-color: var(--line); background: var(--panel); box-shadow: none; }
+.synthesis-callout h2 { margin: 0; font-size: clamp(24px, 3.2vw, 36px); }
+.synthesis-callout .lead { max-width: 900px; font-size: 17px; color: #334155; }
+.cta-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.primary-link, .secondary-link { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 16px; border-radius: 999px; font-weight: 800; }
+.primary-link { color: white; background: var(--accent); }
+.secondary-link { color: var(--accent-2); border: 1px solid #93c5fd; background: white; }
+.primary-link:hover, .secondary-link:hover { text-decoration: none; filter: brightness(.97); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.card, .run { display: flex; flex-direction: column; gap: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; color: var(--text); min-height: 128px; }
+.run { padding: 16px; }
+.card:hover, .run:hover { border-color: var(--accent-2); text-decoration: none; }
+.thumb { display: flex; align-items: center; justify-content: center; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; background: #e9edf5; border-radius: 8px 8px 0 0; color: var(--muted); font-size: 13px; font-weight: 700; }
+.thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.thumb-empty span { padding: 0 14px; text-align: center; }
+.card-body { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px 16px; }
+.card strong { line-height: 1.35; }
+.source-line { color: #3f4a5f; font-weight: 600; }
+.runs { display: grid; gap: 10px; }
+.badge { display: inline-flex; width: fit-content; border-radius: 999px; padding: 2px 9px; background: #e6f4f1; color: var(--accent); font-size: 12px; font-weight: 700; }
+.status-contradicted, .status-llm_failed { background: #fee4e2; color: var(--bad); }
+.status-unverified, .status-stale { background: #fff4d6; color: var(--warn); }
+small, .muted { color: var(--muted); }
+.topnav { display: flex; gap: 14px; margin-bottom: 16px; font-size: 14px; }
+.stats { display: flex; flex-wrap: wrap; gap: 10px; }
+.stats span { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; }
+.report { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: min(5vw, 36px); }
+.report-head { border-bottom: 1px solid var(--line); margin-bottom: 24px; padding-bottom: 20px; }
+.report-head h1 { margin: 0; font-size: clamp(24px, 3.5vw, 38px); line-height: 1.2; }
+.meta { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
+.scope-note { padding: 12px 14px; border-left: 4px solid var(--warn); border-radius: 6px; background: #fff7ed; color: #7c2d12; }
+.synthesis-report h2 { margin-top: 34px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.synthesis-report h3 { margin: 24px 0 8px; color: #0f4c5c; }
+.synthesis-report p, .synthesis-report li { overflow-wrap: anywhere; }
+pre { overflow: auto; background: #111827; color: #f9fafb; border-radius: 8px; padding: 14px; }
+code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+details { margin-top: 28px; border-top: 1px solid var(--line); padding-top: 18px; }
+@media (max-width: 640px) {
+  main { width: min(100% - 20px, 1120px); padding-top: 18px; }
+  .report { padding: 18px; }
+  .synthesis-callout { border-radius: 14px; padding: 18px; }
+  .cta-row a { width: 100%; }
+  .mobile-report { border-radius: 12px; }
+}
+</style>
+</head>
+<body>
+  <main>
+<nav class="topnav"><a href="index.html">실행 목록</a><a href="../../index.html">YouTube 홈</a></nav>
+<article class="report">
+  <header class="report-head">
+    <p class="eyebrow">youtube_20261209_065159</p>
+    <h1>미국 정부가 직접 투자한다…AI 패권 경쟁의 다음 승자는? | 최홍석 우리자산운용 ETF솔루션본부 본부장 [아침N투자]</h1>
+    <div class="meta">
+      <span class="badge status-asr_uncertain">asr_uncertain</span>
+      <a href="https://www.youtube.com/watch?v=1xIWsyhIecw">원본 영상</a>
+    </div>
+  </header>
+  <h2>미국 AI 패권 경쟁: 정부의 지원이 기업 실적으로 이어지는가</h2>
+<p><a href="https://www.youtube.com/watch?v=1xIWsyhIecw">삼프로TV 3PROTV 원영상</a> · 2026년 12월 8일 업로드</p>
+<p><strong>핵심 판단:</strong> 영상은 미국의 대중 수출 통제, 정부 지분 투자, 빅테크의 전략 투자가 AI 산업의 장기 수혜 기업을 가려낼 단서라고 본다. 다만 제공된 자료로는 엔비디아의 대중 수출에 붙었다는 25% 조건, 미국 정부의 엔비디아 지분 검토·취득, 인텔 주가의 약 7배 상승을 확인할 수 없다. 투자자가 확인할 것은 정책 발표 자체보다 <strong>실제 허가·출하, 지분 거래 종결, 그리고 매출·마진·현금흐름 개선</strong>이다.</p>
+<h3>확인된 사실과 근거의 범위</h3>
+<ul>
+<li><strong>주장 12건 중 11건은 미검증, 1건은 자동자막상 기업명 식별 불확실</strong>이다. 채택된 직접 근거와 반증이 모두 없다. 미검증은 틀렸다는 뜻이 아니라, 현재 자료로 판정할 수 없다는 뜻이다.</li>
+<li>외부 수집 결과는 C1에 배정된 Investor’s Business Daily 기사 2건이다. <a href="https://finance.yahoo.com/m/07fba4a0-6912-3eae-ac22-c1448333b503/dow-jones-futures%3A-stocks.html">시장 동향 기사</a>와 <a href="https://finance.yahoo.com/m/d4e50bad-a9a1-3017-ba57-0ce446ef5b59/china-chip-smuggling.html">칩 밀수 기소 관련 기사</a> 모두 제공된 발췌가 제목과 포털 메뉴 위주여서 엔비디아 창업·재무 위기·CUDA 투자 재원의 근거로 채택되지 않았다. 수집 자료의 <code>verified</code> 표시는 기사 내용이나 영상 주장이 검증됐다는 뜻이 아니다.</li>
+<li><a href="https://finance.yahoo.com/quote/%5EKS11/">yfinance 코스피 스냅샷</a>에는 <strong>5,328.41</strong>이 기록돼 있다(<code>as_of</code>: 2026년 12월 8일 22:41 UTC). 이 표기는 조회 시각이지 지수 체결 시각이 아니다. 실제 방송 시각과 일치하는 분봉이 아니므로 영상의 5,220선 언급을 확인하거나 반박하지 못한다. 원시계열과 대조되지 않은 52주 고가·저가는 사용하지 않았다.</li>
+</ul>
+<h3>영상 주장과 확인 결과</h3>
+<p>| 영상 구간 | 영상 주장 | 확인 결과와 투자 해석 |</p>
+<p>|---|---|---|</p>
+<p>| <a href="https://www.youtube.com/watch?v=1xIWsyhIecw&amp;t=0s">00:00</a> 엔비디아·CUDA (C1·C3) | 엔비디아가 1993년 창업 후 여러 차례 파산 위기를 겪었고, 게임용 칩 사업에서 번 돈을 CUDA에 투자해 AI 플랫폼 경쟁력을 확보했다고 설명한다. 젠슨 황의 청문회·복귀와 주주 소송, 대통령 개입도 언급한다. | <strong>미검증.</strong> CUDA의 경쟁력과 개발 재원의 출처는 별개다. 청문회·복귀·소송이 동일 인물의 같은 사건에 관한 것인지 확인할 공식 기록이 없고, 청문회 시간과 머스크 발언도 원기록 확인이 필요하다. |</p>
+<p>| <a href="https://www.youtube.com/watch?v=1xIWsyhIecw&amp;t=370s">06:10</a>~<a href="https://www.youtube.com/watch?v=1xIWsyhIecw&amp;t=747s">12:27</a> 대중 수출·정부 지분 (C2·C4) | 2018~2019년 거래 제한, 2022년 수출 허가제와 그 뒤의 ChatGPT 출시, 2025년 H20 허용과 이후 H200 논의를 연결한다. 25% 조건과 의회의 허가권 제한 움직임, 12월 1일자 WSJ의 엔비디아 지분 검토 보도도 언급한다. | <strong>미검증.</strong> H20·H200은 제품별로 논의, 규정 발효, 개별 허가, 실제 출하를 구분해야 한다. 25%의 적용 대상·산정 기준·법적 형식·납부 여부가 불명확해 관세나 매출·이익 배분으로 실적에 반영할 근거가 없다. WSJ 원문과 발행연도는 확인되지 않았으며, 투자 검토나 미국 내 제조 투자는 지분 취득의 증거가 아니다. |</p>
+<p>| <a href="https://www.youtube.com/watch?v=1xIWsyhIecw&amp;t=0s">00:00</a>·<a href="https://www.youtube.com/watch?v=1xIWsyhIecw&amp;t=747s">12:27</a> 금리·증시 (C5·C6) | 정치 이벤트 이후 경기와 유동성이 중요해지며, 다음 해 금리 인상 1~2회 가능성이 연말 랠리에 부담이라고 본다. 1965~1966년 금리·물가·주가 조정과도 비교한다. | <strong>미검증.</strong> 추가 인상은 출연자 전망이지 확인된 연준 경로나 시장 컨센서스가 아니다. 국채 금리 4%→5%대와 물가 3% 후반은 역사 장표의 수치이며 현재 값이 아니다. 약 17%와 12%의 낙폭은 지수와 비교 구간이 확인되지 않았다. 별도의 미국 이란전 참전 주장도 공식 기록이 없어 미확인이다. |</p>
+<p>| <a href="https://www.youtube.com/watch?v=1xIWsyhIecw&amp;t=1123s">18:43</a> 우주 경쟁·AI 생산성 (C7·C8) | 아폴로 사업의 기술 파급과 1960년대 증시 조정 후 반등을 비유로 들어, AI가 생산성을 높이고 기술주 2차 랠리로 이어질 수 있다고 본다. | <strong>미검증.</strong> 아폴로 사업비 약 3,000억 달러는 환산 기준과 사업 범위가, 성장률 약 4.5%는 집계 기간과 산식이 확인되지 않았다. 역사적 동행은 인과를 보여주지 않는다. AI 생산성 개선과 기술주 재상승은 각각 검증할 가설이다. |</p>
+<p>| <a href="https://www.youtube.com/watch?v=1xIWsyhIecw&amp;t=1499s">24:59</a> 인텔·스페이스X·빅테크 투자 (C9~C11) | 2025년 8월 인텔 보조금이 지분으로 전환됐고, 약 20달러였던 주가가 이후 한때 약 7배가 됐다고 설명한다. 정부 지분 보유 기업을 약 35개로 제시하고, 인텔·스페이스X와 최근 주가가 하락한 AI 관련 기업을 전략 투자 사례로 든다. | <strong>거래·수치 미검증, 일부 기업명 식별 불확실.</strong> 인텔은 계약과 거래 완료, 기준가와 고점을 각각 확인해야 한다. 주가 배수가 맞더라도 정부 투자가 상승 원인이었다는 증거는 아니다. 35개사의 기준일·명단이 없으며, 스페이스X의 정부 계약은 지분 보유 증거가 될 수 없다. 네비우스 등 언급 기업은 법인명·투자자·거래 형태를 확인하기 전 티커와 연결하지 않는다. |</p>
+<p>| <a href="https://www.youtube.com/watch?v=1xIWsyhIecw&amp;t=0s">00:00</a>·<a href="https://www.youtube.com/watch?v=1xIWsyhIecw&amp;t=1499s">24:59</a> 장중 시황·거래시간 (C12) | 코스피가 -0.46%에서 5,220선을 회복해 일시 상승 전환하고, 코스닥은 -1.24%에서 -0.35%로 낙폭을 줄였다고 전한다. 목요일 정책 이벤트와 오전 11시 나스닥 23시간 현물 거래도 언급한다. | <strong>미검증.</strong> 업로드일이 실제 방송 시각을 확정하지 않는다. 정책 이벤트는 문맥상 FOMC로 추정되며, 거래시간은 거래 장소·적용 종목·시간대·시행 여부가 확인되지 않았다. |</p>
+<p><strong>불확실성 해석:</strong> 수동 자막 없이 한국어 자동자막 856개를 사용했다. <code>transcript_quality</code>는 <code>good</code>(1.0)이지만 고유명사·숫자·인용의 정확성을 보장하지 않는다. 위 시각은 개별 발언 시각이 아닌 구간 시작점이다. 검증 단계의 <code>source_confidence</code>와 <code>confidence</code>는 전 주장 0.0으로, 채택된 외부 근거가 없다는 뜻이다. <code>asr_confidence</code>는 발언 식별의 대리값으로 엔비디아 관련 0.74, 미국 거시·역사 0.88, 인텔·정부 지분 0.87, 일부 AI 기업명 0.64, 장중 시황 0.92다. 시황 수치를 비교적 뚜렷하게 읽을 수 있어도 실제 시장 흐름이 확인된 것은 아니다. <strong>Bloomberg·Morningstar 원자료, WSJ 유료 원문 및 비공개 주주명부·투자계약에 의존하는 주장은 미검증이며 수동 확인이 필요하다.</strong></p>
+<h3>상승 논리와 반론</h3>
+<ul>
+<li><strong>정책이 실제 수요로 이어지는 경우:</strong> 제품별 수출 허가가 실제 출하로 이어지고, 정부나 빅테크의 자금이 생산능력 확대와 고객 확보로 연결된다면 실적 개선 여지가 있다. 반대로 허가가 제한적이거나 조건 비용으로 마진이 낮아지면 매출 증가가 이익 증가로 이어지지 않을 수 있다. 정부 지분 투자는 정책 우선순위의 단서일 수 있지만, 거래 조건에 따라 기존 주주 지분이 희석될 수 있고 주가 하방을 보장하지 않는다.</li>
+<li><strong>AI가 생산성을 높이는 경우:</strong> 도입 기업에서 비용 절감이나 산출 증가가 반복해서 관찰되고 이익과 현금흐름에 반영된다면 기술주 상승 논리가 강해진다. 반대로 설비투자·감가상각·전력 비용이 수익화보다 빨리 늘거나, 생산성이 개선돼도 금리 상승으로 밸류에이션이 압박받으면 2차 랠리는 나타나지 않을 수 있다.</li>
+</ul>
+<h3>가까운 확인 일정과 가설을 약화시키는 신호</h3>
+<p>| 언제 | 무엇을 볼 것인가 | 가설을 약화시키는 신호 |</p>
+<p>|---|---|---|</p>
+<p>| 다음 수출 규정·기업 공시 | BIS·Federal Register의 제품별 적용 범위와 발효일, 의회 법안의 단계, 엔비디아 공시의 실제 허가·출하와 관련 비용. 25%는 법적 근거와 산정 기준을 별도 확인. | 허가 논의가 발급·출하로 이어지지 않거나, 비용으로 출하 확대의 이익이 상쇄된다. |</p>
+<p>| 다음 지분 거래 공시·실적 발표 | 인텔과 관련 기업의 계약·종결 문서, 취득 주체·주식 수·지분율·조건. 인텔 주가 배수는 공시일과 완료일을 나누고, 같은 수정 기준의 장중·종가 고점으로 재계산. | 정부 지원이 계약·보조금·미행사 권리에 그친 경우 지분 보유 가설은 성립하지 않는다. 거래가 종결돼도 고객 확보·현금흐름 개선이 없다면 투자 효과에 대한 근거는 약하다. |</p>
+<p>| 다음 FOMC·물가 발표, 이후 분기 실적 | 연준 공식 발표 시각의 한국시간 환산, 성명·경제전망과 금리선물 경로, 국채 금리·물가·단기자금시장. 이후 노동생산성, AI 관련 매출, 설비투자 대비 현금흐름 추적. | 금리와 자금조달 부담이 커지거나 생산성·현금흐름 개선이 이어지지 않으면 상승 논리가 약해진다. 2차 랠리는 대상 기술주 지수·기준 고점·평가 기간을 미리 정해 별도로 판정한다. |</p>
+<p>| 시황 수치·거래시간을 활용하기 전 | 실제 방송 시각과 KRX 분봉 대조. Nasdaq·SEC 및 이용 중개사의 공지에서 시행일, 거래 장소, 대상 증권과 한국시간 확인. | 분봉 시점이 맞지 않거나 23시간 거래가 특정 거래 장소·중개사에만 해당하면 방송 수치나 거래시간을 시장 전체에 일반화할 수 없다. |</p>
+  <details>
+    <summary>공개 요약 JSON</summary>
+    <pre>{
+  &quot;version&quot;: 4,
+  &quot;video_id&quot;: &quot;1xIWsyhIecw&quot;,
+  &quot;title&quot;: &quot;미국 정부가 직접 투자한다…AI 패권 경쟁의 다음 승자는? | 최홍석 우리자산운용 ETF솔루션본부 본부장 [아침N투자]&quot;,
+  &quot;url&quot;: &quot;https://www.youtube.com/watch?v=1xIWsyhIecw&quot;,
+  &quot;channel&quot;: &quot;삼프로TV 3PROTV&quot;,
+  &quot;channel_id&quot;: &quot;UChlv4GSd7OQl3js-jkLOnFA&quot;,
+  &quot;source_url&quot;: &quot;https://www.youtube.com/@3protv/videos&quot;,
+  &quot;thumbnail_url&quot;: &quot;https://i.ytimg.com/vi/1xIWsyhIecw/maxresdefault.jpg&quot;,
+  &quot;published_at&quot;: &quot;2026-12-08T02:20:03+00:00&quot;,
+  &quot;status&quot;: &quot;asr_uncertain&quot;,
+  &quot;strategy_source_tier&quot;: &quot;STANDARD&quot;,
+  &quot;strategy_evidence_weight&quot;: &quot;STANDARD&quot;,
+  &quot;strategy_validation_policy&quot;: &quot;STANDARD_REVIEW&quot;,
+  &quot;transcript_status&quot;: &quot;available&quot;,
+  &quot;transcript_source&quot;: &quot;automatic&quot;,
+  &quot;transcript_chars&quot;: 14733,
+  &quot;transcript_quality&quot;: {
+    &quot;status&quot;: &quot;good&quot;,
+    &quot;score&quot;: 1.0,
+    &quot;warnings&quot;: [],
+    &quot;source&quot;: &quot;automatic&quot;,
+    &quot;language&quot;: &quot;Korean&quot;,
+    &quot;model_or_format&quot;: &quot;json3&quot;,
+    &quot;chars&quot;: 14733,
+    &quot;segments&quot;: 856,
+    &quot;duration_seconds&quot;: 1731,
+    &quot;repeated_ngram_ratio&quot;: 0.001
+  },
+  &quot;generated_at&quot;: &quot;2026-12-09T06:51:59.779312+09:00&quot;,
+  &quot;llm_status&quot;: &quot;success&quot;,
+  &quot;research_status&quot;: &quot;success&quot;,
+  &quot;claim_verification_status&quot;: &quot;success&quot;,
+  &quot;research_pipeline_version&quot;: 4,
+  &quot;evidence_count&quot;: 2,
+  &quot;claim_status_summary&quot;: {
+    &quot;unverified&quot;: 11,
+    &quot;asr_uncertain&quot;: 1
+  },
+  &quot;claims&quot;: [
+    {
+      &quot;claim_id&quot;: &quot;C1&quot;,
+      &quot;claim_text&quot;: &quot;영상은 엔비디아가 1993년 창업 후 두세 차례 파산 위기를 겪었으며, 게임용 칩 사업에서 번 돈을 CUDA에 선제 투자해 AI 플랫폼 경쟁력을 확보했다고 설명한다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:00:00&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.74,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;1993년 창업, 파산 위기 2~3회&quot;,
+        &quot;observed&quot;: &quot;확인 불가&quot;
+      },
+      &quot;investor_implication&quot;: &quot;CUDA가 플랫폼 경쟁력에 기여했다는 평가와 그 개발 자금의 출처에 관한 주장을 분리해 다룬다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C2&quot;,
+      &quot;claim_text&quot;: &quot;영상은 2018~2019년 중국 통신사 거래 제한, 2022년 엔비디아 수출 허가제와 그 뒤의 ChatGPT 출시, 2025년 H20 허용과 이후 H200 허용 논의를 연결하며 대중 수출에 25% 조건을 언급한다. 의회가 허가권을 법으로 제한하려 한다는 해석도 제시한다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:06:10&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.74,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;2018~2019년 거래 제한, 2022년 수출 허가제, 2025년 H20 허용, 25% 조건&quot;,
+        &quot;observed&quot;: &quot;확인 불가&quot;
+      },
+      &quot;investor_implication&quot;: &quot;25%를 확정 관세나 매출·이익 배분으로 가정해 실적에 반영하지 않는다. H20과 H200의 논의·허가·실제 출하도 구분한다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C3&quot;,
+      &quot;claim_text&quot;: &quot;영상은 젠슨 황의 청문회·복귀, 주주 소송과 트럼프의 개입을 언급하고, 청문회 약 3시간·의원 약 25명·개인당 약 6분 및 머스크의 ‘가짜 청문회’ 발언을 제시한다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:00:00&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.74,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;약 3시간, 의원 약 25명, 1인당 약 6분, 질문 합계 약 150분&quot;,
+        &quot;observed&quot;: &quot;실측치 확인 불가&quot;
+      },
+      &quot;investor_implication&quot;: &quot;경영진 복귀나 대통령 개입을 기업 지배구조의 변화로 반영하지 않고, 머스크 발언은 원출처 확인 전 인용하지 않는다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C4&quot;,
+      &quot;claim_text&quot;: &quot;영상은 12월 1일 월스트리트저널 보도를 근거로 트럼프가 엔비디아 지분 투자를 검토했다고 전하고, 이를 리쇼어링과 연결한다. 검토 보도나 정부 영향력 비유는 지분 취득의 증거가 아니다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:12:27&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.74,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;12월 1일 보도(연도 미확인)&quot;,
+        &quot;observed&quot;: &quot;기사와 발언 확인 불가&quot;
+      },
+      &quot;investor_implication&quot;: &quot;엔비디아에 대한 정부 지분 취득이나 리쇼어링 목적을 확인된 투자 근거로 제시하지 않는다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C5&quot;,
+      &quot;claim_text&quot;: &quot;영상은 1965~1966년 장표에 국채 금리 4%→5%대(별도 5.2%), 물가 1%대→3% 후반, 주가 고점 대비 약 -17%와 별도 -12%를 제시하고 전쟁·중간선거·대통령과 연준의 금리 갈등을 비교한다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:12:27&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.88,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;1965~1966년 국채 4%→5%대, 별도 5.2%; 물가 1%대→3% 후반; 주가 약 -17% 및 별도 -12%&quot;,
+        &quot;observed&quot;: &quot;원시계열 및 비교 구간 확인 불가&quot;
+      },
+      &quot;investor_implication&quot;: &quot;장표 수치는 현재 시장 수준이나 예상 낙폭이 아니라 검증이 필요한 역사 비교로만 다룬다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C6&quot;,
+      &quot;claim_text&quot;: &quot;출연자는 정치 이벤트 후 경기·유동성이 시장의 관심을 끌고 다음 해 금리 1~2회 인상 가능성이 산타 랠리에 부담이라고 전망한다. 미국이 이란전에 참전했다는 발언은 별도의 사실 주장이다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:00:00&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.88,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;발언상 다음 해 금리 인상 1~2회 가능성&quot;,
+        &quot;observed&quot;: &quot;발언 기준연도와 당시 선물 내재 경로 확인 불가&quot;
+      },
+      &quot;investor_implication&quot;: &quot;추가 인상은 주식시장에 부담이 될 수 있다는 조건부 시나리오로만 다루고, 산타 랠리 여부는 정해진 거래일 수익률로 사후 평가한다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C7&quot;,
+      &quot;claim_text&quot;: &quot;영상은 스푸트니크, 쿠바 미사일 기지, NASA 설립과 아폴로 11호를 연결하며 아폴로 사업비를 현재 가치 약 3,000억 달러, 1960년대 미국 성장률을 약 4.5%로 제시한다. 기술 파급을 성장의 배경으로 해석한다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:18:43&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.88,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;스푸트니크 1957년, NASA 신설 1958년, 아폴로 사업비 현재 가치 약 3,000억 달러, 1960년대 성장률 약 4.5%&quot;,
+        &quot;observed&quot;: &quot;연표·환산 기준·성장률 산식 확인 불가&quot;
+      },
+      &quot;investor_implication&quot;: &quot;아폴로 비유를 AI 투자 효과의 설명에 쓸 수는 있지만, 영상의 역사 수치를 AI 성장률이나 투자수익률의 근거로 삼을 수 없다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C8&quot;,
+      &quot;claim_text&quot;: &quot;출연자는 트로닉스 붐과 고고 붐 사이의 1966~1967년 조정·반등을 근거로 AI 생산성 개선과 기술주 2차 랠리 가능성을 제시한다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:18:43&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.88,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;1966~1967년 조정·반등과 기술주 2차 랠리 가능성&quot;,
+        &quot;observed&quot;: &quot;역사적 수익률과 전망 평가 구간 확인 불가&quot;
+      },
+      &quot;investor_implication&quot;: &quot;생산성 개선과 주가 재상승을 별개 가설로 본다. 생산성 지표와 기업 실적을 확인하고, 랠리는 대상 지수·기준 고점·평가 기간을 정한 뒤 판단한다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C9&quot;,
+      &quot;claim_text&quot;: &quot;영상은 미국 정부가 2025년 8월 인텔 보조금을 지분으로 전환했으며, 당시 약 20달러였던 주가가 이후 한때 약 7배까지 상승했다가 조정됐다고 주장한다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:24:59&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.87,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;2025년 8월, 기준 가격 약 20달러, 이후 고점 약 7배&quot;,
+        &quot;observed&quot;: &quot;계약·완료일, 기준가·고점·조정폭 확인 불가&quot;
+      },
+      &quot;investor_implication&quot;: &quot;약 7배를 검증된 수익률로 인용하거나 정부 지분을 주가 하방의 보장으로 해석하지 않는다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C10&quot;,
+      &quot;claim_text&quot;: &quot;영상은 미국 정부가 약 35개 기업의 지분을 보유하고 있으며 인텔과 스페이스X가 정부와 빅테크의 투자 대상에 모두 속한다고 주장한다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:24:59&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.87,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;미국 정부 지분 보유 기업 약 35개사&quot;,
+        &quot;observed&quot;: &quot;명단·기준일·집계 범위 확인 불가&quot;
+      },
+      &quot;investor_implication&quot;: &quot;정부와 빅테크가 함께 투자했다는 이유로 종목을 선별하기 전에 각 투자자의 지분 취득 및 보유를 확인한다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C11&quot;,
+      &quot;claim_text&quot;: &quot;출연자는 네비우스·‘코어 이브’·‘테라 알파’를 최근 주가가 하락했으나 빅테크가 혁신 기술 확보를 위해 선제 투자한 사례로 소개한다.&quot;,
+      &quot;status&quot;: &quot;asr_uncertain&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:24:59&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.64,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;최근 주가 하락(하락률·기간 미제시)&quot;,
+        &quot;observed&quot;: &quot;확인 불가&quot;
+      },
+      &quot;investor_implication&quot;: &quot;미확인 명칭을 티커에 연결하지 않고, 지분 투자와 구매·공급 계약을 구분해 해석한다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C12&quot;,
+      &quot;claim_text&quot;: &quot;방송은 코스피 -0.46%·코스닥 -1.24%에서 코스피 5,220선 회복 및 일시 상승·코스닥 -0.35%로의 변화를 전하고, 목요일 ‘FMC’ 이벤트와 오전 11시 나스닥 23시간 현물 거래 개장을 언급한다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:00:00&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.92,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;코스피 -0.46%→5,220선 및 일시 상승; 코스닥 -1.24%→-0.35%; 목요일, 오전 11시, 23시간&quot;,
+        &quot;observed&quot;: &quot;yfinance ^KS11 5,328.41(스냅샷 as_of: 2026-12-08T22:41:27.886381Z). 방송 장중 값·코스닥·일정·거래시간 확인 불가&quot;
+      },
+      &quot;investor_implication&quot;: &quot;장중 수치는 시각이 일치하는 자료로 검증하고, 정책 일정과 거래 가능 시간은 공식 일정 및 실제 이용 거래처 공지를 기준으로 판단한다.&quot;
+    }
+  ],
+  &quot;entities&quot;: [
+    {
+      &quot;ticker&quot;: &quot;^KS11&quot;,
+      &quot;name&quot;: &quot;코스피·코스닥·나스닥 거래&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;claims&quot;: [
+        &quot;진행자는 양 시장의 장중 낙폭 축소를 전하며 목요일 FOMC로 추정되는 이벤트와 나스닥 현물 거래 움직임을 체크포인트로 제시한다.&quot;
+      ],
+      &quot;numeric_claims&quot;: [
+        &quot;방송 초반 코스피 -0.46%, 코스닥 -1.24%; 후반 코스피는 5,220선을 회복해 일시 상승 전환했고 코스닥 낙폭은 -0.35%로 줄었다고 전했다.&quot;
+      ],
+      &quot;verification_notes&quot;: [
+        &quot;공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다.&quot;
+      ],
+      &quot;market_snapshot&quot;: {
+        &quot;ticker&quot;: &quot;^KS11&quot;,
+        &quot;as_of&quot;: &quot;2026-12-08T22:41:27.886381+00:00&quot;,
+        &quot;current_price&quot;: 5328.41,
+        &quot;market_cap&quot;: null,
+        &quot;forward_pe&quot;: null,
+        &quot;trailing_pe&quot;: null,
+        &quot;fifty_two_week_high&quot;: 9385.59,
+        &quot;fifty_two_week_low&quot;: 0.0,
+        &quot;average_target_price&quot;: null,
+        &quot;source&quot;: &quot;yfinance&quot;,
+        &quot;status&quot;: &quot;verified&quot;
+      },
+      &quot;external_context_status&quot;: &quot;verified&quot;
+    }
+  ],
+  &quot;evidence&quot;: [
+    {
+      &quot;evidence_id&quot;: &quot;E1&quot;,
+      &quot;claim_id&quot;: &quot;C1&quot;,
+      &quot;title&quot;: &quot;Dow Jones Futures: Stocks Bounce But Watch These Levels With Fed Rate Hike, Nvidia 10-Q Ahead&quot;,
+      &quot;source_url&quot;: &quot;https://finance.yahoo.com/m/07fba4a0-6912-3eae-ac22-c1448333b503/dow-jones-futures%3A-stocks.html&quot;,
+      &quot;publisher&quot;: &quot;Investor&#x27;s Business Daily&quot;,
+      &quot;published_at&quot;: &quot;2026-12-08T22:27:09+00:00&quot;,
+      &quot;source_tier&quot;: &quot;market_or_news&quot;,
+      &quot;excerpt&quot;: &quot;Dow Jones Futures: Stocks Bounce But Watch These Levels With Fed Rate Hike, Nvidia 10-Q Ahead Oops, something went wrong Skip to navigation Skip to main content Skip to right column Home News Finance Sports More News US Politics World Tech Science Originals...&quot;
+    },
+    {
+      &quot;evidence_id&quot;: &quot;E2&quot;,
+      &quot;claim_id&quot;: &quot;C1&quot;,
+      &quot;title&quot;: &quot;China Chip-Smuggling Indictments Weigh On Nvidia Stock&quot;,
+      &quot;source_url&quot;: &quot;https://finance.yahoo.com/m/d4e50bad-a9a1-3017-ba57-0ce446ef5b59/china-chip-smuggling.html&quot;,
+      &quot;publisher&quot;: &quot;Investor&#x27;s Business Daily&quot;,
+      &quot;published_at&quot;: &quot;2026-12-08T22:17:35+00:00&quot;,
+      &quot;source_tier&quot;: &quot;market_or_news&quot;,
+      &quot;excerpt&quot;: &quot;China Chip-Smuggling Indictments Weigh On Nvidia Stock Oops, something went wrong Skip to navigation Skip to main content Skip to right column Home News Finance Sports More News US Politics World Tech Science Originals 2026 Elections Weather Newsletters Fin...&quot;
+    }
+  ],
+  &quot;source_policy&quot;: {
+    &quot;raw_transcript_published&quot;: false,
+    &quot;raw_transcript_in_evidence&quot;: false,
+    &quot;research_pipeline_version&quot;: 4,
+    &quot;closed_source_claims&quot;: &quot;unverified_external_source&quot;,
+    &quot;auto_caption_warning&quot;: true,
+    &quot;local_asr_warning&quot;: false
+  }
+}</pre>
+  </details>
+</article>
+</main>
+  <style>
+.reader-contents { margin: 16px 0; padding: 12px 16px; border: 1px solid var(--line, #64748b); border-radius: 12px; }
+.reader-contents > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 750; }
+.reader-contents nav { display: grid; gap: 4px; max-height: 45vh; overflow: auto; margin: 8px 0; }
+.reader-contents a { display: block; min-height: 44px; padding: 10px; border-radius: 6px; color: inherit; overflow-wrap: anywhere; }
+.reader-contents a:hover { background: #80808020; }
+.reader-contents .reader-subsection { padding-inline-start: 24px; font-size: .92em; }
+.reader-prose, .report { overflow-wrap: anywhere; line-height: 1.8; }
+.reader-prose p, .reader-prose li { max-width: 85ch; }
+.reader-prose h2, .reader-prose h3, .reader-prose h4, [data-reader-heading] { scroll-margin-top: 100px; line-height: 1.45; }
+.reader-prose h2 { margin-top: 1.8em; padding-bottom: 8px; border-bottom: 1px solid var(--line, #64748b); }
+.reader-prose h3 { margin-top: 1.5em; }
+.reader-prose li { margin: .5em 0; }
+.reader-prose pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.reader-prose blockquote { margin: 16px 0; padding: 4px 16px; border-left: 3px solid var(--accent, #64748b); }
+.reader-table { overflow: auto; max-width: 100%; margin: 16px 0; border: 1px solid var(--line, #64748b); border-radius: 10px; }
+.reader-table table { border-collapse: collapse; width: 100%; margin: 0; font-size: .92rem; }
+.reader-table th, .reader-table td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line, #64748b); min-width: 110px; max-width: 400px; overflow-wrap: anywhere; white-space: normal; }
+.reader-table th { background: #80808018; }
+.reader-table tr:nth-child(even) { background: #80808008; }
+.reader-search { display: grid; gap: 8px; margin: 16px 0; }
+.reader-search label { font-weight: 700; }
+.reader-search input { box-sizing: border-box; width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid var(--line, #64748b); border-radius: 10px; background: var(--panel, #fff); color: var(--text, #132238); font: inherit; }
+.reader-search p { margin: 0; font-size: .86rem; }
+.reader-back { position: fixed; bottom: max(14px, env(safe-area-inset-bottom)); right: 14px; z-index: 30; min-height: 44px; border: 1px solid #778899; border-radius: 99px; padding: 10px 16px; background: #18344a; color: #fff; font: 700 14px system-ui; cursor: pointer; box-shadow: 0 3px 12px #0003; }
+[data-reader-source] { margin-top: 20px; }
+[data-reader-source] > summary { min-height: 44px; cursor: pointer; }
+[data-reader-source] pre { font-size: .85rem; }
+[data-reader-source] pre, .reader-prose { min-width: 0; }
+.reader-contents :focus-visible, .reader-search :focus-visible, .reader-back:focus-visible, .reader-table:focus-visible { outline: 3px solid var(--accent, #008c95); outline-offset: 3px; }
+.reader-search + .grid > [hidden] { display: none !important; }
+@media (max-width: 600px) { .reader-prose { font-size: 1rem; } .reader-contents { padding: 8px 12px; } }
+@media print { .reader-back, .reader-search, .reader-contents, [data-reader-source] { display: none !important; } .reader-table { overflow: visible; } .reader-prose { color: #000; background: #fff; } }
+</style><script>
+(() => {
+  'use strict';
+  let serial = 0;
+  const rendered = new WeakMap();
+  const node = (tag, text) => { const el = document.createElement(tag); if (text != null) el.textContent = text; return el; };
+  function inline(parent, text) {
+    const pattern = /(`[^`]+`|\*\*[^*]+\*\*|\[[^\]]+\]\(https?:\/\/[^\s)]+\))/g;
+    let start = 0;
+    for (const match of String(text).matchAll(pattern)) {
+      parent.append(document.createTextNode(text.slice(start, match.index)));
+      const value = match[0];
+      if (value.startsWith('`')) parent.append(node('code', value.slice(1, -1)));
+      else if (value.startsWith('**')) parent.append(node('strong', value.slice(2, -2)));
+      else {
+        const link = value.match(/^\[([^\]]+)\]\((.+)\)$/);
+        const a = node('a', link[1]); a.href = link[2]; a.rel = 'noopener noreferrer'; parent.append(a);
+      }
+      start = match.index + value.length;
+    }
+    parent.append(document.createTextNode(text.slice(start)));
+  }
+  const cells = line => line.trim().replace(/^\|/, '').replace(/\|$/, '').split(/(?<!\\)\|/).map(v => v.trim().replace(/\\\|/g, '|'));
+  function markdown(source) {
+    const article = node('article'); article.className = 'reader-prose';
+    const lines = source.split(/\r?\n/); let list = null;
+    for (let i = 0; i < lines.length; i += 1) {
+      const line = lines[i], value = line.trim();
+      if (!value) { list = null; continue; }
+      if (/^```/.test(value)) {
+        const code = []; i += 1;
+        while (i < lines.length && !/^```/.test(lines[i].trim())) code.push(lines[i++]);
+        const pre = node('pre'); pre.append(node('code', code.join('\n'))); article.append(pre); list = null; continue;
+      }
+      if (i + 1 < lines.length && value.includes('|') && cells(lines[i + 1]).every(v => /^:?-{3,}:?$/.test(v))) {
+        const table = node('table'), head = node('thead'), body = node('tbody');
+        const row = (values, tag) => { const tr = node('tr'); values.forEach(v => { const cell = node(tag); if (tag === 'th') cell.scope = 'col'; inline(cell, v); tr.append(cell); }); return tr; };
+        head.append(row(cells(line), 'th')); i += 2;
+        while (i < lines.length && lines[i].trim() && lines[i].includes('|')) body.append(row(cells(lines[i++]), 'td'));
+        i -= 1; table.append(head, body); article.append(table); list = null; continue;
+      }
+      const heading = value.match(/^(#{1,6})\s+(.+)$/);
+      if (heading) { const h = node('h' + Math.min(4, heading[1].length + 1)); inline(h, heading[2]); article.append(h); list = null; continue; }
+      const bullet = value.match(/^(?:[-*+] |\d+\. )(.+)$/);
+      if (bullet) {
+        const tag = /^\d/.test(value) ? 'ol' : 'ul';
+        if (!list || list.tagName.toLowerCase() !== tag) { list = node(tag); if (tag === 'ol') list.start = parseInt(value, 10); article.append(list); }
+        const li = node('li'); inline(li, bullet[1]); list.append(li); continue;
+      }
+      list = null;
+      if (/^(---+|\*\*\*+)$/.test(value)) { article.append(node('hr')); continue; }
+      const p = node(value.startsWith('> ') ? 'blockquote' : 'p'); inline(p, value.startsWith('> ') ? value.slice(2) : line); article.append(p);
+    }
+    return article;
+  }
+  function contents(root) {
+    root.querySelectorAll(':scope > .reader-contents').forEach(el => el.remove());
+    const headings = [...root.querySelectorAll('h2,h3,h4')].filter(h => !h.closest('.card,.run-card,.reader-contents,[data-reader-source],[hidden]'));
+    if (headings.length < 2) return;
+    const details = node('details'); details.className = 'reader-contents';
+    details.append(node('summary', '이 리포트 목차 · ' + headings.length + '개 항목'));
+    const nav = node('nav'); nav.setAttribute('aria-label', '리포트 목차');
+    headings.forEach(h => {
+      if (!h.id) h.id = 'reader-section-' + (++serial);
+      h.dataset.readerHeading = ''; h.tabIndex = -1;
+      const a = node('a', h.textContent); a.href = '#' + h.id;
+      if (h.tagName !== 'H2') a.className = 'reader-subsection';
+      a.addEventListener('click', event => {
+        event.preventDefault();
+        for (let ancestor = h.parentElement; ancestor; ancestor = ancestor.parentElement) if (ancestor.tagName === 'DETAILS') ancestor.open = true;
+        h.scrollIntoView({block: 'start'}); h.focus({preventScroll: true});
+      }); nav.append(a);
+    });
+    details.append(nav); root.prepend(details);
+  }
+  function enhance(root) {
+    if (!root) return;
+    root.querySelectorAll('pre[data-report-markdown]').forEach(pre => {
+      const previous = rendered.get(pre);
+      if (previous && previous.source === pre.textContent) return;
+      const article = markdown(pre.textContent);
+      if (previous) previous.article.replaceWith(article);
+      else {
+        const details = node('details'); details.dataset.readerSource = '';
+        details.append(node('summary', 'Markdown 원문 보기'));
+        pre.before(article, details); details.append(pre);
+      }
+      rendered.set(pre, {source: pre.textContent, article});
+    });
+    root.querySelectorAll('table').forEach(table => {
+      if (table.closest('.reader-table,.account-table-wrap,.summary-scroll')) return;
+      const wrap = node('div'); wrap.className = 'reader-table'; wrap.tabIndex = 0;
+      wrap.setAttribute('role', 'region'); wrap.setAttribute('aria-label', '리포트 표 · 가로로 스크롤하여 전체 보기');
+      table.before(wrap); wrap.append(table);
+    });
+    root.querySelectorAll('.grid').forEach(grid => {
+      const cards = [...grid.querySelectorAll(':scope > a.card')];
+      if (cards.length < 2 || grid.dataset.readerSearch) return;
+      grid.dataset.readerSearch = 'true';
+      const box = node('div'); box.className = 'reader-search';
+      const input = node('input'); input.type = 'search'; input.placeholder = '제목 · 종목 · 채널 · 키워드'; input.id = 'report-search-' + (++serial);
+      const label = node('label', '리포트 찾기'); label.htmlFor = input.id;
+      const status = node('p'); status.setAttribute('role', 'status'); status.setAttribute('aria-live', 'polite');
+      const update = () => {
+        const terms = input.value.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean); let count = 0;
+        cards.forEach(card => { card.hidden = !terms.every(t => card.textContent.toLocaleLowerCase().includes(t)); if (!card.hidden) count += 1; });
+        status.textContent = cards.length + '개 중 ' + count + '개 표시' + (count ? '' : ' · 검색어를 지우거나 다른 키워드를 입력하세요.');
+      };
+      input.addEventListener('input', update); box.append(label, input, status); grid.before(box); update();
+    });
+    contents(root);
+  }
+  window.TradingAgentsReader = {enhance};
+  const main = document.querySelector('main');
+  if (main && !main.hasAttribute('data-reader-dynamic')) enhance(main);
+  if (main) {
+    const top = node('button', '↑ 맨 위'); top.type = 'button'; top.className = 'reader-back'; top.setAttribute('aria-label', '리포트 맨 위로 이동');
+    top.addEventListener('click', () => { const target = document.querySelector('h1') || main; target.tabIndex = -1; target.scrollIntoView({block: 'start'}); target.focus({preventScroll: true}); });
+    document.body.append(top);
+  }
+})();
+</script>
+</body>
+</html>

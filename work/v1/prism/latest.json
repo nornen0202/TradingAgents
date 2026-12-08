@@ -1,20 +1,20 @@
 {
   "schema": "tradingagents.work-context/v1",
   "surface": "prism",
-  "event_id": "prism:f13495db978fe94f9471fa81482e5181",
+  "event_id": "prism:60586c951ffb3f846369bf455962c843",
   "prompt_contract_version": "prism-work-v5",
   "prompt_sha256": "2d6e6a207021f5126507994f77ca7850fa9bf42701a32286227ca874c1f535df",
   "skill_sha256": "2fef99f1af403675549a13813e0fe5597a241a964affeada56e9f64e9f398fe9",
   "task_manifest_sha256": "6fbafadc2971d1a908c1bbc1fa29e2adaf0ca6be956768f2f9eb0abf0061428e",
   "workflow_contract_sha256": "46750ba4d87c3e127db704d362c736134d7df73054a6cc449472af03a14095af",
-  "source_sha256": "a0cb90db239313ff88f83fd62bc03a09da342ce4711cb496d6e34664140ee88e",
+  "source_sha256": "26b1d60e7007155286ca13e0e862154b9494276ed26d0d205b32eb4adaa093eb",
   "body": {
     "kind": "prism",
     "source_health": "OK",
     "source": {
       "health": "OK",
-      "run_id": "prism_telegram_20261208_075622",
-      "last_run_at": "2026-12-08T07:56:38.927259+09:00",
+      "run_id": "prism_telegram_20261209_081601",
+      "last_run_at": "2026-12-09T08:16:14.631808+09:00",
       "status": "success",
       "stale_after_hours": 30
     },
@@ -43,26 +43,26 @@
       "may_bypass_market_or_portfolio_execution_gate": false
     },
     "coverage": {
-      "total_unique_events": 645,
-      "window_events": 14,
-      "transmitted_events": 14,
+      "total_unique_events": 663,
+      "window_events": 18,
+      "transmitted_events": 18,
       "truncated": false,
-      "oldest_occurred_at": "2026-12-07T19:37:17+00:00",
-      "newest_occurred_at": "2026-12-07T19:56:27+00:00"
+      "oldest_occurred_at": "2026-12-08T19:37:36+00:00",
+      "newest_occurred_at": "2026-12-08T20:56:46+00:00"
     },
     "events": [
       {
-        "event_key": "stock_ai_agent:18490",
-        "content_sha256": "d8b6157535c6cfbbe897e4a7720cc68cfcff02c079e022b1a48ca7c5989ad8cd",
-        "occurred_at": "2026-12-07T19:56:27+00:00",
+        "event_key": "stock_ai_agent:18547",
+        "content_sha256": "075f53218b81bcb646580be9b61f15b867c9d8783283fc6fab5b58e1ab701f9e",
+        "occurred_at": "2026-12-08T20:56:46+00:00",
         "relevance": {
           "tickers": [
             "PANW",
-            "AS",
-            "AAPL",
             "COST",
+            "AAPL",
             "VRSN",
             "INFY",
+            "AS",
             "JMKE",
             "MMSI"
           ],
@@ -74,16 +74,16 @@
         },
         "summary": {
           "channel": "stock_ai_agent",
-          "message_id": "18490",
-          "posted_at": "2026-12-07T19:56:27+00:00",
-          "source_url": "https://t.me/stock_ai_agent/18490",
-          "preview": "📊 프리즘 US 시뮬레이터 | 실시간 포트폴리오 (2026-12-08 04:56) 🔸 현재 보유: 8/10개 🔸 사용 비중: 5.20/10 슬롯 (분할 매수·시험매수 반영) ✅ 최고 수익: Palo Alto Networks, Inc.(PANW) +27.05% ⚠️ 최저 수익: Amer Sports, Inc.(AS) -2.02% 🔸 보유 종목: - Apple Inc.(AAPL) [Tech...",
+          "message_id": "18547",
+          "posted_at": "2026-12-08T20:56:46+00:00",
+          "source_url": "https://t.me/stock_ai_agent/18547",
+          "preview": "📊 프리즘 US 시뮬레이터 | 실시간 포트폴리오 (2026-12-09 05:56) 🔸 현재 보유: 8/10개 🔸 사용 비중: 5.35/10 슬롯 (분할 매수·시험매수 반영) ✅ 최고 수익: Palo Alto Networks, Inc.(PANW) +31.21% ⚠️ 최저 수익: Costco Wholesale Corporation(COST) -2.61% 🔸 보유 종목: - Apple Inc...",
           "signals": [
             {
               "canonical_ticker": "PANW",
               "display_name": "Palo Alto Networks, Inc.",
               "market": "US",
-              "source_asof": "2026-12-07T19:56:27+00:00",
+              "source_asof": "2026-12-08T20:56:46+00:00",
               "signal_action": "HOLD",
               "trigger_type": "telegram_portfolio_snapshot",
               "trigger_score": 0.45,
@@ -92,10 +92,10 @@
               "warnings": []
             },
             {
-              "canonical_ticker": "AS",
-              "display_name": "Amer Sports, Inc.",
+              "canonical_ticker": "COST",
+              "display_name": "Costco Wholesale Corporation",
               "market": "US",
-              "source_asof": "2026-12-07T19:56:27+00:00",
+              "source_asof": "2026-12-08T20:56:46+00:00",
               "signal_action": "HOLD",
               "trigger_type": "telegram_portfolio_snapshot",
               "trigger_score": 0.45,
@@ -107,7 +107,7 @@
               "canonical_ticker": "AAPL",
               "display_name": "Apple Inc.",
               "market": "US",
-              "source_asof": "2026-12-07T19:56:27+00:00",
+              "source_asof": "2026-12-08T20:56:46+00:00",
               "signal_action": "HOLD",
               "trigger_type": "telegram_portfolio_snapshot",
               "trigger_score": 0.45,
@@ -120,26 +120,10 @@
               ]
             },
             {
-              "canonical_ticker": "COST",
-              "display_name": "Costco Wholesale Corporation",
-              "market": "US",
-              "source_asof": "2026-12-07T19:56:27+00:00",
-              "signal_action": "HOLD",
-              "trigger_type": "telegram_portfolio_snapshot",
-              "trigger_score": 0.45,
-              "composite_score": 0.45,
-              "stop_loss_price": 1058.85,
-              "target_price": 1337.48,
-              "confidence": 0.45,
-              "warnings": [
-                "multi_ticker_prices_scoped_to_mention_block"
-              ]
-            },
-            {
               "canonical_ticker": "VRSN",
               "display_name": "VeriSign, Inc.",
               "market": "US",
-              "source_asof": "2026-12-07T19:56:27+00:00",
+              "source_asof": "2026-12-08T20:56:46+00:00",
               "signal_action": "HOLD",
               "trigger_type": "telegram_portfolio_snapshot",
               "trigger_score": 0.45,
@@ -155,13 +139,29 @@
               "canonical_ticker": "INFY",
               "display_name": "Infosys Limited",
               "market": "US",
-              "source_asof": "2026-12-07T19:56:27+00:00",
+              "source_asof": "2026-12-08T20:56:46+00:00",
               "signal_action": "HOLD",
               "trigger_type": "telegram_portfolio_snapshot",
               "trigger_score": 0.45,
               "composite_score": 0.45,
-              "stop_loss_price": 12.24,
+              "stop_loss_price": 12.66,
               "target_price": 15.02,
+              "confidence": 0.45,
+              "warnings": [
+                "multi_ticker_prices_scoped_to_mention_block"
+              ]
+            },
+            {
+              "canonical_ticker": "AS",
+              "display_name": "Amer Sports, Inc.",
+              "market": "US",
+              "source_asof": "2026-12-08T20:56:46+00:00",
+              "signal_action": "HOLD",
+              "trigger_type": "telegram_portfolio_snapshot",
+              "trigger_score": 0.45,
+              "composite_score": 0.45,
+              "stop_loss_price": 28.98,
+              "target_price": 36.61,
               "confidence": 0.45,
               "warnings": [
                 "multi_ticker_prices_scoped_to_mention_block"
@@ -171,7 +171,7 @@
               "canonical_ticker": "JMKE",
               "display_name": "Jersey Mike's Subs Inc.",
               "market": "US",
-              "source_asof": "2026-12-07T19:56:27+00:00",
+              "source_asof": "2026-12-08T20:56:46+00:00",
               "signal_action": "HOLD",
               "trigger_type": "telegram_portfolio_snapshot",
               "trigger_score": 0.45,
@@ -187,7 +187,7 @@
               "canonical_ticker": "MMSI",
               "display_name": "Merit Medical Systems, Inc.",
               "market": "US",
-              "source_asof": "2026-12-07T19:56:27+00:00",
+              "source_asof": "2026-12-08T20:56:46+00:00",
               "signal_action": "HOLD",
               "trigger_type": "telegram_portfolio_snapshot",
               "trigger_score": 0.45,
@@ -216,12 +216,12 @@
         }
       },
       {
-        "event_key": "stock_ai_agent:18489",
-        "content_sha256": "a9ac1d6ec0a2702d9776ca92339fa947796f335606329cf72114aba270fea177",
-        "occurred_at": "2026-12-07T19:56:24+00:00",
+        "event_key": "stock_ai_agent:18546",
+        "content_sha256": "1b35afd74aa6bd590dd01cc33c18e4905eb3eabbffa0dbefa0eb20ff2a8adf91",
+        "occurred_at": "2026-12-08T20:56:42+00:00",
         "relevance": {
           "tickers": [
-            "RARE"
+            "INFY"
           ],
           "markets": [
             "US"
@@ -231,21 +231,22 @@
         },
         "summary": {
           "channel": "stock_ai_agent",
-          "message_id": "18489",
-          "posted_at": "2026-12-07T19:56:24+00:00",
-          "source_url": "https://t.me/stock_ai_agent/18489",
-          "preview": "⚠️ 매수 보류: Ultragenyx Pharmaceutical Inc.(RARE) 현재가: $18.84 매수 점수: 2/10 결정: 미진입 시장 상황: 보통 약세장 산업군: Healthcare 보류 사유: AI 판단: 미진입 / 점수 부족 (3/5) — AI 사유: 온건 약세장에서 최근 두 분기 영업적자와 재무 건전성 보완 판정 미달로 필수 펀더멘털 기준을 통과하지 못했습니다. 유효...",
+          "message_id": "18546",
+          "posted_at": "2026-12-08T20:56:42+00:00",
+          "source_url": "https://t.me/stock_ai_agent/18546",
+          "preview": "📈 추가 매수(비중 확대): Infosys Limited(INFY) 비중: 95% → 100% (1슬롯 기준) 추가 매수가: $13.59 평균 매수가: $12.68 손절가: $12.66 (손절 시 전량 매도) 근거: 돌파 조건 확인 — 12월 7일 장중 고점 $13.55를 넘어 마감하면 직전 증액과 같은 5%포인트를 추가합니다. 가속 구간: 오늘 두 번째 추가 매수 (최초 매수가 대비...",
           "signals": [
             {
-              "canonical_ticker": "RARE",
-              "display_name": "Ultragenyx Pharmaceutical Inc.",
+              "canonical_ticker": "INFY",
+              "display_name": "Infosys Limited",
               "market": "US",
-              "source_asof": "2026-12-07T19:56:24+00:00",
-              "signal_action": "NO_ENTRY",
-              "trigger_type": "telegram_buy_skip",
-              "trigger_score": 0.2,
-              "composite_score": 0.2,
-              "confidence": 0.2,
+              "source_asof": "2026-12-08T20:56:42+00:00",
+              "signal_action": "UNKNOWN",
+              "trigger_type": "telegram_message",
+              "trigger_score": 0.45,
+              "composite_score": 0.45,
+              "stop_loss_price": 12.66,
+              "confidence": 0.45,
               "warnings": []
             }
           ],
@@ -257,7 +258,7 @@
           "normalization": {
             "version": "prism-telegram/v3",
             "status": "ARCHIVED_TEXT_RECHECKED",
-            "text_chars": 802,
+            "text_chars": 258,
             "text_source": "public_metadata",
             "action_changes": [],
             "recovered_tickers": []
@@ -265,12 +266,12 @@
         }
       },
       {
-        "event_key": "stock_ai_agent:18488",
-        "content_sha256": "27db4c6e43dc5453ca43bf5624fc6f404282b5d4fec54e50354a38c6fd191dec",
-        "occurred_at": "2026-12-07T19:56:22+00:00",
+        "event_key": "stock_ai_agent:18545",
+        "content_sha256": "3478efa21e09086eded12a14bd16a122813b088dac79be5bb296c0368386ae7e",
+        "occurred_at": "2026-12-08T20:48:24+00:00",
         "relevance": {
           "tickers": [
-            "SM"
+            "INFY"
           ],
           "markets": [
             "US"
@@ -280,16 +281,494 @@
         },
         "summary": {
           "channel": "stock_ai_agent",
-          "message_id": "18488",
-          "posted_at": "2026-12-07T19:56:22+00:00",
-          "source_url": "https://t.me/stock_ai_agent/18488",
-          "preview": "⚠️ 매수 보류: SM Energy Company(SM) 현재가: $31.84 매수 점수: 4/10 결정: 미진입 시장 상황: 보통 약세장 산업군: Energy 보류 사유: AI 판단: 미진입 / 점수 부족 (4/5) — AI 사유: 판단 시점 가격 31.84달러는 하락하는 50일선보다 6.4% 낮아 개별 추세 기준에 걸렸습니다. 유효 점수는 4점으로 최소 5점에 미달했고, 모멘텀 신호...",
+          "message_id": "18545",
+          "posted_at": "2026-12-08T20:48:24+00:00",
+          "source_url": "https://t.me/stock_ai_agent/18545",
+          "preview": "📈 추가 매수(비중 확대): Infosys Limited(INFY) 비중: 90% → 95% (1슬롯 기준) 추가 매수가: $13.59 평균 매수가: $12.63 손절가: $12.66 (손절 시 전량 매도) 근거: 돌파 조건 확인 — 12월 7일 장중 고점 $13.55를 넘어 마감하면 직전 증액과 같은 5%포인트를 추가합니다. 주문: 주문 접수(체결은 별도 확인)",
           "signals": [
             {
-              "canonical_ticker": "SM",
-              "display_name": "SM Energy Company",
+              "canonical_ticker": "INFY",
+              "display_name": "Infosys Limited",
               "market": "US",
-              "source_asof": "2026-12-07T19:56:22+00:00",
+              "source_asof": "2026-12-08T20:48:24+00:00",
+              "signal_action": "UNKNOWN",
+              "trigger_type": "telegram_message",
+              "trigger_score": 0.45,
+              "composite_score": 0.45,
+              "stop_loss_price": 12.66,
+              "confidence": 0.45,
+              "warnings": []
+            }
+          ],
+          "signals_total": 1,
+          "signals_transmitted": 1,
+          "signals_truncated": false,
+          "simulation_only": false,
+          "actionability": "research_only",
+          "normalization": {
+            "version": "prism-telegram/v3",
+            "status": "ARCHIVED_TEXT_RECHECKED",
+            "text_chars": 204,
+            "text_source": "public_metadata",
+            "action_changes": [],
+            "recovered_tickers": []
+          }
+        }
+      },
+      {
+        "event_key": "stock_ai_agent:18544",
+        "content_sha256": "7228a55cc29320e866572318a10407c14ce7e32bb1e0d3c8702b6c84e34babdd",
+        "occurred_at": "2026-12-08T20:46:41+00:00",
+        "relevance": {
+          "tickers": [
+            "PANW",
+            "COST",
+            "AAPL",
+            "VRSN",
+            "INFY",
+            "AS",
+            "JMKE",
+            "MMSI"
+          ],
+          "markets": [
+            "US"
+          ],
+          "themes": [],
+          "match_basis": "normalized_prism_signals"
+        },
+        "summary": {
+          "channel": "stock_ai_agent",
+          "message_id": "18544",
+          "posted_at": "2026-12-08T20:46:41+00:00",
+          "source_url": "https://t.me/stock_ai_agent/18544",
+          "preview": "📊 프리즘 US 시뮬레이터 | 실시간 포트폴리오 (2026-12-09 05:46) 🔸 현재 보유: 8/10개 🔸 사용 비중: 5.25/10 슬롯 (분할 매수·시험매수 반영) ✅ 최고 수익: Palo Alto Networks, Inc.(PANW) +31.21% ⚠️ 최저 수익: Costco Wholesale Corporation(COST) -2.61% 🔸 보유 종목: - Apple Inc...",
+          "signals": [
+            {
+              "canonical_ticker": "PANW",
+              "display_name": "Palo Alto Networks, Inc.",
+              "market": "US",
+              "source_asof": "2026-12-08T20:46:41+00:00",
+              "signal_action": "HOLD",
+              "trigger_type": "telegram_portfolio_snapshot",
+              "trigger_score": 0.45,
+              "composite_score": 0.45,
+              "confidence": 0.45,
+              "warnings": []
+            },
+            {
+              "canonical_ticker": "COST",
+              "display_name": "Costco Wholesale Corporation",
+              "market": "US",
+              "source_asof": "2026-12-08T20:46:41+00:00",
+              "signal_action": "HOLD",
+              "trigger_type": "telegram_portfolio_snapshot",
+              "trigger_score": 0.45,
+              "composite_score": 0.45,
+              "confidence": 0.45,
+              "warnings": []
+            },
+            {
+              "canonical_ticker": "AAPL",
+              "display_name": "Apple Inc.",
+              "market": "US",
+              "source_asof": "2026-12-08T20:46:41+00:00",
+              "signal_action": "HOLD",
+              "trigger_type": "telegram_portfolio_snapshot",
+              "trigger_score": 0.45,
+              "composite_score": 0.45,
+              "stop_loss_price": 334.0,
+              "target_price": 422.86,
+              "confidence": 0.45,
+              "warnings": [
+                "multi_ticker_prices_scoped_to_mention_block"
+              ]
+            },
+            {
+              "canonical_ticker": "VRSN",
+              "display_name": "VeriSign, Inc.",
+              "market": "US",
+              "source_asof": "2026-12-08T20:46:41+00:00",
+              "signal_action": "HOLD",
+              "trigger_type": "telegram_portfolio_snapshot",
+              "trigger_score": 0.45,
+              "composite_score": 0.45,
+              "stop_loss_price": 313.91,
+              "target_price": 370.93,
+              "confidence": 0.45,
+              "warnings": [
+                "multi_ticker_prices_scoped_to_mention_block"
+              ]
+            },
+            {
+              "canonical_ticker": "INFY",
+              "display_name": "Infosys Limited",
+              "market": "US",
+              "source_asof": "2026-12-08T20:46:41+00:00",
+              "signal_action": "HOLD",
+              "trigger_type": "telegram_portfolio_snapshot",
+              "trigger_score": 0.45,
+              "composite_score": 0.45,
+              "stop_loss_price": 12.66,
+              "target_price": 15.02,
+              "confidence": 0.45,
+              "warnings": [
+                "multi_ticker_prices_scoped_to_mention_block"
+              ]
+            },
+            {
+              "canonical_ticker": "AS",
+              "display_name": "Amer Sports, Inc.",
+              "market": "US",
+              "source_asof": "2026-12-08T20:46:41+00:00",
+              "signal_action": "HOLD",
+              "trigger_type": "telegram_portfolio_snapshot",
+              "trigger_score": 0.45,
+              "composite_score": 0.45,
+              "stop_loss_price": 28.98,
+              "target_price": 36.61,
+              "confidence": 0.45,
+              "warnings": [
+                "multi_ticker_prices_scoped_to_mention_block"
+              ]
+            },
+            {
+              "canonical_ticker": "JMKE",
+              "display_name": "Jersey Mike's Subs Inc.",
+              "market": "US",
+              "source_asof": "2026-12-08T20:46:41+00:00",
+              "signal_action": "HOLD",
+              "trigger_type": "telegram_portfolio_snapshot",
+              "trigger_score": 0.45,
+              "composite_score": 0.45,
+              "stop_loss_price": 18.68,
+              "target_price": 20.82,
+              "confidence": 0.45,
+              "warnings": [
+                "multi_ticker_prices_scoped_to_mention_block"
+              ]
+            },
+            {
+              "canonical_ticker": "MMSI",
+              "display_name": "Merit Medical Systems, Inc.",
+              "market": "US",
+              "source_asof": "2026-12-08T20:46:41+00:00",
+              "signal_action": "HOLD",
+              "trigger_type": "telegram_portfolio_snapshot",
+              "trigger_score": 0.45,
+              "composite_score": 0.45,
+              "stop_loss_price": 86.0,
+              "target_price": 108.62,
+              "confidence": 0.45,
+              "warnings": [
+                "multi_ticker_prices_scoped_to_mention_block"
+              ]
+            }
+          ],
+          "signals_total": 8,
+          "signals_transmitted": 8,
+          "signals_truncated": false,
+          "simulation_only": true,
+          "actionability": "research_only",
+          "normalization": {
+            "version": "prism-telegram/v3",
+            "status": "ARCHIVED_TEXT_RECHECKED",
+            "text_chars": 1199,
+            "text_source": "public_metadata",
+            "action_changes": [],
+            "recovered_tickers": []
+          }
+        }
+      },
+      {
+        "event_key": "stock_ai_agent:18543",
+        "content_sha256": "f7de19619608f348e4cca405a14fd44cc5fe77d7bec3a7b4cc20985cb1f94540",
+        "occurred_at": "2026-12-08T20:46:36+00:00",
+        "relevance": {
+          "tickers": [
+            "PANW"
+          ],
+          "markets": [
+            "US"
+          ],
+          "themes": [],
+          "match_basis": "normalized_prism_signals"
+        },
+        "summary": {
+          "channel": "stock_ai_agent",
+          "message_id": "18543",
+          "posted_at": "2026-12-08T20:46:36+00:00",
+          "source_url": "https://t.me/stock_ai_agent/18543",
+          "preview": "📈 추가 매수(비중 확대): Palo Alto Networks, Inc.(PANW) 비중: 40% → 45% (1슬롯 기준) 추가 매수가: $469.36 평균 매수가: $365.24 손절가: $355.54 (손절 시 전량 매도) 근거: 돌파 조건 확인 — 12월 7일 오후 가격이 기존 회복 기준인 $461.91 아래로 밀렸으므로, 직전 확정 종가 고점 $466.61을 넘겨 마감할 때 누...",
+          "signals": [
+            {
+              "canonical_ticker": "PANW",
+              "display_name": "Palo Alto Networks, Inc.",
+              "market": "US",
+              "source_asof": "2026-12-08T20:46:36+00:00",
+              "signal_action": "UNKNOWN",
+              "trigger_type": "telegram_message",
+              "trigger_score": 0.45,
+              "composite_score": 0.45,
+              "stop_loss_price": 355.54,
+              "confidence": 0.45,
+              "warnings": []
+            }
+          ],
+          "signals_total": 1,
+          "signals_transmitted": 1,
+          "signals_truncated": false,
+          "simulation_only": false,
+          "actionability": "research_only",
+          "normalization": {
+            "version": "prism-telegram/v3",
+            "status": "ARCHIVED_TEXT_RECHECKED",
+            "text_chars": 244,
+            "text_source": "public_metadata",
+            "action_changes": [],
+            "recovered_tickers": []
+          }
+        }
+      },
+      {
+        "event_key": "stock_ai_agent:18542",
+        "content_sha256": "d86f73c64f330bce57181ca0fafa0a4182cf7488582f5715c97e466ff7df4ff9",
+        "occurred_at": "2026-12-08T19:55:27+00:00",
+        "relevance": {
+          "tickers": [
+            "PANW",
+            "COST",
+            "AAPL",
+            "VRSN",
+            "INFY",
+            "AS",
+            "JMKE",
+            "MMSI"
+          ],
+          "markets": [
+            "US"
+          ],
+          "themes": [],
+          "match_basis": "normalized_prism_signals"
+        },
+        "summary": {
+          "channel": "stock_ai_agent",
+          "message_id": "18542",
+          "posted_at": "2026-12-08T19:55:27+00:00",
+          "source_url": "https://t.me/stock_ai_agent/18542",
+          "preview": "📊 프리즘 US 시뮬레이터 | 실시간 포트폴리오 (2026-12-09 04:55) 🔸 현재 보유: 8/10개 🔸 사용 비중: 5.20/10 슬롯 (분할 매수·시험매수 반영) ✅ 최고 수익: Palo Alto Networks, Inc.(PANW) +31.21% ⚠️ 최저 수익: Costco Wholesale Corporation(COST) -2.61% 🔸 보유 종목: - Apple Inc...",
+          "signals": [
+            {
+              "canonical_ticker": "PANW",
+              "display_name": "Palo Alto Networks, Inc.",
+              "market": "US",
+              "source_asof": "2026-12-08T19:55:27+00:00",
+              "signal_action": "HOLD",
+              "trigger_type": "telegram_portfolio_snapshot",
+              "trigger_score": 0.45,
+              "composite_score": 0.45,
+              "confidence": 0.45,
+              "warnings": []
+            },
+            {
+              "canonical_ticker": "COST",
+              "display_name": "Costco Wholesale Corporation",
+              "market": "US",
+              "source_asof": "2026-12-08T19:55:27+00:00",
+              "signal_action": "HOLD",
+              "trigger_type": "telegram_portfolio_snapshot",
+              "trigger_score": 0.45,
+              "composite_score": 0.45,
+              "confidence": 0.45,
+              "warnings": []
+            },
+            {
+              "canonical_ticker": "AAPL",
+              "display_name": "Apple Inc.",
+              "market": "US",
+              "source_asof": "2026-12-08T19:55:27+00:00",
+              "signal_action": "HOLD",
+              "trigger_type": "telegram_portfolio_snapshot",
+              "trigger_score": 0.45,
+              "composite_score": 0.45,
+              "stop_loss_price": 334.0,
+              "target_price": 422.86,
+              "confidence": 0.45,
+              "warnings": [
+                "multi_ticker_prices_scoped_to_mention_block"
+              ]
+            },
+            {
+              "canonical_ticker": "VRSN",
+              "display_name": "VeriSign, Inc.",
+              "market": "US",
+              "source_asof": "2026-12-08T19:55:27+00:00",
+              "signal_action": "HOLD",
+              "trigger_type": "telegram_portfolio_snapshot",
+              "trigger_score": 0.45,
+              "composite_score": 0.45,
+              "stop_loss_price": 313.91,
+              "target_price": 370.93,
+              "confidence": 0.45,
+              "warnings": [
+                "multi_ticker_prices_scoped_to_mention_block"
+              ]
+            },
+            {
+              "canonical_ticker": "INFY",
+              "display_name": "Infosys Limited",
+              "market": "US",
+              "source_asof": "2026-12-08T19:55:27+00:00",
+              "signal_action": "HOLD",
+              "trigger_type": "telegram_portfolio_snapshot",
+              "trigger_score": 0.45,
+              "composite_score": 0.45,
+              "stop_loss_price": 12.66,
+              "target_price": 15.02,
+              "confidence": 0.45,
+              "warnings": [
+                "multi_ticker_prices_scoped_to_mention_block"
+              ]
+            },
+            {
+              "canonical_ticker": "AS",
+              "display_name": "Amer Sports, Inc.",
+              "market": "US",
+              "source_asof": "2026-12-08T19:55:27+00:00",
+              "signal_action": "HOLD",
+              "trigger_type": "telegram_portfolio_snapshot",
+              "trigger_score": 0.45,
+              "composite_score": 0.45,
+              "stop_loss_price": 28.98,
+              "target_price": 36.61,
+              "confidence": 0.45,
+              "warnings": [
+                "multi_ticker_prices_scoped_to_mention_block"
+              ]
+            },
+            {
+              "canonical_ticker": "JMKE",
+              "display_name": "Jersey Mike's Subs Inc.",
+              "market": "US",
+              "source_asof": "2026-12-08T19:55:27+00:00",
+              "signal_action": "HOLD",
+              "trigger_type": "telegram_portfolio_snapshot",
+              "trigger_score": 0.45,
+              "composite_score": 0.45,
+              "stop_loss_price": 18.68,
+              "target_price": 20.82,
+              "confidence": 0.45,
+              "warnings": [
+                "multi_ticker_prices_scoped_to_mention_block"
+              ]
+            },
+            {
+              "canonical_ticker": "MMSI",
+              "display_name": "Merit Medical Systems, Inc.",
+              "market": "US",
+              "source_asof": "2026-12-08T19:55:27+00:00",
+              "signal_action": "HOLD",
+              "trigger_type": "telegram_portfolio_snapshot",
+              "trigger_score": 0.45,
+              "composite_score": 0.45,
+              "stop_loss_price": 86.0,
+              "target_price": 108.62,
+              "confidence": 0.45,
+              "warnings": [
+                "multi_ticker_prices_scoped_to_mention_block"
+              ]
+            }
+          ],
+          "signals_total": 8,
+          "signals_transmitted": 8,
+          "signals_truncated": false,
+          "simulation_only": true,
+          "actionability": "research_only",
+          "normalization": {
+            "version": "prism-telegram/v3",
+            "status": "ARCHIVED_TEXT_RECHECKED",
+            "text_chars": 1200,
+            "text_source": "public_metadata",
+            "action_changes": [],
+            "recovered_tickers": []
+          }
+        }
+      },
+      {
+        "event_key": "stock_ai_agent:18541",
+        "content_sha256": "e34dade853817b8f11decb48073433e7c188484988a0aa1c3b8b6d9c5a8156b3",
+        "occurred_at": "2026-12-08T19:55:24+00:00",
+        "relevance": {
+          "tickers": [
+            "LTH"
+          ],
+          "markets": [
+            "US"
+          ],
+          "themes": [],
+          "match_basis": "normalized_prism_signals"
+        },
+        "summary": {
+          "channel": "stock_ai_agent",
+          "message_id": "18541",
+          "posted_at": "2026-12-08T19:55:24+00:00",
+          "source_url": "https://t.me/stock_ai_agent/18541",
+          "preview": "⚠️ 매수 보류: Life Time Group Holdings, Inc.(LTH) 현재가: $47.60 매수 점수: 7/10 결정: 미진입 시장 상황: 보통 약세장 산업군: Consumer Cyclical 보류 사유: AI 판단: 미진입 / 섹터 집중 (Consumer Cyclical 2/6종목(33%) 보유, 한 업종 30% 한도) — AI 사유: 손익비 하한 미달. 판단가 47.60...",
+          "signals": [
+            {
+              "canonical_ticker": "LTH",
+              "display_name": "Life Time Group Holdings, Inc.",
+              "market": "US",
+              "source_asof": "2026-12-08T19:55:24+00:00",
+              "signal_action": "NO_ENTRY",
+              "trigger_type": "telegram_buy_skip",
+              "trigger_score": 0.7,
+              "composite_score": 0.7,
+              "target_price": 49.81,
+              "confidence": 0.7,
+              "warnings": []
+            }
+          ],
+          "signals_total": 1,
+          "signals_transmitted": 1,
+          "signals_truncated": false,
+          "simulation_only": false,
+          "actionability": "research_only",
+          "normalization": {
+            "version": "prism-telegram/v3",
+            "status": "ARCHIVED_TEXT_RECHECKED",
+            "text_chars": 807,
+            "text_source": "public_metadata",
+            "action_changes": [],
+            "recovered_tickers": []
+          }
+        }
+      },
+      {
+        "event_key": "stock_ai_agent:18540",
+        "content_sha256": "193c9f6a5d75341ad28a4307cbcdddbbc924c49d4504c6810a6082fce4e4ae8d",
+        "occurred_at": "2026-12-08T19:55:21+00:00",
+        "relevance": {
+          "tickers": [
+            "GDDY"
+          ],
+          "markets": [
+            "US"
+          ],
+          "themes": [],
+          "match_basis": "normalized_prism_signals"
+        },
+        "summary": {
+          "channel": "stock_ai_agent",
+          "message_id": "18540",
+          "posted_at": "2026-12-08T19:55:21+00:00",
+          "source_url": "https://t.me/stock_ai_agent/18540",
+          "preview": "⚠️ 매수 보류: GoDaddy Inc.(GDDY) 현재가: $101.69 매수 점수: 4/10 결정: 미진입 시장 상황: 보통 약세장 산업군: Technology 보류 사유: AI 판단: 미진입 / 점수 부족 (3/5) / 섹터 집중 (Technology 2/6종목(33%) 보유, 한 업종 30% 한도) — AI 사유: 판단가가 상승 중인 50일선보다 4.0% 낮아 개별 종목 추세 기...",
+          "signals": [
+            {
+              "canonical_ticker": "GDDY",
+              "display_name": "GoDaddy Inc.",
+              "market": "US",
+              "source_asof": "2026-12-08T19:55:21+00:00",
               "signal_action": "NO_ENTRY",
               "trigger_type": "telegram_buy_skip",
               "trigger_score": 0.4,
@@ -306,7 +785,7 @@
           "normalization": {
             "version": "prism-telegram/v3",
             "status": "ARCHIVED_TEXT_RECHECKED",
-            "text_chars": 740,
+            "text_chars": 768,
             "text_source": "public_metadata",
             "action_changes": [],
             "recovered_tickers": []
@@ -314,12 +793,12 @@
         }
       },
       {
-        "event_key": "stock_ai_agent:18487",
-        "content_sha256": "44d55123ddb24a1dcdcc916ce95794f3a889ca1774ec262f2f50f64eee3e13df",
-        "occurred_at": "2026-12-07T19:56:15+00:00",
+        "event_key": "stock_ai_agent:18539",
+        "content_sha256": "5d9b538b1f8bac226ecaae5dcc7c369af3ce3d678acd11d1d07d3efc88c4cabb",
+        "occurred_at": "2026-12-08T19:55:17+00:00",
         "relevance": {
           "tickers": [
-            "MMSI"
+            "SPCX"
           ],
           "markets": [
             "US"
@@ -329,23 +808,21 @@
         },
         "summary": {
           "channel": "stock_ai_agent",
-          "message_id": "18487",
-          "posted_at": "2026-12-07T19:56:15+00:00",
-          "source_url": "https://t.me/stock_ai_agent/18487",
-          "preview": "📈 신규 매수 | Merit Medical Systems, Inc. (MMSI) 💵 매수가 $90.59 🎯 목표가 $108.62 (+19.9%) ⛔ 손절가 $86.00 (-5.1%, 장중 이탈 시 즉시 매도) 🏷 Healthcare · 단기 🧩 분할 매수: 1슬롯의 40%로 시작 (첫 매수 절반, 기본 80%에서 하향) • 증액 조건은 다음 보유 점검에서 정합니다 • 손절 시 전량 매도...",
+          "message_id": "18539",
+          "posted_at": "2026-12-08T19:55:17+00:00",
+          "source_url": "https://t.me/stock_ai_agent/18539",
+          "preview": "⚠️ 매수 보류: Space Exploration Technologies (SPCX) 현재가: $134.97 매수 점수: 3/10 결정: 미진입 시장 상황: 보통 약세장 산업군: Industrials 보류 사유: AI 판단: 미진입 / 점수 부족 (3/5) — AI 사유: 현재가가 하락하는 50일선보다 6.4% 낮아 개별 추세 기준에 미달합니다. 유효 점수 3점은 최소 5점, 모멘텀 0...",
           "signals": [
             {
-              "canonical_ticker": "MMSI",
-              "display_name": "신규 매수 | Merit Medical Systems, Inc.",
+              "canonical_ticker": "SPCX",
+              "display_name": "Space Exploration Technologies",
               "market": "US",
-              "source_asof": "2026-12-07T19:56:15+00:00",
-              "signal_action": "BUY",
-              "trigger_type": "telegram_message",
-              "trigger_score": 0.45,
-              "composite_score": 0.45,
-              "stop_loss_price": 86.0,
-              "target_price": 108.62,
-              "confidence": 0.45,
+              "source_asof": "2026-12-08T19:55:17+00:00",
+              "signal_action": "NO_ENTRY",
+              "trigger_type": "telegram_buy_skip",
+              "trigger_score": 0.3,
+              "composite_score": 0.3,
+              "confidence": 0.3,
               "warnings": []
             }
           ],
@@ -357,7 +834,7 @@
           "normalization": {
             "version": "prism-telegram/v3",
             "status": "ARCHIVED_TEXT_RECHECKED",
-            "text_chars": 1200,
+            "text_chars": 872,
             "text_source": "public_metadata",
             "action_changes": [],
             "recovered_tickers": []
@@ -365,12 +842,12 @@
         }
       },
       {
-        "event_key": "stock_ai_agent:18486",
-        "content_sha256": "62c4d02f88644ab2e81c97f1ed3b92d759ec8432fdc3767127596896cb09b14a",
-        "occurred_at": "2026-12-07T19:48:00+00:00",
+        "event_key": "stock_ai_agent:18538",
+        "content_sha256": "b0bf0a4e96dafa4f1d5f27b007ac324433091b9fa3e0933d5c5767b048d7bdeb",
+        "occurred_at": "2026-12-08T19:47:28+00:00",
         "relevance": {
           "tickers": [
-            "RARE"
+            "LTH"
           ],
           "markets": [
             "US"
@@ -380,16 +857,16 @@
         },
         "summary": {
           "channel": "stock_ai_agent",
-          "message_id": "18486",
-          "posted_at": "2026-12-07T19:48:00+00:00",
-          "source_url": "https://t.me/stock_ai_agent/18486",
-          "preview": "📊 Ultragenyx Pharmaceutical Inc. (RARE) O'Neil 인사이트 차트의 베이스/피벗/RS 주석을 함께 참고하세요. ※ 보조 참고용 · 투자 권유 아님",
+          "message_id": "18538",
+          "posted_at": "2026-12-08T19:47:28+00:00",
+          "source_url": "https://t.me/stock_ai_agent/18538",
+          "preview": "📊 Life Time Group Holdings, Inc. (LTH) O'Neil 인사이트 차트의 베이스/피벗/RS 주석을 함께 참고하세요. ※ 보조 참고용 · 투자 권유 아님",
           "signals": [
             {
-              "canonical_ticker": "RARE",
-              "display_name": "Ultragenyx Pharmaceutical Inc.",
+              "canonical_ticker": "LTH",
+              "display_name": "Life Time Group Holdings, Inc.",
               "market": "US",
-              "source_asof": "2026-12-07T19:48:00+00:00",
+              "source_asof": "2026-12-08T19:47:28+00:00",
               "signal_action": "WATCH",
               "trigger_type": "telegram_oneil_insight",
               "trigger_score": 0.45,
@@ -406,7 +883,7 @@
           "normalization": {
             "version": "prism-telegram/v3",
             "status": "ARCHIVED_TEXT_RECHECKED",
-            "text_chars": 99,
+            "text_chars": 98,
             "text_source": "public_metadata",
             "action_changes": [],
             "recovered_tickers": []
@@ -414,12 +891,12 @@
         }
       },
       {
-        "event_key": "stock_ai_agent:18485",
-        "content_sha256": "e2c2a3e8f001ba0b964cf643bc28851bac7af10aac8b2eb9fb977ac041e30041",
-        "occurred_at": "2026-12-07T19:47:46+00:00",
+        "event_key": "stock_ai_agent:18537",
+        "content_sha256": "987513541ecb733e9aae9de2eb1e3efc82f1bb988eb123259858f3bd6641c290",
+        "occurred_at": "2026-12-08T19:47:09+00:00",
         "relevance": {
           "tickers": [
-            "SM"
+            "GDDY"
           ],
           "markets": [
             "US"
@@ -429,16 +906,16 @@
         },
         "summary": {
           "channel": "stock_ai_agent",
-          "message_id": "18485",
-          "posted_at": "2026-12-07T19:47:46+00:00",
-          "source_url": "https://t.me/stock_ai_agent/18485",
-          "preview": "📊 SM Energy Company (SM) O'Neil 인사이트 차트의 베이스/피벗/RS 주석을 함께 참고하세요. ※ 보조 참고용 · 투자 권유 아님",
+          "message_id": "18537",
+          "posted_at": "2026-12-08T19:47:09+00:00",
+          "source_url": "https://t.me/stock_ai_agent/18537",
+          "preview": "📊 GoDaddy Inc. (GDDY) O'Neil 인사이트 차트의 베이스/피벗/RS 주석을 함께 참고하세요. ※ 보조 참고용 · 투자 권유 아님",
           "signals": [
             {
-              "canonical_ticker": "SM",
-              "display_name": "SM Energy Company",
+              "canonical_ticker": "GDDY",
+              "display_name": "GoDaddy Inc.",
               "market": "US",
-              "source_asof": "2026-12-07T19:47:46+00:00",
+              "source_asof": "2026-12-08T19:47:09+00:00",
               "signal_action": "WATCH",
               "trigger_type": "telegram_oneil_insight",
               "trigger_score": 0.45,
@@ -455,7 +932,7 @@
           "normalization": {
             "version": "prism-telegram/v3",
             "status": "ARCHIVED_TEXT_RECHECKED",
-            "text_chars": 84,
+            "text_chars": 81,
             "text_source": "public_metadata",
             "action_changes": [],
             "recovered_tickers": []
@@ -463,12 +940,14 @@
         }
       },
       {
-        "event_key": "stock_ai_agent:18484",
-        "content_sha256": "0d9633a3d6c4694ac64723633489e834805ed65063bbb2f3093d3ba6789991b5",
-        "occurred_at": "2026-12-07T19:47:28+00:00",
+        "event_key": "stock_ai_agent:18536",
+        "content_sha256": "a01fe8b07bae6c9616046229cac7b6e2b1824e9d3daf4dfb4a7682a141c271a8",
+        "occurred_at": "2026-12-08T19:46:48+00:00",
         "relevance": {
           "tickers": [
-            "MMSI"
+            "LTH",
+            "PLNT",
+            "MTN"
           ],
           "markets": [
             "US"
@@ -478,67 +957,16 @@
         },
         "summary": {
           "channel": "stock_ai_agent",
-          "message_id": "18484",
-          "posted_at": "2026-12-07T19:47:28+00:00",
-          "source_url": "https://t.me/stock_ai_agent/18484",
-          "preview": "📊 Merit Medical Systems, Inc. (MMSI) O'Neil 인사이트 차트의 베이스/피벗/RS 주석을 함께 참고하세요. ※ 보조 참고용 · 투자 권유 아님",
-          "signals": [
-            {
-              "canonical_ticker": "MMSI",
-              "display_name": "Merit Medical Systems, Inc.",
-              "market": "US",
-              "source_asof": "2026-12-07T19:47:28+00:00",
-              "signal_action": "WATCH",
-              "trigger_type": "telegram_oneil_insight",
-              "trigger_score": 0.45,
-              "composite_score": 0.45,
-              "confidence": 0.45,
-              "warnings": []
-            }
-          ],
-          "signals_total": 1,
-          "signals_transmitted": 1,
-          "signals_truncated": false,
-          "simulation_only": false,
-          "actionability": "research_only",
-          "normalization": {
-            "version": "prism-telegram/v3",
-            "status": "ARCHIVED_TEXT_RECHECKED",
-            "text_chars": 96,
-            "text_source": "public_metadata",
-            "action_changes": [],
-            "recovered_tickers": []
-          }
-        }
-      },
-      {
-        "event_key": "stock_ai_agent:18483",
-        "content_sha256": "1b69a0e7bcccf1d2885a2c108f89a4fcb554645671a576991f6dcae8962b4226",
-        "occurred_at": "2026-12-07T19:47:08+00:00",
-        "relevance": {
-          "tickers": [
-            "RARE",
-            "BMRN",
-            "SRPT"
-          ],
-          "markets": [
-            "US"
-          ],
-          "themes": [],
-          "match_basis": "normalized_prism_signals"
-        },
-        "summary": {
-          "channel": "stock_ai_agent",
-          "message_id": "18483",
-          "posted_at": "2026-12-07T19:47:08+00:00",
-          "source_url": "https://t.me/stock_ai_agent/18483",
+          "message_id": "18536",
+          "posted_at": "2026-12-08T19:46:48+00:00",
+          "source_url": "https://t.me/stock_ai_agent/18536",
           "preview": "",
           "signals": [
             {
-              "canonical_ticker": "RARE",
-              "display_name": "Ultragenyx Pharmaceutical Inc",
+              "canonical_ticker": "LTH",
+              "display_name": "Life Time Group Holdings,  Inc",
               "market": "US",
-              "source_asof": "2026-12-07T19:47:08+00:00",
+              "source_asof": "2026-12-08T19:46:48+00:00",
               "signal_action": "WATCH",
               "trigger_type": "telegram_pdf_report",
               "trigger_score": 0.45,
@@ -547,10 +975,10 @@
               "warnings": []
             },
             {
-              "canonical_ticker": "BMRN",
-              "display_name": "에이션 할인으로 보기는 어렵습니다. BioMarin",
+              "canonical_ticker": "PLNT",
+              "display_name": "경쟁사와 비교하면 — 비교 대상 Planet Fitness",
               "market": "US",
-              "source_asof": "2026-12-07T19:47:08+00:00",
+              "source_asof": "2026-12-08T19:46:48+00:00",
               "signal_action": "WATCH",
               "trigger_type": "telegram_pdf_report",
               "trigger_score": 0.45,
@@ -559,10 +987,10 @@
               "warnings": []
             },
             {
-              "canonical_ticker": "SRPT",
-              "display_name": "은 흑자 영업이익률, Sarepta",
+              "canonical_ticker": "MTN",
+              "display_name": "Vail Resorts",
               "market": "US",
-              "source_asof": "2026-12-07T19:47:08+00:00",
+              "source_asof": "2026-12-08T19:46:48+00:00",
               "signal_action": "WATCH",
               "trigger_type": "telegram_pdf_report",
               "trigger_score": 0.45,
@@ -583,12 +1011,14 @@
         }
       },
       {
-        "event_key": "stock_ai_agent:18482",
-        "content_sha256": "31cb2981166f12e60636136464242934c31450de6ba9344063b3ce532865a16d",
-        "occurred_at": "2026-12-07T19:47:02+00:00",
+        "event_key": "stock_ai_agent:18535",
+        "content_sha256": "1a6945d4e1fc52dfd1a84beadc94395b184d63d66c653f392f09103be4b02042",
+        "occurred_at": "2026-12-08T19:46:43+00:00",
         "relevance": {
           "tickers": [
-            "SM"
+            "GDDY",
+            "WIX",
+            "NET"
           ],
           "markets": [
             "US"
@@ -598,16 +1028,40 @@
         },
         "summary": {
           "channel": "stock_ai_agent",
-          "message_id": "18482",
-          "posted_at": "2026-12-07T19:47:02+00:00",
-          "source_url": "https://t.me/stock_ai_agent/18482",
+          "message_id": "18535",
+          "posted_at": "2026-12-08T19:46:43+00:00",
+          "source_url": "https://t.me/stock_ai_agent/18535",
           "preview": "",
           "signals": [
             {
-              "canonical_ticker": "SM",
-              "display_name": "SM Energy Company",
+              "canonical_ticker": "GDDY",
+              "display_name": "GoDaddy Inc.",
               "market": "US",
-              "source_asof": "2026-12-07T19:47:02+00:00",
+              "source_asof": "2026-12-08T19:46:43+00:00",
+              "signal_action": "WATCH",
+              "trigger_type": "telegram_pdf_report",
+              "trigger_score": 0.45,
+              "composite_score": 0.45,
+              "confidence": 0.45,
+              "warnings": []
+            },
+            {
+              "canonical_ticker": "WIX",
+              "display_name": "경쟁사와 비교하면 — Wix",
+              "market": "US",
+              "source_asof": "2026-12-08T19:46:43+00:00",
+              "signal_action": "WATCH",
+              "trigger_type": "telegram_pdf_report",
+              "trigger_score": 0.45,
+              "composite_score": 0.45,
+              "confidence": 0.45,
+              "warnings": []
+            },
+            {
+              "canonical_ticker": "NET",
+              "display_name": "Cloudﬂare",
+              "market": "US",
+              "source_asof": "2026-12-08T19:46:43+00:00",
               "signal_action": "WATCH",
               "trigger_type": "telegram_pdf_report",
               "trigger_score": 0.45,
@@ -616,8 +1070,8 @@
               "warnings": []
             }
           ],
-          "signals_total": 1,
-          "signals_transmitted": 1,
+          "signals_total": 3,
+          "signals_transmitted": 3,
           "signals_truncated": false,
           "simulation_only": false,
           "actionability": "research_only",
@@ -628,15 +1082,14 @@
         }
       },
       {
-        "event_key": "stock_ai_agent:18481",
-        "content_sha256": "43362aaa1084c7ac94144b535034641c4c64ac27583c83a8ddeb3f61ee3fcc50",
-        "occurred_at": "2026-12-07T19:46:53+00:00",
+        "event_key": "stock_ai_agent:18534",
+        "content_sha256": "c1a55b6374c29ae93155d974829ed9d97b5fd9b8ef116636931b733b270f7ec1",
+        "occurred_at": "2026-12-08T19:46:39+00:00",
         "relevance": {
           "tickers": [
-            "MMSI",
-            "TFX",
-            "ANGO",
-            "PEN"
+            "SPCX",
+            "RKLB",
+            "AMZN"
           ],
           "markets": [
             "US"
@@ -646,16 +1099,16 @@
         },
         "summary": {
           "channel": "stock_ai_agent",
-          "message_id": "18481",
-          "posted_at": "2026-12-07T19:46:53+00:00",
-          "source_url": "https://t.me/stock_ai_agent/18481",
+          "message_id": "18534",
+          "posted_at": "2026-12-08T19:46:39+00:00",
+          "source_url": "https://t.me/stock_ai_agent/18534",
           "preview": "",
           "signals": [
             {
-              "canonical_ticker": "MMSI",
-              "display_name": "Merit Medical Systems,  Inc",
+              "canonical_ticker": "SPCX",
+              "display_name": "Space Exploration Technologies",
               "market": "US",
-              "source_asof": "2026-12-07T19:46:53+00:00",
+              "source_asof": "2026-12-08T19:46:39+00:00",
               "signal_action": "WATCH",
               "trigger_type": "telegram_pdf_report",
               "trigger_score": 0.45,
@@ -664,10 +1117,10 @@
               "warnings": []
             },
             {
-              "canonical_ticker": "TFX",
-              "display_name": "경쟁사와 비교하면 — Teleﬂex",
+              "canonical_ticker": "RKLB",
+              "display_name": "경쟁사와 비교하면 — 비교 대상인 Rocket Lab",
               "market": "US",
-              "source_asof": "2026-12-07T19:46:53+00:00",
+              "source_asof": "2026-12-08T19:46:39+00:00",
               "signal_action": "WATCH",
               "trigger_type": "telegram_pdf_report",
               "trigger_score": 0.45,
@@ -676,22 +1129,10 @@
               "warnings": []
             },
             {
-              "canonical_ticker": "ANGO",
-              "display_name": "AngioDynamics",
+              "canonical_ticker": "AMZN",
+              "display_name": "과 Amazon",
               "market": "US",
-              "source_asof": "2026-12-07T19:46:53+00:00",
-              "signal_action": "WATCH",
-              "trigger_type": "telegram_pdf_report",
-              "trigger_score": 0.45,
-              "composite_score": 0.45,
-              "confidence": 0.45,
-              "warnings": []
-            },
-            {
-              "canonical_ticker": "PEN",
-              "display_name": "Penumbra",
-              "market": "US",
-              "source_asof": "2026-12-07T19:46:53+00:00",
+              "source_asof": "2026-12-08T19:46:39+00:00",
               "signal_action": "WATCH",
               "trigger_type": "telegram_pdf_report",
               "trigger_score": 0.45,
@@ -700,8 +1141,8 @@
               "warnings": []
             }
           ],
-          "signals_total": 4,
-          "signals_transmitted": 4,
+          "signals_total": 3,
+          "signals_transmitted": 3,
           "signals_truncated": false,
           "simulation_only": false,
           "actionability": "research_only",
@@ -712,12 +1153,12 @@
         }
       },
       {
-        "event_key": "stock_ai_agent:18480",
-        "content_sha256": "58473ebac83c6deaa2094bd0b4cb26974a3d74e84f82dca7eb7a38687ad1c1bd",
-        "occurred_at": "2026-12-07T19:46:45+00:00",
+        "event_key": "stock_ai_agent:18533",
+        "content_sha256": "21442a97e85707a9811c75774f00f1518c616335ef3699f94fe72c48649be5a7",
+        "occurred_at": "2026-12-08T19:46:31+00:00",
         "relevance": {
           "tickers": [
-            "RARE"
+            "LTH"
           ],
           "markets": [
             "US"
@@ -727,16 +1168,16 @@
         },
         "summary": {
           "channel": "stock_ai_agent",
-          "message_id": "18480",
-          "posted_at": "2026-12-07T19:46:45+00:00",
-          "source_url": "https://t.me/stock_ai_agent/18480",
-          "preview": "📊 Ultragenyx Pharmaceutical (RARE) 희귀·유전질환 치료제를 개발·판매하는 바이오제약사입니다. 기존 제품·CRYSVITA 로열티에 더해 GENGLYCOS와 FAYUVI의 출시 성과가 성장의 관건입니다. 💵 거래 현황 | 2026.12.07 관측치 • 주가: $18.78 — 장중 수치로 최종 종가와 다를 수 있음 • 전일 대비: 확정 등락률 미제공 • 거래량: 약...",
+          "message_id": "18533",
+          "posted_at": "2026-12-08T19:46:31+00:00",
+          "source_url": "https://t.me/stock_ai_agent/18533",
+          "preview": "📊 Life Time Group Holdings (LTH) — 미국·캐나다에서 회원제 피트니스·웰니스 센터를 운영합니다. 회원 증가와 기존 회원 지출 확대가 성장을 이끌고 있지만, 신규 시설 투자 부담도 큽니다. 💵 현재가: $47.52 (12월 8일 장중 관측) 📉 전일 대비: 약 -3.9% (전일 종가 $49.44 대비) 📈 거래량: 약 745만 주로 전 거래일 약 284만 주보다...",
           "signals": [
             {
-              "canonical_ticker": "RARE",
-              "display_name": "Ultragenyx Pharmaceutical",
+              "canonical_ticker": "LTH",
+              "display_name": "Life Time Group Holdings",
               "market": "US",
-              "source_asof": "2026-12-07T19:46:45+00:00",
+              "source_asof": "2026-12-08T19:46:31+00:00",
               "signal_action": "UNKNOWN",
               "trigger_type": "telegram_message",
               "trigger_score": 0.45,
@@ -753,7 +1194,7 @@
           "normalization": {
             "version": "prism-telegram/v3",
             "status": "ARCHIVED_TEXT_RECHECKED",
-            "text_chars": 1017,
+            "text_chars": 832,
             "text_source": "public_metadata",
             "action_changes": [],
             "recovered_tickers": []
@@ -761,12 +1202,12 @@
         }
       },
       {
-        "event_key": "stock_ai_agent:18479",
-        "content_sha256": "568242aae8d2aca725216232b7ba20ed41accd5405b8436a2c5cdb3e539e25cf",
-        "occurred_at": "2026-12-07T19:46:37+00:00",
+        "event_key": "stock_ai_agent:18532",
+        "content_sha256": "7884976820b752b177340176a445d3904884546cdb90dc9404a9f406ba60bce9",
+        "occurred_at": "2026-12-08T19:46:27+00:00",
         "relevance": {
           "tickers": [
-            "SM"
+            "GDDY"
           ],
           "markets": [
             "US"
@@ -776,16 +1217,16 @@
         },
         "summary": {
           "channel": "stock_ai_agent",
-          "message_id": "18479",
-          "posted_at": "2026-12-07T19:46:37+00:00",
-          "source_url": "https://t.me/stock_ai_agent/18479",
-          "preview": "📊 SM Energy Company (SM) — 미국 석유·천연가스 탐사·생산 기업으로, 실적이 원자재 가격과 생산량에 민감합니다. 💵 가격: $31.98 (2026년 12월 7일 14:37 ET 관측치, 확정 종가 아님) 📈 전일 대비: +8.0% ($29.60 대비) 📊 거래량: 약 493만 주로 최근 세션보다 두드러졌지만, 당일 수치는 미확정입니다. 🧭 기술적 구간 - 지지: $3...",
+          "message_id": "18532",
+          "posted_at": "2026-12-08T19:46:27+00:00",
+          "source_url": "https://t.me/stock_ai_agent/18532",
+          "preview": "📊 GoDaddy Inc. (GDDY) | NYSE 도메인 등록을 기반으로 웹사이트·호스팅, 보안, 이메일, 온라인 상거래 도구를 제공하는 기업입니다. 2026년 3분기 매출은 전년 대비 6.0% 증가했습니다. 💰 거래 현황 | 2026.12.08 관측치 • 주가: $101.09 (마감 확정 여부 미확인) • 전일 종가 $100.47 대비 약 +0.6% • 거래량: 약 1,681만 주로...",
           "signals": [
             {
-              "canonical_ticker": "SM",
-              "display_name": "SM Energy Company",
+              "canonical_ticker": "GDDY",
+              "display_name": "GoDaddy Inc.",
               "market": "US",
-              "source_asof": "2026-12-07T19:46:37+00:00",
+              "source_asof": "2026-12-08T19:46:27+00:00",
               "signal_action": "UNKNOWN",
               "trigger_type": "telegram_message",
               "trigger_score": 0.45,
@@ -802,7 +1243,7 @@
           "normalization": {
             "version": "prism-telegram/v3",
             "status": "ARCHIVED_TEXT_RECHECKED",
-            "text_chars": 824,
+            "text_chars": 835,
             "text_source": "public_metadata",
             "action_changes": [],
             "recovered_tickers": []
@@ -810,12 +1251,12 @@
         }
       },
       {
-        "event_key": "stock_ai_agent:18478",
-        "content_sha256": "65d8c34538c1794e9850c8513f6e50accec5204321b3139f0d57359452c5e0c0",
-        "occurred_at": "2026-12-07T19:46:32+00:00",
+        "event_key": "stock_ai_agent:18531",
+        "content_sha256": "b8ce7b1884536f024fef1fa386cc5848676450b03266c7cc5083299c0463aeee",
+        "occurred_at": "2026-12-08T19:46:14+00:00",
         "relevance": {
           "tickers": [
-            "MMSI"
+            "SPCX"
           ],
           "markets": [
             "US"
@@ -825,16 +1266,16 @@
         },
         "summary": {
           "channel": "stock_ai_agent",
-          "message_id": "18478",
-          "posted_at": "2026-12-07T19:46:32+00:00",
-          "source_url": "https://t.me/stock_ai_agent/18478",
-          "preview": "📊 Merit Medical Systems (MMSI) 심혈관·내시경 시술에 쓰이는 일회용 의료기기를 개발·제조하는 기업입니다. 3분기 매출과 영업이익이 증가했으며, Boston Scientific의 말초 색전술 코일 사업을 현금 7억 5,000만 달러에 인수하기로 합의했습니다. 💰 거래 현황 (12월 7일 장중 관측치, 마감 미확정) - 현재가: $90.42 - 전일 대비: 약 +9....",
+          "message_id": "18531",
+          "posted_at": "2026-12-08T19:46:14+00:00",
+          "source_url": "https://t.me/stock_ai_agent/18531",
+          "preview": "📊 Space Exploration Technologies (SPCX) 재사용 로켓 발사, Starlink 위성 인터넷과 관련 사업을 운영하는 항공우주 기업입니다. 💰 현재가: $133.64 (2026.12.08 관측가, 종가 확정 여부 미확인) 📈 전일 대비: +4.25% 📊 거래량: 약 5,482만 주로 관측됐으나 당일 확정치는 아닙니다. 최근에는 하락 구간에서 거래량이 늘어 매도...",
           "signals": [
             {
-              "canonical_ticker": "MMSI",
-              "display_name": "Merit Medical Systems",
+              "canonical_ticker": "SPCX",
+              "display_name": "Space Exploration Technologies",
               "market": "US",
-              "source_asof": "2026-12-07T19:46:32+00:00",
+              "source_asof": "2026-12-08T19:46:14+00:00",
               "signal_action": "UNKNOWN",
               "trigger_type": "telegram_message",
               "trigger_score": 0.45,
@@ -851,7 +1292,7 @@
           "normalization": {
             "version": "prism-telegram/v3",
             "status": "ARCHIVED_TEXT_RECHECKED",
-            "text_chars": 827,
+            "text_chars": 767,
             "text_source": "public_metadata",
             "action_changes": [],
             "recovered_tickers": []
@@ -859,14 +1300,14 @@
         }
       },
       {
-        "event_key": "stock_ai_agent:18477",
-        "content_sha256": "9ce3aa53bcb2b912cc59dd696a7a7e56940fd5258bc9ecd0fb5d98d7dbb4f81d",
-        "occurred_at": "2026-12-07T19:37:17+00:00",
+        "event_key": "stock_ai_agent:18530",
+        "content_sha256": "745fc69e13e7fe8caf3eccc1c33c4ca7d47e847e5c42cf8cb4dce7fca86529fa",
+        "occurred_at": "2026-12-08T19:37:36+00:00",
         "relevance": {
           "tickers": [
-            "MMSI",
-            "SM",
-            "RARE"
+            "SPCX",
+            "GDDY",
+            "LTH"
           ],
           "markets": [
             "US"
@@ -876,28 +1317,28 @@
         },
         "summary": {
           "channel": "stock_ai_agent",
-          "message_id": "18477",
-          "posted_at": "2026-12-07T19:37:17+00:00",
-          "source_url": "https://t.me/stock_ai_agent/18477",
-          "preview": "🔔 미국주식 오후 프리즘 시그널 얼럿 📅 2026.12.07 오후 분석 포착된 관심종목 🤖 프리즘봇의 가상 포트폴리오 운용 과정을 투명하게 공개합니다. 실제 매수 권유가 아닙니다. 🧭 장기추세: 온건 약세 | 스윙: 횡보·숨고르기 | 실행기준: 온건 약세 | 선정: 탑다운 0종목 + 바텀업 3종목 🧭 오늘 테마 흐름 미국 1,018종목 · 전일 종가 대비 · 테마별 중앙값 📈 강한 테마...",
+          "message_id": "18530",
+          "posted_at": "2026-12-08T19:37:36+00:00",
+          "source_url": "https://t.me/stock_ai_agent/18530",
+          "preview": "🔔 미국주식 오후 프리즘 시그널 얼럿 📅 2026.12.08 오후 분석 포착된 관심종목 🤖 프리즘봇의 가상 포트폴리오 운용 과정을 투명하게 공개합니다. 실제 매수 권유가 아닙니다. 🧭 장기추세: 온건 약세 | 스윙: 횡보·숨고르기 | 실행기준: 온건 약세 | 선정: 탑다운 0종목 + 바텀업 3종목 🧭 오늘 테마 흐름 미국 1,018종목 · 전일 종가 대비 · 테마별 중앙값 📈 강한 테마...",
           "signals": [
             {
-              "canonical_ticker": "MMSI",
-              "display_name": "Merit Medical Systems, Inc.",
+              "canonical_ticker": "SPCX",
+              "display_name": "Space Exploration Technologies",
               "market": "US",
-              "source_asof": "2026-12-07T19:37:17+00:00",
+              "source_asof": "2026-12-08T19:37:36+00:00",
               "signal_action": "WATCH",
               "trigger_type": "telegram_signal_alert",
-              "trigger_score": 0.98,
-              "composite_score": 0.98,
-              "confidence": 0.98,
+              "trigger_score": 0.8,
+              "composite_score": 0.8,
+              "confidence": 0.8,
               "warnings": []
             },
             {
-              "canonical_ticker": "SM",
-              "display_name": "SM Energy Company",
+              "canonical_ticker": "GDDY",
+              "display_name": "GoDaddy Inc.",
               "market": "US",
-              "source_asof": "2026-12-07T19:37:17+00:00",
+              "source_asof": "2026-12-08T19:37:36+00:00",
               "signal_action": "WATCH",
               "trigger_type": "telegram_signal_alert",
               "trigger_score": 0.83,
@@ -906,15 +1347,15 @@
               "warnings": []
             },
             {
-              "canonical_ticker": "RARE",
-              "display_name": "Ultragenyx Pharmaceutical Inc.",
+              "canonical_ticker": "LTH",
+              "display_name": "Life Time Group Holdings, Inc.",
               "market": "US",
-              "source_asof": "2026-12-07T19:37:17+00:00",
+              "source_asof": "2026-12-08T19:37:36+00:00",
               "signal_action": "WATCH",
               "trigger_type": "telegram_signal_alert",
-              "trigger_score": 0.64,
-              "composite_score": 0.64,
-              "confidence": 0.64,
+              "trigger_score": 0.95,
+              "composite_score": 0.95,
+              "confidence": 0.95,
               "warnings": []
             }
           ],
@@ -926,7 +1367,7 @@
           "normalization": {
             "version": "prism-telegram/v3",
             "status": "ARCHIVED_TEXT_RECHECKED",
-            "text_chars": 985,
+            "text_chars": 1116,
             "text_source": "public_metadata",
             "action_changes": [],
             "recovered_tickers": []
