@@ -35,10 +35,11 @@ _SIGNAL_MARKETS = ("KR", "US")
 _SIGNAL_VERDICTS = ("PASS", "FAIL", "INCONCLUSIVE")
 
 # Labels emitted by prism_autotrader.risk_exit_reason, plus canonical exit codes.
-_STOP_EXIT_CODES = ("STOP_LOSS", "STOP")
+_STOP_EXIT_CODES = ("STOP_LOSS", "STOP", "INITIAL_STOP")
 _STOP_EXIT_LABEL = "AI 리스크 청산 (STOP_LOSS)"
 _STOP_EXIT_PREFIXES = ("손절가 도달 (", "절대 손절 한도 도달 (")
-_NON_STOP_EXIT_CODE = "TARGET"
+# BREAKEVEN_STOP and TRAILING_STOP protect a position that already earned its breakeven R.
+_NON_STOP_EXIT_CODES = ("TARGET", "BREAKEVEN_STOP", "TRAILING_STOP")
 _NON_STOP_EXIT_LABELS = ("AI 리스크 청산 (EXIT)", "주도주 본전 보호선 이탈")
 _NON_STOP_EXIT_PREFIXES = ("목표가 달성 (", "주도주 고점 대비 -")
 _LOSING_TIME_EXIT = re.compile(r"[0-9]+일 보유 손실 시간청산 \(")
@@ -231,7 +232,7 @@ def _stop_exit_share_pct(record: LaneRecord) -> float | None:
         code = label.upper()
         if code in _STOP_EXIT_CODES or label == _STOP_EXIT_LABEL or label.startswith(_STOP_EXIT_PREFIXES):
             stops += 1
-        elif not (code == _NON_STOP_EXIT_CODE or label in _NON_STOP_EXIT_LABELS
+        elif not (code in _NON_STOP_EXIT_CODES or label in _NON_STOP_EXIT_LABELS
                   or label.startswith(_NON_STOP_EXIT_PREFIXES) or _LOSING_TIME_EXIT.match(label)):
             return None
     return 100.0 * stops / len(reasons)

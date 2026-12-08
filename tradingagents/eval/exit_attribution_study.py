@@ -17,7 +17,7 @@ from tradingagents.execution.autotrader_replay import (
 )
 from tradingagents.execution.exit_design_plan import EXIT_DESIGNS
 from tradingagents.execution.exit_design_study import _digest, _study_lane
-from tradingagents.execution.prism_autotrader import AutotraderPolicy, whole_share_quantity
+from tradingagents.execution.prism_autotrader import AutotraderPolicy, policy_payload, whole_share_quantity
 
 
 ANCHOR = "unchanged_policy"
@@ -61,7 +61,8 @@ def unchanged_policy_anchor(
             for file in (manifest, candidates):
                 if file.is_file():
                     lineage[file.relative_to(snapshot).as_posix()] = input_receipt(file).sha256
-    normalized_policy = {key: value for key, value in asdict(policy).items() if key != "live_orders_confirmed"}
+    normalized_policy = policy_payload(policy)
+    del normalized_policy["live_orders_confirmed"]
     identity = {
         "daily_file_sha256": panel.sha256, "replay_sources_sha256": _digest(receipts), "lineage_sha256": _digest(lineage),
         "policy_sha256": hashlib.sha256(json.dumps(normalized_policy, sort_keys=True, default=str).encode()).hexdigest(),

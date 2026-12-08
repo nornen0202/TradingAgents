@@ -10,7 +10,6 @@ from __future__ import annotations
 
 import argparse
 from collections.abc import Mapping
-from dataclasses import asdict
 from datetime import datetime, timezone
 import hashlib
 import json
@@ -19,7 +18,7 @@ from typing import Any, Sequence
 
 from tradingagents.atomic_io import atomic_write_bytes
 
-from .prism_autotrader import AutotraderPolicy
+from .prism_autotrader import AutotraderPolicy, policy_payload
 
 MARKETS = ("KR", "US")
 MODEL_FIELDS = ("quick_model", "deep_model", "judge_model", "writer_model")
@@ -52,7 +51,8 @@ def policy_sha256(enabled_json: Path, *, analysis_models: Mapping[str, Any] | No
         raise ValueError(f"{enabled_json}: expected a JSON object")
     allowed = set(AutotraderPolicy.__dataclass_fields__)
     policy = AutotraderPolicy(**{key: value for key, value in raw.items() if key in allowed})
-    data = {key: value for key, value in asdict(policy).items() if key != "live_orders_confirmed"}
+    data = policy_payload(policy)
+    del data["live_orders_confirmed"]
     return policy_hash_with_models(_sha256(data), analysis_model_ids(analysis_models))
 
 

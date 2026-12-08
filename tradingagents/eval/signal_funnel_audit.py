@@ -18,7 +18,7 @@ from tradingagents.decision_provenance import research_origin
 from tradingagents.eval.archive_backtest import MARKETS, _GRADES, _RUN, _judgments, _run_ids
 from tradingagents.eval.signal_alpha_audit import HORIZONS, SELECTED, _finite
 from tradingagents.execution.prism_autotrader import (
-    AutotraderPolicy, _NOW_BUY_ACTIONS, _conditional_entry_plan, evaluate_prism_buy_gate,
+    AutotraderPolicy, _NOW_BUY_ACTIONS, _conditional_entry_plan, evaluate_prism_buy_gate, policy_payload,
 )
 from tradingagents.scheduled.strategy_research_sources import ResearchArchive, _decision, _read
 
@@ -321,7 +321,8 @@ def trace_execution(snapshot: Mapping) -> dict:
             policy = defaults["policy"]
             if isinstance(policy, Mapping):
                 expected = set(AutotraderPolicy.__dataclass_fields__)
-                policy = AutotraderPolicy(**policy) if expected <= policy.keys() and policy.keys() <= expected else None
+                required_fields = policy_payload(AutotraderPolicy()).keys()
+                policy = AutotraderPolicy(**policy) if required_fields <= policy.keys() <= expected else None
             price = _finite(defaults["current_price"])
             if isinstance(policy, AutotraderPolicy) and price is not None and price > 0:
                 plan = _conditional_entry_plan(candidate)

@@ -9,6 +9,8 @@ from fractions import Fraction
 from typing import Literal
 from zoneinfo import ZoneInfo
 
+from .lane_options import STOP_BUFFER_PCT_KR, STOP_BUFFER_PCT_US, buffered_risk_bound, entry_sizing_bounds
+
 
 DecimalInput = Decimal | int | str
 _MARKET_CURRENCIES = {"KR": "KRW", "US": "USD"}
@@ -29,8 +31,8 @@ class LiveRiskLimits:
     # Owner decisions 2026-12-03. Unlike the limits above these have working defaults.
     max_snapshot_age_seconds: int = 120  # Account snapshot age allowed for a new buy.
     max_equity_age_seconds: int = 300  # Latest NAV point age allowed for a loss verdict.
-    stop_buffer_pct_kr: DecimalInput = "1.0"  # Assumed fill below the stop, as % of the stop price.
-    stop_buffer_pct_us: DecimalInput = "0.5"
+    stop_buffer_pct_kr: DecimalInput = STOP_BUFFER_PCT_KR
+    stop_buffer_pct_us: DecimalInput = STOP_BUFFER_PCT_US
 
 
 @dataclass(frozen=True)
@@ -295,21 +297,20 @@ def _unverified_reduction(
 
 def _size_entry(
     quantity: Fraction, step: Fraction, entry: Fraction, risk_per_share: Fraction,
-    capital: Fraction, risk_base: Fraction, gross: Fraction, symbol: Fraction, risk_pct: Fraction,
-    weight_pct: Fraction,
+    capital: Fraction, risk_budget: Fraction, gross: Fraction, symbol: Fraction, weight_pct: Fraction,
 ) -> GuardrailDecision:
-    bounds = (
-        ("TRADE_RISK_LIMIT", Fraction(0), risk_per_share, risk_base * risk_pct / 100),
-        ("CAPITAL_LIMIT", gross, entry, capital),
-        ("SYMBOL_WEIGHT_LIMIT", symbol, entry, capital * weight_pct / 100),
+    bounds = entry_sizing_bounds(
+        entry=entry, risk_per_share=risk_per_share, risk_budget=risk_budget,
+        cash_per_share=entry, cash_limit=capital, cash_committed=gross,
+        symbol_base=capital, symbol_committed=symbol, weight_pct=weight_pct,
     )
     steps = quantity // step
     reasons = []
-    for code, committed, amount_per_share, limit in bounds:
-        projected = committed + quantity * amount_per_share
-        if projected > limit:
-            reasons.append(GuardrailReason(code, projected, limit))
-            steps = min(steps, (limit - committed) // (amount_per_share * step))
+    for bound in bounds:
+        projected = bound.committed + quantity * bound.per_share
+        if projected > bound.limit:
+            reasons.append(GuardrailReason(bound.code, projected, bound.limit))
+            steps = min(steps, bound.max_steps(step))
 
     requested_risk = quantity * risk_per_share
     if steps <= 0:
@@ -426,10 +427,10 @@ def evaluate_new_entry(
     if capital > cap:
         return GuardrailDecision("BLOCK", (GuardrailReason("CAPITAL_LIMIT", capital, cap),))
 
-    risk_per_share = entry - stop * (1 - stop_buffer / 100)
     risk_base = min(capital, kill.latest_equity)
     if risk_base <= 0:  # Unreachable while a loss limit holds; kept so sizing never uses a nonpositive base.
         return _block("INVALID_EQUITY_CURVE", message="latest equity must be positive to size a buy")
+    risk_per_share, risk_budget = buffered_risk_bound(entry, stop, risk_base, risk_pct, stop_buffer)
     return _size_entry(
-        quantity, step, entry, risk_per_share, capital, risk_base, gross, symbol, risk_pct, weight_pct
+        quantity, step, entry, risk_per_share, capital, risk_budget, gross, symbol, weight_pct
     )

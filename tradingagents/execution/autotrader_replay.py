@@ -29,7 +29,7 @@ from __future__ import annotations
 
 from bisect import bisect_left
 from contextlib import closing
-from dataclasses import asdict, dataclass, field, replace
+from dataclasses import dataclass, field, replace
 from datetime import date, datetime, timedelta, timezone
 from functools import partial
 import hashlib
@@ -59,6 +59,7 @@ from .prism_autotrader import (
     RULES_HISTORY_CALENDAR_DAYS,
     AutotraderPolicy,
     PrismAutoTrader,
+    policy_payload,
     risk_exit_reason,
     summarize_profit_capture,
 )
@@ -550,6 +551,8 @@ def replay_autotrader(
     end: date,
     *,
     bars_loader: BarsLoader,
+    instrument_loader: Callable[[str, str], str | None] | None = None,
+    earnings_loader: Callable[[str, str, Mapping], date | str | None] | None = None,
     policy: AutotraderPolicy | None = None,
     sessions: list[tuple[date, datetime, datetime]] | None = None,
     work_dir: Path | None = None,
@@ -571,6 +574,8 @@ def replay_autotrader(
     ``entry_mode="pure_rules"`` queues price-only signals for the next open. ``reports_at_open`` freezes
     the available reports before each open when comparing against that control. Minute mode always
     freezes reports before the open and takes one C2 series per ticker and local date.
+    Supply frozen classifications through ``instrument_loader`` for satellite_v1. Missing
+    classifications are recorded as UNCLASSIFIED. Historical replay never queries today's product metadata.
     """
     market = market.upper()
     base_policy = policy or AutotraderPolicy()
@@ -628,6 +633,7 @@ def replay_autotrader(
                                 "high_targets": {}, "high_quoted": set()}
         bars_cache: dict[str, Mapping[date, Bar]] = {}
         history_cache: dict[str, Mapping[date, Bar]] = {}
+        lane_history_digests: dict[str, dict[str, str]] = {}
 
         def validate_prices(bars: Mapping[date, Bar], start_day: date, end_day: date) -> dict[date, Bar]:
             return {day: clean for day, bar in bars.items()
@@ -646,6 +652,17 @@ def replay_autotrader(
                     history_cache[ticker] = {}
             return {d: b for d, b in history_cache[ticker].items() if start_day <= d <= end_day}
 
+        def lane_history(_market, ticker, start_day, end_day):
+            cutoff = min(end_day, clock["day"] - timedelta(days=1))
+            loaded = bars_loader(market, ticker, start_day, cutoff) or {}
+            prior = {d: b for d, b in loaded.items()
+                     if type(d) is date and start_day <= d <= cutoff and (not strict_replay or d in allowed_days)}
+            rows = [[d.isoformat(), *(finite(getattr(bar, k, None)) for k in ("open", "high", "low", "close", "volume"))]
+                    for d, bar in sorted(prior.items())]
+            digest = hashlib.sha256(json.dumps(rows, separators=(",", ":")).encode()).hexdigest()
+            lane_history_digests.setdefault(ticker, {})[f"{start_day}/{cutoff}"] = digest
+            return prior
+
         def bars_for(ticker: str) -> Mapping[date, Bar]:
             if ticker not in bars_cache:
                 try:
@@ -653,7 +670,7 @@ def replay_autotrader(
                     quote_start = first_day - timedelta(days=7)
                     loaded = load(market, ticker, quote_start, last_day) or {}
                     bars_cache[ticker] = (validate_prices(loaded, quote_start, last_day)
-                                          if reports_at_open and not pure_rules else loaded)
+                                          if (reports_at_open and not pure_rules) or policy.has_lane_options else loaded)
                 except Exception:
                     bars_cache[ticker] = {}
             return bars_cache[ticker]
@@ -730,7 +747,10 @@ def replay_autotrader(
         trader = trader_type(
             scratch, scratch / "state", policy=policy, clock=lambda: clock["now"],
             session_resolver=lambda market, now_local: {"is_open": True, "phase": "regular"},
-            quote_loader=quote, bars_loader=history, fill_price_evidence=fill_price_evidence, **options,
+            quote_loader=quote, bars_loader=lane_history if policy.has_lane_options else history,
+            fill_price_evidence=fill_price_evidence,
+            instrument_loader=instrument_loader or (lambda market, ticker: None), earnings_loader=earnings_loader,
+            **options,
         )
         universe: tuple[str, ...] = ()
         universe_receipt = None
@@ -827,24 +847,31 @@ def replay_autotrader(
 
         with closing(sqlite3.connect(db_path)) as conn:
             conn.row_factory = sqlite3.Row
+            trade_evidence = "initial_stop, risk_budget_at_entry, exit_stop, gapped_below_stop, " if policy.has_lane_options else ""
+            position_evidence = "initial_stop, risk_budget_at_entry, stop_loss, breakeven_armed, " if policy.has_lane_options else ""
             trades = [dict(r) for r in conn.execute(
-                "SELECT ticker, quantity, buy_price, sell_price, fee_and_tax, net_pnl, return_pct, holding_days, "
+                f"SELECT {trade_evidence}ticker, quantity, buy_price, sell_price, fee_and_tax, net_pnl, return_pct, holding_days, "
                 "exit_reason, opened_at, closed_at, source_run_id, max_favorable_pct, fee, tax, slippage, "
                 "price_evidence AS fill_price_evidence, original_decision_id, "
                 "reconcile_key AS intent_id, 'BUY' AS side FROM autotrader_trades "
                 "WHERE market=? ORDER BY closed_at",
                 (market,))]
             open_positions = [dict(r) for r in conn.execute(
-                "SELECT ticker, quantity, buy_price, current_price, opened_at, source_run_id FROM autotrader_positions "
+                f"SELECT {position_evidence}ticker, quantity, buy_price, current_price, opened_at, source_run_id FROM autotrader_positions "
                 "WHERE market=? AND mode='shadow' ORDER BY opened_at", (market,))]
             pending = {str(r[0]): int(r[1]) for r in conn.execute(
                 "SELECT status, COUNT(*) FROM autotrader_pending_entries WHERE market=? GROUP BY status", (market,))}
+            if policy.has_lane_options:
+                entry_skips = [dict(r) for r in conn.execute(
+                    "SELECT * FROM autotrader_entry_skips WHERE market=? ORDER BY observed_at, intent_id, reason", (market,))]
         if minute:
             for row in [*trades, *open_positions]:
                 minute.annotate(row)
             for position in open_positions:
                 position["current_price"] = last_marks[position["ticker"]]
         for trade in trades:
+            if trade.get("gapped_below_stop") is not None:
+                trade["gapped_below_stop"] = bool(trade["gapped_below_stop"])
             if trade["fill_price_evidence"] is not None:
                 trade["fill_price_evidence"] = json.loads(trade["fill_price_evidence"])
         recorded_runs = {run["run_id"] for run in runs}
@@ -871,7 +898,7 @@ def replay_autotrader(
 
     def load_benchmark(market: str, ticker: str, start: date, end: date) -> Mapping[date, Bar]:
         loaded = bench_load(market, ticker, start, end) or {}
-        return validate_prices(loaded, start, end) if strict_replay else loaded
+        return validate_prices(loaded, start, end) if strict_replay or policy.has_lane_options else loaded
 
     benchmark = _benchmark_summary(load_benchmark, market, bench_ticker, days)
     # Open positions still owe a sale: value them net of the sell-side slippage, fee and (KR) tax so a
@@ -885,7 +912,8 @@ def replay_autotrader(
     total_return_pct = (final / capital - 1.0) * 100.0
     corporate_actions = {
         ticker: jumps for ticker, bars in sorted(bars_cache.items()) if (jumps := _suspected_corporate_actions(bars))}
-    policy_data = {k: v for k, v in asdict(policy).items() if k != "live_orders_confirmed"}
+    policy_data = policy_payload(policy)
+    del policy_data["live_orders_confirmed"]
     policy_data["entry_mode"] = entry_mode
     parameters = {"market": market, "start": start.isoformat(), "end": end.isoformat(), "policy": policy_data,
                   "report_cutoff": "no_reports" if pure_rules else "before_open" if reports_at_open else "tick",
@@ -965,6 +993,9 @@ def replay_autotrader(
     }
     if minute:
         _add_minute_evidence(summary, minute)
+    if policy.has_lane_options:
+        summary["entry_skips"] = entry_skips
+        summary["experiment_manifest"]["completed_history_sha256"] = lane_history_digests
     if _study:
         summary["study_valuation"] = {
             "equity_curve": verified_curve,
@@ -1028,7 +1059,7 @@ def load_replay_policy(state_dir: Path) -> tuple[AutotraderPolicy, str]:
     return load_autotrader_policy(state_dir), str(path)
 
 
-def kis_bars_loader(client: Any | None = None, *, adjusted: bool = False) -> BarsLoader:
+def kis_bars_loader(client: Any | None = None, *, adjusted: bool = False, require_volume: bool = True) -> BarsLoader:
     """Daily bars from the read-only KIS quotation endpoints already used for research closes.
 
     ``adjusted=False`` gives the prices as quoted at the time (what an archived report's levels mean); ``True``
@@ -1052,7 +1083,7 @@ def kis_bars_loader(client: Any | None = None, *, adjusted: bool = False) -> Bar
                 payload, _ = client.domestic_daily_itemchartprice_with_headers(
                     ticker[:6], start_date=window_start, end_date=cursor, market_division="J",
                     period_division="D", adjusted_price="0" if adjusted else "1")
-                rows.update(_rows(payload, "KR", window_start, cursor))
+                rows.update(_rows(payload, "KR", window_start, cursor, require_volume=require_volume))
                 cursor = window_start - timedelta(days=1)
         else:
             symbol = kis_symbol(ticker)
@@ -1064,7 +1095,7 @@ def kis_bars_loader(client: Any | None = None, *, adjusted: bool = False) -> Bar
                         method="GET", path="/uapi/overseas-price/v1/quotations/dailyprice", tr_id="HHDFS76240000",
                         params={"AUTH": "", "EXCD": venue, "SYMB": symbol, "GUBN": "0",
                                 "BYMD": cursor.strftime("%Y%m%d"), "MODP": "1" if adjusted else "0"})
-                    chunk = _rows(payload, "US", start, cursor)
+                    chunk = _rows(payload, "US", start, cursor, require_volume=require_volume)
                     if not chunk:
                         break
                     found.update(chunk)
@@ -1079,12 +1110,13 @@ def kis_bars_loader(client: Any | None = None, *, adjusted: bool = False) -> Bar
 
 def _cli_bars(
     archive_dir: Path, market: str, daily_bars: Path | None, pure_rules: bool, *, offline: bool = False,
+    require_volume: bool = True,
 ) -> tuple[BarsLoader, BarsLoader | None]:
     if daily_bars is not None or pure_rules or offline:
         path = daily_bars or archive_dir / "replay" / f"daily-bars-{market.lower()}.json"
         return archived_bars_loader(path, market), None
     client = _real_kis_client()
-    return kis_bars_loader(client), kis_bars_loader(client, adjusted=True)
+    return kis_bars_loader(client, require_volume=require_volume), kis_bars_loader(client, adjusted=True)
 
 
 def _replay_stem(summary: Mapping[str, Any]) -> str:
@@ -1210,6 +1242,18 @@ def _write_price_comparison(summaries: Mapping[str, Any], out_dir: Path) -> dict
     return {"json": json_path, "markdown": md_path}
 
 
+def _instrument_snapshot(path: Path, market: str, start: date):
+    """Read classifications known before the first replay session."""
+    data = json.loads(path.read_bytes())
+    if not isinstance(data, dict) or data.get("market") != market or not isinstance(data.get("instruments"), dict):
+        raise ValueError("Expected an instrument snapshot with market, as_of, and instruments")
+    as_of = date.fromisoformat(str(data.get("as_of")))
+    if as_of >= start:
+        raise ValueError("Instrument snapshot must predate the replay start")
+    instruments = data["instruments"]
+    return lambda m, ticker: instruments.get(ticker) if m == market else None
+
+
 def main(argv: list[str] | None = None) -> int:
     import argparse
 
@@ -1222,6 +1266,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--entry-mode", choices=(*ENTRY_MODES, PURE_RULES), help="Override the replay entry mode")
     parser.add_argument("--universe", type=Path, help="JSON ticker list for pure_rules")
     parser.add_argument("--daily-bars", type=Path, help="Replay a local unadjusted daily price panel")
+    parser.add_argument("--instrument-snapshot", type=Path,
+                        help='Prior classifications for satellite_v1, e.g. {"market":"US","as_of":"2026-10-30","instruments":{"AAPL":"STOCK"}}')
     parser.add_argument("--price-mode", choices=PRICE_MODES, default="daily")
     parser.add_argument("--minute-store", type=Path, help="Root of the read-only C2 minute bar store")
     parser.add_argument("--compare-modes", action="store_true", help="Compare daily and minute with the same before-open cutoff")
@@ -1240,10 +1286,13 @@ def main(argv: list[str] | None = None) -> int:
     if args.state_dir:
         policy, source = load_replay_policy(args.state_dir)
     try:
-        bars, benchmark = _cli_bars(args.archive_dir, args.market, args.daily_bars, pure_rules, offline=uses_minute)
+        bars, benchmark = _cli_bars(args.archive_dir, args.market, args.daily_bars, pure_rules, offline=uses_minute,
+                                    require_volume=not (policy and policy.has_lane_options))
         minute_loader = partial(load_minute_bars, args.minute_store) if uses_minute else None
         options = dict(bars_loader=bars, benchmark_loader=benchmark, policy=policy, policy_source=source,
                        entry_mode=args.entry_mode, universe_path=args.universe, minute_bars_loader=minute_loader)
+        if args.instrument_snapshot:
+            options["instrument_loader"] = _instrument_snapshot(args.instrument_snapshot, args.market.upper(), args.start)
         if args.compare_modes:
             market = args.market.upper()
             sessions = _sessions(market, args.start, args.end)
