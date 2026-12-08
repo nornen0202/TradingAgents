@@ -10,9 +10,9 @@ import pytest
 from tradingagents.atomic_io import atomic_write_json
 from tradingagents.dataflows.minute_store import MinuteBar, _publish
 from tradingagents.execution import autotrader_replay
-from tradingagents.execution.autotrader_replay import Bar, replay_autotrader
+from tradingagents.execution.autotrader_replay import Bar, VolumeBar, replay_autotrader
 from tradingagents.execution.minute_replay import MinuteReplay
-from tradingagents.execution.prism_autotrader import AutotraderPolicy
+from tradingagents.execution.prism_autotrader import AutotraderPolicy, evaluate_prism_buy_gate
 
 SEOUL = ZoneInfo("Asia/Seoul")
 DAY, NEXT_DAY = date(2026, 11, 23), date(2026, 11, 24)
@@ -72,6 +72,211 @@ def _replay(archive, sessions, minutes, daily=None, **options):
 
 def _entries(summary):
     return {row["ticker"]: row for row in [*summary["trades"], *summary["open_positions"]]}
+
+
+def _conditional_report(archive, session, ticker, **fields):
+    run_id = _report(archive, _at(session, -60), [ticker])
+    path = archive / "runs" / "2026" / run_id / "portfolio-private" / "portfolio_candidates.json"
+    payload = json.loads(path.read_bytes())
+    payload["candidates"][0].update(suggested_action_now="WATCH", suggested_action_if_triggered="STARTER_IF_TRIGGERED",
+                                    **fields)
+    atomic_write_json(path, payload)
+
+
+def test_p2_7_daily_fallback_cannot_buy_using_the_close_at_1529(tmp_path):
+    session = _session(minutes=390)
+    _conditional_report(tmp_path, session, WINNER, structured_decision={
+        "execution_levels": {"levels": [{"level_type": "BREAKOUT", "price": 101}]}})
+    for close in (100, 102):
+        daily = {WINNER: {DAY: Bar(100, 103, 99, close)}}
+        summary = _replay(tmp_path, [session], {}, daily)
+        assert summary["pending_entry_outcomes"] == {"QUEUED": 1}
+        assert "skipped_late_daily_fallback_entries" not in summary
+        assert _entries(summary) == {}
+
+
+def test_daily_fallback_late_slot_counts_eligible_entry_without_filling(tmp_path):
+    session = _session(minutes=390)
+    _report(tmp_path, _at(session, -60), [WINNER, LOSER], confidences={WINNER: 0.99})
+    daily = {WINNER: {DAY: Bar(100, 120, 99, 101)}, LOSER: {DAY: Bar(100, 110, 99, 109)}}
+    policy = replace(POLICY, max_slots=1, max_same_sector=1)
+    summary = _replay(tmp_path, [session], {}, daily, policy=policy)
+    assert summary["trades"][0]["ticker"] == WINNER
+    assert summary["open_positions"] == []
+    assert summary["pending_entry_outcomes"] == {"EXECUTED": 1, "QUEUED": 1}
+    assert summary["skipped_late_daily_fallback_entries"] == 1
+    assert any("보류한 매수 1건" in line for line in autotrader_replay._minute_report_lines(summary))
+
+
+@pytest.mark.parametrize("reports_at_open", [True, False])
+def test_daily_mode_cannot_reclaim_the_opening_touch_with_the_unpublished_close(tmp_path, reports_at_open):
+    from tradingagents.research_calendar import research_sessions
+
+    session = _session(minutes=390)
+    conditions = dict(price_level=100, direction="above", close_confirm=True, volume_confirm=True,
+                      retest_next_session=True, no_open_buy=True)
+    _conditional_report(tmp_path, session, WINNER, entry_conditions=conditions)
+    history = {day: VolumeBar(101, 101, 101, 101, 100)
+               for day, _, _ in research_sessions("KR", DAY - timedelta(days=45), DAY - timedelta(days=1))}
+    for close in (99, 101.5):
+        bars = history | {DAY: VolumeBar(99, 105, 98, close, 200)}
+        summary = replay_autotrader(tmp_path, "KR", DAY, DAY, sessions=[session], policy=POLICY,
+                                    reports_at_open=reports_at_open, bars_loader=lambda *_: bars)
+        assert summary["pending_entry_outcomes"] == {"QUEUED": 1}
+        assert _entries(summary) == {}
+
+
+@pytest.mark.parametrize("failure", ["exception", "empty"])
+def test_failed_confirmation_history_is_retried_on_the_next_check(tmp_path, failure):
+    session = _session()
+    conditions = dict(price_level=100, direction="above", close_confirm=True, volume_confirm=False,
+                      retest_next_session=False, no_open_buy=False)
+    _conditional_report(tmp_path, session, WINNER, entry_conditions=conditions)
+    attempts = []
+    bar = Bar(101, 101, 101, 101)
+
+    def load(_market, ticker, start, _end):
+        if ticker == WINNER and start < DAY - timedelta(days=7):
+            attempts.append(start)
+            if len(attempts) == 1:
+                if failure == "exception":
+                    raise OSError("transient daily history failure")
+                return {}
+        return {DAY - timedelta(days=3): bar, DAY: bar}
+
+    rows = _minutes(session, dict.fromkeys(range(30), bar))
+    summary = replay_autotrader(tmp_path, "KR", DAY, DAY, sessions=[session], policy=POLICY,
+                                price_mode="minute", minute_bars_loader=lambda *_: rows, bars_loader=load)
+    assert len(attempts) == 2
+    assert _entries(summary)[WINNER]["opened_at"] == _at(session, 11).isoformat()
+
+
+def test_late_daily_report_cannot_build_a_pending_plan_from_an_unpublished_close(tmp_path):
+    session = _session(minutes=390)
+    run_id = _report(tmp_path, _at(session, 380), [WINNER])
+    path = tmp_path / "runs" / "2026" / run_id / "portfolio-private" / "portfolio_candidates.json"
+    payload = json.loads(path.read_bytes())
+    candidate, = payload["candidates"]
+    del candidate["position_metrics"]
+    candidate["entry_conditions"] = dict(price_level=100, direction="above", close_confirm=False,
+                                         volume_confirm=False, retest_next_session=False, no_open_buy=True)
+    atomic_write_json(path, payload)
+    summary = replay_autotrader(tmp_path, "KR", DAY, DAY, sessions=[session], policy=POLICY,
+                                bars_loader=lambda *_: {DAY: Bar(99, 105, 98, 101.5)})
+    assert summary["source_runs"] == 1
+    assert summary["pending_entry_outcomes"] == {} and _entries(summary) == {}
+
+
+@pytest.mark.parametrize("direction,price", [("above", 101), ("below", 99)])
+def test_gate_uses_strict_cross_and_an_exact_completed_session(direction, price):
+    from tradingagents.research_calendar import research_sessions
+
+    day = date(2026, 11, 23)  # Monday; the last observation must be Friday's.
+    days = [d for d, _, _ in research_sessions("KR", day - timedelta(days=45), day)]
+    opened = _session(day)[1]
+    conditions = dict(price_level=100, direction=direction, close_confirm=True,
+                      volume_confirm=True, retest_next_session=False, no_open_buy=True)
+    candidate = dict(stance="BULLISH", suggested_action_now="STARTER_NOW", confidence=0.99,
+                     thesis_strength=0.95, setup_quality="COMPELLING", entry_conditions=conditions)
+    bar = VolumeBar(price, price, price, price, 100)
+    bars = dict.fromkeys(days[-22:], bar)
+
+    def gate(rows, current=price, at=opened + timedelta(minutes=30)):
+        return evaluate_prism_buy_gate(candidate, current_price=current, slots_used=0, regime="constructive",
+                                       market="KR", now=at, daily_bars=rows, evaluate_entry_conditions=True).allowed
+
+    assert gate(bars)
+    assert not gate(bars, at=opened + timedelta(minutes=30, microseconds=-1))
+    assert not gate(bars, current=100)
+    assert not gate(bars | {days[-2]: replace(bar, close=100)})
+    assert not gate(bars | {days[-2]: replace(bar, volume=99)})
+    assert not gate({})
+    assert not gate({d: b for d, b in bars.items() if d != days[-2]})
+    assert not gate({d: b for d, b in bars.items() if d != days[-22]})
+    assert not gate({day: bar, day + timedelta(days=1): bar, None: bar, "invalid": bar})
+    assert not gate(bars, at=None)
+    candidate["entry_conditions"] = {**conditions, "no_open_buy": "false"}
+    assert not gate(bars)
+
+
+def test_conflicting_duplicate_volume_preserves_price_but_cannot_confirm_entry(tmp_path):
+    row = dict(ticker="003230", date=DAY.isoformat(), open=100, high=101, low=99, close=101, volume=500)
+    path = tmp_path / "daily.json"
+    for volumes, expected in [([500, 500], 500), ([500, 300, 500], None), ([None], None)]:
+        atomic_write_json(path, {"market": "KR", "price_basis": "unadjusted",
+                                 "rows": [dict(row, volume=v) for v in volumes]})
+        bar = autotrader_replay.archived_bars_loader(path, "KR")("KR", "003230", DAY, DAY)[DAY]
+        assert (bar.close, getattr(bar, "volume", None)) == (101, expected)
+
+
+@pytest.mark.parametrize("market,ticker", [("KR", "003230"), ("US", "AAPL")])
+def test_kis_daily_confirmation_loader_keeps_only_dated_unambiguous_volume(market, ticker):
+    from unittest.mock import Mock
+
+    client = Mock()
+    if market == "KR":
+        names = ("stck_bsop_date", "stck_oprc", "stck_clpr", "stck_hgpr", "stck_lwpr", "acml_vol")
+        request = client.domestic_daily_itemchartprice_with_headers
+    else:
+        names = ("xymd", "open", "clos", "high", "low", "tvol")
+        request = client.request_json
+    valid = dict(zip(names, ("20261123", "100", "101", "102", "99", "450")))
+    other = valid | {names[0]: "20261120"}
+    rows = [valid, other, other, valid | {names[0]: "20261124"}, valid | {names[0]: "bad"},
+            {k: v for k, v in valid.items() if k != names[0]}]
+    # Simulate the US endpoint respecting its backward pagination cursor.
+    request.side_effect = [({"output2": rows}, {}), ({"output2": []}, {})]
+    load = autotrader_replay.kis_bars_loader(client)
+    assert load(market, ticker, date(2026, 11, 20), DAY) == {DAY: VolumeBar(100, 102, 99, 101, 450)}
+
+
+def test_republished_retest_keeps_only_same_thesis_and_conditions():
+    import sqlite3
+    from contextlib import closing
+    from tradingagents.execution.prism_autotrader import _queued_trigger_kind
+
+    conditions = dict(price_level=100, direction="above", close_confirm=True, volume_confirm=False,
+                      retest_next_session=True, no_open_buy=False)
+    plan = dict(kind="BREAKOUT", entry_conditions=conditions)
+    prior = dict(plan, retested_at="2026-11-27T09:10:00+09:00")
+    identity = dict(market="KR", mode="shadow", ticker="003230", analysis_run_id="full")
+    with closing(sqlite3.connect(":memory:")) as conn:
+        conn.execute("CREATE TABLE autotrader_pending_entries "
+                     "(trigger_kind, market, mode, ticker, analysis_run_id, status, created_at)")
+        conn.execute("INSERT INTO autotrader_pending_entries VALUES (?,?,?,?,?,?,?)",
+                     (json.dumps(prior), "KR", "shadow", "003230", "full", "QUEUED", prior["retested_at"]))
+        assert json.loads(_queued_trigger_kind(conn, plan, **identity)) == prior
+        assert json.loads(_queued_trigger_kind(conn, plan, **(identity | {"analysis_run_id": "new"}))) == plan
+        changed = dict(plan, entry_conditions=conditions | {"price_level": 102})
+        assert json.loads(_queued_trigger_kind(conn, changed, **identity)) == changed
+
+
+def test_003230_confirmation_and_actual_next_session_retest(tmp_path):
+    from tradingagents.research_calendar import research_sessions
+
+    day, ticker = date(2026, 11, 27), "003230"
+    session = _session(day, minutes=45)
+    conditions = dict(price_level=100, direction="above", close_confirm=True, volume_confirm=True,
+                      retest_next_session=True, no_open_buy=True)
+    _conditional_report(tmp_path, session, ticker, entry_conditions=conditions)
+    prior = [d for d, _, _ in research_sessions("KR", day - timedelta(days=45), day - timedelta(days=1))]
+    history = {d: VolumeBar(101, 101, 101, 101, 100) for d in prior}
+    bars = {ticker: history | {day: VolumeBar(101, 120, 90, 119, 100000)}}
+    rising = Bar(101, 101, 101, 101)
+    # No minute data: opening price exceeds the trigger, but the 09:01 fill is forbidden.
+    assert _entries(_replay(tmp_path, [session], {}, bars)) == {}
+    # Even with qualifying prior close and volume, a gap alone never retests the level.
+    rows = _minutes(session, dict.fromkeys(range(45), rising))
+    assert _entries(_replay(tmp_path, [session], {(ticker, day): rows}, bars)) == {}
+    # Touch at 09:10 and reclaim. The first permitted check is exactly 09:30.
+    rows = _minutes(session, dict.fromkeys(range(45), rising) | {9: FLAT})
+    pos = _entries(_replay(tmp_path, [session], {(ticker, day): rows}, bars))[ticker]
+    assert pos["entry_execution"]["checked_at"] == _at(session, 30).isoformat()
+    assert pos["opened_at"] == _at(session, 31).isoformat()
+    # Missing or insufficient prior-session volume cannot be replaced by today's volume.
+    for bad in (None, 99):
+        history[prior[-1]] = replace(history[prior[-1]], volume=bad)
+        assert _entries(_replay(tmp_path, [session], {(ticker, day): rows}, {ticker: history})) == {}
 
 
 def test_policy_checks_completed_prices_and_fills_next_open_in_stop_target_order(tmp_path):

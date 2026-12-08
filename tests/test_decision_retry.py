@@ -49,6 +49,42 @@ class _RepairingLLM:
         return self.responses.pop(0)
 
 
+def test_bad_entry_conditions_do_not_trigger_repair_or_change_the_judgment():
+    llm = _RepairingLLM()
+    buy = json.loads(_valid_decision()) | {"rating": "BUY", "entry_action": "ADD", "conviction_score": 88}
+    llm.responses = [_Response(json.dumps(buy | {"entry_conditions": {"direction": "above"}}))]
+    _, result = invoke_structured_decision_with_retry(llm, "Decide.", context="portfolio manager")
+    normalized = json.loads(result)
+    assert len(llm.calls) == 1
+    assert (normalized["rating"], normalized["entry_action"], normalized["conviction_score"]) == ("BUY", "ADD", 88)
+    assert normalized["entry_conditions"] == {"invalid": True}
+
+
+@pytest.mark.parametrize("replacement", [{}, {"entry_conditions": None}])
+def test_repair_cannot_drop_a_previously_declared_entry_condition(replacement):
+    llm = _RepairingLLM()
+    incomplete = {"rating": "HOLD", "entry_conditions": dict(price_level=100, direction="above", close_confirm=True,
+                  volume_confirm=True, retest_next_session=True, no_open_buy=True)}
+    llm.responses = [_Response(json.dumps(incomplete)), _Response('{"rating":"HOLD"}'),
+                     _Response(json.dumps(json.loads(_valid_decision()) | replacement))]
+    _, result = invoke_structured_decision_with_retry(llm, "Decide.", context="portfolio manager")
+    normalized = json.loads(result)
+    assert normalized["rating"] == "HOLD" and normalized["entry_conditions"] == {"invalid": True}
+    assert '"entry_conditions": null' in llm.calls[1]
+
+
+@pytest.mark.parametrize("original,blocked", [
+    ('{"entry_conditions": {"price_level": 100},', True),
+    ('{"rating": "HOLD", "notes": {"entry_conditions": true}}', False),
+    ('{"rating": "HOLD", "entry_conditions": null}', False),
+])
+def test_only_declared_entry_conditions_survive_repair(original, blocked):
+    llm = _RepairingLLM()
+    llm.responses = [_Response(original), _Response(_valid_decision())]
+    _, result = invoke_structured_decision_with_retry(llm, "Decide.", context="portfolio manager")
+    assert json.loads(result).get("entry_conditions") == ({"invalid": True} if blocked else None)
+
+
 @pytest.mark.parametrize("score", ["81", 81.0, -1, 101, True])
 def test_invalid_conviction_score_keeps_buy_without_retry(score):
     buy = {**json.loads(_valid_decision()), "rating": "BUY", "portfolio_stance": "BULLISH", "entry_action": "ADD"}

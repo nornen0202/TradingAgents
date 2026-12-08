@@ -213,6 +213,23 @@ def cli(tmp_path, monkeypatch, request):
     return NormalCli(tmp_path, monkeypatch, request.param)
 
 
+def test_vts_candidate_admission_and_execution_keep_pre_r3_gates(cli):
+    h = cli.h
+    baseline = cli.source("production-full")
+    def add_conditions(run):
+        path = run / "portfolio-private" / "portfolio_candidates.json"
+        document = read(path)
+        document["candidates"][0]["entry_conditions"] = dict(price_level=h.price * 2, direction="above",
+            close_confirm=True, volume_confirm=True, retest_next_session=True, no_open_buy=True)
+        atomic_write_json(path, document)
+
+    add_conditions(baseline)
+    assert cli.run("autotrader")["entries_queued"] == [h.ticker]
+    h.now += timedelta(minutes=1)
+    add_conditions(cli.source("production-overlay", parent=baseline))
+    assert cli.run("strategy-kis")["orders"][0]["status"] == "ACKNOWLEDGED"
+
+
 def test_offhours_queue_native_buy_and_deterministic_exit_use_one_vts_journal(cli):
     h = cli.h
     h.now = h.now.replace(hour=8 if h.market == "KR" else 9, minute=58 if h.market == "KR" else 28)

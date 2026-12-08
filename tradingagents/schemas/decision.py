@@ -3,7 +3,8 @@ from __future__ import annotations
 import json
 import math
 import re
-from dataclasses import dataclass
+import sys
+from dataclasses import asdict, dataclass
 from datetime import datetime
 from enum import Enum
 from json import JSONDecodeError
@@ -342,6 +343,48 @@ class ProfitTakingPlan:
 
 
 @dataclass(frozen=True)
+class EntryConditions:
+    """Price must be strictly above or below price_level. An equal quote is a touch."""
+
+    price_level: float
+    direction: Literal["above", "below"]
+    close_confirm: bool
+    volume_confirm: bool
+    retest_next_session: bool
+    no_open_buy: bool
+
+    @classmethod
+    def parse(cls, value: Any) -> EntryConditions:
+        if not isinstance(value, Mapping) or set(value) != set(cls.__dataclass_fields__):
+            raise StructuredDecisionValidationError("entry_conditions requires the complete six-field object")
+        price = value["price_level"]
+        if type(price) not in (int, float) or not 0 < price <= sys.float_info.max:
+            raise StructuredDecisionValidationError("entry_conditions.price_level must be positive and finite")
+        direction = value["direction"].lower() if isinstance(value["direction"], str) else None
+        if direction not in ("above", "below"):
+            raise StructuredDecisionValidationError("entry_conditions.direction must be above or below")
+        if any(type(value[key]) is not bool for key in ("close_confirm", "volume_confirm", "retest_next_session", "no_open_buy")):
+            raise StructuredDecisionValidationError("entry_conditions confirmation flags must be booleans")
+        return cls(**{**value, "direction": direction})
+
+
+@dataclass(frozen=True)
+class InvalidEntryConditions:
+    """Serializable marker for an unusable entry plan. Other decision fields remain valid."""
+
+    invalid: Literal[True] = True
+
+
+def _decision_entry_conditions(value: Any) -> EntryConditions | InvalidEntryConditions | None:
+    if value is None:
+        return None
+    try:
+        return EntryConditions.parse(value)
+    except StructuredDecisionValidationError:
+        return InvalidEntryConditions()
+
+
+@dataclass(frozen=True)
 class StructuredDecision:
     rating: DecisionRating
     portfolio_stance: PortfolioStance
@@ -366,6 +409,7 @@ class StructuredDecision:
     profit_taking_plan: ProfitTakingPlan = ProfitTakingPlan()
     conditional_entry_action: EntryAction = EntryAction.NONE
     conditional_entry_valid_until: str | None = None
+    entry_conditions: EntryConditions | InvalidEntryConditions | None = None
     conviction_score: int | None = None
 
     def to_dict(self) -> dict[str, Any]:
@@ -375,6 +419,7 @@ class StructuredDecision:
             "entry_action": self.entry_action.value,
             "conditional_entry_action": self.conditional_entry_action.value,
             "conditional_entry_valid_until": self.conditional_entry_valid_until,
+            **({"entry_conditions": asdict(self.entry_conditions)} if self.entry_conditions is not None else {}),
             "setup_quality": self.setup_quality.value,
             "confidence": self.confidence,
             "conviction_score": self.conviction_score,
@@ -410,6 +455,7 @@ def build_decision_output_instructions(context: str) -> str:
         '"entry_action":"NONE | WAIT | STARTER | ADD | EXIT",'
         '"conditional_entry_action":"NONE | STARTER | ADD",'
         '"conditional_entry_valid_until":"timezone-aware ISO timestamp for a justified conditional buy, otherwise null",'
+        '"entry_conditions":null,'
         '"risk_action":"NONE | HOLD | TRIM_TO_FUND | REDUCE_RISK | TAKE_PROFIT | STOP_LOSS | EXIT",'
         '"risk_action_reason":"...",'
         '"risk_action_reason_codes":["..."],'
@@ -442,6 +488,10 @@ def build_decision_output_instructions(context: str) -> str:
         '"entry_window":"open | mid | late",'
         '"trigger_quality":"weak | medium | strong"}}. '
         "Treat rating as the legacy medium-term investment/allocation view, not the same-day execution action. "
+        "For a named conditional entry price, set entry_conditions to an object containing price_level "
+        "(positive number), direction (above or below), and boolean close_confirm, volume_confirm, "
+        "retest_next_session and no_open_buy. Above and below are strict: equality does not cross the level. "
+        "Use null or omit entry_conditions when there is no such condition. "
         "Include conviction_score as an integer from 0 to 100 for the portfolio manager final decision. "
         "For earlier decision stages use null. "
         "The user is a discretionary investor, not a quantitative intraday trader. Deliver a useful conditional investment plan even with delayed or prior-session prices. "
@@ -1280,6 +1330,7 @@ def parse_structured_decision(payload: str | Mapping[str, Any]) -> StructuredDec
         valid_until = expires.isoformat()
 
     decision = StructuredDecision(
+        entry_conditions=_decision_entry_conditions(data.get("entry_conditions")),
         rating=rating,
         portfolio_stance=portfolio_stance,
         entry_action=entry_action,

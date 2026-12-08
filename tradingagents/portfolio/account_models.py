@@ -212,9 +212,12 @@ class PortfolioCandidate:
     external_signal_notes: tuple[str, ...] = tuple()
     buy_matrix: dict[str, Any] | None = None
     data_health: dict[str, Any] = field(default_factory=dict)
+    entry_conditions: dict[str, Any] | None = None
 
     def to_dict(self) -> dict[str, Any]:
         payload = _serialize(self)
+        if self.entry_conditions is None:
+            del payload["entry_conditions"]
         payload["broker_symbol"] = self.instrument.broker_symbol
         payload["canonical_ticker"] = self.instrument.canonical_ticker
         payload["display_name"] = self.instrument.display_name

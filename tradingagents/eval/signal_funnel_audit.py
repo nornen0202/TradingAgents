@@ -330,7 +330,8 @@ def trace_execution(snapshot: Mapping) -> dict:
                 elif plan and "breakout_low" in plan:
                     price = max(price, float(plan["breakout_low"]))
                 options = {key: defaults[key] for key in required - {"current_price", "policy"}}
-                result = evaluate_prism_buy_gate(candidate, **options, current_price=price, policy=policy, defer_trigger=True)
+                result = evaluate_prism_buy_gate(candidate, **options, current_price=price, policy=policy,
+                                                 defer_trigger=True, evaluate_entry_conditions=True)
                 stage["buy_gate"] = "PASS" if result.allowed else "FAIL"
                 reasons.extend(result.reasons)
             else:

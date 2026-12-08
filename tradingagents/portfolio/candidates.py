@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import Any
 
 from tradingagents.schemas import DecisionRating, RiskAction, parse_structured_decision
+from tradingagents.schemas.decision import _extract_json_object
 
 from .account_models import AccountSnapshot, PortfolioCandidate, PortfolioProfile
 from .instrument_identity import resolve_identity
@@ -77,6 +78,8 @@ def _load_analysis_by_ticker(
         if not analysis_path.exists():
             continue
         payload = json.loads(analysis_path.read_text(encoding="utf-8"))
+        if isinstance(ticker_summary.get("execution_contract"), dict):
+            payload["execution_contract"] = ticker_summary["execution_contract"]
         execution_update_path = artifacts.get("execution_update_json")
         if execution_update_path:
             execution_path = run_dir / execution_update_path
@@ -160,9 +163,12 @@ def _build_single_candidate(
     structured = None
     structured_parse_error: str | None = None
     decision_payload = (analysis or {}).get("decision")
+    explicit_conditional_action = False
     if isinstance(decision_payload, str) and decision_payload.strip().startswith("{"):
         try:
-            structured = parse_structured_decision(decision_payload)
+            fields = _extract_json_object(decision_payload)
+            structured = parse_structured_decision(fields)
+            explicit_conditional_action = "conditional_entry_action" in fields or fields.get("entry_conditions") is not None
         except Exception as exc:
             structured_parse_error = str(exc)
             warnings.append(f"{canonical_ticker}: structured decision parse failed ({exc}).")
@@ -347,6 +353,18 @@ def _build_single_candidate(
         risk_action = "NONE"
         risk_action_reason_codes = tuple()
         risk_action_level = None
+    contract = (analysis or {}).get("execution_contract") or {}
+    watch_only = isinstance(contract, dict) and (
+        contract.get("action_if_triggered") == "NONE" and contract.get("primary_setup") == "watch_only"
+    )
+    no_buy_intent = structured and (entry_action == "NONE" or (
+        entry_action == "WAIT" and explicit_conditional_action and structured.conditional_entry_action.value == "NONE"
+    ))
+    if watch_only or no_buy_intent:
+        if action_now in {"STARTER_NOW", "ADD_NOW"}:
+            action_now = "HOLD" if is_held else "WATCH"
+        if action_if_triggered in {"STARTER_IF_TRIGGERED", "ADD_IF_TRIGGERED"}:
+            action_if_triggered = "NONE"
     execution_feasibility_now = _execution_feasibility_now(
         action_now=action_now,
         execution_update=execution_update if isinstance(execution_update, dict) else None,
@@ -430,6 +448,7 @@ def _build_single_candidate(
             available_qty=float(position.available_qty if position else 0),
             sector=position.sector if position else None,
             structured_decision=structured_dict,
+            entry_conditions=(structured_dict or {}).get("entry_conditions"),
             data_coverage=data_coverage,
             quality_flags=quality_flags,
             vendor_health=vendor_health,
