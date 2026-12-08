@@ -10,9 +10,10 @@ Implements the end-to-end execution architecture benchmarked from dragon1086/pri
 from __future__ import annotations
 
 from contextlib import closing
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal, ROUND_FLOOR
+from functools import lru_cache
 import hashlib
 import json
 import re
@@ -25,7 +26,8 @@ from zoneinfo import ZoneInfo
 
 from tradingagents.atomic_io import atomic_write_json, interprocess_file_lock
 from tradingagents.notifications.telegram import AtomicNotificationLedger, NotificationError, TelegramBotClient
-from tradingagents.charting.bars import instant
+from tradingagents.charting.bars import finite, instant
+from tradingagents.schemas.decision import EntryConditions, StructuredDecisionValidationError
 
 AUTOTRADER_SCHEMA = "tradingagents.prism-autotrader/v1"
 MARKET_ZONES = {"KR": "Asia/Seoul", "US": "America/New_York"}
@@ -279,7 +281,115 @@ def _conditional_entry_ceiling(candidate: Mapping[str, Any]) -> tuple[str, float
     return None
 
 
-def _conditional_entry_plan(candidate: Mapping[str, Any]) -> dict[str, float | str] | None:
+def _candidate_entry_conditions(candidate: Mapping[str, Any]) -> EntryConditions | None:
+    structured = candidate.get("structured_decision")
+    nested = structured if isinstance(structured, Mapping) else {}
+    if candidate.get("entry_conditions") is not None:
+        conditions = EntryConditions.parse(candidate["entry_conditions"])
+        if nested.get("entry_conditions") is not None and EntryConditions.parse(nested["entry_conditions"]) != conditions:
+            raise StructuredDecisionValidationError("conflicting candidate entry_conditions")
+        return conditions
+    return EntryConditions.parse(nested["entry_conditions"]) if nested.get("entry_conditions") is not None else None
+
+
+@lru_cache(maxsize=64)
+def _confirmation_sessions(market: str, day: date):
+    from tradingagents.research_calendar import research_sessions
+
+    return research_sessions(market, day - timedelta(days=60), day)
+
+
+def _entry_condition_blocker(
+    conditions: EntryConditions, price: float, *, market: str | None, now: datetime | None,
+    bars: Mapping[date, Any] | None, retested_at: datetime | None = None,
+) -> str | None:
+    def crossed(value: float) -> bool:
+        return value > conditions.price_level if conditions.direction == "above" else value < conditions.price_level
+
+    price = finite(price)
+    if price is None or price <= 0:
+        return "entry_price_missing"
+    needs_close = conditions.close_confirm or conditions.retest_next_session
+    if needs_close or conditions.volume_confirm or conditions.no_open_buy:
+        if market not in MARKET_ZONES or now is None or now.utcoffset() is None:
+            return "entry_session_missing"
+        day = now.astimezone(ZoneInfo(MARKET_ZONES[market])).date()
+        try:
+            sessions = _confirmation_sessions(market, day)
+        except Exception:
+            return "entry_session_missing"
+        if not sessions or sessions[-1][0] != day:
+            return "entry_session_missing"
+        _, opened, closed = sessions[-1]
+        if not opened <= now < closed:
+            return "entry_outside_regular_session"
+        if needs_close or conditions.volume_confirm:
+            if len(sessions) < 2 or not isinstance(bars, Mapping) or not bars:
+                return "entry_confirmation_missing"
+            confirmation = bars.get(sessions[-2][0])
+            close = finite(getattr(confirmation, "close", None))
+            if needs_close and (close is None or close <= 0 or not crossed(close)):
+                return "entry_close_unconfirmed"
+            if conditions.volume_confirm:
+                volumes = [finite(getattr(bars.get(d), "volume", None)) for d, _, _ in sessions[-22:-1]]
+                if len(volumes) != 21 or any(v is None or v < 0 for v in volumes):
+                    return "entry_volume_missing"
+                average = sum(volumes[:-1]) / 20
+                if average <= 0 or volumes[-1] < average:
+                    return "entry_volume_unconfirmed"
+        if conditions.retest_next_session:
+            # A quote must revisit the level and a later quote must reclaim it in
+            # this regular session. A gap that stays above/below is not a retest.
+            if not crossed(price):
+                return "entry_retest_touch"
+            if retested_at is None or retested_at.utcoffset() is None or not opened <= retested_at < now:
+                return "entry_retest_pending"
+        if conditions.no_open_buy and now < opened + timedelta(minutes=30):
+            return "entry_open_window"
+    return None if crossed(price) else "entry_price_unconfirmed"
+
+
+def _conditional_entry_plan(candidate: Mapping[str, Any]) -> dict[str, Any] | None:
+    try:
+        conditions = _candidate_entry_conditions(candidate)
+    except StructuredDecisionValidationError:
+        return {"kind": "INVALID"}
+    plan = _legacy_entry_plan(candidate)
+    if conditions is None:
+        return plan
+    if plan is None:
+        plan = ({"kind": "BREAKOUT", "breakout_low": conditions.price_level} if conditions.direction == "above"
+                else {"kind": "PULLBACK", "pullback_high": conditions.price_level})
+    return {**plan, "entry_conditions": asdict(conditions)}
+
+
+def _queued_trigger_kind(
+    conn: sqlite3.Connection, plan: Mapping[str, Any], *, market: str, mode: str, ticker: str,
+    analysis_run_id: str | None,
+) -> str:
+    """Legacy rows keep their plain kind. Structured rows persist their required evidence."""
+    if "entry_conditions" not in plan:
+        return plan["kind"]
+    payload = {"kind": plan["kind"], "entry_conditions": plan["entry_conditions"]}
+    if plan["entry_conditions"]["retest_next_session"]:
+        # An overlay republishes the same analysis between checks. Preserve the
+        # touch only for the same thesis and conditions; the gate checks its session.
+        previous = conn.execute(
+            "SELECT trigger_kind FROM autotrader_pending_entries WHERE market=? AND mode=? AND ticker=? "
+            "AND analysis_run_id=? AND status='QUEUED' ORDER BY created_at DESC, rowid DESC LIMIT 1",
+            (market, mode, ticker, analysis_run_id),
+        ).fetchone()
+        if previous and str(previous[0]).startswith("{"):
+            try:
+                prior = json.loads(previous[0])
+            except ValueError:
+                prior = {}
+            if prior.get("entry_conditions") == payload["entry_conditions"] and instant(prior.get("retested_at")):
+                payload["retested_at"] = prior["retested_at"]
+    return json.dumps(payload)
+
+
+def _legacy_entry_plan(candidate: Mapping[str, Any]) -> dict[str, float | str] | None:
     """The trigger levels of a buy that is only valid once triggered.
 
     ``kind`` is PULLBACK (buy at or below ``pullback_high``), BREAKOUT (buy at or above
@@ -328,6 +438,11 @@ def evaluate_prism_buy_gate(
     policy: AutotraderPolicy | None = None,
     defer_price: bool = False,
     defer_trigger: bool = False,
+    evaluate_entry_conditions: bool = False,
+    market: str | None = None,
+    now: datetime | None = None,
+    daily_bars: Mapping[date, Any] | None = None,
+    retested_at: datetime | None = None,
 ) -> PrismBuyGateResult:
     """``defer_trigger`` leaves a triggered-only plan's price level to the fill: queueing a plan
     that is waiting for its level must not require the price to be at that level already."""
@@ -335,10 +450,21 @@ def evaluate_prism_buy_gate(
     normalized_regime = str(regime or "constructive_but_selective").strip().lower()
     rule = REGIME_BUY_RULES.get(normalized_regime, REGIME_BUY_RULES["constructive_but_selective"])
     reasons: list[str] = []
+    if evaluate_entry_conditions:
+        try:
+            conditions = _candidate_entry_conditions(candidate)
+            if conditions and not defer_trigger:
+                blocker = _entry_condition_blocker(conditions, current_price, market=market, now=now,
+                                                   bars=daily_bars, retested_at=retested_at)
+                if blocker:
+                    reasons.append(blocker)
+        except StructuredDecisionValidationError:
+            reasons.append("invalid_entry_conditions")
 
     valid_price = current_price is not None and math.isfinite(current_price) and current_price > 0
     if not valid_price and not defer_price:
-        return PrismBuyGateResult(False, 0.0, rule["min_score"], normalized_regime, 0.0, 0.0, 0.0, 0.0, 0.0, ("invalid_price",))
+        return PrismBuyGateResult(False, 0.0, rule["min_score"], normalized_regime, 0.0, 0.0, 0.0, 0.0, 0.0,
+                                  (*reasons, "invalid_price"))
 
     stance = str(candidate.get("stance") or "").strip().upper()
     action_now = str(candidate.get("suggested_action_now") or candidate.get("action_now") or "").strip().upper()
@@ -1120,20 +1246,25 @@ class PrismAutoTrader:
             blockers.append("LIVE_PROMOTION_GATE_BLOCKED")
         return len(blockers) == 0, blockers
 
-    def _daily_bars(self, market: str, ticker: str, as_of: date) -> Mapping[date, Any]:
-        """Daily bars before ``as_of`` for the rules lanes; an empty mapping on any failure."""
+    def _daily_bars(self, market: str, ticker: str, as_of: date, *, retry_empty: bool = False) -> Mapping[date, Any]:
+        """Only completed days. A condition gate may retry an empty result on its next check."""
         key = (market, ticker.upper(), as_of)
         if key not in self._bars_cache:
             loader = self._bars_loader
-            if loader is None:
-                from .autotrader_replay import kis_bars_loader  # lazy: KIS client only when a rules mode is on
-                loader = self._bars_loader = kis_bars_loader()
             try:
+                if loader is None:
+                    from .autotrader_replay import kis_bars_loader
+                    loader = self._bars_loader = kis_bars_loader()
                 bars = loader(market, ticker, as_of - timedelta(days=RULES_HISTORY_CALENDAR_DAYS), as_of - timedelta(days=1))
             except Exception:
                 bars = {}
-            self._bars_cache[key] = {d: b for d, b in (bars or {}).items() if d < as_of}
-        return self._bars_cache[key]
+            if not isinstance(bars, Mapping):
+                bars = {}
+            self._bars_cache[key] = {d: b for d, b in bars.items() if type(d) is date and d < as_of}
+        bars = self._bars_cache[key]
+        if retry_empty and not bars:
+            del self._bars_cache[key]
+        return bars
 
     def _rules_cache_path(self, market: str, as_of: date) -> Path:
         return self.state_dir / "rules-cache" / f"{market.lower()}-{as_of.isoformat()}.json"
@@ -1226,6 +1357,9 @@ class PrismAutoTrader:
     def _entry_observation_due(self, ticker: str) -> bool:
         """Production checks every candidate; a replay can use different clocks per symbol."""
         return True
+
+    def _entry_quote(self, market: str, ticker: str, now: datetime, *, require_fresh: bool = False) -> float | None:
+        return self.quote_loader(market, ticker, now)
 
     def _shadow_fill(self, ticker: str, side: str, price: float, now: datetime) -> tuple[float, datetime] | None:
         """Resolve an authorized shadow order to a raw fill; the ledger applies costs."""
@@ -1624,12 +1758,12 @@ class PrismAutoTrader:
                             ref_price = _num(dh.get("last_price")) or _num(dh.get("current_price"))
                     if (ref_price is None or ref_price <= 0) and market == "KR" and (not pm_curr or pm_curr == "KRW"):
                         ref_price = _num(pm.get("current_price"))
+                    plan = _conditional_entry_plan(cand)
                     if (ref_price is None or ref_price <= 0) and is_open:
-                        ref_price = self.quote_loader(market, ticker, now)
+                        ref_price = self._entry_quote(market, ticker, now, require_fresh=bool(plan and "entry_conditions" in plan))
                     if ref_price is None or ref_price <= 0:
                         continue
                     sec = str(cand.get("sector") or "").strip()
-                    plan = _conditional_entry_plan(cand)
                     # A triggered-only plan waits for its level, so judge its reward:risk where it
                     # would fill (the plan's edge nearest the reference), not at today's reference.
                     gate_price = ref_price
@@ -1649,6 +1783,7 @@ class PrismAutoTrader:
                             cand,
                             current_price=gate_price,
                             defer_trigger=True,
+                            evaluate_entry_conditions=True,
                             regime=regime,
                             slots_used=len(open_positions),
                             max_slots=self.policy.max_slots,
@@ -1656,13 +1791,14 @@ class PrismAutoTrader:
                             max_same_sector=self.policy.max_same_sector,
                             policy=self.policy,
                         )
-                    if not gate.allowed:
-                        for reason in gate.reasons[:1]:
+                    gate_reasons = ("invalid_entry_conditions",) if plan and plan["kind"] == "INVALID" else gate.reasons
+                    if not gate.allowed or gate_reasons:
+                        for reason in gate_reasons[:1]:
                             skip(reason)
                         # The latest report no longer supports buying this name, so an
                         # older queued plan for it must not fill. Capacity limits are not
                         # a verdict on the name and leave the queue alone.
-                        if any(r not in _CAPACITY_GATE_REASONS for r in gate.reasons):
+                        if any(r not in _CAPACITY_GATE_REASONS for r in gate_reasons):
                             conn.execute(
                                 "UPDATE autotrader_pending_entries SET status='CANCELLED_SIGNAL_CHANGED', updated_at=? "
                                 "WHERE market=? AND mode=? AND ticker=? AND status='QUEUED' AND source_run_id<>?",
@@ -1675,6 +1811,9 @@ class PrismAutoTrader:
                     ).fetchone()
                     if existing_pending is not None:
                         continue
+                    trigger_kind = _queued_trigger_kind(
+                        conn, plan, market=market, mode=self.policy.mode, ticker=ticker, analysis_run_id=analysis_run_id
+                    ) if plan is not None else None
                     # A newer report replaces the older plan for the same name, so a
                     # stale reference price or stop can no longer be filled.
                     conn.execute(
@@ -1685,13 +1824,11 @@ class PrismAutoTrader:
                     premium = 1.0 + self.policy.buy_max_premium_pct / 100.0
                     max_entry = round(ref_price * premium, 4)
                     min_entry = None
-                    trigger_kind = None
                     pullback_ceiling = None
                     if plan is not None:
-                        trigger_kind = str(plan["kind"])
                         if "pullback_high" in plan:
                             pullback_ceiling = round(float(plan["pullback_high"]), 4)
-                            if trigger_kind == "PULLBACK":
+                            if plan["kind"] == "PULLBACK":
                                 max_entry = min(max_entry, pullback_ceiling)
                         if "breakout_low" in plan:
                             # A breakout is only valid at or above its level, and the premium cap
@@ -1777,13 +1914,13 @@ class PrismAutoTrader:
                         sec = str(item.get("sector") or "").strip()
                         if sec and sec.upper() != "UNKNOWN" and sector_counts.get(sec, 0) >= self.policy.max_same_sector:
                             continue
-                        live_price = self.quote_loader(market, ticker, now)
+                        kind = str(item.get("trigger_kind") or "")
+                        live_price = self._entry_quote(market, ticker, now, require_fresh=kind.startswith("{"))
                         if live_price is None or live_price <= 0:
                             quote_misses.append(ticker)
                             continue
                         quote_observed_at = self._shadow_quote_observed_at()
                         floor = item.get("min_entry_price")
-                        kind = str(item.get("trigger_kind") or "")
                         ceiling = float(item["max_entry_price"])
                         if live_price <= float(item["stop_loss"]):
                             # The plan's own invalidation: the thesis failed before the entry.
@@ -1792,6 +1929,29 @@ class PrismAutoTrader:
                                 (now.isoformat(), item["intent_id"]),
                             )
                             continue
+                        if kind.startswith("{"):
+                            try:
+                                queued_plan = json.loads(kind)
+                                conditions = EntryConditions.parse(queued_plan["entry_conditions"])
+                                kind = queued_plan["kind"]
+                                if kind not in {"BREAKOUT", "PULLBACK", "EITHER"}:
+                                    raise ValueError("unknown structured trigger")
+                            except (TypeError, ValueError, KeyError):
+                                skip("invalid_entry_conditions")
+                                continue
+                            needs_bars = conditions.close_confirm or conditions.volume_confirm or conditions.retest_next_session
+                            blocker = _entry_condition_blocker(
+                                conditions, live_price, market=market, now=now,
+                                bars=self._daily_bars(market, ticker, rules_day, retry_empty=True) if needs_bars else None,
+                                retested_at=instant(queued_plan.get("retested_at")),
+                            )
+                            if blocker == "entry_retest_touch":
+                                queued_plan["retested_at"] = now.isoformat()
+                                conn.execute("UPDATE autotrader_pending_entries SET trigger_kind=? WHERE intent_id=?",
+                                             (json.dumps(queued_plan), item["intent_id"]))
+                            if blocker:
+                                skip(blocker)
+                                continue
                         if kind == "PULLBACK":
                             if live_price > ceiling:
                                 continue  # above the pullback zone: wait until the plan expires

@@ -85,15 +85,27 @@ class Bar:
     close: float
 
 
+@dataclass(frozen=True)
+class VolumeBar(Bar):
+    """A daily candle with reported share volume; legacy Bar serializes as OHLC."""
+
+    volume: float | None = None
+
+
 BarsLoader = Callable[[str, str, date, date], Mapping[date, Bar]]
 
 
-def _price_bar(opening: Any, high: Any, low: Any, close: Any) -> Bar | None:
+def _price_bar(opening: Any, high: Any, low: Any, close: Any, volume: Any = None) -> Bar | None:
     prices = [finite(value) for value in (opening, high, low, close)]
     if any(value is None for value in prices):
         return None
     o, h, l, c = prices
-    return Bar(o, h, l, c) if 0 < l <= min(o, c) <= max(o, c) <= h else None
+    if not 0 < l <= min(o, c) <= max(o, c) <= h:
+        return None
+    volume = finite(volume)
+    if volume is not None and volume >= 0:
+        return VolumeBar(o, h, l, c, volume)
+    return Bar(o, h, l, c)
 
 
 def _replay_ticker(value: Any, market: str) -> str | None:
@@ -121,12 +133,16 @@ def archived_bars_loader(path: Path, market: str, *, raw: bytes | None = None) -
             day = date.fromisoformat(row.get("date"))
         except (TypeError, ValueError):
             continue
-        bar = _price_bar(row.get("open"), row.get("high"), row.get("low"), row.get("close"))
+        bar = _price_bar(row.get("open"), row.get("high"), row.get("low"), row.get("close"), row.get("volume"))
         key = ticker, day
         if day.isoformat() != row["date"] or bar is None or key in conflicts:
             continue
         by_day = prices.setdefault(ticker, {})
         if day in by_day and by_day[day] != bar:
+            prior = by_day[day]
+            if (bar.open, bar.high, bar.low, bar.close) == (prior.open, prior.high, prior.low, prior.close):
+                by_day[day] = Bar(bar.open, bar.high, bar.low, bar.close)
+                continue
             conflicts.add(key)
             del by_day[day]
         else:
@@ -171,7 +187,12 @@ class _ReplayStudy:
     minute_days: frozenset[date] | None = None
 
 
-class _SessionReplayTrader(PrismAutoTrader):
+class _DailyReplayTrader(PrismAutoTrader):
+    def _entry_quote(self, market: str, ticker: str, now: datetime, *, require_fresh: bool = False) -> float | None:
+        return self.quote_loader(market, ticker, now, entry=True, require_fresh=require_fresh)
+
+
+class _SessionReplayTrader(_DailyReplayTrader):
     """Keep research inputs out of the production policy and candidate code."""
 
     def __init__(
@@ -612,11 +633,12 @@ def replay_autotrader(
             return {day: clean for day, bar in bars.items()
                     if type(day) is date and start_day <= day <= end_day and day in allowed_days
                     and (clean := _price_bar(getattr(bar, "open", None), getattr(bar, "high", None),
-                                             getattr(bar, "low", None), getattr(bar, "close", None))) is not None}
+                                             getattr(bar, "low", None), getattr(bar, "close", None),
+                                             getattr(bar, "volume", None))) is not None}
 
         def history(_market: str, ticker: str, start_day: date, end_day: date) -> Mapping[date, Bar]:
             """Long look-back bars for rules, with the date range enforced locally."""
-            if ticker not in history_cache:
+            if not history_cache.get(ticker):
                 try:
                     loaded = bars_loader(market, ticker, warmup_start, last_day) or {}
                     history_cache[ticker] = validate_prices(loaded, warmup_start, last_day) if strict_replay else loaded
@@ -651,15 +673,19 @@ def replay_autotrader(
                     "SELECT ticker, target_price FROM autotrader_positions WHERE market=? AND mode='shadow' "
                     "AND target_price IS NOT NULL AND target_price > 0", (market,))}
 
-        def quote(_market: str, ticker: str, _now: datetime) -> float | None:
+        def quote(_market: str, ticker: str, _now: datetime, *, entry=False, require_fresh=False) -> float | None:
             if minute:
                 if minute.uses_minute(ticker):
                     return minute.observation(ticker, _now)
                 if clock["phase"] is None:
                     return None
+            if require_fresh and clock["phase"] != "open":
+                return None
             bar = bars_for(ticker).get(clock["day"])
             if bar is None:
                 return None
+            if minute and entry:
+                return minute.daily_entry_observation(bar.open, _now, require_fresh=require_fresh)
             if clock["phase"] == "open":
                 return bar.open
             if clock["phase"] == "close":
@@ -700,7 +726,7 @@ def replay_autotrader(
                 study=_study, report_start=datetime.combine(start, datetime.min.time(), ZoneInfo(MARKET_ZONES[market])),
                 session_days=tuple(day for day, _, _ in warmup) + tuple(days),
             )
-        trader_type = _SessionReplayTrader if options else PrismAutoTrader
+        trader_type = _SessionReplayTrader if options else _DailyReplayTrader
         trader = trader_type(
             scratch, scratch / "state", policy=policy, clock=lambda: clock["now"],
             session_resolver=lambda market, now_local: {"is_open": True, "phase": "regular"},
@@ -958,6 +984,8 @@ def _session_close_mark(minute: MinuteReplay | None, ticker: str, daily: Bar | N
 
 
 def _add_minute_evidence(summary: dict[str, Any], minute: MinuteReplay) -> None:
+    if minute.skipped_late_daily_fallback_entries:
+        summary["skipped_late_daily_fallback_entries"] = minute.skipped_late_daily_fallback_entries
     coverage = minute.coverage()
     ratio = coverage["ratio"]
     summary.update(
@@ -1044,7 +1072,7 @@ def kis_bars_loader(client: Any | None = None, *, adjusted: bool = False) -> Bar
                 if found:
                     rows = found
                     break
-        return {day: Bar(r["open"], r["high"], r["low"], r["price"]) for day, r in rows.items()}
+        return {day: VolumeBar(r["open"], r["high"], r["low"], r["price"], r["volume"]) for day, r in rows.items()}
 
     return load
 
@@ -1077,6 +1105,7 @@ def _metric(value: float | None, format_spec: str) -> str:
 
 def _minute_report_lines(summary: Mapping[str, Any]) -> list[str]:
     coverage = summary["minute_coverage"]
+    skipped_late = summary.get("skipped_late_daily_fallback_entries", 0)
     return [
         "",
         "## 분봉 증거",
@@ -1085,6 +1114,7 @@ def _minute_report_lines(summary: Mapping[str, Any]) -> list[str]:
         f"- 완성봉이 있는 점검 {coverage['checks_with_completed_bar']}회, 체결봉이 있는 점검 {coverage['checks_with_next_open']}회",
         f"- 일봉으로 근사한 종목·거래일 {coverage['daily_fallback_ticker_sessions']}/{coverage['ticker_sessions']}",
         f"- 다음 봉 시가 부족으로 체결하지 못한 신호 {coverage['signals_without_next_open']}회",
+        *([f"- 폐장 전 일봉 대체 점검에서 체결 가능 가격이 없어 보류한 매수 {skipped_late}건"] if skipped_late else []),
         f"- 체결 시 가용 현금 부족으로 미체결된 매수 {summary['pending_entry_outcomes'].get('UNFILLED_INSUFFICIENT_CASH', 0)}건",
         f"- 증거 등급 `{summary['evidence_class']}`",
         "- MFE와 MAE는 보유 시간 안에 끝난 봉의 고가·저가와 체결가로 계산합니다. 보유 중 일봉으로 근사한 날이 있으면 두 값을 생략합니다.",

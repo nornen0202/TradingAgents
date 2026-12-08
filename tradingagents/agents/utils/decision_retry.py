@@ -1,12 +1,14 @@
 from __future__ import annotations
 
 import json
+import re
 from collections.abc import Mapping, Sequence
 from typing import Any
 
 from langchain_core.messages import AIMessage, BaseMessage, HumanMessage
 
 from tradingagents.schemas import StructuredDecisionValidationError, ensure_structured_decision_json
+from tradingagents.schemas.decision import _extract_json_object
 from .decision_provenance import mark_trace_unverified, record_decision_input as _record_decision_input
 
 _CODEX_FALLBACK_MARKER = "TRADINGAGENTS_CODEX_FALLBACK_RESPONSE"
@@ -38,18 +40,24 @@ def invoke_structured_decision_with_retry(
         return AIMessage(content=decision_json), decision_json
     last_content = str(getattr(response, "content", "") or "")
     last_error: StructuredDecisionValidationError | None = None
+    had_entry_conditions = False
 
     for _attempt in range(max(0, max_retries) + 1):
         if _is_codex_fallback_response(last_content):
-            decision_json = _fallback_structured_decision_json(context=context, reason=last_content)
+            decision_json = _fallback_structured_decision_json(context=context, reason=last_content,
+                                                               had_entry_conditions=had_entry_conditions)
             record_decision_input(context, _attempt, "PROVIDER_FALLBACK", text=last_content, normalized=decision_json)
             return response, decision_json
         try:
-            decision_json = ensure_structured_decision_json(last_content)
+            fields = _extract_json_object(last_content)
+            if had_entry_conditions and fields.get("entry_conditions") is None:
+                fields = {**fields, "entry_conditions": {"invalid": True}}
+            decision_json = ensure_structured_decision_json(fields)
             record_decision_input(context, _attempt, "VALIDATED_REPAIR" if _attempt else "VALIDATED_INITIAL",
                                   text=last_content, normalized=decision_json)
             return response, decision_json
         except StructuredDecisionValidationError as exc:
+            had_entry_conditions = had_entry_conditions or _declared_entry_conditions(last_content)
             last_error = exc
             record_decision_input(context, _attempt, "VALIDATION_REJECTED", text=last_content)
             if _attempt >= max(0, max_retries):
@@ -57,6 +65,7 @@ def invoke_structured_decision_with_retry(
                     context=context,
                     reason=str(exc),
                     reason_code="STRUCTURED_DECISION_INVALID",
+                    had_entry_conditions=had_entry_conditions,
                 )
                 record_decision_input(context, _attempt, "STRUCTURAL_FALLBACK", normalized=decision_json)
                 return AIMessage(content=decision_json), decision_json
@@ -71,12 +80,22 @@ def invoke_structured_decision_with_retry(
                 if not _is_recoverable_codex_provider_error(repair_exc):
                     record_decision_input(context, _attempt + 1, "PROVIDER_EXCEPTION")
                     raise
-                decision_json = _fallback_structured_decision_json(context=context, reason=str(repair_exc))
+                decision_json = _fallback_structured_decision_json(context=context, reason=str(repair_exc),
+                                                                   had_entry_conditions=had_entry_conditions)
                 record_decision_input(context, _attempt + 1, "PROVIDER_FALLBACK", normalized=decision_json)
                 return AIMessage(content=decision_json), decision_json
             last_content = str(getattr(response, "content", "") or "")
 
     raise last_error or StructuredDecisionValidationError("Structured decision validation failed.")
+
+
+def _declared_entry_conditions(content: str) -> bool:
+    try:
+        fields, _ = json.JSONDecoder().raw_decode(content[content.index("{"):])
+    except ValueError:
+        # A truncated outer object can still declare a constraint that repair must preserve.
+        return bool(re.search(r'"entry_conditions"\s*:\s*(?!null\b)\S', content))
+    return fields.get("entry_conditions") is not None
 
 
 def _build_repair_prompt(*, context: str, validation_error: str, invalid_response: str) -> str:
@@ -86,6 +105,8 @@ def _build_repair_prompt(*, context: str, validation_error: str, invalid_respons
         f"{validation_error}\n\n"
         "Repair the response now. Preserve the investment conclusion when possible, but return "
         "one complete JSON object that includes every required field from the decision schema. "
+        "Preserve any original entry_conditions with price_level, direction, close_confirm, volume_confirm, "
+        "retest_next_session and no_open_buy. Use null only when no entry conditions were supplied. "
         "Return only JSON, with no markdown fences or prose. Use this top-level JSON shape and "
         "fill every placeholder with specific, evidence-grounded content:\n"
         f"{skeleton}\n\n"
@@ -101,6 +122,7 @@ def _required_decision_skeleton() -> str:
         '  "entry_action": "WAIT",\n'
         '  "conditional_entry_action": "NONE",\n'
         '  "conditional_entry_valid_until": null,\n'
+        '  "entry_conditions": null,\n'
         '  "setup_quality": "DEVELOPING",\n'
         '  "confidence": 0.50,\n'
         '  "time_horizon": "medium",\n'
@@ -153,7 +175,7 @@ def _is_recoverable_codex_provider_error(exc: Exception) -> bool:
 
 
 def _fallback_structured_decision_json(
-    *, context: str, reason: str, reason_code: str = "CODEX_PROVIDER_UNAVAILABLE"
+    *, context: str, reason: str, reason_code: str = "CODEX_PROVIDER_UNAVAILABLE", had_entry_conditions: bool = False
 ) -> str:
     provider_unavailable = reason_code == "CODEX_PROVIDER_UNAVAILABLE"
     cause = "Codex provider fallback" if provider_unavailable else "structured-output validation fallback"
@@ -163,6 +185,7 @@ def _fallback_structured_decision_json(
         "The LLM decision did not satisfy the required schema after bounded repair attempts."
     )
     payload = {
+        **({"entry_conditions": {"invalid": True}} if had_entry_conditions else {}),
         "rating": "NO_TRADE",
         "portfolio_stance": "NEUTRAL",
         "entry_action": "WAIT",

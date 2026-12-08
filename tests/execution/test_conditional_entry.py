@@ -59,6 +59,100 @@ def contract(**changes):
     )
 
 
+def test_entry_conditions_survive_candidate_generation_and_watch_only_cannot_be_promoted():
+    from types import SimpleNamespace
+    from tradingagents.portfolio.candidates import _build_single_candidate
+
+    conditions = dict(price_level=100, direction="above", close_confirm=True, volume_confirm=True,
+                      retest_next_session=True, no_open_buy=True)
+    snapshot = SimpleNamespace(snapshot_id="fixture")
+    legacy = parse_structured_decision(decision()).to_dict()
+    assert "entry_conditions" not in legacy
+    for action in ("STARTER", "NONE"):
+        payload = decision(entry_conditions=conditions, conditional_entry_action=action)
+        analysis = {"decision": json.dumps(payload)}
+        if action == "NONE":
+            analysis.update(execution_contract={"primary_setup": "watch_only", "action_if_triggered": "NONE"},
+                            execution_update={"decision_state": "TRIGGERED_PENDING_CLOSE"})
+        candidate, _ = _build_single_candidate(snapshot=snapshot, canonical_ticker="003230",
+                                               analysis=analysis, position=None)
+        assert candidate.to_dict()["entry_conditions"] == candidate.entry_conditions == conditions
+        assert candidate.structured_decision["entry_logic"] == payload["entry_logic"]
+        assert candidate.suggested_action_now == "WATCH"
+        assert candidate.suggested_action_if_triggered == ("NONE" if action == "NONE" else "STARTER_IF_TRIGGERED")
+
+    # Reports written before conditional intent existed retain their original
+    # translation when there is no explicit watch-only execution contract.
+    old = decision()
+    del old["conditional_entry_action"], old["conditional_entry_valid_until"]
+    candidate, _ = _build_single_candidate(snapshot=snapshot, canonical_ticker="003230",
+                                           analysis={"decision": json.dumps(old)}, position=None)
+    assert "entry_conditions" not in candidate.to_dict()
+    assert candidate.suggested_action_if_triggered == "STARTER_IF_TRIGGERED"
+
+
+def test_null_entry_conditions_are_equivalent_to_omission():
+    assert parse_structured_decision(decision(entry_conditions=None)) == parse_structured_decision(decision())
+
+
+_PRICE_CONDITION = dict(price_level=100, direction="above", close_confirm=False, volume_confirm=False,
+                        retest_next_session=False, no_open_buy=False)
+
+
+@pytest.mark.parametrize("value", [{}, {"price_level": 100}, "invalid", [], *(
+    _PRICE_CONDITION | override for override in (
+        {"direction": "invalid"}, {"no_open_buy": "false"}, {"volume_confirm": 0}, {"price_level": True},
+        {"price_level": float("nan")}, {"price_level": -1}, {"price_level": "100"}, {"typo": True},
+    )
+)])
+def test_malformed_entry_conditions_preserve_decision_and_block_shadow_after_round_trip(value):
+    from types import SimpleNamespace
+    from tradingagents.execution.prism_autotrader import _conditional_entry_plan, evaluate_prism_buy_gate
+    from tradingagents.portfolio.candidates import _build_single_candidate
+
+    original = decision(conviction_score=83)
+    original["execution_levels"]["levels"][0]["label"] = "breakout"
+    parsed = parse_structured_decision(original | {"entry_conditions": value})
+    normalized = parsed.to_dict()
+    assert normalized == parse_structured_decision(original).to_dict() | {"entry_conditions": {"invalid": True}}
+    assert parse_structured_decision(normalized).to_dict() == normalized
+    candidate, _ = _build_single_candidate(snapshot=SimpleNamespace(snapshot_id="fixture"), canonical_ticker="003230",
+                                           analysis={"decision": parsed.to_json()}, position=None)
+    for row in (candidate.to_dict(), {"structured_decision": normalized}):
+        assert _conditional_entry_plan(row) == {"kind": "INVALID"}
+        for defer in (True, False):
+            gate = evaluate_prism_buy_gate(row, current_price=101, slots_used=0, regime="constructive",
+                                           defer_trigger=defer, evaluate_entry_conditions=True)
+            assert not gate.allowed and "invalid_entry_conditions" in gate.reasons
+
+
+@pytest.mark.parametrize("raw", ["AbOvE", "BELOW"])
+def test_condition_only_trigger_is_case_insensitive_and_strict(raw):
+    from tradingagents.execution.prism_autotrader import evaluate_prism_buy_gate
+    from tradingagents.schemas import build_decision_output_instructions
+
+    conditions = _PRICE_CONDITION | {"direction": raw}
+    assert parse_structured_decision(decision(entry_conditions=conditions)).entry_conditions.direction == raw.lower()
+    row = dict(stance="BULLISH", suggested_action_if_triggered="STARTER_IF_TRIGGERED", confidence=.99,
+               thesis_strength=.95, setup_quality="COMPELLING", entry_conditions=conditions)
+    def allowed(price):
+        return evaluate_prism_buy_gate(row, current_price=price, slots_used=0, regime="constructive",
+                                       evaluate_entry_conditions=True).allowed
+
+    assert not allowed(100)
+    assert allowed(101 if raw.lower() == "above" else 99)
+    assert "equality does not cross" in build_decision_output_instructions("portfolio manager")
+
+
+def test_dict_shaped_analysis_decision_retains_neutral_wait():
+    from types import SimpleNamespace
+    from tradingagents.portfolio.candidates import _build_single_candidate
+
+    candidate, _ = _build_single_candidate(snapshot=SimpleNamespace(snapshot_id="fixture"), canonical_ticker="003230",
+                                           analysis={"decision": decision()}, position=None)
+    assert (candidate.stance, candidate.entry_action, candidate.structured_decision) == ("NEUTRAL", "WAIT", None)
+
+
 def market(at):
     return IntradayMarketSnapshot(
         ticker="TEST",

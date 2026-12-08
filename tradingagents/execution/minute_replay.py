@@ -66,6 +66,7 @@ class MinuteReplay:
         self.loader = loader
         self.inputs: dict[str, dict[str, str]] = {}
         self._coverage: Counter[str] = Counter()
+        self.skipped_late_daily_fallback_entries = 0
         self._fills: dict[tuple[str, str, datetime], dict[str, Any]] = {}
         self._excursions: dict[tuple[str, str], _Excursion] = {}
 
@@ -94,6 +95,15 @@ class MinuteReplay:
         completed = self._bars(ticker).get(at - ONE_MINUTE)
         return completed.close if completed else None
 
+    def daily_entry_observation(self, opening: float, at: datetime, *, require_fresh: bool) -> float | None:
+        if at == self.opened + ONE_MINUTE:
+            return opening
+        if at == self.closed - ONE_MINUTE and not require_fresh:
+            # Reference for counting otherwise eligible plans only. fill() rejects
+            # buys here because this known opening price is no longer executable.
+            return opening
+        return None
+
     def fill(self, ticker: str, side: str, observed: float, at: datetime) -> tuple[float, datetime] | None:
         bars = self._bars(ticker)
         if bars:
@@ -104,6 +114,9 @@ class MinuteReplay:
                 return None
             raw_price, evidence = next_bar.open, MINUTE
         else:
+            if side == "BUY" and at == self.closed - ONE_MINUTE:
+                self.skipped_late_daily_fallback_entries += 1
+                return None
             raw_price, filled_at, evidence = observed, at, DAILY_FALLBACK
         self._fills[ticker, side, filled_at] = {
             "checked_at": at.isoformat(), "observed_price": observed,
