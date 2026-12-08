@@ -1,13 +1,13 @@
 {
   "schema": "tradingagents.work-context/v1",
   "surface": "youtube",
-  "event_id": "youtube:aa84eeabf16d62bec7298e1a033b13ed",
+  "event_id": "youtube:8972e64f20af27ff7000adbf94a484fc",
   "prompt_contract_version": "youtube-work-v5",
   "prompt_sha256": "82a87727ec636b928ccb90cfe8cd823d86347e254ed0b204903699e34e35ef0b",
   "skill_sha256": "2fef99f1af403675549a13813e0fe5597a241a964affeada56e9f64e9f398fe9",
   "task_manifest_sha256": "6fbafadc2971d1a908c1bbc1fa29e2adaf0ca6be956768f2f9eb0abf0061428e",
   "workflow_contract_sha256": "6d7501fa20481c66d549b49f6892da6cf0afbc406ab35215a8c726e520d46db5",
-  "source_sha256": "1e3171da62a91090eb9f0c39d026fa12b788e5f553a156d5a5a581ce227de0cd",
+  "source_sha256": "6bc4b7394643cbab12fbca2c17cbf32a24bf49f6fa0b26ae07630be7e3380a86",
   "body": {
     "kind": "youtube",
     "source_health": "OK",
@@ -44,12 +44,12 @@
     },
     "coverage": {
       "total_unique_events": 1375,
-      "window_events": 37,
+      "window_events": 32,
       "transmitted_events": 25,
       "truncated": true,
-      "oldest_occurred_at": "2026-12-05T09:00:09+00:00",
+      "oldest_occurred_at": "2026-12-05T12:30:33+00:00",
       "newest_occurred_at": "2026-12-07T13:04:41+00:00",
-      "omitted_due_to_packet_budget": 12
+      "omitted_due_to_packet_budget": 7
     },
     "events": [
       {
@@ -266,171 +266,6 @@
               "source_url": "https://finance.yahoo.com/markets/commodities/articles/hycroft-selects-pressure-oxidation-optimal-213000286.html",
               "publisher": "PR Newswire",
               "published_at": "2026-12-07T21:30:00+00:00",
-              "source_tier": "news"
-            }
-          ]
-        }
-      },
-      {
-        "event_key": "6VNVFXXpGe8",
-        "content_sha256": "9678b6f172459727bcefae0a60c4197849612f544aec7d0407cc5cd75db7991f",
-        "occurred_at": "2026-12-05T10:05:27+00:00",
-        "relevance": {
-          "tickers": [
-            "^KS11"
-          ],
-          "markets": [
-            "US"
-          ],
-          "themes": [],
-          "match_basis": "verified_entities"
-        },
-        "strategy_source_tier": "USER_PRIMARY",
-        "strategy_evidence_weight": "HIGH",
-        "summary": {
-          "video_id": "6VNVFXXpGe8",
-          "title": "반토막 난 주식, 지금 사면 부자될까? (박종훈의 지식한방)",
-          "channel": "박종훈의 지식한방",
-          "source_url": "https://www.youtube.com/watch?v=6VNVFXXpGe8",
-          "published_at": "2026-12-05T10:05:27+00:00",
-          "status": "asr_uncertain",
-          "strategy_source_tier": "USER_PRIMARY",
-          "strategy_evidence_weight": "HIGH",
-          "strategy_validation_policy": "USER_ACCEPTED",
-          "transcript_quality": {
-            "status": "good",
-            "score": 1.0,
-            "warnings": [],
-            "source": "automatic",
-            "language": "Korean",
-            "model_or_format": "json3",
-            "chars": 13631,
-            "segments": 715,
-            "duration_seconds": 1830,
-            "repeated_ngram_ratio": 0.0
-          },
-          "claim_status_summary": {
-            "unverified": 9,
-            "asr_uncertain": 1
-          },
-          "claims": [
-            {
-              "claim_id": "C1",
-              "claim_text": "2026년 12월 4일 코스피가 5% 넘게 하락했고 나스닥도 큰 폭으로 하락했다. 직전 엿새 상승률은 17%, 2026년 최대 낙폭은 48%였다고 한다.",
-              "status": "unverified",
-              "confidence": 0.0,
-              "supporting_evidence_ids": [],
-              "manual_check_required": true,
-              "investor_implication": "급락률이나 단기 반등률을 매수 근거로 쓰기 전에 지수와 측정 구간부터 맞춰야 한다."
-            },
-            {
-              "claim_id": "C2",
-              "claim_text": "위기 저점 이후 코스피가 1998년 6월부터 18개월간 278%, 2001년 9·11 직후부터 7개월간 100%, 2008년 10월 이후 137% 상승했다.",
-              "status": "unverified",
-              "confidence": 0.0,
-              "supporting_evidence_ids": [],
-              "manual_check_required": true,
-              "investor_implication": "사후에 고른 저점부터의 수익률은 당시 실행 가능했던 매수 전략의 성과가 아니다."
-            },
-            {
-              "claim_id": "C3",
-              "claim_text": "외국인 주식 보유 비중이 1998년 19.6%에서 2004년 42%로 높아졌으며, 이는 회복을 확인하며 단계적으로 매수한 사례라는 주장이다.",
-              "status": "unverified",
-              "confidence": 0.0,
-              "supporting_evidence_ids": [],
-              "manual_check_required": true,
-              "investor_implication": "외국인 수급을 회복 신호로 볼 때는 보유 비중뿐 아니라 실제 순매수의 규모와 지속성을 확인해야 한다."
-            },
-            {
-              "claim_id": "C4",
-              "claim_text": "버핏이 평생 투자 기회를 20칸 펀치카드에 비유하고 큰 기회에는 4~5칸을 쓴다고 했다. 2008년 10월 S&P 500 약 940에서 매수를 시작한 뒤 지수는 2009년 3월 676까지 약 28% 더 내렸다고 한다.",
-              "status": "unverified",
-              "confidence": 0.0,
-              "supporting_evidence_ids": [],
-              "manual_check_required": true,
-              "investor_implication": "사례의 거래 시점이 확인되기 전에는 버핏의 실제 분할매수 전략이나 성과로 인용하지 않는 편이 타당하다."
-            },
-            {
-              "claim_id": "C5",
-              "claim_text": "2016년 봄 애플 분기 매출이 13년 만에 처음 감소했고, 버크셔는 2016년 1분기 매수를 시작해 2018년까지 약 360억 달러를 매수했다. 2023년 말 평가액은 1,743억 달러였고 이후 상당량을 매도했다고 한다.",
-              "status": "unverified",
-              "confidence": 0.0,
-              "supporting_evidence_ids": [],
-              "manual_check_required": true,
-              "investor_implication": "매수 비용과 기말 평가액만으로 실제 투자 수익률이나 매도 성과를 계산할 수 없다."
-            },
-            {
-              "claim_id": "C6",
-              "claim_text": "선행 PER은 10년 평균 약 10배, 2008년 약 6배, 2026년 6월 22일 8.5배, 11월 23일 3.2배였다. 반도체 이익 사이클은 약 4년이며 삼성전자·SK하이닉스 주주 수는 약 500만 명에서 1,200만 명으로 늘었다고 한다.",
-              "status": "unverified",
-              "confidence": 0.0,
-              "supporting_evidence_ids": [],
-              "manual_check_required": true,
-              "investor_implication": "낮은 선행 PER을 저평가로 해석하기 전에 이익 추정치 하향 가능성과 실제 실적을 비교해야 한다."
-            }
-          ],
-          "entities": [
-            {
-              "ticker": "^KS11",
-              "name": "코스피·한국 증시",
-              "status": "unverified",
-              "verification_notes": [
-                "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
-              ]
-            },
-            {
-              "ticker": "^KS11",
-              "name": "삼성전자·SK하이닉스·코스피 이익 전망",
-              "status": "unverified",
-              "verification_notes": [
-                "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
-              ]
-            }
-          ],
-          "evidence": [
-            {
-              "evidence_id": "E1",
-              "claim_id": "C1",
-              "title": "LIXIL (TSE:5938) Stock Looks Above Fair Value As Shares Drifted Over 5 Years",
-              "source_url": "https://finance.yahoo.com/markets/stocks/articles/lixil-tse-5938-stock-looks-171203345.html",
-              "publisher": "Simply Wall St.",
-              "published_at": "2026-12-05T17:12:03+00:00",
-              "source_tier": "market_or_news"
-            },
-            {
-              "evidence_id": "E2",
-              "claim_id": "C1",
-              "title": "Bunge to wind down sugar-trading unit to focus on core grains, Bloomberg reports",
-              "source_url": "https://finance.yahoo.com/markets/commodities/articles/bunge-wind-down-sugar-trading-211319401.html",
-              "publisher": "Investing.com",
-              "published_at": "2026-12-04T21:13:19+00:00",
-              "source_tier": "market_or_news"
-            },
-            {
-              "evidence_id": "E4",
-              "claim_id": "C7",
-              "title": "Where are Base Metals Heading in 2027?",
-              "source_url": "https://finance.yahoo.com/markets/commodities/articles/where-metals-heading-2027-153922156.html",
-              "publisher": "Barchart",
-              "published_at": "2026-12-04T15:39:22+00:00",
-              "source_tier": "news"
-            },
-            {
-              "evidence_id": "E5",
-              "claim_id": "C9",
-              "title": "What $5,000 Invested in Enterprise Products Partners Pays You in Dividends Every Year",
-              "source_url": "https://finance.yahoo.com/markets/stocks/articles/5-000-invested-enterprise-products-202002577.html",
-              "publisher": "Motley Fool",
-              "published_at": "2026-12-05T20:20:02+00:00",
-              "source_tier": "news"
-            },
-            {
-              "evidence_id": "E6",
-              "claim_id": "C9",
-              "title": "PepsiCo Stock Lagged the S&P 500 in 2026. Here's Why I'd Buy It Before the Year Ends.",
-              "source_url": "https://finance.yahoo.com/markets/stocks/articles/pepsico-stock-lagged-p-500-195002594.html",
-              "publisher": "Motley Fool",
-              "published_at": "2026-12-05T19:50:02+00:00",
               "source_tier": "news"
             }
           ]
@@ -3949,6 +3784,162 @@
               "source_url": "https://finance.yahoo.com/m/0e6c2df4-708f-335d-98a2-48117c99fe09/dow-jones-futures%3A-nasdaq.html",
               "publisher": "Investor's Business Daily",
               "published_at": "2026-12-07T22:18:24+00:00",
+              "source_tier": "news"
+            }
+          ]
+        }
+      },
+      {
+        "event_key": "7IT8B7mLC5U",
+        "content_sha256": "f3695fd606c013b84d07abcc2a18302448b5961ccc9ee2d3f7d09f88fb1e194d",
+        "occurred_at": "2026-12-07T02:14:44+00:00",
+        "relevance": {
+          "tickers": [
+            "^KS11",
+            "ORCL"
+          ],
+          "markets": [
+            "US"
+          ],
+          "themes": [],
+          "match_basis": "verified_entities"
+        },
+        "strategy_source_tier": "STANDARD",
+        "strategy_evidence_weight": "STANDARD",
+        "summary": {
+          "video_id": "7IT8B7mLC5U",
+          "title": "코스피 5,000선 지지냐, 6,000선 회복이냐? 연준과 브로드컴 실적 발표 앞둔, 이번 주 증시 3가지 시나리오! | 이슬이 대표",
+          "channel": "815Money talk",
+          "source_url": "https://www.youtube.com/watch?v=7IT8B7mLC5U",
+          "published_at": "2026-12-07T02:14:44+00:00",
+          "status": "asr_uncertain",
+          "strategy_source_tier": "STANDARD",
+          "strategy_evidence_weight": "STANDARD",
+          "strategy_validation_policy": "STANDARD_REVIEW",
+          "transcript_quality": {
+            "status": "good",
+            "score": 1.0,
+            "warnings": [],
+            "source": "automatic",
+            "language": "Korean",
+            "model_or_format": "json3",
+            "chars": 11321,
+            "segments": 579,
+            "duration_seconds": 1468,
+            "repeated_ngram_ratio": 0.0
+          },
+          "claim_status_summary": {
+            "unverified": 9,
+            "asr_uncertain": 1
+          },
+          "claims": [
+            {
+              "claim_id": "C1",
+              "claim_text": "미국 신규 실업수당 청구가 57년 만에 최저였고, 비농업 고용 증가가 예상 8만 6천 명보다 약 6천 명 적었다. 실질임금 약 +0.3%와 근원 PCE 약 +0.6%도 언급됐다.",
+              "status": "unverified",
+              "confidence": 0.99,
+              "supporting_evidence_ids": [],
+              "manual_check_required": true,
+              "investor_implication": "이 수치만으로 고용 둔화나 물가 재가속을 판단할 수 없다."
+            },
+            {
+              "claim_id": "C2",
+              "claim_text": "높은 물가·소비는 인상 가능성을 뒷받침하지만 약한 고용으로 1월 추가 인상 가능성은 낮아졌다는 해석이다. 12월·1월 연속 인상, 4월까지의 추가 인상 및 미 10년물 수익률 급등은 조건부 전망이다.",
+              "status": "unverified",
+              "confidence": 0.99,
+              "supporting_evidence_ids": [],
+              "manual_check_required": true,
+              "investor_implication": "발표자의 금리 전망을 시장에 반영된 확률이나 연준의 확정 결정으로 인용하지 않는다."
+            },
+            {
+              "claim_id": "C3",
+              "claim_text": "12월 10일 장 마감 만기와 외국인 선물 매수 약 1조 5천억 원이 거론됐다. 현물 수급이 약한 가운데 만기 포지션이 롤오버되지 않으면 조정이 깊어질 수 있다는 전망이다. 기타 수급·경상수지·반도체 비중 및 장중 코스닥 수치도 언급됐다.",
+              "status": "unverified",
+              "confidence": 0.99,
+              "supporting_evidence_ids": [],
+              "manual_check_required": true,
+              "investor_implication": "외국인 매수 포지션과 롤오버가 확인되기 전에는 만기 청산을 지수 하락의 원인으로 단정하지 않는다."
+            },
+            {
+              "claim_id": "C4",
+              "claim_text": "증시안정기금 10조 8천억 원 중 최소 10% 동원이 언급됐다. 40조 원은 발표자의 확대 제안이다. 대만 ±10%, 한국 ±30% 가격제한폭과 공매도 규정 차이를 국내 변동성 및 MSCI 논의와 연결했다.",
+              "status": "unverified",
+              "confidence": 0.99,
+              "supporting_evidence_ids": [],
+              "manual_check_required": true,
+              "investor_implication": "기금이 이미 집행돼 하방을 지지한다거나 거래 규정이 MSCI 분류를 결정했다고 해석할 근거가 없다."
+            },
+            {
+              "claim_id": "C5",
+              "claim_text": "브로드컴 실적 발표가 미국 12월 9일·한국 12월 10일이라는 주장이다. AI 매출 기대치 270억 달러 대비 50~100% 상회 또는 사상 최고 가이던스는 강세 시나리오의 조건이다.",
+              "status": "unverified",
+              "confidence": 0.99,
+              "supporting_evidence_ids": [],
+              "manual_check_required": true,
+              "investor_implication": "확인되지 않은 발표일이나 270억 달러를 실적 이벤트의 기준으로 삼지 않는다. 50~100%는 발표 결과가 아니다."
+            },
+            {
+              "claim_id": "C6",
+              "claim_text": "발표자는 중립적 연준 신호·브로드컴 기대 부합·3분기 보고서 제출 시 코스피 5,200~5,500을 기본 시나리오로, 추가 긴축·AI 법적 악재·브로드컴 전망 하향 시 5,000 하회를 약세로, AI 실적 대폭 상회와 1월 인상 우려 완화 시 5,700~5,800을 거쳐 6,000 회복을 강세로 제시했다.",
+              "status": "unverified",
+              "confidence": 0.98,
+              "supporting_evidence_ids": [],
+              "manual_check_required": true,
+              "investor_implication": "5,223.94는 범위 안의 한 관측값이지 기본 전망의 적중 증거가 아니다. 현금 비중과 추격매수·신용거래 회피는 발표자 개인의 대응 기준이다."
+            }
+          ],
+          "entities": [
+            {
+              "ticker": "^KS11",
+              "name": "코스피·코스닥 및 국내 증시 수급",
+              "status": "unverified",
+              "verification_notes": [
+                "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
+              ]
+            },
+            {
+              "ticker": "^KS11",
+              "name": "코스피 주간 시나리오·브로드컴",
+              "status": "unverified",
+              "verification_notes": [
+                "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
+              ]
+            },
+            {
+              "ticker": "ORCL",
+              "name": "오라클·OpenAI 관련주",
+              "status": "unverified",
+              "verification_notes": [
+                "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
+              ]
+            }
+          ],
+          "evidence": [
+            {
+              "evidence_id": "E1",
+              "claim_id": "C2",
+              "title": "Worthington Steel to Webcast Discussion of Second Quarter 2027 Results on January 7",
+              "source_url": "https://finance.yahoo.com/markets/stocks/articles/worthington-steel-webcast-discussion-second-210500623.html",
+              "publisher": "Business Wire",
+              "published_at": "2026-12-07T21:05:00+00:00",
+              "source_tier": "market_or_news"
+            },
+            {
+              "evidence_id": "E2",
+              "claim_id": "C2",
+              "title": "Greenland Mines (GRML) Highlights AnorTech Refractory Cement Development Milestone",
+              "source_url": "https://finance.yahoo.com/energy/articles/greenland-mines-grml-highlights-anortech-203000558.html",
+              "publisher": "NewMediaWire",
+              "published_at": "2026-12-07T20:30:00+00:00",
+              "source_tier": "market_or_news"
+            },
+            {
+              "evidence_id": "E4",
+              "claim_id": "C10",
+              "title": "What’s Moving Markets Today?",
+              "source_url": "https://finance.yahoo.com/m/a187f74b-283a-338f-8d07-bff695406c08/what%E2%80%99s-moving-markets-today%3F.html",
+              "publisher": "The Wall Street Journal",
+              "published_at": "2026-12-07T19:02:28+00:00",
               "source_tier": "news"
             }
           ]

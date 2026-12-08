@@ -1,13 +1,13 @@
 {
   "schema": "tradingagents.work-context/v1",
   "surface": "kr",
-  "event_id": "kr:0885aab1dcd80cbe8b08e20de06f30e6",
+  "event_id": "kr:47c69e6243e4e68c5f93fd31f1d4a807",
   "prompt_contract_version": "market-work-v12-kr",
   "prompt_sha256": "ae80093efe2dcfe7f6131b8b09100f75e77b0ca0242b5340d15eb6ec3fd81274",
   "skill_sha256": "2fef99f1af403675549a13813e0fe5597a241a964affeada56e9f64e9f398fe9",
   "task_manifest_sha256": "6fbafadc2971d1a908c1bbc1fa29e2adaf0ca6be956768f2f9eb0abf0061428e",
   "workflow_contract_sha256": "3d89f852dda405d7c44afdbed158e622d8a748f194d9e44d0aca14a8bbe14de1",
-  "source_sha256": "43427df02276898878b683393a761f61516ce94638ac0570fc1014e620ace7a7",
+  "source_sha256": "93a17517691d638f5addde155ab34fae72ce11b0ba269846cb71970ec3a299d5",
   "body": {
     "kind": "market",
     "market": "KR",
@@ -1676,135 +1676,18 @@
         "source_health": "OK",
         "coverage": {
           "total_unique_events": 1375,
-          "window_events": 37,
+          "window_events": 32,
           "transmitted_events": 12,
           "truncated": true,
-          "oldest_occurred_at": "2026-12-05T09:00:09+00:00",
+          "oldest_occurred_at": "2026-12-07T08:15:04+00:00",
           "newest_occurred_at": "2026-12-07T13:04:41+00:00",
-          "available_events_before_context_cap": 37,
+          "available_events_before_context_cap": 32,
           "context_event_cap": 12,
-          "omitted_events": 25,
-          "omitted_due_to_context_cap": 25,
+          "omitted_events": 20,
+          "omitted_due_to_context_cap": 20,
           "omitted_before_context_selection": 0
         },
         "events": [
-          {
-            "event_key": "Lv5fvRl-VPY",
-            "content_sha256": "275a1830b822d15e4cd76f9280968ee4d771a6bb3d1e282c46e56068b73a32d0",
-            "occurred_at": "2026-12-05T09:00:09+00:00",
-            "relevance": {
-              "tickers": [
-                "^KS11",
-                "005930",
-                "BTC",
-                "000660",
-                "AAPL"
-              ],
-              "markets": [
-                "US",
-                "KR"
-              ],
-              "themes": [],
-              "match_basis": "verified_entities",
-              "matched_tickers": [
-                "000660",
-                "005930"
-              ],
-              "market_match": true,
-              "score": 220
-            },
-            "summary": {
-              "video_id": "Lv5fvRl-VPY",
-              "title": "외국인 1.3조 매도에 불과 2시간 만에 6% 폭락! 아무리 그래도 너무 심하다… 한국증시 왜 이렇게까지 무너졌나?  (주가폭락) 이영훈 이사",
-              "channel": "815Money talk",
-              "source_url": "https://www.youtube.com/watch?v=Lv5fvRl-VPY",
-              "claim_status_summary": {
-                "partially_supported": 1,
-                "unverified": 10,
-                "asr_uncertain": 1
-              },
-              "claims": [
-                {
-                  "claim_id": "C1",
-                  "claim_text": "12월 4일 코스피가 약 2시간 동안 5,682에서 5,240으로 하락했고, 외국인은 현물을 약 1.3조 원 매도하면서 오후에 선물 보유량을 늘렸다.",
-                  "status": "partially_supported",
-                  "confidence": 0.92,
-                  "supporting_evidence_ids": [],
-                  "manual_check_required": true,
-                  "investor_implication": "외국인 매도세 속 지수 급반전이 보도됐다는 수준으로 인용하고, 낙폭·소요 시간·매도액·선물 포지션을 확정치로 쓰지 않는다."
-                },
-                {
-                  "claim_id": "C2",
-                  "claim_text": "고객예탁금은 다시 90조 원을 넘었지만 신규 유입보다는 매도대금 환류였고, 얇은 국내 매수세와 차익 실현·레버리지 축소가 낙폭을 키웠으며 연기금의 독립적 방어 매수도 어렵다는 해석이다.",
-                  "status": "unverified",
-                  "confidence": 0.98,
-                  "supporting_evidence_ids": [],
-                  "manual_check_required": true,
-                  "investor_implication": "급락 원인을 하나로 단정하지 말고, 예탁금·신용융자·반대매매·레버리지 ETF 환매와 투자자별 거래를 구분해 본다."
-                },
-                {
-                  "claim_id": "C3",
-                  "claim_text": "코스피 선행 PBR 1배는 약 5,100, 펀더멘털 하단은 약 5,000, 레버리지 스트레스 구간은 약 4,500~4,600이라는 추정과 200일 이동평균·피보나치 수준에 관한 발언이다.",
-                  "status": "unverified",
-                  "confidence": 0.99,
-                  "supporting_evidence_ids": [],
-                  "manual_check_required": true,
-                  "investor_implication": "제시된 지수대를 진입·손절 기준으로 확정하지 말고, 선행 장부가치 가정과 기술적 기준점을 먼저 확인한다."
-                },
-                {
-                  "claim_id": "C4",
-                  "claim_text": "급락 전 코스피가 약 18%, 삼성전자와 전력장비 관련 가격이 약 40% 상승해 차익 실현에 노출됐다는 주장이다.",
-                  "status": "unverified",
-                  "confidence": 0.99,
-                  "supporting_evidence_ids": [],
-                  "manual_check_required": true,
-                  "investor_implication": "상승률과 차익 실현 해석을 인용하기 전에 시작일·종료일, 종가·장중 구분과 전력장비 지표를 확정한다."
-                }
-              ],
-              "entities": [
-                {
-                  "ticker": "^KS11",
-                  "name": "코스피·한국 증시 수급",
-                  "status": "unverified",
-                  "verification_notes": [
-                    "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
-                  ]
-                },
-                {
-                  "ticker": "005930",
-                  "name": "삼성전자·전력설비주",
-                  "status": "unverified",
-                  "verification_notes": [
-                    "시장 데이터 조회 실패: no_usable_market_fields"
-                  ]
-                },
-                {
-                  "ticker": "BTC",
-                  "name": "비트코인·금·은·미국 국채",
-                  "status": "unverified",
-                  "verification_notes": [
-                    "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
-                  ]
-                },
-                {
-                  "ticker": "000660",
-                  "name": "SK하이닉스",
-                  "status": "unverified",
-                  "verification_notes": [
-                    "시장 데이터 조회 실패: no_usable_market_fields"
-                  ]
-                },
-                {
-                  "ticker": "AAPL",
-                  "name": "애플·S&P 500",
-                  "status": "unverified",
-                  "verification_notes": [
-                    "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
-                  ]
-                }
-              ]
-            }
-          },
           {
             "event_key": "WfpkYbFKcx8",
             "content_sha256": "541278b4832ccce9ae8f35c48f3776c9056df1acc32d0bd3e78da516a534b951",
@@ -2721,6 +2604,90 @@
                 }
               ]
             }
+          },
+          {
+            "event_key": "7QkV-JaKGw4",
+            "content_sha256": "f4f7fdf7273f305e2fc74e8a1fc01d436fdb24ef46485ab7670a6a5d6d2c1014",
+            "occurred_at": "2026-12-07T08:15:04+00:00",
+            "relevance": {
+              "tickers": [
+                "^KS11",
+                "CL=F"
+              ],
+              "markets": [
+                "US"
+              ],
+              "themes": [],
+              "match_basis": "verified_entities",
+              "matched_tickers": [],
+              "market_match": false,
+              "score": 0
+            },
+            "summary": {
+              "video_id": "7QkV-JaKGw4",
+              "title": "[#긴급시황] 삼성전자·SK하이닉스에 매도 폭탄! 데이터센터 관련주로 몰리는 자금… 한국증시 주도주 대이동 시작되나?ㅣ유창희 대표",
+              "channel": "815Money talk",
+              "source_url": "https://www.youtube.com/watch?v=7QkV-JaKGw4",
+              "claim_status_summary": {
+                "unverified": 12
+              },
+              "claims": [
+                {
+                  "claim_id": "C1",
+                  "claim_text": "삼성전자와 SK하이닉스가 장 초반 상승 후 하락 전환했고, 삼성전자 약 -2%, 삼성전기 -1.6%와 장비·기판 약세가 언급됐다. 14:30 잠정 외국인 순매도는 SK하이닉스 5,300억 원, 삼성전자 2,800억 원, 삼성전기 700억 원, 시장 전체 약 1조 원이라는 주장이다.",
+                  "status": "unverified",
+                  "confidence": 0.08,
+                  "supporting_evidence_ids": [],
+                  "manual_check_required": true,
+                  "investor_implication": "잠정 수급을 마감 확정치나 반도체 업종 전체의 매도 신호로 해석하기 어렵다."
+                },
+                {
+                  "claim_id": "C2",
+                  "claim_text": "발표자는 SK하이닉스 자사주 매입 확대가 외국인 매도 집중의 배경이라고 해석했으며 향후 소각을 전제했다.",
+                  "status": "unverified",
+                  "confidence": 0.04,
+                  "supporting_evidence_ids": [],
+                  "manual_check_required": true,
+                  "investor_implication": "소각이나 유통 물량 감소를 확정 사실로 투자 판단에 반영할 근거가 없다."
+                },
+                {
+                  "claim_id": "C3",
+                  "claim_text": "장중 코스피 약 -0.6%, 코스닥 약 -0.8%와 별도 시점 약 -0.5%가 언급됐다. 코스피는 5·10일선 사이, 5일선 5,325, 희망 종가 5,300, 약 2% 조정 수준 5,100으로 제시됐다. 코스닥은 720 이상과 710 안팎을 구분했고 10일선 및 11월 27일 종가를 지지 기준으로 삼았다.",
+                  "status": "unverified",
+                  "confidence": 0.12,
+                  "supporting_evidence_ids": [],
+                  "manual_check_required": true,
+                  "investor_implication": "방송에서 제시한 지지선은 실제로 확인된 가격 방어 수준이 아니라 검증이 필요한 관찰 기준이다."
+                },
+                {
+                  "claim_id": "C4",
+                  "claim_text": "이틀간 개인 순매수는 코스피 1,200억·1,900억 원, 코스닥 4,000억·2,700억 원으로 제시됐다. 약 7조 원은 시총 비례 환산치다. 코스피 외국인 순매도 약 2.5조 원 중 SK하이닉스가 약 절반이며, 외국인 순매수 1조 원 이상은 발표자가 제시한 개선 신호다.",
+                  "status": "unverified",
+                  "confidence": 0.18,
+                  "supporting_evidence_ids": [],
+                  "manual_check_required": true,
+                  "investor_implication": "7조 원을 실제 유입액으로 인용하면 안 된다. 외국인 수급 개선 여부는 동일 기준 마감치에서 SK하이닉스 포함·제외 수치를 함께 비교해야 한다."
+                }
+              ],
+              "entities": [
+                {
+                  "ticker": "^KS11",
+                  "name": "코스피",
+                  "status": "unverified",
+                  "verification_notes": [
+                    "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
+                  ]
+                },
+                {
+                  "ticker": "CL=F",
+                  "name": "유가·항공주: 대한항공·아시아나항공·제주항공·진에어",
+                  "status": "unverified",
+                  "verification_notes": [
+                    "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
+                  ]
+                }
+              ]
+            }
           }
         ],
         "execution_eligible": false
@@ -3518,7 +3485,6 @@
           "youtube": {
             "source_health": "OK",
             "event_keys": [
-              "Lv5fvRl-VPY",
               "WfpkYbFKcx8",
               "g78y4tx1Oa8",
               "8KDUS0q2jNM",
@@ -3529,19 +3495,20 @@
               "su4awd-XmGw",
               "8EJyTz3otH4",
               "kLRV97ZCQQg",
-              "IJdOqCx8F6Q"
+              "IJdOqCx8F6Q",
+              "7QkV-JaKGw4"
             ],
             "coverage": {
               "total_unique_events": 1375,
-              "window_events": 37,
+              "window_events": 32,
               "transmitted_events": 12,
               "truncated": true,
-              "oldest_occurred_at": "2026-12-05T09:00:09+00:00",
+              "oldest_occurred_at": "2026-12-07T08:15:04+00:00",
               "newest_occurred_at": "2026-12-07T13:04:41+00:00",
-              "available_events_before_context_cap": 37,
+              "available_events_before_context_cap": 32,
               "context_event_cap": 12,
-              "omitted_events": 25,
-              "omitted_due_to_context_cap": 25,
+              "omitted_events": 20,
+              "omitted_due_to_context_cap": 20,
               "omitted_before_context_selection": 0
             }
           },
