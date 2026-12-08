@@ -112,6 +112,18 @@ def test_us_backfill_uses_local_keyb_and_early_close(cli):
     assert len(store.load_minute_bars(root, "US", "BRK-B", DAY)) == 2
 
 
+@pytest.mark.parametrize("alias", ["BRK-A", "BRK.A", "BRK/A", "BRK A"])
+def test_us_class_a_share_is_requested_with_the_kis_slash_symbol(cli, alias):
+    root, _, client, _, invoke = cli
+    client.overseas_time_itemchartprice.side_effect = lambda symbol, **_: (
+        {"output2": [us("20261130", "160000"), us("20261130", "093000")] if symbol == "BRK/A" else []}, {})
+    code, note = invoke("--tickers", alias, market="US")
+    assert code == 0
+    assert {call.args for call in client.overseas_time_itemchartprice.call_args_list} == {("BRK/A",)}
+    assert note["fetches"][0]["ticker"] == "BRK-A"
+    assert len(store.load_minute_bars(root, "US", "BRK-A", DAY)) == 2
+
+
 def test_failed_page_does_not_publish_partial_file(cli):
     root, _, client, _, invoke = cli
     client.overseas_time_itemchartprice.return_value = ({"output2": [us("20261130", "140000")]}, {})
