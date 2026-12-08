@@ -306,13 +306,13 @@ REFRESH_MAX_AGE_SECONDS = 120
 REFRESH_WINDOW = timedelta(minutes=30)
 
 
-def _stale_refresh_arrivals(state_dir: Path, market: str, now: datetime) -> dict[str, Any] | None:
-    """Recent refresh attempts that landed with quotes already past the execution age limit."""
+def _recent_refreshes(state_dir: Path, market: str, now: datetime) -> list[dict[str, Any]]:
+    """Refresh attempts among the last ten that produced a source within the window."""
     path = Path(state_dir) / "execution-refresh" / f"{market.lower()}-history.jsonl"
     try:
         lines = path.read_text(encoding="utf-8").splitlines()[-10:]
     except OSError:
-        return None
+        return []
     rows = []
     for line in lines:
         try:
@@ -324,14 +324,36 @@ def _stale_refresh_arrivals(state_dir: Path, market: str, now: datetime) -> dict
             continue
         if row.get("status") in {"COMPLETED", "COMPLETED_PARTIAL"}:
             rows.append(row)
+    return rows
+
+
+def _median_elapsed(rows: list[dict[str, Any]]) -> float:
+    return sorted(float(row.get("elapsed_seconds") or 0.0) for row in rows)[len(rows) // 2]
+
+
+def _stale_refresh_arrivals(state_dir: Path, market: str, now: datetime) -> dict[str, Any] | None:
+    """Recent complete refreshes that landed with quotes already past the execution age limit.
+
+    Partial refreshes record no quote age, so they cannot show that a refresh was slow.
+    """
+    rows = [row for row in _recent_refreshes(state_dir, market, now) if row.get("status") == "COMPLETED"]
     if len(rows) < 3:
         return None
     ages = [row.get("market_data_age_at_finish_seconds") for row in rows]
     stale = sum(1 for age in ages if not isinstance(age, (int, float)) or age >= REFRESH_MAX_AGE_SECONDS)
     if stale * 2 < len(rows):
         return None
-    elapsed = sorted(float(row.get("elapsed_seconds") or 0.0) for row in rows)
-    return {"checked": len(rows), "stale": stale, "median_elapsed": elapsed[len(elapsed) // 2]}
+    return {"checked": len(rows), "stale": stale, "median_elapsed": _median_elapsed(rows)}
+
+
+def _partial_refresh_arrivals(state_dir: Path, market: str, now: datetime) -> dict[str, Any] | None:
+    """Recent refreshes that omitted unresearched candidates, which the order lanes do not consume."""
+    rows = _recent_refreshes(state_dir, market, now)
+    partial = sum(1 for row in rows if row.get("status") == "COMPLETED_PARTIAL")
+    if len(rows) < 3 or partial * 2 < len(rows):
+        return None
+    return {"checked": len(rows), "partial": partial, "median_elapsed": _median_elapsed(rows)}
+
 
 def evaluate_health(
     archive_dir: Path,
@@ -405,6 +427,14 @@ def evaluate_health(
                     f"시세가 {REFRESH_MAX_AGE_SECONDS}초를 넘었습니다(중앙 {stale['median_elapsed']:.0f}초 소요). "
                     "전략 주문 신호가 만료됩니다.",
                     market=market, **stale))
+            partial = _partial_refresh_arrivals(state_dir, market, now)
+            if partial is not None:
+                issues.append(_issue(
+                    f"EXECUTION_SOURCE_PARTIAL:{market}", "warning",
+                    f"{market} 시세 갱신 최근 {partial['checked']}회 중 {partial['partial']}회가 일부 후보의 분석 자료가 없어 "
+                    f"부분 성공입니다(중앙 {partial['median_elapsed']:.0f}초 소요). 전략 주문 레인은 부분 성공 원본을 "
+                    "쓰지 않아 새 신호를 받지 못합니다. shadow 자동매매는 계속 사용합니다.",
+                    market=market, **partial))
 
         receipt = _read_json(archive_dir / "paper" / "autotrader-status.json")
         for market in open_markets:
