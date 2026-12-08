@@ -272,6 +272,29 @@ def test_refreshes_landing_with_expired_quotes_raise_a_warning(tmp_path):
     assert "EXECUTION_DATA_STALE_ON_ARRIVAL:KR" not in _keys(evaluate_health(archive, state, now=NOW, session_resolver=_open_kr))
 
 
+def test_partial_refreshes_are_reported_as_missing_candidates_not_as_slow_quotes(tmp_path):
+    # 2026-12-07: every KR refresh took under a minute but omitted one or two unresearched
+    # candidates. No age is recorded for those, and the order lanes skip such a source.
+    archive, state = tmp_path / "archive", tmp_path / "state"
+    _policy(state, season_started_at=NOW.isoformat())
+    _touch(state / "autotrader.log", NOW)
+    partial = [{"finished_at": (NOW - timedelta(minutes=m)).isoformat(), "status": "COMPLETED_PARTIAL",
+                "elapsed_seconds": 45, "market_data_age_at_finish_seconds": None} for m in (20, 10, 1)]
+    _history(state, partial)
+    report = evaluate_health(archive, state, now=NOW, session_resolver=_open_kr)
+    issue = next(i for i in report["issues"] if i["key"] == "EXECUTION_SOURCE_PARTIAL:KR")
+    assert (issue["checked"], issue["partial"]) == (3, 3)
+    assert "EXECUTION_DATA_STALE_ON_ARRIVAL:KR" not in _keys(report)
+    complete = [dict(row, status="COMPLETED", market_data_age_at_finish_seconds=60) for row in partial]
+    _history(state, complete + partial[:1])
+    assert "EXECUTION_SOURCE_PARTIAL:KR" not in _keys(evaluate_health(archive, state, now=NOW, session_resolver=_open_kr))
+    # Slow complete refreshes still warn when partial ones are mixed in.
+    slow = [dict(row, market_data_age_at_finish_seconds=190) for row in complete]
+    _history(state, slow + partial)
+    keys = _keys(evaluate_health(archive, state, now=NOW, session_resolver=_open_kr))
+    assert {"EXECUTION_DATA_STALE_ON_ARRIVAL:KR", "EXECUTION_SOURCE_PARTIAL:KR"} <= set(keys)
+
+
 def test_health_reports_a_stale_source_revision_without_blocking_itself(tmp_path, monkeypatch):
     # R12: when the launcher cannot fetch, health still runs from the last verified revision.
     archive, state = tmp_path / "archive", tmp_path / "state"
