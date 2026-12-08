@@ -1,0 +1,630 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>YouTube 투자자용 검증 리포트 - 폭등하기 시작한 &#x27;양자주&#x27;, 얼마나 더 오를까?</title>
+  <style>
+:root {
+  color-scheme: light;
+  --bg: #f7f8fb;
+  --panel: #ffffff;
+  --text: #172033;
+  --muted: #667085;
+  --line: #d9dee8;
+  --accent: #0f766e;
+  --accent-2: #2563eb;
+  --warn: #b45309;
+  --bad: #b42318;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+main { width: min(1120px, calc(100% - 32px)); margin: 0 auto; padding: 32px 0 56px; }
+a { color: var(--accent-2); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.hero { padding: 28px 0 22px; border-bottom: 1px solid var(--line); margin-bottom: 28px; }
+.hero.compact { padding-top: 12px; }
+.hero h1 { margin: 0; font-size: clamp(28px, 4vw, 44px); line-height: 1.15; letter-spacing: 0; }
+.hero p { max-width: 760px; color: var(--muted); margin: 12px 0 0; }
+.eyebrow { color: var(--accent); font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0; margin: 0 0 8px; }
+section { margin: 28px 0; }
+h2, h3, h4, h5 { letter-spacing: 0; line-height: 1.25; }
+.synthesis-callout { padding: clamp(20px, 4vw, 34px); border: 1px solid #6ee7d8; border-radius: 18px; background: linear-gradient(135deg, #ecfdf9 0%, #eff6ff 100%); box-shadow: 0 18px 44px rgba(15, 118, 110, .12); }
+.synthesis-callout.unavailable { border-color: var(--line); background: var(--panel); box-shadow: none; }
+.synthesis-callout h2 { margin: 0; font-size: clamp(24px, 3.2vw, 36px); }
+.synthesis-callout .lead { max-width: 900px; font-size: 17px; color: #334155; }
+.cta-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.primary-link, .secondary-link { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 16px; border-radius: 999px; font-weight: 800; }
+.primary-link { color: white; background: var(--accent); }
+.secondary-link { color: var(--accent-2); border: 1px solid #93c5fd; background: white; }
+.primary-link:hover, .secondary-link:hover { text-decoration: none; filter: brightness(.97); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.card, .run { display: flex; flex-direction: column; gap: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; color: var(--text); min-height: 128px; }
+.run { padding: 16px; }
+.card:hover, .run:hover { border-color: var(--accent-2); text-decoration: none; }
+.thumb { display: flex; align-items: center; justify-content: center; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; background: #e9edf5; border-radius: 8px 8px 0 0; color: var(--muted); font-size: 13px; font-weight: 700; }
+.thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.thumb-empty span { padding: 0 14px; text-align: center; }
+.card-body { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px 16px; }
+.card strong { line-height: 1.35; }
+.source-line { color: #3f4a5f; font-weight: 600; }
+.runs { display: grid; gap: 10px; }
+.badge { display: inline-flex; width: fit-content; border-radius: 999px; padding: 2px 9px; background: #e6f4f1; color: var(--accent); font-size: 12px; font-weight: 700; }
+.status-contradicted, .status-llm_failed { background: #fee4e2; color: var(--bad); }
+.status-unverified, .status-stale { background: #fff4d6; color: var(--warn); }
+small, .muted { color: var(--muted); }
+.topnav { display: flex; gap: 14px; margin-bottom: 16px; font-size: 14px; }
+.stats { display: flex; flex-wrap: wrap; gap: 10px; }
+.stats span { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; }
+.report { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: min(5vw, 36px); }
+.report-head { border-bottom: 1px solid var(--line); margin-bottom: 24px; padding-bottom: 20px; }
+.report-head h1 { margin: 0; font-size: clamp(24px, 3.5vw, 38px); line-height: 1.2; }
+.meta { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
+.scope-note { padding: 12px 14px; border-left: 4px solid var(--warn); border-radius: 6px; background: #fff7ed; color: #7c2d12; }
+.synthesis-report h2 { margin-top: 34px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.synthesis-report h3 { margin: 24px 0 8px; color: #0f4c5c; }
+.synthesis-report p, .synthesis-report li { overflow-wrap: anywhere; }
+pre { overflow: auto; background: #111827; color: #f9fafb; border-radius: 8px; padding: 14px; }
+code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+details { margin-top: 28px; border-top: 1px solid var(--line); padding-top: 18px; }
+@media (max-width: 640px) {
+  main { width: min(100% - 20px, 1120px); padding-top: 18px; }
+  .report { padding: 18px; }
+  .synthesis-callout { border-radius: 14px; padding: 18px; }
+  .cta-row a { width: 100%; }
+  .mobile-report { border-radius: 12px; }
+}
+</style>
+</head>
+<body>
+  <main>
+<nav class="topnav"><a href="index.html">실행 목록</a><a href="../../index.html">YouTube 홈</a></nav>
+<article class="report">
+  <header class="report-head">
+    <p class="eyebrow">youtube_20261205_065153</p>
+    <h1>폭등하기 시작한 &#x27;양자주&#x27;, 얼마나 더 오를까?</h1>
+    <div class="meta">
+      <span class="badge status-asr_uncertain">asr_uncertain</span>
+      <a href="https://www.youtube.com/watch?v=zoH1ki0rvYg">원본 영상</a>
+    </div>
+  </header>
+  <h2>양자주 랠리 점검: 보안 전환 수요가 실제 매출로 이어질까?</h2>
+<p><strong>2026년 12월 5일 기준 | 분석 대상: <a href="https://www.youtube.com/watch?v=zoH1ki0rvYg">경제사냥꾼 영상</a> (12월 4일 공개)</strong></p>
+<p><strong>핵심 판단:</strong> 양자컴퓨터 상용화보다 양자내성암호(PQC) 전환 수요가 먼저 나타날 수 있다는 것이 영상의 투자 가설이다. 다만 제공 자료로는 영상이 제시한 상승률, 주가 상승의 원인, 2027년 1월 조달 의무를 확인할 수 없다. 현 단계에서 추가 상승 폭을 추정할 근거는 없으며, 가설을 판단할 핵심은 <strong>공식 조달 요건이 실제 발주로 이어지고, 그 발주가 어느 기업의 매출로 잡히는가</strong>다.</p>
+<h3>영상 주장과 확인된 사실·근거</h3>
+<p>| 항목 | 영상 주장 | 확인된 사실·근거와 판정 |</p>
+<p>|---|---|---|</p>
+<p>| 주가 (C1–C3) | 양자 관련주 20% 초과, 아이온큐(IONQ) 약 20%, IBM 8% 초과 상승 | <strong>상승률 미검증.</strong> 제공된 yfinance 스냅샷은 12월 4일 21:53 UTC 조회 기준 IONQ <strong>30.99달러</strong>, IBM <strong>270.61달러</strong>다. 영상 공개(같은 날 10:00:10 UTC) 이후 조회한 단일 시점 가격이며, 비교 기준가와 산정 기간이 없다. 관련주 바스켓도 정의되지 않아 업종 전체나 두 종목의 동반 급등을 입증하지 못한다. |</p>
+<p>| AI 연구·정부 발표 (C4–C5) | 12월 2일 미국 정부가 AI 연구의 암호 안전성 영향을 언급했고, 10월 앤트로픽으로 추정되는 회사의 AI가 양자 암호 해독에 필요한 일부 계산량을 기존의 <strong>1/17</strong>로 줄였다고 주장 | <strong>정부 발표 및 수치 미검증, 연구 주체는 자동자막상 불확실.</strong> 발표 기관·모델명·연구 원문과 비교 기준이 없다. 수치가 맞더라도 일부 단계의 계산량 감소를 전체 해독 비용이나 시간의 감소, 또는 실사용 암호 해독 시연으로 해석할 수 없다. |</p>
+<p>| NSA·빅테크·조달 (C6·C7·C9) | NSA가 신속한 전환을 권고했고 구글·애플 등 8곳이 동참했으며, 2027년 1월부터 미국 국가안보 관련 기관의 신규 장비 조달에 양자내성 보안이 의무화된다고 주장 | <strong>모두 미검증.</strong> NSA 원문과 AI 연구 인용 여부, 공식 8개사 명단, 구속력 있는 조달 조항과 적용 범위·예외가 확보되지 않았다. 기업별 제품 적용과 8개사 공동 참여는 별개이며, 특정 품목의 기술 지원 시한이 기관 전체의 구매 의무를 뜻하지는 않는다. |</p>
+<p>| 행사·계약 (C8·C11) | 미국 현지 12월 8일 양자 업계 행사가 시작되고 IONQ와 IBM이 후원한다고 주장. 고객·협력 발표가 계약과 매출로 이어지는지를 상승세 지속의 조건으로 제시 | <strong>행사 일정과 후원 미검증.</strong> 주최 측 일정과 후원사 명단이 없다. 영상의 계약·매출 언급은 향후 확인 조건이지, 이미 계약이나 매출이 발생했다는 주장이 아니다. 양사 뉴스·공시 조회 실패도 계약이 없다는 증거는 아니다. |</p>
+<p>| 랠리 원인·후속 분석 (C10·C12) | AI 연구와 보안 전환이 랠리를 이끌었다고 해석하고, 별도 영상에서 산업 3개와 국내외 기업 9곳을 다뤘다고 언급 | <strong>인과관계와 후속 목록 미검증.</strong> 사건 공개 시각과 당시 가격·거래량을 대조할 자료가 없고, 실적·계약·투자의견 변경·시장 전반 흐름도 비교하지 못했다. 후속 영상 링크와 선정 기준도 없어 산업·기업명을 추정할 수 없다. |</p>
+<h3>상승 논리와 반론</h3>
+<ul>
+<li><strong>상승 논리:</strong> 구속력 있는 전환 일정과 예산이 확인된다면, 양자컴퓨터 상용화가 늦어져도 보안 전환 수요는 먼저 발생할 수 있다. 다만 IONQ와 IBM의 실적에 연결하려면 각사가 어떤 제품·서비스를 공급하고, 어느 법인이 얼마를 수주하며, 언제 매출로 인식하는지를 별도로 확인해야 한다.</li>
+<li><strong>반론과 가설 무효화 조건:</strong> 원문이 영상에서 말한 2027년 1월의 구매 의무가 아니라 일부 품목의 지원 목표나 권고로 확인되면, <strong>1월 조달이 단기 촉매라는 가설</strong>은 성립하지 않는다. 행사가 열려도 후원·업무협약·시범사업에 그치거나 실제 발주가 다른 공급사에 돌아가면, <strong>해당 종목의 매출이 곧 늘어난다는 가설</strong>은 약해진다. 가격 급등 자체가 재현되지 않거나 주가 움직임이 연구·정책 공개보다 앞섰다면, <strong>해당 뉴스가 랠리를 일으켰다는 설명</strong>도 재검토해야 한다. 이는 장기 보안 전환 수요 자체가 없다는 뜻은 아니다.</li>
+</ul>
+<h3>가까운 시점에 확인할 항목</h3>
+<p>1. <strong>지금 — 가격과 발표 시각:</strong> 영상 공개 전에 알 수 있었던 조정종가와 거래량으로 IONQ·IBM 및 구성 종목을 명시한 양자주 표본의 1거래일·5거래일 수익률을 같은 기준으로 비교한다. 이 비교 구간은 영상의 산정 기간과 구분하고, 12월 4일 미국 정규장 종가는 공개 전 수익률 계산에서 제외한다. 정부 발표·연구·NSA 문서의 게시 시각을 확보하면 거래량, 비교 지수, 실적·계약 등 다른 뉴스와 함께 대조한다.</p>
+<p>2. <strong>12월 8일 전후 — 행사부터 확인:</strong> 영상이 지목한 날짜를 확정 일정으로 보지 말고, 주최 측 공식 프로그램에서 본행사 시작일·시간대와 양사의 후원 자격을 확인한다. 발표가 나오면 고객명·계약 상대·구속력·금액·기간이 양사 IR이나 고객 발표에서 일치하는지 본다.</p>
+<p>3. <strong>2027년 1월 전후 — 조달 조항에서 매출까지:</strong> 공식 문서에서 시행일·대상 기관과 품목·예외·유예를 확인하고, 정부 조달 기록에서 발주 기관·수주 법인·계약번호·의무부담액을 대조한다. 이어 후속 실적 공시에서 매출 인식 여부와 시점을 확인한다. <strong>계약 한도액, 실제 발주액, 의무부담액, 인식 매출은 서로 다른 숫자</strong>다.</p>
+<h3>자료의 한계와 수동 확인 대상</h3>
+<ul>
+<li><strong>타임스탬프와 신뢰도:</strong> C1–C12의 <code>00:00:00</code>은 자동자막이 분석에 전달된 단일 청크(00:00–01:50)의 시작점이지 개별 발언 시각이 아니다. 영상 길이는 1:49이며, 상대 날짜는 12월 4일 게시일을 기준으로 해석했다. <code>transcript_quality</code>는 <strong>양호(1.0)</strong>지만 원음 대조 결과는 아니다. <code>source_confidence</code> <strong>0.84–0.95</strong>는 점수가 있는 항목의 자막상 주장 식별 신뢰도이며, 외부 사실 검증 점수가 아니다. C10–C12의 <code>source_confidence</code> 0.0과 전 항목의 <code>asr_confidence</code> 0.0은 미제공·미측정을 뜻한다. 특히 앤트로픽으로 추정한 회사명과 NSA의 권고 표현은 원음 확인이 필요하다.</li>
+<li><strong>수집 성공과 주장 검증은 다르다:</strong> 수집된 기사 7건은 모두 영상 공개 후 게시됐고, 핵심 주장을 직접 뒷받침하거나 반박하는 자료는 없었다. 예를 들어 <a href="https://finance.yahoo.com/markets/stocks/articles/major-us-stock-indexes-fared-211829885.html">AP의 12월 4일 미국 주요 지수 기사</a>는 개별 양자주의 공개 전 수익률 근거가 아니며, <a href="https://finance.yahoo.com/technology/ai/articles/terawulf-plans-5b-bond-sale-151700047.html">앤트로픽 관련 데이터센터 금융 기사</a>는 암호 연구 원문이 아니다. 수집 상태와 별개로 <strong>개별 주장 검증의 종합 판정은 미검증</strong>이다.</li>
+<li><strong>Bloomberg·Morningstar·비공개 자료: 미검증·수동 확인 필요.</strong> 관련 원문은 제공되지 않았다. 별도 영상의 산업·기업 목록과 공개되지 않은 계약 조건·계약별 매출도 확인 전에는 투자 근거로 삼을 수 없다.</li>
+</ul>
+  <details>
+    <summary>공개 요약 JSON</summary>
+    <pre>{
+  &quot;version&quot;: 4,
+  &quot;video_id&quot;: &quot;zoH1ki0rvYg&quot;,
+  &quot;title&quot;: &quot;폭등하기 시작한 &#x27;양자주&#x27;, 얼마나 더 오를까?&quot;,
+  &quot;url&quot;: &quot;https://www.youtube.com/watch?v=zoH1ki0rvYg&quot;,
+  &quot;channel&quot;: &quot;경제사냥꾼&quot;,
+  &quot;channel_id&quot;: &quot;UC7usMJDHmtbs_oegmzQKKMA&quot;,
+  &quot;source_url&quot;: &quot;https://www.youtube.com/@%EA%B2%BD%EC%A0%9C%EC%82%AC%EB%83%A5%EA%BE%BC/shorts&quot;,
+  &quot;thumbnail_url&quot;: &quot;https://i.ytimg.com/vi/zoH1ki0rvYg/maxresdefault.jpg&quot;,
+  &quot;published_at&quot;: &quot;2026-12-04T10:00:10+00:00&quot;,
+  &quot;status&quot;: &quot;asr_uncertain&quot;,
+  &quot;strategy_source_tier&quot;: &quot;STANDARD&quot;,
+  &quot;strategy_evidence_weight&quot;: &quot;STANDARD&quot;,
+  &quot;strategy_validation_policy&quot;: &quot;STANDARD_REVIEW&quot;,
+  &quot;transcript_status&quot;: &quot;available&quot;,
+  &quot;transcript_source&quot;: &quot;automatic&quot;,
+  &quot;transcript_chars&quot;: 1351,
+  &quot;transcript_quality&quot;: {
+    &quot;status&quot;: &quot;good&quot;,
+    &quot;score&quot;: 1.0,
+    &quot;warnings&quot;: [],
+    &quot;source&quot;: &quot;automatic&quot;,
+    &quot;language&quot;: &quot;Korean (Original)&quot;,
+    &quot;model_or_format&quot;: &quot;json3&quot;,
+    &quot;chars&quot;: 1351,
+    &quot;segments&quot;: 71,
+    &quot;duration_seconds&quot;: 109,
+    &quot;repeated_ngram_ratio&quot;: 0.0
+  },
+  &quot;generated_at&quot;: &quot;2026-12-05T06:51:53.532578+09:00&quot;,
+  &quot;llm_status&quot;: &quot;success&quot;,
+  &quot;research_status&quot;: &quot;success&quot;,
+  &quot;claim_verification_status&quot;: &quot;success&quot;,
+  &quot;research_pipeline_version&quot;: 4,
+  &quot;evidence_count&quot;: 7,
+  &quot;claim_status_summary&quot;: {
+    &quot;unverified&quot;: 11,
+    &quot;asr_uncertain&quot;: 1
+  },
+  &quot;claims&quot;: [
+    {
+      &quot;claim_id&quot;: &quot;C1&quot;,
+      &quot;claim_text&quot;: &quot;미국 양자 관련주가 20% 넘게 급등했다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:00:00&quot;,
+      &quot;source_confidence&quot;: 0.9,
+      &quot;asr_confidence&quot;: 0.0,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;20% 초과&quot;,
+        &quot;observed&quot;: &quot;대상 종목·산정 기간·가격 기준 미확인&quot;
+      },
+      &quot;investor_implication&quot;: &quot;20%를 양자 업종 전체의 수익률로 인용할 수 없다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C2&quot;,
+      &quot;claim_text&quot;: &quot;아이온큐(IONQ) 주가가 최근 약 20% 올랐다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:00:00&quot;,
+      &quot;source_confidence&quot;: 0.95,
+      &quot;asr_confidence&quot;: 0.0,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;약 +20%&quot;,
+        &quot;observed&quot;: &quot;30.99달러(공개 후 스냅샷); 수익률 산출 불가&quot;
+      },
+      &quot;investor_implication&quot;: &quot;20% 상승을 확인된 모멘텀으로 사용하지 않는다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C3&quot;,
+      &quot;claim_text&quot;: &quot;IBM 주가가 최근 8% 넘게 올랐다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:00:00&quot;,
+      &quot;source_confidence&quot;: 0.95,
+      &quot;asr_confidence&quot;: 0.0,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;+8% 초과&quot;,
+        &quot;observed&quot;: &quot;270.61달러(공개 후 스냅샷); 수익률 산출 불가&quot;
+      },
+      &quot;investor_implication&quot;: &quot;IBM과 아이온큐가 같은 구간에 동반 급등했다고 볼 근거가 없다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C4&quot;,
+      &quot;claim_text&quot;: &quot;미국 정부가 12월 2일 최신 AI 모델의 발견이 기존 암호의 안전성에 영향을 줄 수 있다고 발표했다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:00:00&quot;,
+      &quot;source_confidence&quot;: 0.9,
+      &quot;asr_confidence&quot;: 0.0,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;2026-12-02(영상 게시일 기준 해석)&quot;,
+        &quot;observed&quot;: &quot;공식 발표일 미확인&quot;
+      },
+      &quot;investor_implication&quot;: &quot;정부 발표나 실사용 암호의 해독이 확인된 것처럼 보도하지 않는다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C5&quot;,
+      &quot;claim_text&quot;: &quot;10월에 앤트로픽으로 추정되는 회사의 AI가 양자 암호 해독에 필요한 일부 계산량을 기존의 17분의 1로 줄이는 방법을 찾았다.&quot;,
+      &quot;status&quot;: &quot;asr_uncertain&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:00:00&quot;,
+      &quot;source_confidence&quot;: 0.84,
+      &quot;asr_confidence&quot;: 0.0,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;2026년 10월(해석), 일부 계산량이 기존의 1/17&quot;,
+        &quot;observed&quot;: &quot;연구 주체·발표일·측정 단계·단위·비교 기준 미확인&quot;
+      },
+      &quot;investor_implication&quot;: &quot;17분의 1을 전체 공격 비용이나 소요 시간에 적용할 수 없으며, 실사용 암호 해독이 임박했다는 근거도 아니다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C6&quot;,
+      &quot;claim_text&quot;: &quot;NSA가 기존 암호를 새 보안 체계로 서둘러 교체하라고 권고했으며, 영상은 이를 AI 발전과 연결한다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:00:00&quot;,
+      &quot;source_confidence&quot;: 0.9,
+      &quot;asr_confidence&quot;: 0.0,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;정량 수치 없음&quot;,
+        &quot;observed&quot;: &quot;권고 원문과 발행·개정일 미확인&quot;
+      },
+      &quot;investor_implication&quot;: &quot;새로운 AI 대응 정책이나 구속력 있는 의무가 발표됐다고 볼 근거가 없다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C7&quot;,
+      &quot;claim_text&quot;: &quot;구글과 애플을 포함한 빅테크 8곳이 새 보안 체계로의 전환 움직임에 동참했다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:00:00&quot;,
+      &quot;source_confidence&quot;: 0.92,
+      &quot;asr_confidence&quot;: 0.0,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;8개사&quot;,
+        &quot;observed&quot;: &quot;공식 명단·집계 기준·실제 적용 여부 미확인&quot;
+      },
+      &quot;investor_implication&quot;: &quot;개별 제품 도입 사례가 확인되더라도 그 자체로 8개사 공동 참여나 발주를 뜻하지 않는다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C8&quot;,
+      &quot;claim_text&quot;: &quot;미국 양자 업계 행사가 현지 12월 8일 시작하고 아이온큐와 IBM이 후원한다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:00:00&quot;,
+      &quot;source_confidence&quot;: 0.92,
+      &quot;asr_confidence&quot;: 0.0,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;현지 2026-12-08 시작(게시일 기준 해석), 후원사 IONQ·IBM&quot;,
+        &quot;observed&quot;: &quot;공식 행사명·장소·시간대·시작일·후원 자격 미확인&quot;
+      },
+      &quot;investor_implication&quot;: &quot;행사 시작일이나 두 회사의 후원을 확정된 주가 촉매로 제시하지 않는다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C9&quot;,
+      &quot;claim_text&quot;: &quot;2027년 1월부터 미국 국가안보 관련 기관은 신규 장비 조달 시 양자내성 보안이 적용된 제품만 구매해야 한다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:00:00&quot;,
+      &quot;source_confidence&quot;: 0.9,
+      &quot;asr_confidence&quot;: 0.0,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;2027년 1월부터(게시일 기준 해석)&quot;,
+        &quot;observed&quot;: &quot;시행일·범위·구속력 미확인&quot;
+      },
+      &quot;investor_implication&quot;: &quot;특정 제품군의 기술 지원 시한을 기관 전체의 구매 의무로 확대하거나, 시행 주장을 확정된 정부 매출로 환산할 수 없다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C10&quot;,
+      &quot;claim_text&quot;: &quot;AI 암호 연구와 미국의 양자내성 보안 전환 움직임이 양자주 랠리의 배경이었다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:00:00&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.0,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;정량 수치 없음&quot;,
+        &quot;observed&quot;: &quot;사건 전후 수익률·거래량·비교지수 자료 미확인&quot;
+      },
+      &quot;investor_implication&quot;: &quot;랠리의 원인이 확인된 것이 아니라 영상이 제시한 시장 해석이다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C11&quot;,
+      &quot;claim_text&quot;: &quot;영상은 행사에서 나온 고객·협력 소식과 보안 전환 수요가 실제 계약·정부 발주·매출로 이어지는지를 랠리 지속의 조건으로 제시한다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:00:00&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.0,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;계약액·발주액·매출액 제시 없음&quot;,
+        &quot;observed&quot;: &quot;각 단계 금액과 시점 미확인&quot;
+      },
+      &quot;investor_implication&quot;: &quot;협력 발표, 구속력 있는 계약, 실제 발주, 인식 매출을 각각 확인하기 전에는 기업 실적에 반영된 것으로 보지 않는다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C12&quot;,
+      &quot;claim_text&quot;: &quot;채널은 성장 가능성이 있는 산업 3개와 국내외 관련 기업 9곳의 수익 구조를 별도 영상에서 분석했다고 말하지만, 이 쇼츠에서는 목록을 공개하지 않았다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:00:00&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.0,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;산업 3개, 국내외 기업 9곳&quot;,
+        &quot;observed&quot;: &quot;후속 영상·목록·수익 구조 미확인&quot;
+      },
+      &quot;investor_implication&quot;: &quot;산업이나 기업명을 추정해 투자 후보로 제시하지 않는다.&quot;
+    }
+  ],
+  &quot;entities&quot;: [
+    {
+      &quot;ticker&quot;: &quot;IONQ&quot;,
+      &quot;name&quot;: &quot;아이온큐&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;claims&quot;: [
+        &quot;영상은 아이온큐가 미국 양자 업계 행사의 후원사로 참여한다고 말한다.&quot;
+      ],
+      &quot;numeric_claims&quot;: [
+        &quot;최근 주가가 20% 올랐다고 언급한다. 수익률 산정 기간은 제시하지 않았다.&quot;
+      ],
+      &quot;verification_notes&quot;: [
+        &quot;공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다.&quot;
+      ],
+      &quot;market_snapshot&quot;: {
+        &quot;ticker&quot;: &quot;IONQ&quot;,
+        &quot;as_of&quot;: &quot;2026-12-04T21:53:07.662128+00:00&quot;,
+        &quot;current_price&quot;: 30.989999771118164,
+        &quot;market_cap&quot;: 14344709851.094742,
+        &quot;forward_pe&quot;: -21.811655,
+        &quot;trailing_pe&quot;: 17.913294,
+        &quot;fifty_two_week_high&quot;: 73.65,
+        &quot;fifty_two_week_low&quot;: 20.28,
+        &quot;average_target_price&quot;: 54.275,
+        &quot;source&quot;: &quot;yfinance&quot;,
+        &quot;status&quot;: &quot;verified&quot;
+      },
+      &quot;external_context_status&quot;: &quot;verified&quot;
+    },
+    {
+      &quot;ticker&quot;: &quot;IBM&quot;,
+      &quot;name&quot;: &quot;IBM&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;claims&quot;: [
+        &quot;영상은 IBM이 미국 양자 업계 행사의 후원사로 참여한다고 말한다.&quot;
+      ],
+      &quot;numeric_claims&quot;: [
+        &quot;최근 주가가 8% 넘게 올랐다고 언급한다. 수익률 산정 기간은 제시하지 않았다.&quot;
+      ],
+      &quot;verification_notes&quot;: [
+        &quot;공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다.&quot;
+      ],
+      &quot;market_snapshot&quot;: {
+        &quot;ticker&quot;: &quot;IBM&quot;,
+        &quot;as_of&quot;: &quot;2026-12-04T21:53:11.079748+00:00&quot;,
+        &quot;current_price&quot;: 270.6099853515625,
+        &quot;market_cap&quot;: 255759127196.50696,
+        &quot;forward_pe&quot;: 20.434685,
+        &quot;trailing_pe&quot;: 23.089588,
+        &quot;fifty_two_week_high&quot;: 332.46,
+        &quot;fifty_two_week_low&quot;: 199.19,
+        &quot;average_target_price&quot;: 260.31207,
+        &quot;source&quot;: &quot;yfinance&quot;,
+        &quot;status&quot;: &quot;verified&quot;
+      },
+      &quot;external_context_status&quot;: &quot;verified&quot;
+    }
+  ],
+  &quot;evidence&quot;: [
+    {
+      &quot;evidence_id&quot;: &quot;E1&quot;,
+      &quot;claim_id&quot;: &quot;C1&quot;,
+      &quot;title&quot;: &quot;UBS Declares Coupon Payments on 8 ETRACS Exchange Traded Notes&quot;,
+      &quot;source_url&quot;: &quot;https://finance.yahoo.com/markets/options/articles/ubs-declares-coupon-payments-8-213000417.html&quot;,
+      &quot;publisher&quot;: &quot;Business Wire&quot;,
+      &quot;published_at&quot;: &quot;2026-12-04T21:30:00+00:00&quot;,
+      &quot;source_tier&quot;: &quot;market_or_news&quot;,
+      &quot;excerpt&quot;: &quot;UBS Declares Coupon Payments on 8 ETRACS Exchange Traded Notes Oops, something went wrong Skip to navigation Skip to main content Skip to right column Home News Finance Sports More News US Politics World Tech Science Originals 2026 Elections Weather Newslet...&quot;
+    },
+    {
+      &quot;evidence_id&quot;: &quot;E2&quot;,
+      &quot;claim_id&quot;: &quot;C1&quot;,
+      &quot;title&quot;: &quot;TSX Closer: The Index Snaps a Seven-Session Rally as Technology, Base Metals and Energy Stocks Decline&quot;,
+      &quot;source_url&quot;: &quot;https://finance.yahoo.com/markets/world-indices/articles/tsx-closer-index-snaps-seven-212117641.html&quot;,
+      &quot;publisher&quot;: &quot;MT Newswires&quot;,
+      &quot;published_at&quot;: &quot;2026-12-04T21:21:17+00:00&quot;,
+      &quot;source_tier&quot;: &quot;market_or_news&quot;,
+      &quot;excerpt&quot;: &quot;TSX Closer: The Index Snaps a Seven-Session Rally as Technology, Base Metals and Energy Stocks Decline Oops, something went wrong Skip to navigation Skip to main content Skip to right column Home News Finance Sports More News US Politics World Tech Science...&quot;
+    },
+    {
+      &quot;evidence_id&quot;: &quot;E4&quot;,
+      &quot;claim_id&quot;: &quot;C5&quot;,
+      &quot;title&quot;: &quot;Bunge to wind down sugar-trading unit to focus on core grains, Bloomberg reports&quot;,
+      &quot;source_url&quot;: &quot;https://finance.yahoo.com/markets/commodities/articles/bunge-wind-down-sugar-trading-211319401.html&quot;,
+      &quot;publisher&quot;: &quot;Investing.com&quot;,
+      &quot;published_at&quot;: &quot;2026-12-04T21:13:19+00:00&quot;,
+      &quot;source_tier&quot;: &quot;market_or_news&quot;,
+      &quot;excerpt&quot;: &quot;Bunge to wind down sugar-trading unit to focus on core grains, Bloomberg reports Oops, something went wrong Skip to navigation Skip to main content Skip to right column Home News Finance Sports More News US Politics World Tech Science Originals 2026 Electio...&quot;
+    },
+    {
+      &quot;evidence_id&quot;: &quot;E5&quot;,
+      &quot;claim_id&quot;: &quot;GLOBAL&quot;,
+      &quot;title&quot;: &quot;The CBSA launches investigations into the alleged dumping and subsidizing of low-voltage aluminum and copper electric power cables from China&quot;,
+      &quot;source_url&quot;: &quot;https://finance.yahoo.com/news/cbsa-launches-investigations-alleged-dumping-180000774.html&quot;,
+      &quot;publisher&quot;: &quot;CNW Group&quot;,
+      &quot;published_at&quot;: &quot;2026-12-04T18:00:00+00:00&quot;,
+      &quot;source_tier&quot;: &quot;news&quot;,
+      &quot;excerpt&quot;: &quot;&quot;
+    },
+    {
+      &quot;evidence_id&quot;: &quot;E6&quot;,
+      &quot;claim_id&quot;: &quot;GLOBAL&quot;,
+      &quot;title&quot;: &quot;Where are Base Metals Heading in 2027?&quot;,
+      &quot;source_url&quot;: &quot;https://finance.yahoo.com/markets/commodities/articles/where-metals-heading-2027-153922156.html&quot;,
+      &quot;publisher&quot;: &quot;Barchart&quot;,
+      &quot;published_at&quot;: &quot;2026-12-04T15:39:22+00:00&quot;,
+      &quot;source_tier&quot;: &quot;news&quot;,
+      &quot;excerpt&quot;: &quot;&quot;
+    }
+  ],
+  &quot;source_policy&quot;: {
+    &quot;raw_transcript_published&quot;: false,
+    &quot;raw_transcript_in_evidence&quot;: false,
+    &quot;research_pipeline_version&quot;: 4,
+    &quot;closed_source_claims&quot;: &quot;unverified_external_source&quot;,
+    &quot;auto_caption_warning&quot;: true,
+    &quot;local_asr_warning&quot;: false
+  }
+}</pre>
+  </details>
+</article>
+</main>
+  <style>
+.reader-contents { margin: 16px 0; padding: 12px 16px; border: 1px solid var(--line, #64748b); border-radius: 12px; }
+.reader-contents > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 750; }
+.reader-contents nav { display: grid; gap: 4px; max-height: 45vh; overflow: auto; margin: 8px 0; }
+.reader-contents a { display: block; min-height: 44px; padding: 10px; border-radius: 6px; color: inherit; overflow-wrap: anywhere; }
+.reader-contents a:hover { background: #80808020; }
+.reader-contents .reader-subsection { padding-inline-start: 24px; font-size: .92em; }
+.reader-prose, .report { overflow-wrap: anywhere; line-height: 1.8; }
+.reader-prose p, .reader-prose li { max-width: 85ch; }
+.reader-prose h2, .reader-prose h3, .reader-prose h4, [data-reader-heading] { scroll-margin-top: 100px; line-height: 1.45; }
+.reader-prose h2 { margin-top: 1.8em; padding-bottom: 8px; border-bottom: 1px solid var(--line, #64748b); }
+.reader-prose h3 { margin-top: 1.5em; }
+.reader-prose li { margin: .5em 0; }
+.reader-prose pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.reader-prose blockquote { margin: 16px 0; padding: 4px 16px; border-left: 3px solid var(--accent, #64748b); }
+.reader-table { overflow: auto; max-width: 100%; margin: 16px 0; border: 1px solid var(--line, #64748b); border-radius: 10px; }
+.reader-table table { border-collapse: collapse; width: 100%; margin: 0; font-size: .92rem; }
+.reader-table th, .reader-table td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line, #64748b); min-width: 110px; max-width: 400px; overflow-wrap: anywhere; white-space: normal; }
+.reader-table th { background: #80808018; }
+.reader-table tr:nth-child(even) { background: #80808008; }
+.reader-search { display: grid; gap: 8px; margin: 16px 0; }
+.reader-search label { font-weight: 700; }
+.reader-search input { box-sizing: border-box; width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid var(--line, #64748b); border-radius: 10px; background: var(--panel, #fff); color: var(--text, #132238); font: inherit; }
+.reader-search p { margin: 0; font-size: .86rem; }
+.reader-back { position: fixed; bottom: max(14px, env(safe-area-inset-bottom)); right: 14px; z-index: 30; min-height: 44px; border: 1px solid #778899; border-radius: 99px; padding: 10px 16px; background: #18344a; color: #fff; font: 700 14px system-ui; cursor: pointer; box-shadow: 0 3px 12px #0003; }
+[data-reader-source] { margin-top: 20px; }
+[data-reader-source] > summary { min-height: 44px; cursor: pointer; }
+[data-reader-source] pre { font-size: .85rem; }
+[data-reader-source] pre, .reader-prose { min-width: 0; }
+.reader-contents :focus-visible, .reader-search :focus-visible, .reader-back:focus-visible, .reader-table:focus-visible { outline: 3px solid var(--accent, #008c95); outline-offset: 3px; }
+.reader-search + .grid > [hidden] { display: none !important; }
+@media (max-width: 600px) { .reader-prose { font-size: 1rem; } .reader-contents { padding: 8px 12px; } }
+@media print { .reader-back, .reader-search, .reader-contents, [data-reader-source] { display: none !important; } .reader-table { overflow: visible; } .reader-prose { color: #000; background: #fff; } }
+</style><script>
+(() => {
+  'use strict';
+  let serial = 0;
+  const rendered = new WeakMap();
+  const node = (tag, text) => { const el = document.createElement(tag); if (text != null) el.textContent = text; return el; };
+  function inline(parent, text) {
+    const pattern = /(`[^`]+`|\*\*[^*]+\*\*|\[[^\]]+\]\(https?:\/\/[^\s)]+\))/g;
+    let start = 0;
+    for (const match of String(text).matchAll(pattern)) {
+      parent.append(document.createTextNode(text.slice(start, match.index)));
+      const value = match[0];
+      if (value.startsWith('`')) parent.append(node('code', value.slice(1, -1)));
+      else if (value.startsWith('**')) parent.append(node('strong', value.slice(2, -2)));
+      else {
+        const link = value.match(/^\[([^\]]+)\]\((.+)\)$/);
+        const a = node('a', link[1]); a.href = link[2]; a.rel = 'noopener noreferrer'; parent.append(a);
+      }
+      start = match.index + value.length;
+    }
+    parent.append(document.createTextNode(text.slice(start)));
+  }
+  const cells = line => line.trim().replace(/^\|/, '').replace(/\|$/, '').split(/(?<!\\)\|/).map(v => v.trim().replace(/\\\|/g, '|'));
+  function markdown(source) {
+    const article = node('article'); article.className = 'reader-prose';
+    const lines = source.split(/\r?\n/); let list = null;
+    for (let i = 0; i < lines.length; i += 1) {
+      const line = lines[i], value = line.trim();
+      if (!value) { list = null; continue; }
+      if (/^```/.test(value)) {
+        const code = []; i += 1;
+        while (i < lines.length && !/^```/.test(lines[i].trim())) code.push(lines[i++]);
+        const pre = node('pre'); pre.append(node('code', code.join('\n'))); article.append(pre); list = null; continue;
+      }
+      if (i + 1 < lines.length && value.includes('|') && cells(lines[i + 1]).every(v => /^:?-{3,}:?$/.test(v))) {
+        const table = node('table'), head = node('thead'), body = node('tbody');
+        const row = (values, tag) => { const tr = node('tr'); values.forEach(v => { const cell = node(tag); if (tag === 'th') cell.scope = 'col'; inline(cell, v); tr.append(cell); }); return tr; };
+        head.append(row(cells(line), 'th')); i += 2;
+        while (i < lines.length && lines[i].trim() && lines[i].includes('|')) body.append(row(cells(lines[i++]), 'td'));
+        i -= 1; table.append(head, body); article.append(table); list = null; continue;
+      }
+      const heading = value.match(/^(#{1,6})\s+(.+)$/);
+      if (heading) { const h = node('h' + Math.min(4, heading[1].length + 1)); inline(h, heading[2]); article.append(h); list = null; continue; }
+      const bullet = value.match(/^(?:[-*+] |\d+\. )(.+)$/);
+      if (bullet) {
+        const tag = /^\d/.test(value) ? 'ol' : 'ul';
+        if (!list || list.tagName.toLowerCase() !== tag) { list = node(tag); if (tag === 'ol') list.start = parseInt(value, 10); article.append(list); }
+        const li = node('li'); inline(li, bullet[1]); list.append(li); continue;
+      }
+      list = null;
+      if (/^(---+|\*\*\*+)$/.test(value)) { article.append(node('hr')); continue; }
+      const p = node(value.startsWith('> ') ? 'blockquote' : 'p'); inline(p, value.startsWith('> ') ? value.slice(2) : line); article.append(p);
+    }
+    return article;
+  }
+  function contents(root) {
+    root.querySelectorAll(':scope > .reader-contents').forEach(el => el.remove());
+    const headings = [...root.querySelectorAll('h2,h3,h4')].filter(h => !h.closest('.card,.run-card,.reader-contents,[data-reader-source],[hidden]'));
+    if (headings.length < 2) return;
+    const details = node('details'); details.className = 'reader-contents';
+    details.append(node('summary', '이 리포트 목차 · ' + headings.length + '개 항목'));
+    const nav = node('nav'); nav.setAttribute('aria-label', '리포트 목차');
+    headings.forEach(h => {
+      if (!h.id) h.id = 'reader-section-' + (++serial);
+      h.dataset.readerHeading = ''; h.tabIndex = -1;
+      const a = node('a', h.textContent); a.href = '#' + h.id;
+      if (h.tagName !== 'H2') a.className = 'reader-subsection';
+      a.addEventListener('click', event => {
+        event.preventDefault();
+        for (let ancestor = h.parentElement; ancestor; ancestor = ancestor.parentElement) if (ancestor.tagName === 'DETAILS') ancestor.open = true;
+        h.scrollIntoView({block: 'start'}); h.focus({preventScroll: true});
+      }); nav.append(a);
+    });
+    details.append(nav); root.prepend(details);
+  }
+  function enhance(root) {
+    if (!root) return;
+    root.querySelectorAll('pre[data-report-markdown]').forEach(pre => {
+      const previous = rendered.get(pre);
+      if (previous && previous.source === pre.textContent) return;
+      const article = markdown(pre.textContent);
+      if (previous) previous.article.replaceWith(article);
+      else {
+        const details = node('details'); details.dataset.readerSource = '';
+        details.append(node('summary', 'Markdown 원문 보기'));
+        pre.before(article, details); details.append(pre);
+      }
+      rendered.set(pre, {source: pre.textContent, article});
+    });
+    root.querySelectorAll('table').forEach(table => {
+      if (table.closest('.reader-table,.account-table-wrap,.summary-scroll')) return;
+      const wrap = node('div'); wrap.className = 'reader-table'; wrap.tabIndex = 0;
+      wrap.setAttribute('role', 'region'); wrap.setAttribute('aria-label', '리포트 표 · 가로로 스크롤하여 전체 보기');
+      table.before(wrap); wrap.append(table);
+    });
+    root.querySelectorAll('.grid').forEach(grid => {
+      const cards = [...grid.querySelectorAll(':scope > a.card')];
+      if (cards.length < 2 || grid.dataset.readerSearch) return;
+      grid.dataset.readerSearch = 'true';
+      const box = node('div'); box.className = 'reader-search';
+      const input = node('input'); input.type = 'search'; input.placeholder = '제목 · 종목 · 채널 · 키워드'; input.id = 'report-search-' + (++serial);
+      const label = node('label', '리포트 찾기'); label.htmlFor = input.id;
+      const status = node('p'); status.setAttribute('role', 'status'); status.setAttribute('aria-live', 'polite');
+      const update = () => {
+        const terms = input.value.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean); let count = 0;
+        cards.forEach(card => { card.hidden = !terms.every(t => card.textContent.toLocaleLowerCase().includes(t)); if (!card.hidden) count += 1; });
+        status.textContent = cards.length + '개 중 ' + count + '개 표시' + (count ? '' : ' · 검색어를 지우거나 다른 키워드를 입력하세요.');
+      };
+      input.addEventListener('input', update); box.append(label, input, status); grid.before(box); update();
+    });
+    contents(root);
+  }
+  window.TradingAgentsReader = {enhance};
+  const main = document.querySelector('main');
+  if (main && !main.hasAttribute('data-reader-dynamic')) enhance(main);
+  if (main) {
+    const top = node('button', '↑ 맨 위'); top.type = 'button'; top.className = 'reader-back'; top.setAttribute('aria-label', '리포트 맨 위로 이동');
+    top.addEventListener('click', () => { const target = document.querySelector('h1') || main; target.tabIndex = -1; target.scrollIntoView({block: 'start'}); target.focus({preventScroll: true}); });
+    document.body.append(top);
+  }
+})();
+</script>
+</body>
+</html>

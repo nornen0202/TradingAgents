@@ -1,0 +1,644 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>YouTube 투자자용 검증 리포트 - 엇박자 타면 큰일 난다? 지금 증시에서 가장 중요한 투자 판단 | 윤지호 경제평론가 [주말인터뷰]</title>
+  <style>
+:root {
+  color-scheme: light;
+  --bg: #f7f8fb;
+  --panel: #ffffff;
+  --text: #172033;
+  --muted: #667085;
+  --line: #d9dee8;
+  --accent: #0f766e;
+  --accent-2: #2563eb;
+  --warn: #b45309;
+  --bad: #b42318;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+main { width: min(1120px, calc(100% - 32px)); margin: 0 auto; padding: 32px 0 56px; }
+a { color: var(--accent-2); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.hero { padding: 28px 0 22px; border-bottom: 1px solid var(--line); margin-bottom: 28px; }
+.hero.compact { padding-top: 12px; }
+.hero h1 { margin: 0; font-size: clamp(28px, 4vw, 44px); line-height: 1.15; letter-spacing: 0; }
+.hero p { max-width: 760px; color: var(--muted); margin: 12px 0 0; }
+.eyebrow { color: var(--accent); font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0; margin: 0 0 8px; }
+section { margin: 28px 0; }
+h2, h3, h4, h5 { letter-spacing: 0; line-height: 1.25; }
+.synthesis-callout { padding: clamp(20px, 4vw, 34px); border: 1px solid #6ee7d8; border-radius: 18px; background: linear-gradient(135deg, #ecfdf9 0%, #eff6ff 100%); box-shadow: 0 18px 44px rgba(15, 118, 110, .12); }
+.synthesis-callout.unavailable { border-color: var(--line); background: var(--panel); box-shadow: none; }
+.synthesis-callout h2 { margin: 0; font-size: clamp(24px, 3.2vw, 36px); }
+.synthesis-callout .lead { max-width: 900px; font-size: 17px; color: #334155; }
+.cta-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.primary-link, .secondary-link { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 16px; border-radius: 999px; font-weight: 800; }
+.primary-link { color: white; background: var(--accent); }
+.secondary-link { color: var(--accent-2); border: 1px solid #93c5fd; background: white; }
+.primary-link:hover, .secondary-link:hover { text-decoration: none; filter: brightness(.97); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.card, .run { display: flex; flex-direction: column; gap: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; color: var(--text); min-height: 128px; }
+.run { padding: 16px; }
+.card:hover, .run:hover { border-color: var(--accent-2); text-decoration: none; }
+.thumb { display: flex; align-items: center; justify-content: center; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; background: #e9edf5; border-radius: 8px 8px 0 0; color: var(--muted); font-size: 13px; font-weight: 700; }
+.thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.thumb-empty span { padding: 0 14px; text-align: center; }
+.card-body { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px 16px; }
+.card strong { line-height: 1.35; }
+.source-line { color: #3f4a5f; font-weight: 600; }
+.runs { display: grid; gap: 10px; }
+.badge { display: inline-flex; width: fit-content; border-radius: 999px; padding: 2px 9px; background: #e6f4f1; color: var(--accent); font-size: 12px; font-weight: 700; }
+.status-contradicted, .status-llm_failed { background: #fee4e2; color: var(--bad); }
+.status-unverified, .status-stale { background: #fff4d6; color: var(--warn); }
+small, .muted { color: var(--muted); }
+.topnav { display: flex; gap: 14px; margin-bottom: 16px; font-size: 14px; }
+.stats { display: flex; flex-wrap: wrap; gap: 10px; }
+.stats span { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; }
+.report { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: min(5vw, 36px); }
+.report-head { border-bottom: 1px solid var(--line); margin-bottom: 24px; padding-bottom: 20px; }
+.report-head h1 { margin: 0; font-size: clamp(24px, 3.5vw, 38px); line-height: 1.2; }
+.meta { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
+.scope-note { padding: 12px 14px; border-left: 4px solid var(--warn); border-radius: 6px; background: #fff7ed; color: #7c2d12; }
+.synthesis-report h2 { margin-top: 34px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.synthesis-report h3 { margin: 24px 0 8px; color: #0f4c5c; }
+.synthesis-report p, .synthesis-report li { overflow-wrap: anywhere; }
+pre { overflow: auto; background: #111827; color: #f9fafb; border-radius: 8px; padding: 14px; }
+code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+details { margin-top: 28px; border-top: 1px solid var(--line); padding-top: 18px; }
+@media (max-width: 640px) {
+  main { width: min(100% - 20px, 1120px); padding-top: 18px; }
+  .report { padding: 18px; }
+  .synthesis-callout { border-radius: 14px; padding: 18px; }
+  .cta-row a { width: 100%; }
+  .mobile-report { border-radius: 12px; }
+}
+</style>
+</head>
+<body>
+  <main>
+<nav class="topnav"><a href="index.html">실행 목록</a><a href="../../index.html">YouTube 홈</a></nav>
+<article class="report">
+  <header class="report-head">
+    <p class="eyebrow">youtube_20261206_065132</p>
+    <h1>엇박자 타면 큰일 난다? 지금 증시에서 가장 중요한 투자 판단 | 윤지호 경제평론가 [주말인터뷰]</h1>
+    <div class="meta">
+      <span class="badge status-asr_uncertain">asr_uncertain</span>
+      <a href="https://www.youtube.com/watch?v=HxWxJTdomPo">원본 영상</a>
+    </div>
+  </header>
+  <h2>코스피 반등과 AI 투자 사이클: 주가보다 먼저 확인할 현금흐름</h2>
+<p><a href="https://www.youtube.com/watch?v=HxWxJTdomPo">삼프로TV 윤지호 주말인터뷰</a> · 2026년 12월 5일 공개 · 검증 기준 2026년 12월 6일(KST)</p>
+<p><strong>핵심 판단:</strong> 영상은 최근 코스피 반등을 대세 상승의 시작보다 낙폭과대주의 순환 반등으로 해석한다. 2027년 하반기 상승 시나리오의 핵심은 반도체 업체의 단기 이익 극대화가 아니라, AI 인프라를 사는 기업의 조달 부담이 낮아지고 서비스 매출이 실제 현금으로 회수되는 데 있다. 투자자가 확인할 것은 <strong>지수 반등에 이익 추정치 개선이 따라오는지, AI 사용량 증가에 유료 매출과 잉여현금흐름 개선이 따라오는지</strong>다. 제공 자료로는 두 조건 모두 확인되지 않았다.</p>
+<h3>영상 주장과 확인된 사실·근거</h3>
+<p>| 쟁점 | 영상 주장 | 확인된 사실·근거와 한계 |</p>
+<p>| --- | --- | --- |</p>
+<p>| <strong>코스피 반등과 2027년 전망</strong> (<a href="https://www.youtube.com/watch?v=HxWxJTdomPo&amp;t=356s">05:56</a>, <a href="https://www.youtube.com/watch?v=HxWxJTdomPo&amp;t=3058s">50:58</a>) | 약 7,000에서 4,600까지 하락한 뒤 낙폭과대주가 순환 반등했다는 해석이다. 2027년 상반기에는 이익 추정치 하향과 변동성을 예상해 추격보다 급락 시 분할 매수와 비중 조절을 선호한다고 밝혔다. 하반기 개선을 기대하며 7,000~7,500을 제시했고, 9,000은 기본 시나리오로 보지 않았다. | 두 지수값을 전제로 한 50% 되돌림은 <strong>5,800</strong>이다. 검증된 지지·저항선은 아니다. 호스트의 12월 5일(UTC) yfinance 조회값은 <strong>5,241.55</strong>, 52주 고점·저점은 <strong>9,385.59·3,975.50</strong>이었다. 이는 녹화일 시세나 해당 구간의 고저점이 아니며, 일간 5% 이상 하락, 종목별 반등 기여도, 반도체 시총 비중 45%→60%를 확인해 주지 않는다. 7,000~7,500이 연중 도달 범위인지 연말 목표인지도 미확인이다. |</p>
+<p>| <strong>국내 비반도체 실적</strong> (<a href="https://www.youtube.com/watch?v=HxWxJTdomPo&amp;t=1710s">28:30</a>, <a href="https://www.youtube.com/watch?v=HxWxJTdomPo&amp;t=2043s">34:03</a>) | 비반도체주의 선행 주당순이익(EPS)이 먼저 꺾였고, 원화 강세와 일부 수주 이연이 부담이었다고 설명했다. 경기선행지수 하락도 언급했다. | 당시 컨센서스와 선행지수 발표값이 없다. 환율과 EPS가 같은 방향으로 움직였더라도 인과는 별개다. 기업별 환노출, 환손익 표시 변경 여부, 실제 수주 일정 변경을 나눠 확인해야 한다. |</p>
+<p>| <strong>미국 금리·신용·성장</strong> (<a href="https://www.youtube.com/watch?v=HxWxJTdomPo&amp;t=1037s">17:17</a>, <a href="https://www.youtube.com/watch?v=HxWxJTdomPo&amp;t=1365s">22:45</a>) | 미 10년물 5% 초과, 하이일드·CCC 스프레드 및 연방기금 선물 내재금리 상승을 조달 부담으로 봤다. 10년물 4%대 초·중반은 회복 조건으로 논의됐고, 단기 유동성 지원은 통화정책 전환과 구분했다. GDP 4% 초과와 IT 투자 기여도 언급했다. | 녹화일 금리·스프레드·선물 결제값이 없고, GDP의 대상 분기·성장률 기준·IT 기여도도 미확인이다. 수집된 <a href="https://finance.yahoo.com/markets/commodities/articles/gold-prices-ease-investors-await-102852926.html">금값·연준 전망 기사</a>는 제목만 있어 주장에 쓰인 금리나 스프레드를 뒷받침하지 않는다. |</p>
+<p>| <strong>하이퍼스케일러 부채·리스·보증</strong> (<a href="https://www.youtube.com/watch?v=HxWxJTdomPo&amp;t=1037s">17:17</a>) | 7개사 장부상 부채 약 9,000억 달러, 미개시 리스 1조 달러 초과를 언급했다. GPU 담보·잔존가치 보증 설명에서는 2조 달러 초과가 나왔고, 메타 하이페리온은 약정이 주석에 드러날 수 있는 사례로 제시됐다. | 연준 보고서 발간 시점이 자막상 엇갈리고 원도표가 없다. 2조 달러가 단일 항목인지 누계인지 불명확하다. 장부부채·미할인 리스 지급액·최대 보증노출은 정의와 중복 여부가 달라 단순 합산하거나 오라클 단독 수치로 돌릴 수 없다. 하이페리온의 리스 개시·보증 발동 조건, 닷컴기 통신 투자 비교, 은행 자본비율 6%·12%의 정의와 표본도 미확인이다. |</p>
+<p>| <strong>빅테크 FCF와 AI 수요</strong> (<a href="https://www.youtube.com/watch?v=HxWxJTdomPo&amp;t=688s">11:28</a>, <a href="https://www.youtube.com/watch?v=HxWxJTdomPo&amp;t=1365s">22:45</a>) | 오라클·아마존·메타·알파벳을 설비투자로 잉여현금흐름(FCF)이 음수로 전환한 사례로 들고 엔비디아의 운전자본 부담을 언급했다. 토큰 단가 하락은 대중화의 신호, GPU 임대료는 후행지표로 봤다. | 기업별 현금흐름표와 비교기간이 없어 FCF 전환이나 엔비디아의 운전자본 부담을 확인할 수 없다. 오라클 시세·PER은 FCF의 증거가 아니며, 뉴스·공시 조회 실패는 관련 자료가 없다는 뜻이 아니다. 영상의 오라클 언급은 FCF 사례이지 수주·자사주 매입·AI 제품 내재화를 근거로 한 독자 재평가 논리가 아니다. 앤트로픽 채권 발행 불발 역시 미확인이다. 2028~2029년 수요를 키울 혁신 서비스에 부여한 10~20%는 통계적 확률이 아닌 출연자의 판단이다. |</p>
+<p>| <strong>삼성전자·SK하이닉스와 국내 성장 후보</strong> (<a href="https://www.youtube.com/watch?v=HxWxJTdomPo&amp;t=2043s">34:03</a>, <a href="https://www.youtube.com/watch?v=HxWxJTdomPo&amp;t=2375s">39:35</a>, <a href="https://www.youtube.com/watch?v=HxWxJTdomPo&amp;t=2714s">45:14</a>) | 반도체 주가가 EPS에 앞서 돌아설 수 있으며, 반복 가능한 FCF와 주주환원이 재평가의 기준이라고 봤다. 조정받은 기존 주도주와 구조적 성장주를 함께 보는 바벨 전략도 제시했다. | 삼성전자 17만 원 미만→19만 원대라는 시세와 당시 주당순자산(BPS)은 미확인이다. 17만 원의 PBR 매력과 20만 원 부근 신중론은 가치판단, PER 약 3배→5~7배는 조건부 시나리오다. 1,000조·500조·200~300조 원 이익은 설명용 가정이다. GS그룹·삼성E&amp;A 프로젝트의 확정 여부와 계약 귀속, 삼양식품·코스맥스의 증설 후 마진 개선도 공시로 확인되지 않았다. GS그룹 참여 가능성이 GS건설 수주를 뜻하지는 않는다. |</p>
+<h3>상승 논리와 무효화 조건</h3>
+<ul>
+<li><strong>AI 투자 사이클:</strong> 금리와 신용 스프레드가 함께 완화되고 인프라 비용 부담이 낮아지는 가운데, 유료 사용량과 현금 회수가 늘면 하이퍼스케일러의 현금흐름이 개선될 수 있다. 반대로 장기금리가 내려도 스프레드가 벌어지거나, 토큰 가격 하락을 사용량·유료 매출 증가가 상쇄하지 못하면 조달·수익화 병목은 남는다. FCF가 좋아져도 설비투자 이연만으로 개선됐다면 서비스 수익성 회복과는 구분해야 한다.</li>
+<li><strong>메모리와 밸류에이션:</strong> 메모리 가격 안정은 구매 기업의 비용을 낮출 수 있지만, 수요 둔화에 따른 가격 하락이라면 공급업체의 마진과 FCF도 약해질 수 있다. 반도체 주가가 EPS보다 먼저 올라도 이후 이익 하향이 멈추지 않고 현금창출과 주주환원이 따라오지 않으면 재평가 논리는 약해진다. 낮은 선행 PER만으로는 이 둘을 구분할 수 없다.</li>
+<li><strong>코스피 반등의 성격:</strong> 상승 기여가 반도체 밖으로 넓어지고 비반도체 이익 추정치까지 개선되면 단순 순환 반등이라는 해석은 약해진다. 반대로 반등 기여가 소수 종목에 집중되고 2027년 1분기 이후에도 EPS 하향이 확산되면 하반기 회복 시나리오의 근거가 약해진다. 성장 후보 역시 테마보다 가동률과 매출이 감가상각 등 고정비 증가를 웃도는지가 중요하다.</li>
+</ul>
+<h3>근거의 강도와 수동 확인 항목</h3>
+<p>한국어 자동자막 1,792개 구간의 품질 점수(<code>transcript_quality</code>)는 <strong>1.0</strong>이지만, 원음과 슬라이드는 대조하지 않았다. 시간 링크는 정확한 발화 초가 아니라 근거 구간의 시작점이다. <code>source_confidence</code>는 영상에서 해당 주장을 식별한 신뢰도이고, <code>asr_confidence</code>는 자막 해석의 신뢰도다. 둘 다 외부 사실의 검증 점수는 아니다. 예컨대 코스피 수치(<a href="https://www.youtube.com/watch?v=HxWxJTdomPo&amp;t=356s">05:56</a>)는 출처·자막 신뢰도가 <strong>0.94·0.85</strong>였지만 독립 검증 신뢰도는 <strong>0.24</strong>였다. 7개사 부채·리스·보증(<a href="https://www.youtube.com/watch?v=HxWxJTdomPo&amp;t=1037s">17:17</a>)은 <strong>0.88·0.53</strong>, 검증 신뢰도 <strong>0.06</strong>으로, 특히 2조 달러의 집계 범위는 원음·도표부터 확인해야 한다. ‘내년’은 업로드일 기준 2027년으로 해석했으며 녹화일은 미확인이다.</p>
+<p>수집된 7개 자료 중 핵심 주장을 직접 지지하거나 반박한 자료는 없었다. 가장 관련도가 높았던 <a href="https://www.topstarnews.net/news/articleView.html?idxno=15888090">삼성전자 관련 기사</a>도 2025년 단일 종목 보도라 2026년 코스피 경로나 반도체 시총 비중을 입증하지 못한다. 부분 지지는 <strong>5,800의 조건부 산술과 2027년 전망의 자막상 발언 귀속</strong>에 한정된다.</p>
+<p><strong>미검증·수동 확인 필요:</strong> 블룸버그 인용 FCF 차트의 2027년 전망(메모리 급감, 엔비디아·TSMC 정체, 하이퍼스케일러의 불안정한 회복)은 당시 원본·표본·산식이 없다. 자본수익률과 가중평균자본비용의 격차(ROC–WACC) 차트는 출처부터 별도로 확인해야 한다. Morningstar 근거는 제공되지 않았다. 과거 특정일의 유료 EPS 컨센서스, 비공개 리스·보증계약, 사모 조달, 협상 단계 수주·기업별 AI 사용량도 원자료 없이는 미검증으로 남는다. 현재 컨센서스를 당시 스냅샷 대신 쓰면 안 된다.</p>
+<h3>가까운 체크포인트</h3>
+<p>| 시점 | 확인할 항목 | 무엇을 구분할 수 있나 |</p>
+<p>| --- | --- | --- |</p>
+<p>| <strong>2026년 12월 FOMC 전후</strong> | 같은 기간의 미 10년물·하이일드/CCC 옵션조정스프레드(OAS)·계약월별 연방기금 선물. FOMC 성명·이행지침은 뉴욕연은 레포 운영·SOFR와 별도로 확인. | 장기금리와 신용위험이 함께 완화되는지, 단기 자금시장 지원에 그치는지. |</p>
+<p>| <strong>2027년 1~2월 실적 발표</strong> | 오라클·아마존·메타·알파벳의 영업현금흐름에서 현금 설비투자를 뺀 값을 같은 기간으로 비교하고, 공시 FCF와의 차이 및 금융리스 처리를 확인. 투자 일정·미개시 리스·보증 최대노출과 발동 조건, 선수수익의 매출 인식도 점검. 엔비디아는 재고·매출채권·매입채무를 함께 비교. | 현금흐름 개선이 수익화의 결과인지 투자 집행 시점이 바뀐 결과인지. |</p>
+<p>| <strong>2027년 1분기 이후</strong> | KRX 일별 장중 고저·종가와 종목별 반등 기여도, 당시 저장된 반도체·비반도체 12개월 선행 EPS 수정치, 원/달러와 선행종합지수의 당시 발표값. 삼성전자 보통주 시세와 당시 BPS도 같은 기준일로 대조. | 낙폭과대주 반등이 이익 개선을 동반한 상승으로 넓어지는지, 제시된 PBR을 재현할 수 있는지. |</p>
+<p>| <strong>2027년 중반~하반기</strong> | 제품별 메모리 계약가·현물가, 삼성전자·SK하이닉스 FCF와 주주환원, 같은 조건의 토큰 단가·사용량·유료 매출·현금 회수. 국내 증설 사례는 가동률·감가상각·영업마진을 함께 추적. | 비용 하락이 공급업체 실적 악화로 끝나는지, AI 구매 기업의 수익성과 국내 성장 후보의 이익 개선으로 이어지는지. |</p>
+  <details>
+    <summary>공개 요약 JSON</summary>
+    <pre>{
+  &quot;version&quot;: 4,
+  &quot;video_id&quot;: &quot;HxWxJTdomPo&quot;,
+  &quot;title&quot;: &quot;엇박자 타면 큰일 난다? 지금 증시에서 가장 중요한 투자 판단 | 윤지호 경제평론가 [주말인터뷰]&quot;,
+  &quot;url&quot;: &quot;https://www.youtube.com/watch?v=HxWxJTdomPo&quot;,
+  &quot;channel&quot;: &quot;삼프로TV 3PROTV&quot;,
+  &quot;channel_id&quot;: &quot;UChlv4GSd7OQl3js-jkLOnFA&quot;,
+  &quot;source_url&quot;: &quot;https://www.youtube.com/@3protv/videos&quot;,
+  &quot;thumbnail_url&quot;: &quot;https://i.ytimg.com/vi/HxWxJTdomPo/maxresdefault.jpg&quot;,
+  &quot;published_at&quot;: &quot;2026-12-05T02:00:24+00:00&quot;,
+  &quot;status&quot;: &quot;asr_uncertain&quot;,
+  &quot;strategy_source_tier&quot;: &quot;STANDARD&quot;,
+  &quot;strategy_evidence_weight&quot;: &quot;STANDARD&quot;,
+  &quot;strategy_validation_policy&quot;: &quot;STANDARD_REVIEW&quot;,
+  &quot;transcript_status&quot;: &quot;available&quot;,
+  &quot;transcript_source&quot;: &quot;automatic&quot;,
+  &quot;transcript_chars&quot;: 29160,
+  &quot;transcript_quality&quot;: {
+    &quot;status&quot;: &quot;good&quot;,
+    &quot;score&quot;: 1.0,
+    &quot;warnings&quot;: [],
+    &quot;source&quot;: &quot;automatic&quot;,
+    &quot;language&quot;: &quot;Korean&quot;,
+    &quot;model_or_format&quot;: &quot;json3&quot;,
+    &quot;chars&quot;: 29160,
+    &quot;segments&quot;: 1792,
+    &quot;duration_seconds&quot;: 3108,
+    &quot;repeated_ngram_ratio&quot;: 0.0
+  },
+  &quot;generated_at&quot;: &quot;2026-12-06T06:51:32.473518+09:00&quot;,
+  &quot;llm_status&quot;: &quot;success&quot;,
+  &quot;research_status&quot;: &quot;success&quot;,
+  &quot;claim_verification_status&quot;: &quot;success&quot;,
+  &quot;research_pipeline_version&quot;: 4,
+  &quot;evidence_count&quot;: 7,
+  &quot;claim_status_summary&quot;: {
+    &quot;partially_supported&quot;: 2,
+    &quot;unverified&quot;: 9,
+    &quot;asr_uncertain&quot;: 1
+  },
+  &quot;claims&quot;: [
+    {
+      &quot;claim_id&quot;: &quot;C1&quot;,
+      &quot;claim_text&quot;: &quot;코스피가 약 7,000에서 4,600으로 하락한 뒤 낙폭과대주가 순환 반등했다. 2026년 일간 5% 이상 하락 사례와 연초 반도체 시총 비중 45%→60%도 언급됐다.&quot;,
+      &quot;status&quot;: &quot;partially_supported&quot;,
+      &quot;confidence&quot;: 0.24,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:05:56&quot;,
+      &quot;source_confidence&quot;: 0.94,
+      &quot;asr_confidence&quot;: 0.85,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;7,000→4,600; 50% 되돌림 5,800; 일간 하락률 −5% 이하; 반도체 비중 45%→60%&quot;,
+        &quot;observed&quot;: &quot;조건부 산술값 5,800; 스냅샷 5,241.55, 52주 고저 9,385.59/3,975.50; 해당 구간 고저·급락일·시총 비중 미확인&quot;
+      },
+      &quot;investor_implication&quot;: &quot;5,800은 두 지수값을 가정한 산술 참고점이지, 검증된 지지·저항선이나 목표가가 아니다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C2&quot;,
+      &quot;claim_text&quot;: &quot;윤지호는 2027년 상반기 추정치 하향과 변동성을 예상해 추격보다 급락 시 분할 매수와 비중 조절을 선호했다. 하반기 개선과 코스피 7,000~7,500을 전망했고 9,000은 기본 시나리오로 보지 않았다.&quot;,
+      &quot;status&quot;: &quot;partially_supported&quot;,
+      &quot;confidence&quot;: 0.62,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:50:58&quot;,
+      &quot;source_confidence&quot;: 0.94,
+      &quot;asr_confidence&quot;: 0.88,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;2027년 코스피 7,000~7,500; 9,000은 기본 시나리오 아님&quot;,
+        &quot;observed&quot;: &quot;자막 요약에 같은 범위가 있으나 목표 시점과 실현값은 미확인&quot;
+      },
+      &quot;investor_implication&quot;: &quot;출연자의 조건부 전망으로만 인용하고, 실적 추정치 수정과 변동성이 전제대로 움직이는지 따로 확인한다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C3&quot;,
+      &quot;claim_text&quot;: &quot;국내 비반도체주의 12개월 선행 EPS가 반도체보다 먼저 꺾였고 원화 강세, 일부 수주 이연, 환손익 표시가 실적에 부담을 줬다. 경기선행지수도 하락세였다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.08,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:28:30&quot;,
+      &quot;source_confidence&quot;: 0.94,
+      &quot;asr_confidence&quot;: 0.67,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;12개월 선행 EPS 추정&quot;,
+        &quot;observed&quot;: &quot;당시 컨센서스와 선행종합지수 관측치 미제공&quot;
+      },
+      &quot;investor_implication&quot;: &quot;원화 강세 완화만으로 비반도체주 이익 회복을 판단하지 말고 업종별 추정치와 기업별 환노출을 확인한다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C4&quot;,
+      &quot;claim_text&quot;: &quot;방송 당시 미국 10년물 금리가 5%를 넘고 HY·CCC 스프레드와 연방기금 선물 내재금리가 상승했다. 4%대 초·중반은 시장 회복 조건으로 논의됐고, 단기 유동성 지원은 정책 전환과 구분했다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.08,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:17:17&quot;,
+      &quot;source_confidence&quot;: 0.89,
+      &quot;asr_confidence&quot;: 0.74,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;미국 10년물 5% 초과; 회복 조건 4%대 초·중반&quot;,
+        &quot;observed&quot;: &quot;녹화일 수익률, HY·CCC OAS, 계약월별 선물 내재금리 미제공&quot;
+      },
+      &quot;investor_implication&quot;: &quot;AI 조달 환경은 장기금리뿐 아니라 신용 스프레드도 함께 확인하고, 단기 유동성 지원을 금리 인하의 증거로 보지 않는다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C5&quot;,
+      &quot;claim_text&quot;: &quot;미국 GDP 성장률이 4%를 넘었고 IT 투자가 성장에 기여했다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.05,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:17:17&quot;,
+      &quot;source_confidence&quot;: 0.89,
+      &quot;asr_confidence&quot;: 0.78,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;GDP 성장률 4% 초과; IT 투자 기여&quot;,
+        &quot;observed&quot;: &quot;분기·성장률 기준·발표 시점·기여도(%p) 미확인&quot;
+      },
+      &quot;investor_implication&quot;: &quot;4%를 미국 성장률의 확인치로 인용하거나 이를 AI 투자의 성장 기여로 바로 해석하지 않는다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C6&quot;,
+      &quot;claim_text&quot;: &quot;연준 자료로 인용한 7개 하이퍼스케일러의 장부상 부채는 약 9,000억 달러, 미개시 리스는 1조 달러 초과이며, GPU 담보·잔존가치 보증을 논하는 대목에서 2조 달러 초과가 언급됐다. 닷컴기 통신 투자와의 비교 및 은행 자본비율 약 6%와 12% 비교도 제시됐다.&quot;,
+      &quot;status&quot;: &quot;asr_uncertain&quot;,
+      &quot;confidence&quot;: 0.06,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:17:17&quot;,
+      &quot;source_confidence&quot;: 0.88,
+      &quot;asr_confidence&quot;: 0.53,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;7개사; 약 9,000억 달러; 1조 달러 초과; 2조 달러 초과; 은행 자본비율 약 6%와 12%&quot;,
+        &quot;observed&quot;: &quot;발간본·도표·표본·집계 범위·자본비율 정의 모두 미확인&quot;
+      },
+      &quot;investor_implication&quot;: &quot;2조 달러를 업계의 확정 보증액으로 인용하거나 7개사 수치를 오라클에 귀속하지 않는다. 은행 자본비율만으로 위기 가능성을 판단하지 않는다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C7&quot;,
+      &quot;claim_text&quot;: &quot;오라클·아마존·메타·알파벳은 설비투자로 FCF가 음수로 돌아섰고, 엔비디아는 운전자본 부담이 있다. 영상의 오라클 언급은 별도 재평가 논리가 아니라 현금흐름 사례다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.13,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:11:28&quot;,
+      &quot;source_confidence&quot;: 0.91,
+      &quot;asr_confidence&quot;: 0.83,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;4개사의 FCF 음수 전환&quot;,
+        &quot;observed&quot;: &quot;기업별 영업현금흐름·현금 설비투자·FCF 및 비교기간 미제공&quot;
+      },
+      &quot;investor_implication&quot;: &quot;네 회사를 일괄적으로 FCF 적자 기업으로 묶거나 오라클의 독자적 재평가 근거로 사용하지 않는다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C8&quot;,
+      &quot;claim_text&quot;: &quot;메타 하이페리온의 토지 출자·리스·보증 구조에서 일부 의무는 리스 개시 전 재무상태표 본문의 리스부채로 인식되지 않고 주석에 나타날 수 있다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.09,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:17:17&quot;,
+      &quot;source_confidence&quot;: 0.92,
+      &quot;asr_confidence&quot;: 0.76,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;구체적 프로젝트 금액 미제시&quot;,
+        &quot;observed&quot;: &quot;미개시 리스액·보증 최대노출 미제공&quot;
+      },
+      &quot;investor_implication&quot;: &quot;재무상태표뿐 아니라 약정·보증 주석을 보되, 프로젝트별 금액과 발동 조건이 확인되기 전에는 부채에 합산하지 않는다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C9&quot;,
+      &quot;claim_text&quot;: &quot;블룸버그 인용 차트는 2027년 메모리 업체 FCF 급감, 엔비디아·TSMC 정체, 하이퍼스케일러의 불안정한 회복을 보여줬으며, 별도 차트에서 하이퍼스케일러 ROC–WACC가 음수에 가까웠다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.07,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:22:45&quot;,
+      &quot;source_confidence&quot;: 0.88,
+      &quot;asr_confidence&quot;: 0.76,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;2027년 FCF 방향; ROC–WACC가 0 부근&quot;,
+        &quot;observed&quot;: &quot;전망치·격차 수치·차트 기준일 미제공&quot;
+      },
+      &quot;investor_implication&quot;: &quot;차트 방향을 확보된 컨센서스나 실적으로 인용하지 말고, 격차가 0에 가까웠다는 설명만으로 사이클 전환을 판단하지 않는다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C10&quot;,
+      &quot;claim_text&quot;: &quot;삼성전자 보통주가 17만 원 미만에서 방송 시점 19만 원대로 올랐다. 17만 원의 PBR 매력과 20만 원 추격 신중론은 가치판단이며, EPS에 앞선 주가 반전은 가설, PER 약 3배→5~7배는 조건부 시나리오다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.13,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:39:35&quot;,
+      &quot;source_confidence&quot;: 0.94,
+      &quot;asr_confidence&quot;: 0.85,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;17만 원 미만→19만 원대; 20만 원 부근; PER 약 3배→5~7배; 예시 이익 1,000조·500조·200~300조 원&quot;,
+        &quot;observed&quot;: &quot;보통주 일별 가격 및 PBR·PER 입력값 미제공; 예시 이익은 실제 관측치 아님&quot;
+      },
+      &quot;investor_implication&quot;: &quot;17만 원을 검증된 적정가로 제시하지 말고, 당시 주당순자산과 반복 가능한 FCF를 확인해 밸류에이션을 재계산한다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C11&quot;,
+      &quot;claim_text&quot;: &quot;조정받은 주도주와 구조적 성장주를 함께 담는 바벨 전략이 제안됐다. GS그룹 데이터센터와 삼성E&amp;A 반도체 공장은 프로젝트 사례, 삼양식품과 코스맥스는 증설 후 영업 레버리지 후보로 제시됐다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.14,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:34:03&quot;,
+      &quot;source_confidence&quot;: 0.9,
+      &quot;asr_confidence&quot;: 0.72,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;계약금액이나 마진 개선 폭 미제시&quot;,
+        &quot;observed&quot;: &quot;계약·가동률·감가상각·마진 관측치 미제공&quot;
+      },
+      &quot;investor_implication&quot;: &quot;프로젝트와 성장 테마는 아이디어로 분류하고, 계약 귀속 및 매출 증가가 고정비 증가를 웃도는지 확인한 뒤 실적에 반영한다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C12&quot;,
+      &quot;claim_text&quot;: &quot;토큰 단가 하락은 대중화 신호이고 GPU 임대료는 후행지표라는 가설이다. 2027년 중반 혁신 서비스가 2028~2029년 수요를 키울 가능성 10~20%는 주관적 판단이며, 앤트로픽 채권 발행 불발은 별도 사실 주장이다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.09,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:22:45&quot;,
+      &quot;source_confidence&quot;: 0.91,
+      &quot;asr_confidence&quot;: 0.72,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;주관적 가능성 10~20%; 2027년 중반 서비스 등장 가능성, 2028~2029년 수요 확대&quot;,
+        &quot;observed&quot;: &quot;확률 산출 근거·시장 시계열·채권 거래 상태 미확인&quot;
+      },
+      &quot;investor_implication&quot;: &quot;AI 채택은 가격 하락뿐 아니라 사용량, 유료 매출, 현금 회수로 판단한다. 채권 불발을 자금난의 근거로 쓰지 않는다.&quot;
+    }
+  ],
+  &quot;entities&quot;: [
+    {
+      &quot;ticker&quot;: &quot;^KS11&quot;,
+      &quot;name&quot;: &quot;코스피·국내 비반도체주&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;claims&quot;: [
+        &quot;최근 반등은 낙폭과대주의 순환 반등이며, 연말·연초에는 추격보다 급락 시 분할 매수와 비중 조절이 유리하다고 본다. 2027년 상반기에는 이익 추정치 하향과 변동성이 이어질 수 있지만 하반기에는 상승 흐름을 기대한다.&quot;,
+        &quot;비반도체주의 선행 EPS는 반도체보다 먼저 꺾였으며, 원화 강세와 일부 수주 이연이 실적에 부담을 줬다고 본다. 원화 강세가 진정되는지를 비반도체주의 회복 조건으로 제시한다.&quot;
+      ],
+      &quot;numeric_claims&quot;: [
+        &quot;코스피가 약 7,000에서 4,600으로 하락했고, 낙폭의 50%를 되돌리는 수준은 5,800이라고 계산했다.&quot;,
+        &quot;2027년 코스피 전망으로 7,000~7,500을 제시했으며, 9,000을 기본 시나리오로 보지 않았다.&quot;
+      ],
+      &quot;verification_notes&quot;: [
+        &quot;공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다.&quot;
+      ],
+      &quot;market_snapshot&quot;: {
+        &quot;ticker&quot;: &quot;^KS11&quot;,
+        &quot;as_of&quot;: &quot;2026-12-05T22:13:14.873917+00:00&quot;,
+        &quot;current_price&quot;: 5241.5498046875,
+        &quot;market_cap&quot;: null,
+        &quot;forward_pe&quot;: null,
+        &quot;trailing_pe&quot;: null,
+        &quot;fifty_two_week_high&quot;: 9385.59,
+        &quot;fifty_two_week_low&quot;: 3975.5,
+        &quot;average_target_price&quot;: null,
+        &quot;source&quot;: &quot;yfinance&quot;,
+        &quot;status&quot;: &quot;verified&quot;
+      },
+      &quot;external_context_status&quot;: &quot;verified&quot;
+    },
+    {
+      &quot;ticker&quot;: &quot;ORCL&quot;,
+      &quot;name&quot;: &quot;오라클&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;claims&quot;: [
+        &quot;영상은 오라클을 아마존·메타·알파벳과 함께 설비투자 부담으로 잉여현금흐름이 마이너스로 돌아선 사례로 언급했다. 장부상 이익이 양호해도 현금 회수는 지연될 수 있다는 논지다.&quot;
+      ],
+      &quot;numeric_claims&quot;: [],
+      &quot;verification_notes&quot;: [
+        &quot;공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다.&quot;
+      ],
+      &quot;market_snapshot&quot;: {
+        &quot;ticker&quot;: &quot;ORCL&quot;,
+        &quot;as_of&quot;: &quot;2026-12-05T22:13:15.564762+00:00&quot;,
+        &quot;current_price&quot;: 97.5199966430664,
+        &quot;market_cap&quot;: 304038878179.98114,
+        &quot;forward_pe&quot;: 8.818308,
+        &quot;trailing_pe&quot;: 15.285266,
+        &quot;fifty_two_week_high&quot;: 250.25,
+        &quot;fifty_two_week_low&quot;: 96.66,
+        &quot;average_target_price&quot;: 236.184,
+        &quot;source&quot;: &quot;yfinance&quot;,
+        &quot;status&quot;: &quot;verified&quot;
+      },
+      &quot;external_context_status&quot;: &quot;verified&quot;
+    }
+  ],
+  &quot;evidence&quot;: [
+    {
+      &quot;evidence_id&quot;: &quot;E1&quot;,
+      &quot;claim_id&quot;: &quot;C1&quot;,
+      &quot;title&quot;: &quot;[특징주 분석] 구글 TPU 수혜 기대에… 삼성전자 AI반도체 관련주 매수세...&quot;,
+      &quot;source_url&quot;: &quot;https://www.topstarnews.net/news/articleView.html?idxno=15888090&quot;,
+      &quot;publisher&quot;: &quot;Naver News&quot;,
+      &quot;published_at&quot;: &quot;2025-11-27T10:36:00+09:00&quot;,
+      &quot;source_tier&quot;: &quot;web&quot;,
+      &quot;excerpt&quot;: &quot;동일 업종 내 비교에서도 삼성전자의 위상은 뚜렷하다. 시가총액은 약 621조원 수준으로 코스피 1위이자 국내 증시 전반을 대표하는 초대형주다. 같은 반도체 업종의 SK하이닉스, 한미반도체, 리노공업... [특징주 분석] 구글 TPU 수혜 기대에… 삼성전자 AI반도체 관련주 매수세 유입 | 김명수 기자 | 톱스타뉴스 --&gt; 주요서비스 바로가기 본문 바로가기 매체정보 바로가기 로그인 바로가기 기사검색 바로가기 전체서비스 바로가기 잠깐! 현재 Internet E...&quot;
+    },
+    {
+      &quot;evidence_id&quot;: &quot;E2&quot;,
+      &quot;claim_id&quot;: &quot;C1&quot;,
+      &quot;title&quot;: &quot;LIXIL (TSE:5938) Stock Looks Above Fair Value As Shares Drifted Over 5 Years&quot;,
+      &quot;source_url&quot;: &quot;https://finance.yahoo.com/markets/stocks/articles/lixil-tse-5938-stock-looks-171203345.html&quot;,
+      &quot;publisher&quot;: &quot;Simply Wall St.&quot;,
+      &quot;published_at&quot;: &quot;2026-12-05T17:12:03+00:00&quot;,
+      &quot;source_tier&quot;: &quot;market_or_news&quot;,
+      &quot;excerpt&quot;: &quot;LIXIL (TSE:5938) Stock Looks Above Fair Value As Shares Drifted Over 5 Years Oops, something went wrong Skip to navigation Skip to main content Skip to right column Home News Finance Sports More News US Politics World Tech Science Originals 2026 Elections W...&quot;
+    },
+    {
+      &quot;evidence_id&quot;: &quot;E4&quot;,
+      &quot;claim_id&quot;: &quot;C3&quot;,
+      &quot;title&quot;: &quot;The CBSA launches investigations into the alleged dumping and subsidizing of low-voltage aluminum and copper electric power cables from China&quot;,
+      &quot;source_url&quot;: &quot;https://finance.yahoo.com/news/cbsa-launches-investigations-alleged-dumping-180000774.html&quot;,
+      &quot;publisher&quot;: &quot;CNW Group&quot;,
+      &quot;published_at&quot;: &quot;2026-12-04T18:00:00+00:00&quot;,
+      &quot;source_tier&quot;: &quot;market_or_news&quot;,
+      &quot;excerpt&quot;: &quot;The CBSA launches investigations into the alleged dumping and subsidizing of low-voltage aluminum and copper electric power cables from China Oops, something went wrong Skip to navigation Skip to main content Skip to right column Home News Finance Sports Mo...&quot;
+    },
+    {
+      &quot;evidence_id&quot;: &quot;E5&quot;,
+      &quot;claim_id&quot;: &quot;C4&quot;,
+      &quot;title&quot;: &quot;Gold Prices Ease as Investors Await US Employment Data and Assess Fed Rate Outlook&quot;,
+      &quot;source_url&quot;: &quot;https://finance.yahoo.com/markets/commodities/articles/gold-prices-ease-investors-await-102852926.html&quot;,
+      &quot;publisher&quot;: &quot;InvestorsHub&quot;,
+      &quot;published_at&quot;: &quot;2026-12-03T10:28:52+00:00&quot;,
+      &quot;source_tier&quot;: &quot;news&quot;,
+      &quot;excerpt&quot;: &quot;&quot;
+    },
+    {
+      &quot;evidence_id&quot;: &quot;E6&quot;,
+      &quot;claim_id&quot;: &quot;C12&quot;,
+      &quot;title&quot;: &quot;Better AI Stock: Anthropic vs. Nvidia&quot;,
+      &quot;source_url&quot;: &quot;https://finance.yahoo.com/markets/stocks/articles/better-ai-stock-anthropic-vs-213002985.html&quot;,
+      &quot;publisher&quot;: &quot;Motley Fool&quot;,
+      &quot;published_at&quot;: &quot;2026-12-05T21:30:02+00:00&quot;,
+      &quot;source_tier&quot;: &quot;news&quot;,
+      &quot;excerpt&quot;: &quot;&quot;
+    },
+    {
+      &quot;evidence_id&quot;: &quot;E7&quot;,
+      &quot;claim_id&quot;: &quot;C12&quot;,
+      &quot;title&quot;: &quot;Anthropic and OpenAI Lock Down Cryptographic Research After Fresh Findings&quot;,
+      &quot;source_url&quot;: &quot;https://finance.yahoo.com/m/88720291-312e-3361-ae3a-1d836aac4e31/anthropic-and-openai-lock.html&quot;,
+      &quot;publisher&quot;: &quot;The Wall Street Journal&quot;,
+      &quot;published_at&quot;: &quot;2026-12-05T21:28:00+00:00&quot;,
+      &quot;source_tier&quot;: &quot;news&quot;,
+      &quot;excerpt&quot;: &quot;&quot;
+    }
+  ],
+  &quot;source_policy&quot;: {
+    &quot;raw_transcript_published&quot;: false,
+    &quot;raw_transcript_in_evidence&quot;: false,
+    &quot;research_pipeline_version&quot;: 4,
+    &quot;closed_source_claims&quot;: &quot;unverified_external_source&quot;,
+    &quot;auto_caption_warning&quot;: true,
+    &quot;local_asr_warning&quot;: false
+  }
+}</pre>
+  </details>
+</article>
+</main>
+  <style>
+.reader-contents { margin: 16px 0; padding: 12px 16px; border: 1px solid var(--line, #64748b); border-radius: 12px; }
+.reader-contents > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 750; }
+.reader-contents nav { display: grid; gap: 4px; max-height: 45vh; overflow: auto; margin: 8px 0; }
+.reader-contents a { display: block; min-height: 44px; padding: 10px; border-radius: 6px; color: inherit; overflow-wrap: anywhere; }
+.reader-contents a:hover { background: #80808020; }
+.reader-contents .reader-subsection { padding-inline-start: 24px; font-size: .92em; }
+.reader-prose, .report { overflow-wrap: anywhere; line-height: 1.8; }
+.reader-prose p, .reader-prose li { max-width: 85ch; }
+.reader-prose h2, .reader-prose h3, .reader-prose h4, [data-reader-heading] { scroll-margin-top: 100px; line-height: 1.45; }
+.reader-prose h2 { margin-top: 1.8em; padding-bottom: 8px; border-bottom: 1px solid var(--line, #64748b); }
+.reader-prose h3 { margin-top: 1.5em; }
+.reader-prose li { margin: .5em 0; }
+.reader-prose pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.reader-prose blockquote { margin: 16px 0; padding: 4px 16px; border-left: 3px solid var(--accent, #64748b); }
+.reader-table { overflow: auto; max-width: 100%; margin: 16px 0; border: 1px solid var(--line, #64748b); border-radius: 10px; }
+.reader-table table { border-collapse: collapse; width: 100%; margin: 0; font-size: .92rem; }
+.reader-table th, .reader-table td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line, #64748b); min-width: 110px; max-width: 400px; overflow-wrap: anywhere; white-space: normal; }
+.reader-table th { background: #80808018; }
+.reader-table tr:nth-child(even) { background: #80808008; }
+.reader-search { display: grid; gap: 8px; margin: 16px 0; }
+.reader-search label { font-weight: 700; }
+.reader-search input { box-sizing: border-box; width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid var(--line, #64748b); border-radius: 10px; background: var(--panel, #fff); color: var(--text, #132238); font: inherit; }
+.reader-search p { margin: 0; font-size: .86rem; }
+.reader-back { position: fixed; bottom: max(14px, env(safe-area-inset-bottom)); right: 14px; z-index: 30; min-height: 44px; border: 1px solid #778899; border-radius: 99px; padding: 10px 16px; background: #18344a; color: #fff; font: 700 14px system-ui; cursor: pointer; box-shadow: 0 3px 12px #0003; }
+[data-reader-source] { margin-top: 20px; }
+[data-reader-source] > summary { min-height: 44px; cursor: pointer; }
+[data-reader-source] pre { font-size: .85rem; }
+[data-reader-source] pre, .reader-prose { min-width: 0; }
+.reader-contents :focus-visible, .reader-search :focus-visible, .reader-back:focus-visible, .reader-table:focus-visible { outline: 3px solid var(--accent, #008c95); outline-offset: 3px; }
+.reader-search + .grid > [hidden] { display: none !important; }
+@media (max-width: 600px) { .reader-prose { font-size: 1rem; } .reader-contents { padding: 8px 12px; } }
+@media print { .reader-back, .reader-search, .reader-contents, [data-reader-source] { display: none !important; } .reader-table { overflow: visible; } .reader-prose { color: #000; background: #fff; } }
+</style><script>
+(() => {
+  'use strict';
+  let serial = 0;
+  const rendered = new WeakMap();
+  const node = (tag, text) => { const el = document.createElement(tag); if (text != null) el.textContent = text; return el; };
+  function inline(parent, text) {
+    const pattern = /(`[^`]+`|\*\*[^*]+\*\*|\[[^\]]+\]\(https?:\/\/[^\s)]+\))/g;
+    let start = 0;
+    for (const match of String(text).matchAll(pattern)) {
+      parent.append(document.createTextNode(text.slice(start, match.index)));
+      const value = match[0];
+      if (value.startsWith('`')) parent.append(node('code', value.slice(1, -1)));
+      else if (value.startsWith('**')) parent.append(node('strong', value.slice(2, -2)));
+      else {
+        const link = value.match(/^\[([^\]]+)\]\((.+)\)$/);
+        const a = node('a', link[1]); a.href = link[2]; a.rel = 'noopener noreferrer'; parent.append(a);
+      }
+      start = match.index + value.length;
+    }
+    parent.append(document.createTextNode(text.slice(start)));
+  }
+  const cells = line => line.trim().replace(/^\|/, '').replace(/\|$/, '').split(/(?<!\\)\|/).map(v => v.trim().replace(/\\\|/g, '|'));
+  function markdown(source) {
+    const article = node('article'); article.className = 'reader-prose';
+    const lines = source.split(/\r?\n/); let list = null;
+    for (let i = 0; i < lines.length; i += 1) {
+      const line = lines[i], value = line.trim();
+      if (!value) { list = null; continue; }
+      if (/^```/.test(value)) {
+        const code = []; i += 1;
+        while (i < lines.length && !/^```/.test(lines[i].trim())) code.push(lines[i++]);
+        const pre = node('pre'); pre.append(node('code', code.join('\n'))); article.append(pre); list = null; continue;
+      }
+      if (i + 1 < lines.length && value.includes('|') && cells(lines[i + 1]).every(v => /^:?-{3,}:?$/.test(v))) {
+        const table = node('table'), head = node('thead'), body = node('tbody');
+        const row = (values, tag) => { const tr = node('tr'); values.forEach(v => { const cell = node(tag); if (tag === 'th') cell.scope = 'col'; inline(cell, v); tr.append(cell); }); return tr; };
+        head.append(row(cells(line), 'th')); i += 2;
+        while (i < lines.length && lines[i].trim() && lines[i].includes('|')) body.append(row(cells(lines[i++]), 'td'));
+        i -= 1; table.append(head, body); article.append(table); list = null; continue;
+      }
+      const heading = value.match(/^(#{1,6})\s+(.+)$/);
+      if (heading) { const h = node('h' + Math.min(4, heading[1].length + 1)); inline(h, heading[2]); article.append(h); list = null; continue; }
+      const bullet = value.match(/^(?:[-*+] |\d+\. )(.+)$/);
+      if (bullet) {
+        const tag = /^\d/.test(value) ? 'ol' : 'ul';
+        if (!list || list.tagName.toLowerCase() !== tag) { list = node(tag); if (tag === 'ol') list.start = parseInt(value, 10); article.append(list); }
+        const li = node('li'); inline(li, bullet[1]); list.append(li); continue;
+      }
+      list = null;
+      if (/^(---+|\*\*\*+)$/.test(value)) { article.append(node('hr')); continue; }
+      const p = node(value.startsWith('> ') ? 'blockquote' : 'p'); inline(p, value.startsWith('> ') ? value.slice(2) : line); article.append(p);
+    }
+    return article;
+  }
+  function contents(root) {
+    root.querySelectorAll(':scope > .reader-contents').forEach(el => el.remove());
+    const headings = [...root.querySelectorAll('h2,h3,h4')].filter(h => !h.closest('.card,.run-card,.reader-contents,[data-reader-source],[hidden]'));
+    if (headings.length < 2) return;
+    const details = node('details'); details.className = 'reader-contents';
+    details.append(node('summary', '이 리포트 목차 · ' + headings.length + '개 항목'));
+    const nav = node('nav'); nav.setAttribute('aria-label', '리포트 목차');
+    headings.forEach(h => {
+      if (!h.id) h.id = 'reader-section-' + (++serial);
+      h.dataset.readerHeading = ''; h.tabIndex = -1;
+      const a = node('a', h.textContent); a.href = '#' + h.id;
+      if (h.tagName !== 'H2') a.className = 'reader-subsection';
+      a.addEventListener('click', event => {
+        event.preventDefault();
+        for (let ancestor = h.parentElement; ancestor; ancestor = ancestor.parentElement) if (ancestor.tagName === 'DETAILS') ancestor.open = true;
+        h.scrollIntoView({block: 'start'}); h.focus({preventScroll: true});
+      }); nav.append(a);
+    });
+    details.append(nav); root.prepend(details);
+  }
+  function enhance(root) {
+    if (!root) return;
+    root.querySelectorAll('pre[data-report-markdown]').forEach(pre => {
+      const previous = rendered.get(pre);
+      if (previous && previous.source === pre.textContent) return;
+      const article = markdown(pre.textContent);
+      if (previous) previous.article.replaceWith(article);
+      else {
+        const details = node('details'); details.dataset.readerSource = '';
+        details.append(node('summary', 'Markdown 원문 보기'));
+        pre.before(article, details); details.append(pre);
+      }
+      rendered.set(pre, {source: pre.textContent, article});
+    });
+    root.querySelectorAll('table').forEach(table => {
+      if (table.closest('.reader-table,.account-table-wrap,.summary-scroll')) return;
+      const wrap = node('div'); wrap.className = 'reader-table'; wrap.tabIndex = 0;
+      wrap.setAttribute('role', 'region'); wrap.setAttribute('aria-label', '리포트 표 · 가로로 스크롤하여 전체 보기');
+      table.before(wrap); wrap.append(table);
+    });
+    root.querySelectorAll('.grid').forEach(grid => {
+      const cards = [...grid.querySelectorAll(':scope > a.card')];
+      if (cards.length < 2 || grid.dataset.readerSearch) return;
+      grid.dataset.readerSearch = 'true';
+      const box = node('div'); box.className = 'reader-search';
+      const input = node('input'); input.type = 'search'; input.placeholder = '제목 · 종목 · 채널 · 키워드'; input.id = 'report-search-' + (++serial);
+      const label = node('label', '리포트 찾기'); label.htmlFor = input.id;
+      const status = node('p'); status.setAttribute('role', 'status'); status.setAttribute('aria-live', 'polite');
+      const update = () => {
+        const terms = input.value.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean); let count = 0;
+        cards.forEach(card => { card.hidden = !terms.every(t => card.textContent.toLocaleLowerCase().includes(t)); if (!card.hidden) count += 1; });
+        status.textContent = cards.length + '개 중 ' + count + '개 표시' + (count ? '' : ' · 검색어를 지우거나 다른 키워드를 입력하세요.');
+      };
+      input.addEventListener('input', update); box.append(label, input, status); grid.before(box); update();
+    });
+    contents(root);
+  }
+  window.TradingAgentsReader = {enhance};
+  const main = document.querySelector('main');
+  if (main && !main.hasAttribute('data-reader-dynamic')) enhance(main);
+  if (main) {
+    const top = node('button', '↑ 맨 위'); top.type = 'button'; top.className = 'reader-back'; top.setAttribute('aria-label', '리포트 맨 위로 이동');
+    top.addEventListener('click', () => { const target = document.querySelector('h1') || main; target.tabIndex = -1; target.scrollIntoView({block: 'start'}); target.focus({preventScroll: true}); });
+    document.body.append(top);
+  }
+})();
+</script>
+</body>
+</html>

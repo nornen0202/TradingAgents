@@ -1,0 +1,569 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>YouTube 투자자용 검증 리포트 - &quot;19년 만에 최저&quot; 엔화 폭락이 한국 증시에 미치는 영향</title>
+  <style>
+:root {
+  color-scheme: light;
+  --bg: #f7f8fb;
+  --panel: #ffffff;
+  --text: #172033;
+  --muted: #667085;
+  --line: #d9dee8;
+  --accent: #0f766e;
+  --accent-2: #2563eb;
+  --warn: #b45309;
+  --bad: #b42318;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+main { width: min(1120px, calc(100% - 32px)); margin: 0 auto; padding: 32px 0 56px; }
+a { color: var(--accent-2); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.hero { padding: 28px 0 22px; border-bottom: 1px solid var(--line); margin-bottom: 28px; }
+.hero.compact { padding-top: 12px; }
+.hero h1 { margin: 0; font-size: clamp(28px, 4vw, 44px); line-height: 1.15; letter-spacing: 0; }
+.hero p { max-width: 760px; color: var(--muted); margin: 12px 0 0; }
+.eyebrow { color: var(--accent); font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0; margin: 0 0 8px; }
+section { margin: 28px 0; }
+h2, h3, h4, h5 { letter-spacing: 0; line-height: 1.25; }
+.synthesis-callout { padding: clamp(20px, 4vw, 34px); border: 1px solid #6ee7d8; border-radius: 18px; background: linear-gradient(135deg, #ecfdf9 0%, #eff6ff 100%); box-shadow: 0 18px 44px rgba(15, 118, 110, .12); }
+.synthesis-callout.unavailable { border-color: var(--line); background: var(--panel); box-shadow: none; }
+.synthesis-callout h2 { margin: 0; font-size: clamp(24px, 3.2vw, 36px); }
+.synthesis-callout .lead { max-width: 900px; font-size: 17px; color: #334155; }
+.cta-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.primary-link, .secondary-link { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 16px; border-radius: 999px; font-weight: 800; }
+.primary-link { color: white; background: var(--accent); }
+.secondary-link { color: var(--accent-2); border: 1px solid #93c5fd; background: white; }
+.primary-link:hover, .secondary-link:hover { text-decoration: none; filter: brightness(.97); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.card, .run { display: flex; flex-direction: column; gap: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; color: var(--text); min-height: 128px; }
+.run { padding: 16px; }
+.card:hover, .run:hover { border-color: var(--accent-2); text-decoration: none; }
+.thumb { display: flex; align-items: center; justify-content: center; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; background: #e9edf5; border-radius: 8px 8px 0 0; color: var(--muted); font-size: 13px; font-weight: 700; }
+.thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.thumb-empty span { padding: 0 14px; text-align: center; }
+.card-body { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px 16px; }
+.card strong { line-height: 1.35; }
+.source-line { color: #3f4a5f; font-weight: 600; }
+.runs { display: grid; gap: 10px; }
+.badge { display: inline-flex; width: fit-content; border-radius: 999px; padding: 2px 9px; background: #e6f4f1; color: var(--accent); font-size: 12px; font-weight: 700; }
+.status-contradicted, .status-llm_failed { background: #fee4e2; color: var(--bad); }
+.status-unverified, .status-stale { background: #fff4d6; color: var(--warn); }
+small, .muted { color: var(--muted); }
+.topnav { display: flex; gap: 14px; margin-bottom: 16px; font-size: 14px; }
+.stats { display: flex; flex-wrap: wrap; gap: 10px; }
+.stats span { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; }
+.report { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: min(5vw, 36px); }
+.report-head { border-bottom: 1px solid var(--line); margin-bottom: 24px; padding-bottom: 20px; }
+.report-head h1 { margin: 0; font-size: clamp(24px, 3.5vw, 38px); line-height: 1.2; }
+.meta { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
+.scope-note { padding: 12px 14px; border-left: 4px solid var(--warn); border-radius: 6px; background: #fff7ed; color: #7c2d12; }
+.synthesis-report h2 { margin-top: 34px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.synthesis-report h3 { margin: 24px 0 8px; color: #0f4c5c; }
+.synthesis-report p, .synthesis-report li { overflow-wrap: anywhere; }
+pre { overflow: auto; background: #111827; color: #f9fafb; border-radius: 8px; padding: 14px; }
+code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+details { margin-top: 28px; border-top: 1px solid var(--line); padding-top: 18px; }
+@media (max-width: 640px) {
+  main { width: min(100% - 20px, 1120px); padding-top: 18px; }
+  .report { padding: 18px; }
+  .synthesis-callout { border-radius: 14px; padding: 18px; }
+  .cta-row a { width: 100%; }
+  .mobile-report { border-radius: 12px; }
+}
+</style>
+</head>
+<body>
+  <main>
+<nav class="topnav"><a href="index.html">실행 목록</a><a href="../../index.html">YouTube 홈</a></nav>
+<article class="report">
+  <header class="report-head">
+    <p class="eyebrow">youtube_20261208_065151</p>
+    <h1>&quot;19년 만에 최저&quot; 엔화 폭락이 한국 증시에 미치는 영향</h1>
+    <div class="meta">
+      <span class="badge status-asr_uncertain">asr_uncertain</span>
+      <a href="https://www.youtube.com/watch?v=a8YY7QTZNXQ">원본 영상</a>
+    </div>
+  </header>
+  <h2>엔저가 한국 증시에 미치는 영향: 업종별 손익과 엔화 급반등 위험</h2>
+<p><a href="https://www.youtube.com/watch?v=a8YY7QTZNXQ">경제사냥꾼 영상</a> · 2026년 12월 7일 공개 · 자료 기준: 2026년 12월 8일 오전 6시 51분(한국시간)</p>
+<p><strong>핵심 판단:</strong> 엔저가 한국 증시 전체에 호재나 악재라는 근거는 없다. 일본 업체와 경쟁하는 철강사에는 판매단가 압력이, 엔화로 결제하는 일본산 장비·부품 수입업체에는 비용 절감 여지가 생길 수 있다. 지수 차원에서는 엔화가 얼마나 낮은지보다 <strong>엔화 강세가 얼마나 빠르게 진행되는지, 미·일 예상 금리차가 좁혀지는지, 외국인 주식 매도가 동반되는지</strong>가 중요하다. 다만 영상의 ‘19년 만의 최저’와 미·일 동반 인상 전망은 제공 자료로 확인되지 않았다.</p>
+<h3>영상 주장과 확인된 사실·근거</h3>
+<p>| 쟁점 | 영상 주장 | 확인된 사실·근거와 판단 |</p>
+<p>|---|---|---|</p>
+<p>| 원/엔 환율과 실질가치 (C1–C2) | 100엔당 918원에서 820원 선으로 하락해 19년 만의 최저를 기록했다. 2020년 대비 물가를 반영한 가치는 원화 5%, 엔화 33% 하락했다. | 두 환율과 장기 저점은 <strong>미확인</strong>. 관측일은 공개일 기준 2025년 말과 2026년 12월 4일로 잠정 해석한 것이다. 장중가와 고시환율을 섞으면 저점 비교가 달라진다. 실질가치 수치도 원출처·기준월·종료월이 없으며, 실질실효환율과 물가 조정 대미 달러 환율은 서로 다른 지표다. |</p>
+<p>| 반도체 수출·미일 금리차 (C3–C4) | 반도체 수출대금 환전이 원화 강세를 이끌었고, 미국의 상대적으로 높은 금리가 엔저에 기여했다. | 수출 증가, 수출업체의 실제 달러 매도, 원화 강세 사이의 인과는 <strong>미확인</strong>. 대엔 원화 강세가 대달러 강세를 뜻하지 않는다. 같은 시점의 미·일 금리와 달러/엔 자료도 없어 해당 기간 엔저를 금리차에 귀속할 수 없다. |</p>
+<p>| 철강·일본산 장비 및 부품 (C5) | 일본 수출업체의 가격 인하 여지가 커져 국내 철강사가 압박받는 반면, 일본산 장비·부품 수입비용은 줄어들 수 있다. | <strong>조건부 경로이며 실제 효과는 미확인.</strong> 일본 업체가 환율 이익을 마진으로 남기면 가격 압력은 약해진다. 수입업체도 달러 결제, 환헤지, 고정단가 계약이면 엔저 효과가 작거나 늦게 반영될 수 있다. 기업별 결제통화·헤지·계약 자료는 제공되지 않았다. |</p>
+<p>| 2024년 코스피와 엔 캐리 청산 (C6–C7) | 2024년 8월 5일 코스피가 8.77% 하락했으며, 일본의 금리 인상과 미국 경기침체 우려 속에서 엔화 차입 투자자의 매도가 낙폭을 키웠다. | <a href="https://www.asiatime.co.kr/article/20240805500356">아시아타임즈 2024년 8월 5일 증권 보도(E5)</a>는 당시 코스피를 언급하지만, 제공 발췌에는 두 거래일 종가나 −8.77%가 없다. <strong>하락률과 청산 기여도 모두 미확인</strong>이며 별도로 검증해야 한다. 엔화 급등은 환헤지를 하지 않은 차입자의 상환 부담을 높일 수 있지만, 외국인 매도만으로 청산을 입증할 수 없다. |</p>
+<p>| 12월 미·일 금리와 자금 이탈 (C8–C10) | 교도통신을 인용해 일본은행이 18일 1.25%에서 1.50%로 인상하고, 미국도 10일 0.25%포인트 인상할 것으로 예상했다. 같은 폭으로 올리면 대규모 자금 이탈 위험이 줄어든다고 봤다. | 교도 원문, 두 중앙은행의 공식 발표 일정·결정, 영상 공개 당시 시장 기대가 없어 <strong>미확인</strong>. 미국의 발표일·정책 방향·인상 폭은 원음도 확인해야 한다. 비교 기준이 같은 두 정책금리가 같은 폭으로 오르면 <strong>두 결정이 모두 반영된 뒤 명목 금리차가 유지되는 것은 산술적으로 맞다.</strong> 발표 사이의 금리차, 2027년 예상 경로, 엔화 변동성, 자금 이탈 위험까지 같아지는 것은 아니다. |</p>
+<h3>강세 시나리오와 무효화 조건</h3>
+<ul>
+<li><strong>코스피·반도체:</strong> 정책 발표 뒤 엔화 변동성이 진정되고 외국인 매도 압력이 커지지 않는 가운데 메모리 가격, 반도체 수출, 기업 실적이 함께 개선된다면 실적 중심의 강세 논리가 힘을 얻는다. 반대로 엔화가 안정돼도 메모리 가격·수출·이익 전망이 악화되면 실적 강세 논리는 약해진다. 같은 폭의 인상만으로 환율 위험이 낮아졌다고 볼 수 없다.</li>
+<li><strong>업종별 효과:</strong> 엔화 결제 비중이 높고 환헤지로 가격이 고정되지 않은 수입업체라면 원화 기준 구매단가 하락이 비용 절감으로 이어질 수 있다. 환율 하락 후에도 실제 구매단가가 내려가지 않으면 이 가설은 약해진다. 철강도 같은 품목·시장에서 일본 수출단가가 내려가지 않거나 국내 판매단가와 마진이 유지된다면 엔저발 가격 압력 가설의 설득력이 낮아진다.</li>
+<li><strong>캐리 청산 위험:</strong> 일본은행의 2027년 인상 경로가 예상보다 빨라져 미·일 예상 금리차가 좁혀지고, 엔화 급등·변동성 확대·코스피 외국인 순매도가 함께 나타나면 위험 시나리오가 강화된다. 엔화가 반등해도 변동성이 빠르게 진정되고 외국인 순매도가 동반되지 않는다면 한국 주식으로의 충격 전이 가설은 약해진다. 동반 움직임도 청산의 직접 증거는 아니다.</li>
+</ul>
+<h3>투자자가 확인할 순서</h3>
+<p>1. <strong>정책 발표 전:</strong> 영상이 거론한 10일·18일을 확정 일정으로 보지 않는다. 연준과 일본은행의 공식 일정·발표 시각을 한국시간으로 맞추고, 교도 기사와 원음, 영상 공개 당시 연방기금금리 선물에 반영된 전망, 실제 결정문을 각각 대조한다.</p>
+<p>2. <strong>두 발표 전·사이·후:</strong> 발표 전 5거래일, 두 발표 사이, 두 번째 발표 후 5거래일로 나눠 달러/엔, 원/100엔, 엔화 일간 변동폭, 미·일 2년물 금리차, KRX 외국인 현물 순매매를 함께 본다. 달러/엔 하락은 달러 대비 엔화 강세, 원/100엔 상승은 원화 대비 엔화 강세다. 두 환율과 원/달러를 함께 보면 원화 자체의 움직임과 구분하는 데 도움이 된다.</p>
+<p>3. <strong>수치 검산과 다음 실적 확인:</strong> 한국은행 ECOS의 동일 원/100엔 계열로 두 관측값과 직전 동급 이하 관측일을 확인한다. 실질가치는 원출처의 지표 정의와 기준월·종료월을 맞춰 검산하고, 2024년 코스피 낙폭은 KRX의 8월 2일·5일 종가로 재계산한다. 이후 공개 메모리 가격, 관세청 반도체 수출액·전년비, DART·기업 IR의 실적과 원가를 대조한다. 철강 단가는 동일 품목·시장을 비교하고 제품 구성과 원재료 가격의 영향을 분리한다.</p>
+<h3>자료의 한계</h3>
+<ul>
+<li><strong>자막:</strong> 모든 주장 타임스탬프는 <code>00:00:00</code>이며, 실제 발화 시점이 아니라 자동자막 분석 구간(<code>00:00–02:00</code>)의 시작점이다. <code>transcript_quality</code>는 <code>good</code>(1.0)이지만 개별 발화의 정확도를 보장하지 않는다. <code>source_confidence</code>는 주장 추출 확신으로, 환율·반도체·캐리 관련 0.94, 업종 영향 0.96, 정책 및 종합 가설 0.85다. <code>asr_confidence</code> 0.0은 원음 인식 정확도가 <strong>미측정</strong>이라는 뜻이다. 도입부 화자가 인용한 주체도 식별되지 않았고, 미국 인상 대목은 오류로 단정할 수 없다.</li>
+<li><strong>외부 검증:</strong> 수집 성공과 사실 확인은 다르다. E1–E4는 해당 주장과 무관하고, E5는 하락률 검산에 불충분하며, E6은 미국 지수 기사로 발췌가 없다. 2026년 12월 7일자 코스피 스냅샷도 2024년 종가나 외국인 순매매를 입증하지 못한다. 제공 자료에서 영상 주장을 직접 확인하거나 반박할 근거는 확보되지 않았다.</li>
+<li><strong>비공개·제한 출처 — 미확인, 수동 확인 필요:</strong> 제공되지 않은 Bloomberg·Morningstar 자료와 교도통신 원문, 기업별 실제 환전·결제·헤지·계약 조건, 투자자별 차입 및 청산 거래는 확인되지 않았다. 공개 수급이나 포지션 자료는 간접 정황이지 개별 거래의 증거가 아니다.</li>
+</ul>
+  <details>
+    <summary>공개 요약 JSON</summary>
+    <pre>{
+  &quot;version&quot;: 4,
+  &quot;video_id&quot;: &quot;a8YY7QTZNXQ&quot;,
+  &quot;title&quot;: &quot;\&quot;19년 만에 최저\&quot; 엔화 폭락이 한국 증시에 미치는 영향&quot;,
+  &quot;url&quot;: &quot;https://www.youtube.com/watch?v=a8YY7QTZNXQ&quot;,
+  &quot;channel&quot;: &quot;경제사냥꾼&quot;,
+  &quot;channel_id&quot;: &quot;UC7usMJDHmtbs_oegmzQKKMA&quot;,
+  &quot;source_url&quot;: &quot;https://www.youtube.com/@%EA%B2%BD%EC%A0%9C%EC%82%AC%EB%83%A5%EA%BE%BC/shorts&quot;,
+  &quot;thumbnail_url&quot;: &quot;https://i.ytimg.com/vi/a8YY7QTZNXQ/maxresdefault.jpg&quot;,
+  &quot;published_at&quot;: &quot;2026-12-07T06:02:46+00:00&quot;,
+  &quot;status&quot;: &quot;asr_uncertain&quot;,
+  &quot;strategy_source_tier&quot;: &quot;STANDARD&quot;,
+  &quot;strategy_evidence_weight&quot;: &quot;STANDARD&quot;,
+  &quot;strategy_validation_policy&quot;: &quot;STANDARD_REVIEW&quot;,
+  &quot;transcript_status&quot;: &quot;available&quot;,
+  &quot;transcript_source&quot;: &quot;automatic&quot;,
+  &quot;transcript_chars&quot;: 1577,
+  &quot;transcript_quality&quot;: {
+    &quot;status&quot;: &quot;good&quot;,
+    &quot;score&quot;: 1.0,
+    &quot;warnings&quot;: [],
+    &quot;source&quot;: &quot;automatic&quot;,
+    &quot;language&quot;: &quot;Korean&quot;,
+    &quot;model_or_format&quot;: &quot;json3&quot;,
+    &quot;chars&quot;: 1577,
+    &quot;segments&quot;: 77,
+    &quot;duration_seconds&quot;: 120,
+    &quot;repeated_ngram_ratio&quot;: 0.0
+  },
+  &quot;generated_at&quot;: &quot;2026-12-08T06:51:51.783844+09:00&quot;,
+  &quot;llm_status&quot;: &quot;success&quot;,
+  &quot;research_status&quot;: &quot;success&quot;,
+  &quot;claim_verification_status&quot;: &quot;success&quot;,
+  &quot;research_pipeline_version&quot;: 4,
+  &quot;evidence_count&quot;: 6,
+  &quot;claim_status_summary&quot;: {
+    &quot;unverified&quot;: 9,
+    &quot;asr_uncertain&quot;: 1
+  },
+  &quot;claims&quot;: [
+    {
+      &quot;claim_id&quot;: &quot;C1&quot;,
+      &quot;claim_text&quot;: &quot;100엔당 원화 환율이 전년 말 918원에서 4일 820원 선으로 하락해 19년 만에 최저치를 기록했다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:00:00&quot;,
+      &quot;source_confidence&quot;: 0.94,
+      &quot;asr_confidence&quot;: 0.0,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;100엔당 918원 → 820원 선, 19년 만의 최저&quot;,
+        &quot;observed&quot;: &quot;두 환율 관측값과 비교 구간 최저값 미확인&quot;
+      },
+      &quot;investor_implication&quot;: &quot;원/엔 환율 수준과 장기 저점 여부를 별도로 확인해야 한다. 저점 기록만으로 반등 시점을 판단할 수는 없다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C2&quot;,
+      &quot;claim_text&quot;: &quot;물가를 반영하면 2020년 대비 원화 가치는 5%, 엔화 가치는 33% 하락했다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:00:00&quot;,
+      &quot;source_confidence&quot;: 0.94,
+      &quot;asr_confidence&quot;: 0.0,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;2020년 대비 원화 −5%, 엔화 −33%&quot;,
+        &quot;observed&quot;: &quot;지표 정의, 시작·종료 관측값, 변동률 미확인&quot;
+      },
+      &quot;investor_implication&quot;: &quot;같은 지표와 관측 기간으로 재계산하기 전에는 두 하락률을 통화 경쟁력 비교에 쓰기 어렵다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C3&quot;,
+      &quot;claim_text&quot;: &quot;반도체 수출 급증으로 벌어들인 달러를 원화로 환전하면서 원화가 강해졌다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:00:00&quot;,
+      &quot;source_confidence&quot;: 0.94,
+      &quot;asr_confidence&quot;: 0.0,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;반도체 수출 급증과 원화 강세, 구체적 수치 없음&quot;,
+        &quot;observed&quot;: &quot;수출 증가율, 환율 변동폭, 수출업체 달러 매도 규모 미확인&quot;
+      },
+      &quot;investor_implication&quot;: &quot;반도체 수출이 늘더라도 실제 환전 규모와 다른 외환 수급을 확인하지 않으면 원화 강세를 전제하기 어렵다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C4&quot;,
+      &quot;claim_text&quot;: &quot;미국 금리가 일본보다 높아 달러 자산을 선호하는 흐름이 엔화 약세에 기여했다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:00:00&quot;,
+      &quot;source_confidence&quot;: 0.94,
+      &quot;asr_confidence&quot;: 0.0,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;미국 금리 &gt; 일본 금리, 구체적 수치 없음&quot;,
+        &quot;observed&quot;: &quot;동일 날짜의 정책금리와 기대금리차 미확인&quot;
+      },
+      &quot;investor_implication&quot;: &quot;현재 정책금리차와 앞으로의 금리 기대를 구분하고, 달러 전반의 움직임과 함께 엔화 반응을 살핀다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C5&quot;,
+      &quot;claim_text&quot;: &quot;엔저는 일본 수출업체의 가격 인하 여지를 넓혀 경쟁하는 국내 철강사에 가격 압력을 줄 수 있고, 일본산 장비·부품 수입업체의 비용은 낮출 수 있다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:00:00&quot;,
+      &quot;source_confidence&quot;: 0.96,
+      &quot;asr_confidence&quot;: 0.0,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;철강 가격 인하 압력과 수입비용 절감 가능성, 구체적 수치 없음&quot;,
+        &quot;observed&quot;: &quot;품목별 가격 전가와 회사별 실제 원가 변화 미확인&quot;
+      },
+      &quot;investor_implication&quot;: &quot;업종 전체의 손익을 한 방향으로 가정하지 말고, 철강사는 경쟁 품목의 판매단가·마진을, 수입업체는 엔화 결제 비중과 헤지 조건을 확인한다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C6&quot;,
+      &quot;claim_text&quot;: &quot;2024년 8월 5일 코스피가 전 거래일 대비 8.77% 하락했다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:00:00&quot;,
+      &quot;source_confidence&quot;: 0.94,
+      &quot;asr_confidence&quot;: 0.0,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;2024-08-05 코스피 종가 기준 −8.77%&quot;,
+        &quot;observed&quot;: &quot;2024-08-02 및 2024-08-05 종가와 일간 등락률 미확인&quot;
+      },
+      &quot;investor_implication&quot;: &quot;2024년 충격의 크기를 비교 기준으로 쓰기 전에 KRX 종가 기준 하락률을 확인한다. 하락률은 캐리 청산 기여도와 별개다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C7&quot;,
+      &quot;claim_text&quot;: &quot;엔화 차입 비용 상승과 엔화 급등은 캐리 포지션 청산과 주식 매도를 유발할 수 있다. 영상은 2024년 8월 일본의 인상과 미국 침체 우려 속에서 미·일 정책 방향이 엇갈릴 것이라는 기대가 매도를 증폭했다고 본다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:00:00&quot;,
+      &quot;source_confidence&quot;: 0.94,
+      &quot;asr_confidence&quot;: 0.0,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;2024년 8월 사례, 청산 규모나 기여율 제시 없음&quot;,
+        &quot;observed&quot;: &quot;청산 규모 및 코스피 매도 기여도 미확인&quot;
+      },
+      &quot;investor_implication&quot;: &quot;엔화 급등과 차입 비용 상승은 위험 시나리오로 점검하되, 한국 주식 매도를 곧바로 캐리 청산으로 해석하지 않는다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C8&quot;,
+      &quot;claim_text&quot;: &quot;영상은 교도통신이 ‘어제’ 일본은행이 18일 정책금리를 1.25%에서 1.5%로 올릴 계획이라고 보도했다고 인용한다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:00:00&quot;,
+      &quot;source_confidence&quot;: 0.85,
+      &quot;asr_confidence&quot;: 0.0,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;18일 일본은행 1.25% → 1.50%, +0.25%포인트&quot;,
+        &quot;observed&quot;: &quot;기사 게시 시각, 공식 발표일, 직전 정책금리, 전망치 미확인&quot;
+      },
+      &quot;investor_implication&quot;: &quot;인용된 인상 폭과 발표일을 확정된 정책 결정이나 일정으로 취급하지 않는다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C9&quot;,
+      &quot;claim_text&quot;: &quot;영상은 미국도 10일에 일본과 같은 폭인 0.25%포인트를 인상할 것으로 예상된다고 전한다.&quot;,
+      &quot;status&quot;: &quot;asr_uncertain&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:00:00&quot;,
+      &quot;source_confidence&quot;: 0.85,
+      &quot;asr_confidence&quot;: 0.0,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;10일 +0.25%포인트, 일본과 같은 폭&quot;,
+        &quot;observed&quot;: &quot;원음, 미국 현지 및 한국 발표 시각, 당시 인상 기대 미확인&quot;
+      },
+      &quot;investor_implication&quot;: &quot;미국도 같은 폭으로 인상한다는 전제를 사용하기 전에 원음과 당시 금리 기대를 각각 확인한다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C10&quot;,
+      &quot;claim_text&quot;: &quot;양국이 같은 폭으로 인상하면 금리차가 유지돼 2024년과 같은 자금 이탈 위험이 줄어든다는 가설이다. 영상은 2027년 일본은행의 예상보다 빠른 인상을 위험 요인으로, 18일 발표 후 엔화가 안정될 경우 반도체 가격·수출·기업 실적을 점검할 항목으로 제시한다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:00:00&quot;,
+      &quot;source_confidence&quot;: 0.85,
+      &quot;asr_confidence&quot;: 0.0,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;미·일 각각 +0.25%포인트라는 전제; 18일 발표 이후와 2027년 점검&quot;,
+        &quot;observed&quot;: &quot;동일 폭 인상 전망, 발표 전후 금리차·변동성·외국인 수급 미확인&quot;
+      },
+      &quot;investor_implication&quot;: &quot;동일 폭 인상만으로 위험이 낮아졌다고 판단하지 않는다. 엔화의 안정 여부를 확인한 뒤 반도체 가격·수출·기업 실적을 함께 점검한다.&quot;
+    }
+  ],
+  &quot;entities&quot;: [
+    {
+      &quot;ticker&quot;: &quot;^KS11&quot;,
+      &quot;name&quot;: &quot;코스피·엔 캐리 트레이드&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;claims&quot;: [],
+      &quot;numeric_claims&quot;: [
+        &quot;2024년 8월 5일 코스피가 하루 만에 8.77% 하락했다. 영상은 당시 일본의 금리 인상과 미국의 경기 침체 우려가 겹치면서 엔화 차입 투자자들이 매도에 나섰다고 설명하며, 당시 일본의 추가 인상과 미국의 인하가 예상됐다고 덧붙인다.&quot;
+      ],
+      &quot;verification_notes&quot;: [
+        &quot;공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다.&quot;
+      ],
+      &quot;market_snapshot&quot;: {
+        &quot;ticker&quot;: &quot;^KS11&quot;,
+        &quot;as_of&quot;: &quot;2026-12-07T22:00:24.928499+00:00&quot;,
+        &quot;current_price&quot;: 5223.94,
+        &quot;market_cap&quot;: null,
+        &quot;forward_pe&quot;: null,
+        &quot;trailing_pe&quot;: null,
+        &quot;fifty_two_week_high&quot;: 9385.59,
+        &quot;fifty_two_week_low&quot;: 0.0,
+        &quot;average_target_price&quot;: null,
+        &quot;source&quot;: &quot;yfinance&quot;,
+        &quot;status&quot;: &quot;verified&quot;
+      },
+      &quot;external_context_status&quot;: &quot;verified&quot;
+    }
+  ],
+  &quot;evidence&quot;: [
+    {
+      &quot;evidence_id&quot;: &quot;E1&quot;,
+      &quot;claim_id&quot;: &quot;C1&quot;,
+      &quot;title&quot;: &quot;Worthington Steel to Webcast Discussion of Second Quarter 2027 Results on January 7&quot;,
+      &quot;source_url&quot;: &quot;https://finance.yahoo.com/markets/stocks/articles/worthington-steel-webcast-discussion-second-210500623.html&quot;,
+      &quot;publisher&quot;: &quot;Business Wire&quot;,
+      &quot;published_at&quot;: &quot;2026-12-07T21:05:00+00:00&quot;,
+      &quot;source_tier&quot;: &quot;market_or_news&quot;,
+      &quot;excerpt&quot;: &quot;Worthington Steel to Webcast Discussion of Second Quarter 2027 Results on January 7 Oops, something went wrong Skip to navigation Skip to main content Skip to right column Home News Finance Sports More News US Politics World Tech Science Originals 2026 Elec...&quot;
+    },
+    {
+      &quot;evidence_id&quot;: &quot;E2&quot;,
+      &quot;claim_id&quot;: &quot;C1&quot;,
+      &quot;title&quot;: &quot;Greenland Mines (GRML) Highlights AnorTech Refractory Cement Development Milestone&quot;,
+      &quot;source_url&quot;: &quot;https://finance.yahoo.com/energy/articles/greenland-mines-grml-highlights-anortech-203000558.html&quot;,
+      &quot;publisher&quot;: &quot;NewMediaWire&quot;,
+      &quot;published_at&quot;: &quot;2026-12-07T20:30:00+00:00&quot;,
+      &quot;source_tier&quot;: &quot;market_or_news&quot;,
+      &quot;excerpt&quot;: &quot;Greenland Mines (GRML) Highlights AnorTech Refractory Cement Development Milestone Oops, something went wrong Skip to navigation Skip to main content Skip to right column Home News Finance Sports More News US Politics World Tech Science Originals 2026 Elect...&quot;
+    },
+    {
+      &quot;evidence_id&quot;: &quot;E4&quot;,
+      &quot;claim_id&quot;: &quot;C2&quot;,
+      &quot;title&quot;: &quot;Stock Market Today: Dow Falls, Megacaps Shine; Anthropic Skids Amid This Dario Amodei Warning (Live Coverage)&quot;,
+      &quot;source_url&quot;: &quot;https://finance.yahoo.com/m/090cd144-8c47-3db5-9ba5-d9ee03843c8f/stock-market-today%3A-dow.html&quot;,
+      &quot;publisher&quot;: &quot;Investor&#x27;s Business Daily&quot;,
+      &quot;published_at&quot;: &quot;2026-12-07T21:44:08+00:00&quot;,
+      &quot;source_tier&quot;: &quot;market_or_news&quot;,
+      &quot;excerpt&quot;: &quot;Stock Market Today: Dow Falls, Megacaps Shine; Anthropic Skids Amid This Dario Amodei Warning (Live Coverage) Oops, something went wrong Skip to navigation Skip to main content Skip to right column Home News Finance Sports More News US Politics World Tech S...&quot;
+    },
+    {
+      &quot;evidence_id&quot;: &quot;E5&quot;,
+      &quot;claim_id&quot;: &quot;C6&quot;,
+      &quot;title&quot;: &quot;[증권소식] 미 주식 데이마켓주문 폭주에 현지거래소 \&quot;일괄 취소\&quot;/대통...&quot;,
+      &quot;source_url&quot;: &quot;https://www.asiatime.co.kr/article/20240805500356&quot;,
+      &quot;publisher&quot;: &quot;Naver News&quot;,
+      &quot;published_at&quot;: &quot;2024-08-05T19:36:00+09:00&quot;,
+      &quot;source_tier&quot;: &quot;news&quot;,
+      &quot;excerpt&quot;: &quot;지난 2일 종가를 비교했을 때 기준이다. 시장의 기대를 가장 크게 뛰어넘은 기업은 한화시스템으로, 올해... 올해 8월은 어떨까. 5일 한국거래소를 인용한 연합뉴스에 따르면 코스피 지수 산출 기준시점인 1980년부터...&quot;
+    },
+    {
+      &quot;evidence_id&quot;: &quot;E6&quot;,
+      &quot;claim_id&quot;: &quot;C10&quot;,
+      &quot;title&quot;: &quot;How major US stock indexes fared Monday 12/7/2026&quot;,
+      &quot;source_url&quot;: &quot;https://finance.yahoo.com/markets/world-indices/articles/major-us-stock-indexes-fared-212655395.html&quot;,
+      &quot;publisher&quot;: &quot;Associated Press&quot;,
+      &quot;published_at&quot;: &quot;2026-12-07T21:26:55+00:00&quot;,
+      &quot;source_tier&quot;: &quot;news&quot;,
+      &quot;excerpt&quot;: &quot;&quot;
+    }
+  ],
+  &quot;source_policy&quot;: {
+    &quot;raw_transcript_published&quot;: false,
+    &quot;raw_transcript_in_evidence&quot;: false,
+    &quot;research_pipeline_version&quot;: 4,
+    &quot;closed_source_claims&quot;: &quot;unverified_external_source&quot;,
+    &quot;auto_caption_warning&quot;: true,
+    &quot;local_asr_warning&quot;: false
+  }
+}</pre>
+  </details>
+</article>
+</main>
+  <style>
+.reader-contents { margin: 16px 0; padding: 12px 16px; border: 1px solid var(--line, #64748b); border-radius: 12px; }
+.reader-contents > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 750; }
+.reader-contents nav { display: grid; gap: 4px; max-height: 45vh; overflow: auto; margin: 8px 0; }
+.reader-contents a { display: block; min-height: 44px; padding: 10px; border-radius: 6px; color: inherit; overflow-wrap: anywhere; }
+.reader-contents a:hover { background: #80808020; }
+.reader-contents .reader-subsection { padding-inline-start: 24px; font-size: .92em; }
+.reader-prose, .report { overflow-wrap: anywhere; line-height: 1.8; }
+.reader-prose p, .reader-prose li { max-width: 85ch; }
+.reader-prose h2, .reader-prose h3, .reader-prose h4, [data-reader-heading] { scroll-margin-top: 100px; line-height: 1.45; }
+.reader-prose h2 { margin-top: 1.8em; padding-bottom: 8px; border-bottom: 1px solid var(--line, #64748b); }
+.reader-prose h3 { margin-top: 1.5em; }
+.reader-prose li { margin: .5em 0; }
+.reader-prose pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.reader-prose blockquote { margin: 16px 0; padding: 4px 16px; border-left: 3px solid var(--accent, #64748b); }
+.reader-table { overflow: auto; max-width: 100%; margin: 16px 0; border: 1px solid var(--line, #64748b); border-radius: 10px; }
+.reader-table table { border-collapse: collapse; width: 100%; margin: 0; font-size: .92rem; }
+.reader-table th, .reader-table td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line, #64748b); min-width: 110px; max-width: 400px; overflow-wrap: anywhere; white-space: normal; }
+.reader-table th { background: #80808018; }
+.reader-table tr:nth-child(even) { background: #80808008; }
+.reader-search { display: grid; gap: 8px; margin: 16px 0; }
+.reader-search label { font-weight: 700; }
+.reader-search input { box-sizing: border-box; width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid var(--line, #64748b); border-radius: 10px; background: var(--panel, #fff); color: var(--text, #132238); font: inherit; }
+.reader-search p { margin: 0; font-size: .86rem; }
+.reader-back { position: fixed; bottom: max(14px, env(safe-area-inset-bottom)); right: 14px; z-index: 30; min-height: 44px; border: 1px solid #778899; border-radius: 99px; padding: 10px 16px; background: #18344a; color: #fff; font: 700 14px system-ui; cursor: pointer; box-shadow: 0 3px 12px #0003; }
+[data-reader-source] { margin-top: 20px; }
+[data-reader-source] > summary { min-height: 44px; cursor: pointer; }
+[data-reader-source] pre { font-size: .85rem; }
+[data-reader-source] pre, .reader-prose { min-width: 0; }
+.reader-contents :focus-visible, .reader-search :focus-visible, .reader-back:focus-visible, .reader-table:focus-visible { outline: 3px solid var(--accent, #008c95); outline-offset: 3px; }
+.reader-search + .grid > [hidden] { display: none !important; }
+@media (max-width: 600px) { .reader-prose { font-size: 1rem; } .reader-contents { padding: 8px 12px; } }
+@media print { .reader-back, .reader-search, .reader-contents, [data-reader-source] { display: none !important; } .reader-table { overflow: visible; } .reader-prose { color: #000; background: #fff; } }
+</style><script>
+(() => {
+  'use strict';
+  let serial = 0;
+  const rendered = new WeakMap();
+  const node = (tag, text) => { const el = document.createElement(tag); if (text != null) el.textContent = text; return el; };
+  function inline(parent, text) {
+    const pattern = /(`[^`]+`|\*\*[^*]+\*\*|\[[^\]]+\]\(https?:\/\/[^\s)]+\))/g;
+    let start = 0;
+    for (const match of String(text).matchAll(pattern)) {
+      parent.append(document.createTextNode(text.slice(start, match.index)));
+      const value = match[0];
+      if (value.startsWith('`')) parent.append(node('code', value.slice(1, -1)));
+      else if (value.startsWith('**')) parent.append(node('strong', value.slice(2, -2)));
+      else {
+        const link = value.match(/^\[([^\]]+)\]\((.+)\)$/);
+        const a = node('a', link[1]); a.href = link[2]; a.rel = 'noopener noreferrer'; parent.append(a);
+      }
+      start = match.index + value.length;
+    }
+    parent.append(document.createTextNode(text.slice(start)));
+  }
+  const cells = line => line.trim().replace(/^\|/, '').replace(/\|$/, '').split(/(?<!\\)\|/).map(v => v.trim().replace(/\\\|/g, '|'));
+  function markdown(source) {
+    const article = node('article'); article.className = 'reader-prose';
+    const lines = source.split(/\r?\n/); let list = null;
+    for (let i = 0; i < lines.length; i += 1) {
+      const line = lines[i], value = line.trim();
+      if (!value) { list = null; continue; }
+      if (/^```/.test(value)) {
+        const code = []; i += 1;
+        while (i < lines.length && !/^```/.test(lines[i].trim())) code.push(lines[i++]);
+        const pre = node('pre'); pre.append(node('code', code.join('\n'))); article.append(pre); list = null; continue;
+      }
+      if (i + 1 < lines.length && value.includes('|') && cells(lines[i + 1]).every(v => /^:?-{3,}:?$/.test(v))) {
+        const table = node('table'), head = node('thead'), body = node('tbody');
+        const row = (values, tag) => { const tr = node('tr'); values.forEach(v => { const cell = node(tag); if (tag === 'th') cell.scope = 'col'; inline(cell, v); tr.append(cell); }); return tr; };
+        head.append(row(cells(line), 'th')); i += 2;
+        while (i < lines.length && lines[i].trim() && lines[i].includes('|')) body.append(row(cells(lines[i++]), 'td'));
+        i -= 1; table.append(head, body); article.append(table); list = null; continue;
+      }
+      const heading = value.match(/^(#{1,6})\s+(.+)$/);
+      if (heading) { const h = node('h' + Math.min(4, heading[1].length + 1)); inline(h, heading[2]); article.append(h); list = null; continue; }
+      const bullet = value.match(/^(?:[-*+] |\d+\. )(.+)$/);
+      if (bullet) {
+        const tag = /^\d/.test(value) ? 'ol' : 'ul';
+        if (!list || list.tagName.toLowerCase() !== tag) { list = node(tag); if (tag === 'ol') list.start = parseInt(value, 10); article.append(list); }
+        const li = node('li'); inline(li, bullet[1]); list.append(li); continue;
+      }
+      list = null;
+      if (/^(---+|\*\*\*+)$/.test(value)) { article.append(node('hr')); continue; }
+      const p = node(value.startsWith('> ') ? 'blockquote' : 'p'); inline(p, value.startsWith('> ') ? value.slice(2) : line); article.append(p);
+    }
+    return article;
+  }
+  function contents(root) {
+    root.querySelectorAll(':scope > .reader-contents').forEach(el => el.remove());
+    const headings = [...root.querySelectorAll('h2,h3,h4')].filter(h => !h.closest('.card,.run-card,.reader-contents,[data-reader-source],[hidden]'));
+    if (headings.length < 2) return;
+    const details = node('details'); details.className = 'reader-contents';
+    details.append(node('summary', '이 리포트 목차 · ' + headings.length + '개 항목'));
+    const nav = node('nav'); nav.setAttribute('aria-label', '리포트 목차');
+    headings.forEach(h => {
+      if (!h.id) h.id = 'reader-section-' + (++serial);
+      h.dataset.readerHeading = ''; h.tabIndex = -1;
+      const a = node('a', h.textContent); a.href = '#' + h.id;
+      if (h.tagName !== 'H2') a.className = 'reader-subsection';
+      a.addEventListener('click', event => {
+        event.preventDefault();
+        for (let ancestor = h.parentElement; ancestor; ancestor = ancestor.parentElement) if (ancestor.tagName === 'DETAILS') ancestor.open = true;
+        h.scrollIntoView({block: 'start'}); h.focus({preventScroll: true});
+      }); nav.append(a);
+    });
+    details.append(nav); root.prepend(details);
+  }
+  function enhance(root) {
+    if (!root) return;
+    root.querySelectorAll('pre[data-report-markdown]').forEach(pre => {
+      const previous = rendered.get(pre);
+      if (previous && previous.source === pre.textContent) return;
+      const article = markdown(pre.textContent);
+      if (previous) previous.article.replaceWith(article);
+      else {
+        const details = node('details'); details.dataset.readerSource = '';
+        details.append(node('summary', 'Markdown 원문 보기'));
+        pre.before(article, details); details.append(pre);
+      }
+      rendered.set(pre, {source: pre.textContent, article});
+    });
+    root.querySelectorAll('table').forEach(table => {
+      if (table.closest('.reader-table,.account-table-wrap,.summary-scroll')) return;
+      const wrap = node('div'); wrap.className = 'reader-table'; wrap.tabIndex = 0;
+      wrap.setAttribute('role', 'region'); wrap.setAttribute('aria-label', '리포트 표 · 가로로 스크롤하여 전체 보기');
+      table.before(wrap); wrap.append(table);
+    });
+    root.querySelectorAll('.grid').forEach(grid => {
+      const cards = [...grid.querySelectorAll(':scope > a.card')];
+      if (cards.length < 2 || grid.dataset.readerSearch) return;
+      grid.dataset.readerSearch = 'true';
+      const box = node('div'); box.className = 'reader-search';
+      const input = node('input'); input.type = 'search'; input.placeholder = '제목 · 종목 · 채널 · 키워드'; input.id = 'report-search-' + (++serial);
+      const label = node('label', '리포트 찾기'); label.htmlFor = input.id;
+      const status = node('p'); status.setAttribute('role', 'status'); status.setAttribute('aria-live', 'polite');
+      const update = () => {
+        const terms = input.value.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean); let count = 0;
+        cards.forEach(card => { card.hidden = !terms.every(t => card.textContent.toLocaleLowerCase().includes(t)); if (!card.hidden) count += 1; });
+        status.textContent = cards.length + '개 중 ' + count + '개 표시' + (count ? '' : ' · 검색어를 지우거나 다른 키워드를 입력하세요.');
+      };
+      input.addEventListener('input', update); box.append(label, input, status); grid.before(box); update();
+    });
+    contents(root);
+  }
+  window.TradingAgentsReader = {enhance};
+  const main = document.querySelector('main');
+  if (main && !main.hasAttribute('data-reader-dynamic')) enhance(main);
+  if (main) {
+    const top = node('button', '↑ 맨 위'); top.type = 'button'; top.className = 'reader-back'; top.setAttribute('aria-label', '리포트 맨 위로 이동');
+    top.addEventListener('click', () => { const target = document.querySelector('h1') || main; target.tabIndex = -1; target.scrollIntoView({block: 'start'}); target.focus({preventScroll: true}); });
+    document.body.append(top);
+  }
+})();
+</script>
+</body>
+</html>

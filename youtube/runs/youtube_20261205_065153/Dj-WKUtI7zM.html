@@ -1,0 +1,730 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>YouTube 투자자용 검증 리포트 - [12월 3일 마감시황] 코스피 5% 급락, 다음 주 반등 가능할까? 외국인 수급과 FOMC·브로드컴 실적이 관건ㅣ홍선애, 이권희, 김장열 [클로징벨 라이브]</title>
+  <style>
+:root {
+  color-scheme: light;
+  --bg: #f7f8fb;
+  --panel: #ffffff;
+  --text: #172033;
+  --muted: #667085;
+  --line: #d9dee8;
+  --accent: #0f766e;
+  --accent-2: #2563eb;
+  --warn: #b45309;
+  --bad: #b42318;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+main { width: min(1120px, calc(100% - 32px)); margin: 0 auto; padding: 32px 0 56px; }
+a { color: var(--accent-2); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.hero { padding: 28px 0 22px; border-bottom: 1px solid var(--line); margin-bottom: 28px; }
+.hero.compact { padding-top: 12px; }
+.hero h1 { margin: 0; font-size: clamp(28px, 4vw, 44px); line-height: 1.15; letter-spacing: 0; }
+.hero p { max-width: 760px; color: var(--muted); margin: 12px 0 0; }
+.eyebrow { color: var(--accent); font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0; margin: 0 0 8px; }
+section { margin: 28px 0; }
+h2, h3, h4, h5 { letter-spacing: 0; line-height: 1.25; }
+.synthesis-callout { padding: clamp(20px, 4vw, 34px); border: 1px solid #6ee7d8; border-radius: 18px; background: linear-gradient(135deg, #ecfdf9 0%, #eff6ff 100%); box-shadow: 0 18px 44px rgba(15, 118, 110, .12); }
+.synthesis-callout.unavailable { border-color: var(--line); background: var(--panel); box-shadow: none; }
+.synthesis-callout h2 { margin: 0; font-size: clamp(24px, 3.2vw, 36px); }
+.synthesis-callout .lead { max-width: 900px; font-size: 17px; color: #334155; }
+.cta-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.primary-link, .secondary-link { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 16px; border-radius: 999px; font-weight: 800; }
+.primary-link { color: white; background: var(--accent); }
+.secondary-link { color: var(--accent-2); border: 1px solid #93c5fd; background: white; }
+.primary-link:hover, .secondary-link:hover { text-decoration: none; filter: brightness(.97); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.card, .run { display: flex; flex-direction: column; gap: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; color: var(--text); min-height: 128px; }
+.run { padding: 16px; }
+.card:hover, .run:hover { border-color: var(--accent-2); text-decoration: none; }
+.thumb { display: flex; align-items: center; justify-content: center; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; background: #e9edf5; border-radius: 8px 8px 0 0; color: var(--muted); font-size: 13px; font-weight: 700; }
+.thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.thumb-empty span { padding: 0 14px; text-align: center; }
+.card-body { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px 16px; }
+.card strong { line-height: 1.35; }
+.source-line { color: #3f4a5f; font-weight: 600; }
+.runs { display: grid; gap: 10px; }
+.badge { display: inline-flex; width: fit-content; border-radius: 999px; padding: 2px 9px; background: #e6f4f1; color: var(--accent); font-size: 12px; font-weight: 700; }
+.status-contradicted, .status-llm_failed { background: #fee4e2; color: var(--bad); }
+.status-unverified, .status-stale { background: #fff4d6; color: var(--warn); }
+small, .muted { color: var(--muted); }
+.topnav { display: flex; gap: 14px; margin-bottom: 16px; font-size: 14px; }
+.stats { display: flex; flex-wrap: wrap; gap: 10px; }
+.stats span { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; }
+.report { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: min(5vw, 36px); }
+.report-head { border-bottom: 1px solid var(--line); margin-bottom: 24px; padding-bottom: 20px; }
+.report-head h1 { margin: 0; font-size: clamp(24px, 3.5vw, 38px); line-height: 1.2; }
+.meta { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
+.scope-note { padding: 12px 14px; border-left: 4px solid var(--warn); border-radius: 6px; background: #fff7ed; color: #7c2d12; }
+.synthesis-report h2 { margin-top: 34px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.synthesis-report h3 { margin: 24px 0 8px; color: #0f4c5c; }
+.synthesis-report p, .synthesis-report li { overflow-wrap: anywhere; }
+pre { overflow: auto; background: #111827; color: #f9fafb; border-radius: 8px; padding: 14px; }
+code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+details { margin-top: 28px; border-top: 1px solid var(--line); padding-top: 18px; }
+@media (max-width: 640px) {
+  main { width: min(100% - 20px, 1120px); padding-top: 18px; }
+  .report { padding: 18px; }
+  .synthesis-callout { border-radius: 14px; padding: 18px; }
+  .cta-row a { width: 100%; }
+  .mobile-report { border-radius: 12px; }
+}
+</style>
+</head>
+<body>
+  <main>
+<nav class="topnav"><a href="index.html">실행 목록</a><a href="../../index.html">YouTube 홈</a></nav>
+<article class="report">
+  <header class="report-head">
+    <p class="eyebrow">youtube_20261205_065153</p>
+    <h1>[12월 3일 마감시황] 코스피 5% 급락, 다음 주 반등 가능할까? 외국인 수급과 FOMC·브로드컴 실적이 관건ㅣ홍선애, 이권희, 김장열 [클로징벨 라이브]</h1>
+    <div class="meta">
+      <span class="badge status-asr_uncertain">asr_uncertain</span>
+      <a href="https://www.youtube.com/watch?v=Dj-WKUtI7zM">원본 영상</a>
+    </div>
+  </header>
+  <h2>코스피 급락 이후: 다음 주 반등을 확인할 세 가지 신호</h2>
+<p>2026년 12월 5일 기준 · <a href="https://www.youtube.com/watch?v=Dj-WKUtI7zM">삼프로TV 클로징벨 라이브</a> 분석</p>
+<p><strong>반등을 판단할 핵심은 외국인 현물 매도 완화, 미국 금리 기대 안정, 브로드컴의 AI 수요 전망이다.</strong> 방송은 오픈AI의 내부 매출 목표 미달 보도를 급락의 주요 계기로 해석했지만, 제공 자료로는 보도 내용도 매도와의 인과관계도 확인되지 않았다. 연속 상승 뒤 차익실현과 위험회피가 겹쳤을 가능성도 열어둘 필요가 있다. 외부 검증 12건 중 코스피 지수 수준만 부분적으로 뒷받침됐으며, 나머지 11건은 미검증 또는 자동자막상 식별 불확실이다.</p>
+<h3>확인된 사실·근거</h3>
+<ul>
+<li><strong>코스피 5,241선은 조회값과 일치한다.</strong> 12월 5일 05:17 한국시간에 조회한 yfinance의 <code>^KS11</code> 스냅샷은 <strong>5,241.55</strong>였다. 조회 시각은 거래 시각이 아니며, 해당 수치가 어느 날의 한국거래소 확정 종가인지는 확인되지 않았다. 영상 제목은 12월 3일, 오프닝은 12월 4일 금요일을 가리킨다. 12월 4일 게시 기록만으로는 거래일을 확정할 수 없다. 코스닥 종가, 양 시장의 사이드카, 일본·대만 대비 낙폭, 외국인 수급은 별도 원자료가 없다.</li>
+<li><strong>미국 반도체 관련 기사는 제목까지만 확인됐다.</strong> <a href="https://finance.yahoo.com/markets/stocks/articles/goldman-sachs-just-called-micron-211702130.html">Motley Fool의 골드만삭스·마이크론 기사</a> 제목은 마이크론에 대한 매수 의견과 부합하지만, 종전 등급·변경 시점·2028년 이익 전망은 확인할 수 없다. <a href="https://finance.yahoo.com/m/2a4af5f2-5e3e-3b8f-a403-909c0670157a/dow-jones-futures%3A-s%26p-500.html">Investor’s Business Daily의 시장 기사</a> 제목은 엔비디아 10-Q 제출 지연, 금리 인상, 23시간 거래를 언급하지만, 청문회나 인사 변경, 25bp 결정, 거래 시행일의 증거는 아니다. <a href="https://finance.yahoo.com/markets/stocks/articles/stock-market-today-dec-4-221155314.html">엔비디아 8% 하락을 다룬 기사</a>도 방송의 시간외 3%대 하락과 세션·기준가가 같다는 근거가 없어, 두 수치를 서로 반박하는 데 쓸 수 없다.</li>
+<li><strong>수집 성공은 주장 검증 성공이 아니다.</strong> 수집된 10건은 관련 본문이 없거나 제목만 제공됐다. 엔비디아와 브로드컴의 뉴스·공시 조회 실패는 공시가 없었다는 뜻이 아니다. 두 종목의 단일 가격 스냅샷으로는 방송 당시 수익률이나 실적 일정을 확인할 수 없고, <code>BTC</code> 조회값은 상품·통화가 식별되지 않아 비트코인 현물 검증에서 제외했다.</li>
+</ul>
+<h3>영상 주장과 검증 결과</h3>
+<p>아래 시각은 정확한 발화 시점이 아닌 자동자막 구간의 시작점이다. 괄호의 점수는 <strong>영상 주장 추출 신뢰도 / 자동자막(ASR) 신뢰도</strong>이며, 외부 확인 수준과는 별개다. 전체 자막 품질은 <code>good</code>(1.00)이지만, 한국어 자동자막 2,103개 구간을 사용했고 수동 자막은 없다. 예컨대 코스피 수치의 추출·전사 점수는 높아도 외부 확인 점수는 0.55에 그쳤고, 외국인 수급은 0.08이었다.</p>
+<p>| 쟁점 | 영상 주장 | 검증 결과 |</p>
+<p>|---|---|---|</p>
+<p>| 국내외 지수 · <a href="https://www.youtube.com/watch?v=Dj-WKUtI7zM&amp;t=824s">00:13:44</a> (0.95 / 0.90) | 코스피는 +1.83% 출발 후 장중 +2.98%에서 -5.28%까지 움직여 5,241선(-5.01%), 코스닥은 711선(-5.92%)에 마감. 양 시장 매도 사이드카가 발동했고 닛케이(-2.7%)와 대만 가권(-2.5%)보다 낙폭이 컸다는 설명. | <strong>부분 확인.</strong> 코스피 조회값만 일치. 거래일, 등락률, 장중 경로, 사이드카 및 해외 비교는 미확인. |</p>
+<p>| 외국인 수급 · <a href="https://www.youtube.com/watch?v=Dj-WKUtI7zM&amp;t=2799s">00:46:39</a> (0.95 / 0.87) | 코스피 현물 순매도는 장중 약 1조 5,000억 원, 마감 집계 약 1조 3,000억 원. 지수선물은 약 1조 3,500억 원·6,451계약 순매수했고 코스닥 현물도 순매수했다는 설명. | <strong>미검증.</strong> 선물 순매수는 신규 매수인지 기존 매도 포지션 청산인지 구분되지 않는다. 12월 10일 동시만기와 850 콜 청산 여부도 미확인. |</p>
+<p>| 오픈AI·소프트뱅크 · <a href="https://www.youtube.com/watch?v=Dj-WKUtI7zM&amp;t=423s">00:07:03</a> (0.87 / 0.83) | 방송이 인용한 WSJ 보도에 따르면 오픈AI의 11월 연환산 매출은 약 500억 달러로 9월과 유사하고, 4분기 내부 목표에 약 20% 미달. 소프트뱅크그룹이 장중 약 +15%에서 -8~-10% 구간으로 반전했다는 설명. | <strong>미검증.</strong> 20%는 방송이 전한 <strong>목표 대비 격차</strong>이지 전월 대비 매출 감소율이 아니다. WSJ 원문·게시 시각, 지표 정의, 소프트뱅크 장중 시세가 없고 매도 원인도 확인되지 않았다. |</p>
+<p>| 앤트로픽·나스닥100 · 00:27:35 (0.66 / 0.40) | 앤트로픽으로 전사된 기업의 강세를 수요 이동과 편입 기대에 연결. 추종 매수 100억~150억 달러, 10월 ARR 800억 달러와 연말 1,000억 달러 가능성을 언급. | <strong>전사 불확실.</strong> 편입 후보와 ARR의 주체가 같은지부터 미확인이다. 편입 기대가 한국 주식 매도로 이어졌다는 근거도 없다. |</p>
+<p>| 엔비디아 · 00:27:35 (0.79 / 0.66) | 젠슨 황 공개 청문회와 사임 가능성, 러트닉 후속 출석 가능성, 엔비디아 시간외 3%대·나스닥 선물 2%대 하락을 언급. | <strong>미검증.</strong> NYT 원문과 의회 기록, 회사 공시, 동일 세션의 시세가 없다. 사임 가능성은 실제 인사 변경이 아니다. |</p>
+<p>| 메모리 반도체 · 00:13:44 (0.90 / 0.90) | 마이크론 약 +6%, 샌디스크 약 +12%와 달리 삼성전자는 6%대, SK하이닉스는 약 6.28% 하락했다는 설명. 삼성전자 20일선 하회도 언급. | <strong>미검증.</strong> 골드만삭스 의견은 기사 제목과 일부 부합하지만, 각 세션 수익률과 이동평균은 확인되지 않았다. 하루 주가만으로 메모리 업황을 판단할 수 없다. |</p>
+<p>| 로봇·양자보안 · 00:20:25 (0.86 / 0.86) | 레인보우로보틱스·로보티즈 두 자릿수 하락, 일부 양자보안 테마 강세와 신성델타테크 상한가를 언급. | <strong>미검증.</strong> KRX 종가·상한가 자료가 없다. 레인보우로보틱스 53만 원은 패널 관찰선이며, 테마 상승은 기술력이나 시장 전반의 회복을 입증하지 않는다. |</p>
+<p>| 비트코인·안전자산 · 00:46:39 (0.84 / 0.86) | BTC 약 6만→5만 1,000달러, 원화 7,000만 원 하회, 달러지수 105와 빅테크 8곳의 암호체계 관련 공동성명을 언급. | <strong>미검증.</strong> 비교 가능한 시세와 공동성명 원문이 없다. 가격 동행만으로 달러·금·은으로의 자금 이동을 입증할 수 없고, 성명 논의가 보안 침해를 뜻하지도 않는다. |</p>
+<p>| 미국 주식 거래시간 · 00:53:28 (0.80 / 0.86) | 6일부터 하루 23시간·주 5일 거래가 시작돼 한국 증시의 미국 주가 동조화가 커질 수 있다는 전망. | <strong>미검증.</strong> 시행일·시간대·대상 거래소 및 종목이 불명확하다. 거래소 시행, 대체거래시스템 운영, 브로커 지원은 별개다. |</p>
+<p>| 미국 고용·FOMC · 01:00:18 (0.88 / 0.79) | 전월 비농업 고용 약 16만 명, 발표 예상 약 9만 명, 25bp 및 향후 총 3회 인상 가능성을 언급. 긴축이 약 80% 반영됐다는 의견도 제시. | <strong>미검증.</strong> 고용 원자료·컨센서스·금리선물이 없다. 80%는 산정 기준이 불명확한 패널 판단이며, 금융기관·기업 부실 일화도 확인되지 않았다. |</p>
+<p>| 브로드컴 · <a href="https://www.youtube.com/watch?v=Dj-WKUtI7zM&amp;t=4007s">01:06:47</a> (0.92 / 0.92) | 새로운 오픈AI 데이터가 없다면 FOMC와 브로드컴 실적 전까지 관망이 이어질 수 있다는 전망. | <strong>미검증.</strong> 공식 발표 시각과 실적·가이던스가 없다. 브로드컴 실적은 AI 공급망 수요의 단서이지 오픈AI 매출의 직접 검증은 아니다. |</p>
+<p>| 데이터센터 전력 정책 · 01:06:47 (0.63 / 0.37) | 대통령이 전력 인프라 인허가를 단축하는 법안에 서명했다고 전함. | <strong>전사 불확실.</strong> 법안명·번호, 서명일·발효일·적용 조항이 확인되기 전에는 정책 수혜를 전제할 수 없다. |</p>
+<p><strong>비공개·유료 출처 — 미검증, 수동 확인 필요.</strong> 블룸버그·모닝스타의 관련 원문이나 단말 데이터는 제공되지 않았다. WSJ·NYT 원문, 오픈AI의 내부 목표와 모델별 매출, JP모건의 편입·추종 매수 추정, 골드만삭스 고객용 노트도 원자료 확인이 필요하다. 개별 계좌의 헤지·롤오버 의도와 BTC 매도대금의 목적지는 공개 거래소 집계만으로 식별하기 어렵다.</p>
+<h3>반등 논리와 무효화 조건</h3>
+<ul>
+<li><strong>반등 논리:</strong> 오픈AI의 목표 미달이 사실이더라도 경쟁사로 수요가 이동한 결과라면 AI 업종 전체의 둔화와는 다르다. 같은 기간·같은 정의로 비교한 경쟁사 지표와 브로드컴의 AI 매출·차기 가이던스가 견조하고, 외국인 코스피 현물 매도가 줄면서 반도체 외 업종으로도 상승이 확산된다면 반등에 힘이 실린다. FOMC 이후 금리선물이 추가 긴축을 더 반영하지 않는지도 중요하다.</li>
+<li><strong>반론과 무효화:</strong> 경쟁사 지표와 브로드컴 가이던스가 함께 약해지면 ‘오픈AI만의 문제’라는 설명은 약해진다. 고용 강세와 매파적 연준 메시지로 금리선물이 추가 긴축을 반영하거나, 반대로 고용 급랭이 경기 우려를 키워도 반등에는 부담이다. 외국인 현물 매도가 이어지고 선물 반등이 미결제약정 감소와 동반되며 상승 종목이 소수에 그친다면, 새 매수세 유입보다는 기존 포지션 정리나 기술적 반등일 가능성을 우선 검토할 만하다.</li>
+<li><strong>가격대는 검증 기준이지 목표가가 아니다.</strong> 패널은 선물 800선 이탈 시 코스피 5,000선 재시험, 만기 전 선물 850선 부근 회복 시 코스피 5,400대 후반 반등을 제시했다. 코스피 5,200선 방어와 차년도 PBR 약 1배도 각각 기술적 관찰 기준과 패널 추정이다. 적용 선물 월물과 예상 장부가치의 산정 근거가 확인되지 않아 확정 지지선이나 적정가치로 볼 수 없다.</li>
+</ul>
+<h3>다음 거래주 관찰 순서</h3>
+<p>1. <strong>거래일과 수급부터 확정:</strong> KRX 12월 3·4일 종가·장중 범위·사이드카 공지를 대조한다. 이후 외국인 코스피·코스닥 현물 순매수, 코스피200 선물 월물별 거래량·미결제약정, 850 콜 미결제약정을 동시만기 공식 일정과 함께 본다. 지수 반등은 상승 종목 비중과 반도체 외 업종의 참여로 확인한다.</p>
+<p>2. <strong>개별 기업 문제인지 업종 둔화인지 구분:</strong> WSJ 최초 보도 시각과 매출 정의를 확인하고, 소프트뱅크·아시아 지수의 장중 경로를 동일 시간대로 맞춘다. 오픈AI·앤트로픽·구글의 사용량·매출은 기간과 정의가 맞는 공개 지표만 비교한다. 브로드컴은 IR에서 발표 시각을 먼저 확인한 뒤 AI 반도체 매출, 맞춤형 가속기·네트워킹 수요, 차기 가이던스를 본다.</p>
+<p>3. <strong>금리 이벤트는 발표 전후를 나눠 관찰:</strong> 미국 노동통계국의 고용 최초 발표치와 수정치, 발표 전 컨센서스를 분리한다. 연준 공식 일정의 한국시간을 확인하고, 결정·점도표·의장 발언 전후의 연방기금 선물 월물별 변화를 비교한다. FOMC와 브로드컴 발표가 가까우면 각 발표 시각을 기준으로 반응을 나눠 본다.</p>
+<p>4. <strong>주변 테마는 원문이 나올 때만 판단에 반영:</strong> 나스닥100 편입은 Nasdaq 공식 공지와 티커, 23시간 거래는 SEC·거래소 운영 공지, 전력 인허가는 법률 원문과 발효일을 확인한다. 로봇·양자보안은 KRX 시세와 DART·KIND 사업 공시를 분리하고, 비트코인과 달러·금·은은 같은 시각의 시세와 실제 유출입 자료를 구분한다.</p>
+  <details>
+    <summary>공개 요약 JSON</summary>
+    <pre>{
+  &quot;version&quot;: 4,
+  &quot;video_id&quot;: &quot;Dj-WKUtI7zM&quot;,
+  &quot;title&quot;: &quot;[12월 3일 마감시황] 코스피 5% 급락, 다음 주 반등 가능할까? 외국인 수급과 FOMC·브로드컴 실적이 관건ㅣ홍선애, 이권희, 김장열 [클로징벨 라이브]&quot;,
+  &quot;url&quot;: &quot;https://www.youtube.com/watch?v=Dj-WKUtI7zM&quot;,
+  &quot;channel&quot;: &quot;삼프로TV 3PROTV&quot;,
+  &quot;channel_id&quot;: &quot;UChlv4GSd7OQl3js-jkLOnFA&quot;,
+  &quot;source_url&quot;: &quot;https://www.youtube.com/@3protv/videos&quot;,
+  &quot;thumbnail_url&quot;: &quot;https://i.ytimg.com/vi/Dj-WKUtI7zM/maxresdefault.jpg&quot;,
+  &quot;published_at&quot;: &quot;2026-12-04T08:23:21+00:00&quot;,
+  &quot;status&quot;: &quot;asr_uncertain&quot;,
+  &quot;strategy_source_tier&quot;: &quot;STANDARD&quot;,
+  &quot;strategy_evidence_weight&quot;: &quot;STANDARD&quot;,
+  &quot;strategy_validation_policy&quot;: &quot;STANDARD_REVIEW&quot;,
+  &quot;transcript_status&quot;: &quot;available&quot;,
+  &quot;transcript_source&quot;: &quot;automatic&quot;,
+  &quot;transcript_chars&quot;: 34186,
+  &quot;transcript_quality&quot;: {
+    &quot;status&quot;: &quot;good&quot;,
+    &quot;score&quot;: 1.0,
+    &quot;warnings&quot;: [],
+    &quot;source&quot;: &quot;automatic&quot;,
+    &quot;language&quot;: &quot;Korean&quot;,
+    &quot;model_or_format&quot;: &quot;json3&quot;,
+    &quot;chars&quot;: 34186,
+    &quot;segments&quot;: 2103,
+    &quot;duration_seconds&quot;: 4276,
+    &quot;repeated_ngram_ratio&quot;: 0.0
+  },
+  &quot;generated_at&quot;: &quot;2026-12-05T06:51:53.532578+09:00&quot;,
+  &quot;llm_status&quot;: &quot;success&quot;,
+  &quot;research_status&quot;: &quot;success&quot;,
+  &quot;claim_verification_status&quot;: &quot;success&quot;,
+  &quot;research_pipeline_version&quot;: 4,
+  &quot;evidence_count&quot;: 10,
+  &quot;claim_status_summary&quot;: {
+    &quot;partially_supported&quot;: 1,
+    &quot;unverified&quot;: 9,
+    &quot;asr_uncertain&quot;: 2
+  },
+  &quot;claims&quot;: [
+    {
+      &quot;claim_id&quot;: &quot;C1&quot;,
+      &quot;claim_text&quot;: &quot;코스피는 +1.83%로 출발해 장중 +2.98%에서 -5.28%까지 움직인 뒤 5,241선(-5.01%)에, 코스닥은 759~709선을 거쳐 711선(-5.92%)에 마감했다. 두 시장에서 매도 사이드카가 발동했고 닛케이(-2.7%)와 대만 가권(-2.5%)보다 낙폭이 컸다는 방송 집계다.&quot;,
+      &quot;status&quot;: &quot;partially_supported&quot;,
+      &quot;confidence&quot;: 0.55,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:13:44&quot;,
+      &quot;source_confidence&quot;: 0.95,
+      &quot;asr_confidence&quot;: 0.9,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;코스피 +1.83% 개장, 장중 +2.98%~-5.28%, 5,241선(-5.01%); 코스닥 759~709선, 711선(-5.92%); 닛케이 약 -2.7%, 대만 가권 약 -2.5%&quot;,
+        &quot;observed&quot;: &quot;^KS11 5,241.55; 조회 2026-12-04 22:17 UTC. 나머지는 확인 자료 없음.&quot;
+      },
+      &quot;investor_implication&quot;: &quot;5,241선은 참고할 수 있지만, 거래일을 확정하기 전에는 5% 급락의 세부 경로나 해외 대비 낙폭을 확정값으로 인용할 수 없다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C2&quot;,
+      &quot;claim_text&quot;: &quot;외국인은 코스피 현물을 순매도하고 코스닥 현물과 지수선물을 순매수했다는 주장이다. 선물 800·850선에 따른 코스피 경로와 차년도 PBR 약 1배는 패널 시나리오와 추정이다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.08,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:46:39&quot;,
+      &quot;source_confidence&quot;: 0.95,
+      &quot;asr_confidence&quot;: 0.87,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;코스피 현물 마감 전 약 -1조 5,000억 원, 마감 약 -1조 3,000억 원; 선물 약 +1조 3,500억 원·6,451계약; 선물 800·850, 코스피 5,000·5,400대 후반, 차년도 PBR 약 1배&quot;,
+        &quot;observed&quot;: &quot;투자자별 수급·월물·옵션·차년도 장부가치 자료 없음.&quot;
+      },
+      &quot;investor_implication&quot;: &quot;현·선물 방향만으로 추세 전환을 판단하지 말고, 만기 전 월물별 거래와 미결제약정 변화를 확인해야 한다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C3&quot;,
+      &quot;claim_text&quot;: &quot;방송은 WSJ를 인용해 OpenAI의 11월 연환산 매출이 약 500억 달러로 9월과 비슷하고 4분기 내부 목표보다 약 20% 낮았다고 전했다. 이 보도를 아시아 매도의 주요 계기로 해석했고 소프트뱅크그룹의 장중 급반전을 언급했다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.08,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:07:03&quot;,
+      &quot;source_confidence&quot;: 0.87,
+      &quot;asr_confidence&quot;: 0.83,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;11월 연환산 매출 약 500억 달러, 9월과 유사, 4분기 내부 목표 대비 약 -20%; 소프트뱅크 장중 약 +15%에서 -8~-10%로 반전&quot;,
+        &quot;observed&quot;: &quot;매출·목표·기사 시각·장중 시세 확인 자료 없음.&quot;
+      },
+      &quot;investor_implication&quot;: &quot;OpenAI의 내부 목표 미달을 확인하기 전에는 이를 매도 원인으로 단정할 수 없다. 확인되더라도 업종 전체 수요 둔화와 회사별 경쟁 문제는 별개다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C4&quot;,
+      &quot;claim_text&quot;: &quot;방송은 앤트로픽으로 전사된 대상의 강세를 수요 이동과 나스닥100 편입 기대에 연결했다. JP모건 전망과 추종 매수 추정, 앤트로픽의 10월 ARR과 연말 전망도 언급했다.&quot;,
+      &quot;status&quot;: &quot;asr_uncertain&quot;,
+      &quot;confidence&quot;: 0.06,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:27:35&quot;,
+      &quot;source_confidence&quot;: 0.66,
+      &quot;asr_confidence&quot;: 0.4,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;추종 매수 약 100억~150억 달러; 10월 ARR 약 800억 달러, 연말 1,000억 달러 가능성&quot;,
+        &quot;observed&quot;: &quot;편입 대상·추종 규모·ARR 확인 자료 없음.&quot;
+      },
+      &quot;investor_implication&quot;: &quot;편입 대상과 티커를 먼저 확인하고, 패시브 매수 추정과 실제 자금흐름, 기업 ARR은 각각 따로 검증해야 한다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C5&quot;,
+      &quot;claim_text&quot;: &quot;방송은 젠슨 황 공개 청문회와 사임 가능성, 러트닉 장관 후속 출석 가능성을 거론했다. 방송 당시 NVDA 시간외와 나스닥 선물 하락도 언급했다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.13,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:27:35&quot;,
+      &quot;source_confidence&quot;: 0.79,
+      &quot;asr_confidence&quot;: 0.66,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;NVDA 시간외 약 -3%대, 나스닥 선물 약 -2%대&quot;,
+        &quot;observed&quot;: &quot;NVDA 스냅샷 138.81달러. 방송 시점의 기준가·세션·선물 월물은 확인 자료 없음.&quot;
+      },
+      &quot;investor_implication&quot;: &quot;사임 가능성을 실제 인사 변경으로 해석하지 말고, 의회 기록·회사 공시·세션별 주가를 구분해 확인해야 한다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C6&quot;,
+      &quot;claim_text&quot;: &quot;골드만삭스가 메모리 호황 지속을 전망하며 마이크론을 중립에서 매수로 상향했고, 직전 미국장에서 마이크론과 샌디스크가 급등한 반면 삼성전자와 SK하이닉스는 국내장에서 급락했다는 주장이다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.22,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:13:44&quot;,
+      &quot;source_confidence&quot;: 0.9,
+      &quot;asr_confidence&quot;: 0.9,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;MU 약 +6%, SNDK 약 +12%; 삼성전자 21만 원대→18만 8,000원대, 6%대 하락; SK하이닉스 143만 원 돌파→125만 원대, 약 -6.28%&quot;,
+        &quot;observed&quot;: &quot;해당 세션의 시세·이동평균 확인 자료 없음.&quot;
+      },
+      &quot;investor_implication&quot;: &quot;증권사 의견과 실제 수익률을 분리해 확인해야 하며, 한 세션의 주가 방향만으로 메모리 업황 변화를 판단할 수 없다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C7&quot;,
+      &quot;claim_text&quot;: &quot;레인보우로보틱스와 로보티즈가 두 자릿수 하락하고 일부 양자보안 테마주가 급등했으며 신성델타테크는 상한가였다는 주장이다. 레인보우로보틱스의 고점 대비 조정과 10일선도 언급됐다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.07,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:20:25&quot;,
+      &quot;source_confidence&quot;: 0.86,
+      &quot;asr_confidence&quot;: 0.86,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;로봇주 두 자릿수 하락; 신성델타테크 상한가; 레인보우로보틱스 고점 대비 약 -15%, 10일선 도달, 53만 원선&quot;,
+        &quot;observed&quot;: &quot;종목 시세 및 기술·사업 확인 자료 없음.&quot;
+      },
+      &quot;investor_implication&quot;: &quot;개별 테마주 급등을 시장 전반의 회복 신호로 해석하기보다 거래소 시세와 사업 공시를 각각 확인해야 한다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C8&quot;,
+      &quot;claim_text&quot;: &quot;방송은 비트코인 급락, 달러지수 105, 빅테크 8곳의 암호체계 관련 공동성명을 언급했다. 달러·금·은으로의 자금 이동과 비트코인 신뢰 저하는 패널 해석이다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.06,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:46:39&quot;,
+      &quot;source_confidence&quot;: 0.84,
+      &quot;asr_confidence&quot;: 0.86,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;BTC 2~3일 사이 약 60,000→51,000달러, 원화 7,000만 원 하회; DXY 105; 공동성명 8곳&quot;,
+        &quot;observed&quot;: &quot;비교 가능한 BTC/USD·BTC/KRW·DXY 시계열과 공동성명 원문 없음.&quot;
+      },
+      &quot;investor_implication&quot;: &quot;거래소별 현물과 달러·금·은 시세를 같은 시각에 대조하고, 자금흐름과 보안 주장은 가격 움직임과 별도로 판단해야 한다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C9&quot;,
+      &quot;claim_text&quot;: &quot;미국 주요 거래소가 6일부터 하루 23시간·주 5일 거래를 시작한다는 주장이다. 한국 증시와의 동조화 및 업종별 변동성 확대는 패널 전망이다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.14,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:53:28&quot;,
+      &quot;source_confidence&quot;: 0.8,
+      &quot;asr_confidence&quot;: 0.86,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;6일부터 하루 23시간·주 5일&quot;,
+        &quot;observed&quot;: &quot;E5 제목에 23시간 거래 언급. 시행일·운영일·적용 범위 확인 자료 없음.&quot;
+      },
+      &quot;investor_implication&quot;: &quot;공식 시행 범위와 첫 세션의 한국시간을 확인하기 전에는 미국 전 종목의 거래시간이 바뀐다고 볼 수 없다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C10&quot;,
+      &quot;claim_text&quot;: &quot;방송은 전월 미국 비농업 고용 약 16만 명과 신규 발표 예상 약 9만 명, 25bp 인상과 총 3회 인상 가능성을 언급했다. 긴축 약 80% 반영은 패널 추정이며 금융기관·기업 부실 일화도 나왔다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.08,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;01:00:18&quot;,
+      &quot;source_confidence&quot;: 0.88,
+      &quot;asr_confidence&quot;: 0.79,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;전월 고용 약 160,000명, 컨센서스 약 90,000명; 25bp, 총 3회 인상 가능성, 긴축 약 80% 반영; 중견기업 약 7곳 부실 언급&quot;,
+        &quot;observed&quot;: &quot;고용 원자료·금리선물·부실 기록 없음.&quot;
+      },
+      &quot;investor_implication&quot;: &quot;고용 발표치와 발표 전 전망을 구분하고, 실제 정책 결정·점도표와 시장이 가격에 반영한 경로를 따로 비교해야 한다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C11&quot;,
+      &quot;claim_text&quot;: &quot;새로운 OpenAI 데이터가 없다면 FOMC와 브로드컴 실적 전까지 시장이 관망할 수 있다는 패널 전망이다. 브로드컴 발표 시각과 AI 관련 실적·가이던스는 확인 대상이다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.07,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;01:06:47&quot;,
+      &quot;source_confidence&quot;: 0.92,
+      &quot;asr_confidence&quot;: 0.92,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;확정 발표 시각·실적 수치 없음&quot;,
+        &quot;observed&quot;: &quot;AVGO 스냅샷 317.18달러. 발표 시각·AI 실적·가이던스 자료 없음.&quot;
+      },
+      &quot;investor_implication&quot;: &quot;브로드컴의 AI 실적과 가이던스는 공급망 수요를 판단하는 자료가 될 수 있지만 OpenAI 자체 매출의 직접 검증은 아니다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C12&quot;,
+      &quot;claim_text&quot;: &quot;방송은 데이터센터 전력 인프라 건설을 촉진하고 인허가를 단축하는 이른바 ‘바자법’에 대통령이 서명했다고 전했다.&quot;,
+      &quot;status&quot;: &quot;asr_uncertain&quot;,
+      &quot;confidence&quot;: 0.05,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;01:06:47&quot;,
+      &quot;source_confidence&quot;: 0.63,
+      &quot;asr_confidence&quot;: 0.37,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;수치 없음; 대통령 서명 및 인허가 단축 주장&quot;,
+        &quot;observed&quot;: &quot;법안번호·서명일·발효일·적용 조항 확인 자료 없음.&quot;
+      },
+      &quot;investor_implication&quot;: &quot;법률의 적용 범위와 발효일이 확인되기 전에는 데이터센터 전력 설비 수요 증가를 정책 효과로 반영할 근거가 부족하다.&quot;
+    }
+  ],
+  &quot;entities&quot;: [
+    {
+      &quot;ticker&quot;: &quot;^KS11&quot;,
+      &quot;name&quot;: &quot;코스피·코스닥 및 외국인 수급&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;claims&quot;: [
+        &quot;코스피와 코스닥은 오전 상승세를 반납한 뒤 5% 넘게 마감 하락했고, 두 시장에서 시간차를 두고 매도 사이드카가 발동했다. 방송에서 비교한 일본·대만보다 낙폭이 컸다.&quot;,
+        &quot;외국인은 코스피 현물을 팔면서 지수선물을 순매수했고, 코스닥 현물은 순매수했다. 패널은 현·선물의 엇갈린 방향 때문에 당일 현물 매도만으로 추세 전환을 단정하기 어렵다고 봤다.&quot;
+      ],
+      &quot;numeric_claims&quot;: [
+        &quot;코스피는 +1.83% 출발, 장중 +2.98%에서 -5.28%까지 움직인 뒤 -5.01%, 5,241선에 마감했다.&quot;,
+        &quot;코스닥은 장중 759~709선에서 움직인 뒤 -5.92%, 711선에 마감했다.&quot;,
+        &quot;방송 마감 집계에서 닛케이는 약 -2.7%, 대만 가권은 -2.5%였다.&quot;
+      ],
+      &quot;verification_notes&quot;: [
+        &quot;공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다.&quot;
+      ],
+      &quot;market_snapshot&quot;: {
+        &quot;ticker&quot;: &quot;^KS11&quot;,
+        &quot;as_of&quot;: &quot;2026-12-04T22:17:53.045775+00:00&quot;,
+        &quot;current_price&quot;: 5241.55,
+        &quot;market_cap&quot;: null,
+        &quot;forward_pe&quot;: null,
+        &quot;trailing_pe&quot;: null,
+        &quot;fifty_two_week_high&quot;: 9385.59,
+        &quot;fifty_two_week_low&quot;: 3975.5,
+        &quot;average_target_price&quot;: null,
+        &quot;source&quot;: &quot;yfinance&quot;,
+        &quot;status&quot;: &quot;verified&quot;
+      },
+      &quot;external_context_status&quot;: &quot;verified&quot;
+    },
+    {
+      &quot;ticker&quot;: &quot;NVDA&quot;,
+      &quot;name&quot;: &quot;엔비디아&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;claims&quot;: [
+        &quot;젠슨 황 공개 청문회와 사임 가능성 보도는 엔비디아의 별도 부담으로 거론됐으나, 패널은 아시아 증시 전반의 급락을 설명하는 데는 오픈AI 보도의 영향이 더 컸을 가능성을 제시했다.&quot;
+      ],
+      &quot;numeric_claims&quot;: [
+        &quot;방송 중 엔비디아 시간외 거래는 3%대 하락, 나스닥 선물은 2%대 하락으로 언급됐다.&quot;
+      ],
+      &quot;verification_notes&quot;: [
+        &quot;공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다.&quot;
+      ],
+      &quot;market_snapshot&quot;: {
+        &quot;ticker&quot;: &quot;NVDA&quot;,
+        &quot;as_of&quot;: &quot;2026-12-04T22:17:53.648699+00:00&quot;,
+        &quot;current_price&quot;: 138.80999755859375,
+        &quot;market_cap&quot;: 3351845011047.3633,
+        &quot;forward_pe&quot;: 8.359389,
+        &quot;trailing_pe&quot;: 14.909774,
+        &quot;fifty_two_week_high&quot;: 243.37,
+        &quot;fifty_two_week_low&quot;: 124.5,
+        &quot;average_target_price&quot;: 239.10759,
+        &quot;source&quot;: &quot;yfinance&quot;,
+        &quot;status&quot;: &quot;verified&quot;
+      },
+      &quot;external_context_status&quot;: &quot;verified&quot;
+    },
+    {
+      &quot;ticker&quot;: &quot;BTC&quot;,
+      &quot;name&quot;: &quot;비트코인 및 안전자산&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;claims&quot;: [
+        &quot;방송은 비트코인 급락을 위험회피 심리의 징후로 해석하고, 양자내성암호 논의가 비트코인 신뢰에 부담을 줄 가능성을 제기했다. 달러·금·은으로 자금이 이동했다는 설명도 나왔으나 실제 자금흐름은 제시되지 않았다.&quot;
+      ],
+      &quot;numeric_claims&quot;: [
+        &quot;비트코인은 2~3일 전 약 6만 달러에서 방송 후반 약 5만 1,000달러로 내려왔고, 원화로는 7,000만 원을 하회했다고 언급됐다.&quot;,
+        &quot;달러인덱스 105와 오픈AI·구글을 포함한 빅테크 8곳의 공동성명이 언급됐다.&quot;
+      ],
+      &quot;verification_notes&quot;: [
+        &quot;공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다.&quot;
+      ],
+      &quot;market_snapshot&quot;: {
+        &quot;ticker&quot;: &quot;BTC&quot;,
+        &quot;as_of&quot;: &quot;2026-12-04T22:17:55.800424+00:00&quot;,
+        &quot;current_price&quot;: 21.540000915527344,
+        &quot;market_cap&quot;: null,
+        &quot;forward_pe&quot;: null,
+        &quot;trailing_pe&quot;: null,
+        &quot;fifty_two_week_high&quot;: 43.36,
+        &quot;fifty_two_week_low&quot;: 20.975,
+        &quot;average_target_price&quot;: null,
+        &quot;source&quot;: &quot;yfinance&quot;,
+        &quot;status&quot;: &quot;verified&quot;
+      },
+      &quot;external_context_status&quot;: &quot;verified&quot;
+    },
+    {
+      &quot;ticker&quot;: &quot;AVGO&quot;,
+      &quot;name&quot;: &quot;브로드컴&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;claims&quot;: [
+        &quot;패널은 오픈AI 매출 보도를 반박할 새 데이터가 없다면, FOMC와 브로드컴 실적 전까지 시장이 관망하고 뚜렷한 반등 동력이 부족할 수 있다고 봤다.&quot;
+      ],
+      &quot;numeric_claims&quot;: [],
+      &quot;verification_notes&quot;: [
+        &quot;공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다.&quot;
+      ],
+      &quot;market_snapshot&quot;: {
+        &quot;ticker&quot;: &quot;AVGO&quot;,
+        &quot;as_of&quot;: &quot;2026-12-04T22:17:57.755610+00:00&quot;,
+        &quot;current_price&quot;: 317.17999267578125,
+        &quot;market_cap&quot;: 1514099885617.5906,
+        &quot;forward_pe&quot;: 16.457287,
+        &quot;trailing_pe&quot;: 40.5083,
+        &quot;fifty_two_week_high&quot;: 495.0,
+        &quot;fifty_two_week_low&quot;: 278.0,
+        &quot;average_target_price&quot;: 519.17426,
+        &quot;source&quot;: &quot;yfinance&quot;,
+        &quot;status&quot;: &quot;verified&quot;
+      },
+      &quot;external_context_status&quot;: &quot;verified&quot;
+    }
+  ],
+  &quot;evidence&quot;: [
+    {
+      &quot;evidence_id&quot;: &quot;E1&quot;,
+      &quot;claim_id&quot;: &quot;C1&quot;,
+      &quot;title&quot;: &quot;The CBSA launches investigations into the alleged dumping and subsidizing of low-voltage aluminum and copper electric power cables from China&quot;,
+      &quot;source_url&quot;: &quot;https://finance.yahoo.com/news/cbsa-launches-investigations-alleged-dumping-180000774.html&quot;,
+      &quot;publisher&quot;: &quot;CNW Group&quot;,
+      &quot;published_at&quot;: &quot;2026-12-04T18:00:00+00:00&quot;,
+      &quot;source_tier&quot;: &quot;market_or_news&quot;,
+      &quot;excerpt&quot;: &quot;The CBSA launches investigations into the alleged dumping and subsidizing of low-voltage aluminum and copper electric power cables from China Oops, something went wrong Skip to navigation Skip to main content Skip to right column Home News Finance Sports Mo...&quot;
+    },
+    {
+      &quot;evidence_id&quot;: &quot;E2&quot;,
+      &quot;claim_id&quot;: &quot;C1&quot;,
+      &quot;title&quot;: &quot;Where are Base Metals Heading in 2027?&quot;,
+      &quot;source_url&quot;: &quot;https://finance.yahoo.com/markets/commodities/articles/where-metals-heading-2027-153922156.html&quot;,
+      &quot;publisher&quot;: &quot;Barchart&quot;,
+      &quot;published_at&quot;: &quot;2026-12-04T15:39:22+00:00&quot;,
+      &quot;source_tier&quot;: &quot;market_or_news&quot;,
+      &quot;excerpt&quot;: &quot;Where are Base Metals Heading in 2027? Oops, something went wrong Skip to navigation Skip to main content Skip to right column Home News Finance Sports More News US Politics World Tech Science Originals 2026 Elections Weather Newsletters Finance My portfoli...&quot;
+    },
+    {
+      &quot;evidence_id&quot;: &quot;E4&quot;,
+      &quot;claim_id&quot;: &quot;C4&quot;,
+      &quot;title&quot;: &quot;Bunge to wind down sugar-trading unit to focus on core grains, Bloomberg reports&quot;,
+      &quot;source_url&quot;: &quot;https://finance.yahoo.com/markets/commodities/articles/bunge-wind-down-sugar-trading-211319401.html&quot;,
+      &quot;publisher&quot;: &quot;Investing.com&quot;,
+      &quot;published_at&quot;: &quot;2026-12-04T21:13:19+00:00&quot;,
+      &quot;source_tier&quot;: &quot;market_or_news&quot;,
+      &quot;excerpt&quot;: &quot;Bunge to wind down sugar-trading unit to focus on core grains, Bloomberg reports Oops, something went wrong Skip to navigation Skip to main content Skip to right column Home News Finance Sports More News US Politics World Tech Science Originals 2026 Electio...&quot;
+    },
+    {
+      &quot;evidence_id&quot;: &quot;E5&quot;,
+      &quot;claim_id&quot;: &quot;C5&quot;,
+      &quot;title&quot;: &quot;Dow Jones Futures: S&amp;P 500 Breaks Support, Nvidia Delays 10-Q Filing; Fed Rate Hike, 23-Hour Trading Ahead&quot;,
+      &quot;source_url&quot;: &quot;https://finance.yahoo.com/m/2a4af5f2-5e3e-3b8f-a403-909c0670157a/dow-jones-futures%3A-s%26p-500.html&quot;,
+      &quot;publisher&quot;: &quot;Investor&#x27;s Business Daily&quot;,
+      &quot;published_at&quot;: &quot;2026-12-04T22:12:05+00:00&quot;,
+      &quot;source_tier&quot;: &quot;news&quot;,
+      &quot;excerpt&quot;: &quot;&quot;
+    },
+    {
+      &quot;evidence_id&quot;: &quot;E6&quot;,
+      &quot;claim_id&quot;: &quot;C5&quot;,
+      &quot;title&quot;: &quot;Stock Market Today, Dec. 4: Nvidia Stock Sinks 8% as SEC Filing Fears Spark a Semiconductor Sell-Off&quot;,
+      &quot;source_url&quot;: &quot;https://finance.yahoo.com/markets/stocks/articles/stock-market-today-dec-4-221155314.html&quot;,
+      &quot;publisher&quot;: &quot;Motley Fool&quot;,
+      &quot;published_at&quot;: &quot;2026-12-04T22:11:55+00:00&quot;,
+      &quot;source_tier&quot;: &quot;news&quot;,
+      &quot;excerpt&quot;: &quot;&quot;
+    },
+    {
+      &quot;evidence_id&quot;: &quot;E8&quot;,
+      &quot;claim_id&quot;: &quot;C6&quot;,
+      &quot;title&quot;: &quot;Nvidia is 2026&#x27;s worst chip stock as Micron races ahead&quot;,
+      &quot;source_url&quot;: &quot;https://finance.yahoo.com/markets/article/nvidia-is-2026s-worst-chip-stock-as-micron-races-ahead-172914824.html&quot;,
+      &quot;publisher&quot;: &quot;Yahoo Finance&quot;,
+      &quot;published_at&quot;: &quot;2026-12-04T21:17:48+00:00&quot;,
+      &quot;source_tier&quot;: &quot;news&quot;,
+      &quot;excerpt&quot;: &quot;&quot;
+    },
+    {
+      &quot;evidence_id&quot;: &quot;E9&quot;,
+      &quot;claim_id&quot;: &quot;C6&quot;,
+      &quot;title&quot;: &quot;Goldman Sachs Just Called Micron Stock a Buy. Here&#x27;s Why I&#x27;m Not Buying Yet.&quot;,
+      &quot;source_url&quot;: &quot;https://finance.yahoo.com/markets/stocks/articles/goldman-sachs-just-called-micron-211702130.html&quot;,
+      &quot;publisher&quot;: &quot;Motley Fool&quot;,
+      &quot;published_at&quot;: &quot;2026-12-04T21:17:02+00:00&quot;,
+      &quot;source_tier&quot;: &quot;news&quot;,
+      &quot;excerpt&quot;: &quot;&quot;
+    },
+    {
+      &quot;evidence_id&quot;: &quot;E10&quot;,
+      &quot;claim_id&quot;: &quot;C8&quot;,
+      &quot;title&quot;: &quot;UBS Declares Coupon Payments on 8 ETRACS Exchange Traded Notes&quot;,
+      &quot;source_url&quot;: &quot;https://finance.yahoo.com/markets/options/articles/ubs-declares-coupon-payments-8-213000417.html&quot;,
+      &quot;publisher&quot;: &quot;Business Wire&quot;,
+      &quot;published_at&quot;: &quot;2026-12-04T21:30:00+00:00&quot;,
+      &quot;source_tier&quot;: &quot;news&quot;,
+      &quot;excerpt&quot;: &quot;&quot;
+    }
+  ],
+  &quot;source_policy&quot;: {
+    &quot;raw_transcript_published&quot;: false,
+    &quot;raw_transcript_in_evidence&quot;: false,
+    &quot;research_pipeline_version&quot;: 4,
+    &quot;closed_source_claims&quot;: &quot;unverified_external_source&quot;,
+    &quot;auto_caption_warning&quot;: true,
+    &quot;local_asr_warning&quot;: false
+  }
+}</pre>
+  </details>
+</article>
+</main>
+  <style>
+.reader-contents { margin: 16px 0; padding: 12px 16px; border: 1px solid var(--line, #64748b); border-radius: 12px; }
+.reader-contents > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 750; }
+.reader-contents nav { display: grid; gap: 4px; max-height: 45vh; overflow: auto; margin: 8px 0; }
+.reader-contents a { display: block; min-height: 44px; padding: 10px; border-radius: 6px; color: inherit; overflow-wrap: anywhere; }
+.reader-contents a:hover { background: #80808020; }
+.reader-contents .reader-subsection { padding-inline-start: 24px; font-size: .92em; }
+.reader-prose, .report { overflow-wrap: anywhere; line-height: 1.8; }
+.reader-prose p, .reader-prose li { max-width: 85ch; }
+.reader-prose h2, .reader-prose h3, .reader-prose h4, [data-reader-heading] { scroll-margin-top: 100px; line-height: 1.45; }
+.reader-prose h2 { margin-top: 1.8em; padding-bottom: 8px; border-bottom: 1px solid var(--line, #64748b); }
+.reader-prose h3 { margin-top: 1.5em; }
+.reader-prose li { margin: .5em 0; }
+.reader-prose pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.reader-prose blockquote { margin: 16px 0; padding: 4px 16px; border-left: 3px solid var(--accent, #64748b); }
+.reader-table { overflow: auto; max-width: 100%; margin: 16px 0; border: 1px solid var(--line, #64748b); border-radius: 10px; }
+.reader-table table { border-collapse: collapse; width: 100%; margin: 0; font-size: .92rem; }
+.reader-table th, .reader-table td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line, #64748b); min-width: 110px; max-width: 400px; overflow-wrap: anywhere; white-space: normal; }
+.reader-table th { background: #80808018; }
+.reader-table tr:nth-child(even) { background: #80808008; }
+.reader-search { display: grid; gap: 8px; margin: 16px 0; }
+.reader-search label { font-weight: 700; }
+.reader-search input { box-sizing: border-box; width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid var(--line, #64748b); border-radius: 10px; background: var(--panel, #fff); color: var(--text, #132238); font: inherit; }
+.reader-search p { margin: 0; font-size: .86rem; }
+.reader-back { position: fixed; bottom: max(14px, env(safe-area-inset-bottom)); right: 14px; z-index: 30; min-height: 44px; border: 1px solid #778899; border-radius: 99px; padding: 10px 16px; background: #18344a; color: #fff; font: 700 14px system-ui; cursor: pointer; box-shadow: 0 3px 12px #0003; }
+[data-reader-source] { margin-top: 20px; }
+[data-reader-source] > summary { min-height: 44px; cursor: pointer; }
+[data-reader-source] pre { font-size: .85rem; }
+[data-reader-source] pre, .reader-prose { min-width: 0; }
+.reader-contents :focus-visible, .reader-search :focus-visible, .reader-back:focus-visible, .reader-table:focus-visible { outline: 3px solid var(--accent, #008c95); outline-offset: 3px; }
+.reader-search + .grid > [hidden] { display: none !important; }
+@media (max-width: 600px) { .reader-prose { font-size: 1rem; } .reader-contents { padding: 8px 12px; } }
+@media print { .reader-back, .reader-search, .reader-contents, [data-reader-source] { display: none !important; } .reader-table { overflow: visible; } .reader-prose { color: #000; background: #fff; } }
+</style><script>
+(() => {
+  'use strict';
+  let serial = 0;
+  const rendered = new WeakMap();
+  const node = (tag, text) => { const el = document.createElement(tag); if (text != null) el.textContent = text; return el; };
+  function inline(parent, text) {
+    const pattern = /(`[^`]+`|\*\*[^*]+\*\*|\[[^\]]+\]\(https?:\/\/[^\s)]+\))/g;
+    let start = 0;
+    for (const match of String(text).matchAll(pattern)) {
+      parent.append(document.createTextNode(text.slice(start, match.index)));
+      const value = match[0];
+      if (value.startsWith('`')) parent.append(node('code', value.slice(1, -1)));
+      else if (value.startsWith('**')) parent.append(node('strong', value.slice(2, -2)));
+      else {
+        const link = value.match(/^\[([^\]]+)\]\((.+)\)$/);
+        const a = node('a', link[1]); a.href = link[2]; a.rel = 'noopener noreferrer'; parent.append(a);
+      }
+      start = match.index + value.length;
+    }
+    parent.append(document.createTextNode(text.slice(start)));
+  }
+  const cells = line => line.trim().replace(/^\|/, '').replace(/\|$/, '').split(/(?<!\\)\|/).map(v => v.trim().replace(/\\\|/g, '|'));
+  function markdown(source) {
+    const article = node('article'); article.className = 'reader-prose';
+    const lines = source.split(/\r?\n/); let list = null;
+    for (let i = 0; i < lines.length; i += 1) {
+      const line = lines[i], value = line.trim();
+      if (!value) { list = null; continue; }
+      if (/^```/.test(value)) {
+        const code = []; i += 1;
+        while (i < lines.length && !/^```/.test(lines[i].trim())) code.push(lines[i++]);
+        const pre = node('pre'); pre.append(node('code', code.join('\n'))); article.append(pre); list = null; continue;
+      }
+      if (i + 1 < lines.length && value.includes('|') && cells(lines[i + 1]).every(v => /^:?-{3,}:?$/.test(v))) {
+        const table = node('table'), head = node('thead'), body = node('tbody');
+        const row = (values, tag) => { const tr = node('tr'); values.forEach(v => { const cell = node(tag); if (tag === 'th') cell.scope = 'col'; inline(cell, v); tr.append(cell); }); return tr; };
+        head.append(row(cells(line), 'th')); i += 2;
+        while (i < lines.length && lines[i].trim() && lines[i].includes('|')) body.append(row(cells(lines[i++]), 'td'));
+        i -= 1; table.append(head, body); article.append(table); list = null; continue;
+      }
+      const heading = value.match(/^(#{1,6})\s+(.+)$/);
+      if (heading) { const h = node('h' + Math.min(4, heading[1].length + 1)); inline(h, heading[2]); article.append(h); list = null; continue; }
+      const bullet = value.match(/^(?:[-*+] |\d+\. )(.+)$/);
+      if (bullet) {
+        const tag = /^\d/.test(value) ? 'ol' : 'ul';
+        if (!list || list.tagName.toLowerCase() !== tag) { list = node(tag); if (tag === 'ol') list.start = parseInt(value, 10); article.append(list); }
+        const li = node('li'); inline(li, bullet[1]); list.append(li); continue;
+      }
+      list = null;
+      if (/^(---+|\*\*\*+)$/.test(value)) { article.append(node('hr')); continue; }
+      const p = node(value.startsWith('> ') ? 'blockquote' : 'p'); inline(p, value.startsWith('> ') ? value.slice(2) : line); article.append(p);
+    }
+    return article;
+  }
+  function contents(root) {
+    root.querySelectorAll(':scope > .reader-contents').forEach(el => el.remove());
+    const headings = [...root.querySelectorAll('h2,h3,h4')].filter(h => !h.closest('.card,.run-card,.reader-contents,[data-reader-source],[hidden]'));
+    if (headings.length < 2) return;
+    const details = node('details'); details.className = 'reader-contents';
+    details.append(node('summary', '이 리포트 목차 · ' + headings.length + '개 항목'));
+    const nav = node('nav'); nav.setAttribute('aria-label', '리포트 목차');
+    headings.forEach(h => {
+      if (!h.id) h.id = 'reader-section-' + (++serial);
+      h.dataset.readerHeading = ''; h.tabIndex = -1;
+      const a = node('a', h.textContent); a.href = '#' + h.id;
+      if (h.tagName !== 'H2') a.className = 'reader-subsection';
+      a.addEventListener('click', event => {
+        event.preventDefault();
+        for (let ancestor = h.parentElement; ancestor; ancestor = ancestor.parentElement) if (ancestor.tagName === 'DETAILS') ancestor.open = true;
+        h.scrollIntoView({block: 'start'}); h.focus({preventScroll: true});
+      }); nav.append(a);
+    });
+    details.append(nav); root.prepend(details);
+  }
+  function enhance(root) {
+    if (!root) return;
+    root.querySelectorAll('pre[data-report-markdown]').forEach(pre => {
+      const previous = rendered.get(pre);
+      if (previous && previous.source === pre.textContent) return;
+      const article = markdown(pre.textContent);
+      if (previous) previous.article.replaceWith(article);
+      else {
+        const details = node('details'); details.dataset.readerSource = '';
+        details.append(node('summary', 'Markdown 원문 보기'));
+        pre.before(article, details); details.append(pre);
+      }
+      rendered.set(pre, {source: pre.textContent, article});
+    });
+    root.querySelectorAll('table').forEach(table => {
+      if (table.closest('.reader-table,.account-table-wrap,.summary-scroll')) return;
+      const wrap = node('div'); wrap.className = 'reader-table'; wrap.tabIndex = 0;
+      wrap.setAttribute('role', 'region'); wrap.setAttribute('aria-label', '리포트 표 · 가로로 스크롤하여 전체 보기');
+      table.before(wrap); wrap.append(table);
+    });
+    root.querySelectorAll('.grid').forEach(grid => {
+      const cards = [...grid.querySelectorAll(':scope > a.card')];
+      if (cards.length < 2 || grid.dataset.readerSearch) return;
+      grid.dataset.readerSearch = 'true';
+      const box = node('div'); box.className = 'reader-search';
+      const input = node('input'); input.type = 'search'; input.placeholder = '제목 · 종목 · 채널 · 키워드'; input.id = 'report-search-' + (++serial);
+      const label = node('label', '리포트 찾기'); label.htmlFor = input.id;
+      const status = node('p'); status.setAttribute('role', 'status'); status.setAttribute('aria-live', 'polite');
+      const update = () => {
+        const terms = input.value.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean); let count = 0;
+        cards.forEach(card => { card.hidden = !terms.every(t => card.textContent.toLocaleLowerCase().includes(t)); if (!card.hidden) count += 1; });
+        status.textContent = cards.length + '개 중 ' + count + '개 표시' + (count ? '' : ' · 검색어를 지우거나 다른 키워드를 입력하세요.');
+      };
+      input.addEventListener('input', update); box.append(label, input, status); grid.before(box); update();
+    });
+    contents(root);
+  }
+  window.TradingAgentsReader = {enhance};
+  const main = document.querySelector('main');
+  if (main && !main.hasAttribute('data-reader-dynamic')) enhance(main);
+  if (main) {
+    const top = node('button', '↑ 맨 위'); top.type = 'button'; top.className = 'reader-back'; top.setAttribute('aria-label', '리포트 맨 위로 이동');
+    top.addEventListener('click', () => { const target = document.querySelector('h1') || main; target.tabIndex = -1; target.scrollIntoView({block: 'start'}); target.focus({preventScroll: true}); });
+    document.body.append(top);
+  }
+})();
+</script>
+</body>
+</html>

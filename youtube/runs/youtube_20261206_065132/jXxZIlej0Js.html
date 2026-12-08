@@ -1,0 +1,515 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>YouTube 투자자용 검증 리포트 - 월가와 백악관이, 현시점 콕찝은 중장기 상승 테마</title>
+  <style>
+:root {
+  color-scheme: light;
+  --bg: #f7f8fb;
+  --panel: #ffffff;
+  --text: #172033;
+  --muted: #667085;
+  --line: #d9dee8;
+  --accent: #0f766e;
+  --accent-2: #2563eb;
+  --warn: #b45309;
+  --bad: #b42318;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+main { width: min(1120px, calc(100% - 32px)); margin: 0 auto; padding: 32px 0 56px; }
+a { color: var(--accent-2); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.hero { padding: 28px 0 22px; border-bottom: 1px solid var(--line); margin-bottom: 28px; }
+.hero.compact { padding-top: 12px; }
+.hero h1 { margin: 0; font-size: clamp(28px, 4vw, 44px); line-height: 1.15; letter-spacing: 0; }
+.hero p { max-width: 760px; color: var(--muted); margin: 12px 0 0; }
+.eyebrow { color: var(--accent); font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0; margin: 0 0 8px; }
+section { margin: 28px 0; }
+h2, h3, h4, h5 { letter-spacing: 0; line-height: 1.25; }
+.synthesis-callout { padding: clamp(20px, 4vw, 34px); border: 1px solid #6ee7d8; border-radius: 18px; background: linear-gradient(135deg, #ecfdf9 0%, #eff6ff 100%); box-shadow: 0 18px 44px rgba(15, 118, 110, .12); }
+.synthesis-callout.unavailable { border-color: var(--line); background: var(--panel); box-shadow: none; }
+.synthesis-callout h2 { margin: 0; font-size: clamp(24px, 3.2vw, 36px); }
+.synthesis-callout .lead { max-width: 900px; font-size: 17px; color: #334155; }
+.cta-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.primary-link, .secondary-link { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 16px; border-radius: 999px; font-weight: 800; }
+.primary-link { color: white; background: var(--accent); }
+.secondary-link { color: var(--accent-2); border: 1px solid #93c5fd; background: white; }
+.primary-link:hover, .secondary-link:hover { text-decoration: none; filter: brightness(.97); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.card, .run { display: flex; flex-direction: column; gap: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; color: var(--text); min-height: 128px; }
+.run { padding: 16px; }
+.card:hover, .run:hover { border-color: var(--accent-2); text-decoration: none; }
+.thumb { display: flex; align-items: center; justify-content: center; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; background: #e9edf5; border-radius: 8px 8px 0 0; color: var(--muted); font-size: 13px; font-weight: 700; }
+.thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.thumb-empty span { padding: 0 14px; text-align: center; }
+.card-body { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px 16px; }
+.card strong { line-height: 1.35; }
+.source-line { color: #3f4a5f; font-weight: 600; }
+.runs { display: grid; gap: 10px; }
+.badge { display: inline-flex; width: fit-content; border-radius: 999px; padding: 2px 9px; background: #e6f4f1; color: var(--accent); font-size: 12px; font-weight: 700; }
+.status-contradicted, .status-llm_failed { background: #fee4e2; color: var(--bad); }
+.status-unverified, .status-stale { background: #fff4d6; color: var(--warn); }
+small, .muted { color: var(--muted); }
+.topnav { display: flex; gap: 14px; margin-bottom: 16px; font-size: 14px; }
+.stats { display: flex; flex-wrap: wrap; gap: 10px; }
+.stats span { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; }
+.report { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: min(5vw, 36px); }
+.report-head { border-bottom: 1px solid var(--line); margin-bottom: 24px; padding-bottom: 20px; }
+.report-head h1 { margin: 0; font-size: clamp(24px, 3.5vw, 38px); line-height: 1.2; }
+.meta { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
+.scope-note { padding: 12px 14px; border-left: 4px solid var(--warn); border-radius: 6px; background: #fff7ed; color: #7c2d12; }
+.synthesis-report h2 { margin-top: 34px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.synthesis-report h3 { margin: 24px 0 8px; color: #0f4c5c; }
+.synthesis-report p, .synthesis-report li { overflow-wrap: anywhere; }
+pre { overflow: auto; background: #111827; color: #f9fafb; border-radius: 8px; padding: 14px; }
+code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+details { margin-top: 28px; border-top: 1px solid var(--line); padding-top: 18px; }
+@media (max-width: 640px) {
+  main { width: min(100% - 20px, 1120px); padding-top: 18px; }
+  .report { padding: 18px; }
+  .synthesis-callout { border-radius: 14px; padding: 18px; }
+  .cta-row a { width: 100%; }
+  .mobile-report { border-radius: 12px; }
+}
+</style>
+</head>
+<body>
+  <main>
+<nav class="topnav"><a href="index.html">실행 목록</a><a href="../../index.html">YouTube 홈</a></nav>
+<article class="report">
+  <header class="report-head">
+    <p class="eyebrow">youtube_20261206_065132</p>
+    <h1>월가와 백악관이, 현시점 콕찝은 중장기 상승 테마</h1>
+    <div class="meta">
+      <span class="badge status-unverified">unverified</span>
+      <a href="https://www.youtube.com/watch?v=jXxZIlej0Js">원본 영상</a>
+    </div>
+  </header>
+  <h2>미국 핵심광물 공급망: 정책 지원이 실제 출하로 이어지는가</h2>
+<p><strong>분석 기준: 2026년 12월 6일(한국시간)</strong> · <a href="https://www.youtube.com/watch?v=jXxZIlej0Js">경제사냥꾼 원영상</a></p>
+<p>영상의 상승 논리는 미국의 지분 투자·대출·가격 보호·장기 구매 약정이 중국 밖 정제·자석 생산의 초기 부담을 낮춘다는 것이다. 다만 <strong>정책 지원이 프로젝트의 하방을 완충하는 것과, 제품이 팔려 이익과 현금흐름이 늘어나는 것은 별개</strong>다. 제공 자료로는 핵심 주장 10건 모두 독립 검증되지 않았다. 아래 숫자와 일정은 확인된 실적이 아니라 영상이 제시한 주장 또는 전망이다.</p>
+<h3>확인된 사실과 근거의 범위</h3>
+<p>외부 자료는 3건이 수집됐지만, 주장과 직접 관련된 근거는 <strong>0건</strong>이었다. <a href="https://finance.yahoo.com/markets/stocks/articles/lixil-tse-5938-stock-looks-171203345.html">LIXIL 주식 가치평가</a>와 <a href="https://finance.yahoo.com/news/cbsa-launches-investigations-alleged-dumping-180000774.html">캐나다 전력 케이블 무역 조사</a>는 MP Materials의 계약·실적과 무관했고, <a href="https://finance.yahoo.com/markets/commodities/articles/where-metals-heading-2027-153922156.html">비철금속 전망 기사</a>는 본문이 제공되지 않았다. 수집 상태가 <code>verified</code>로 표시됐지만, 세 자료 모두 주장을 지지하거나 반박하는 근거로 채택되지 않았다. 관련 공시·계약 원문·규제 고시·별도 시장 데이터는 제공되지 않았다. 따라서 아래 시각 링크는 <strong>영상 주장 위치</strong>를 가리킬 뿐, 독립 근거가 아니다.</p>
+<p>한국어 자동자막 583개를 사용했고 수동 자막은 없었다. <code>transcript_quality</code>는 <strong>1.0(good)</strong>이지만 개별 수치·고유명사의 정확도를 보증하지 않는다. 추출 단계의 <code>source_confidence</code> <strong>0.80~0.95</strong>는 영상에서 주장을 식별한 신뢰도이며, 외부 검증값이 아니다. 검증 단계의 <code>source_confidence</code>는 전건 <strong>0.0</strong>으로 채택 근거가 없음을 뜻하고, <code>asr_confidence</code> <strong>0.0</strong>은 주장별 점수가 제공되지 않았다는 뜻이지 오인식이 확정됐다는 뜻은 아니다. 링크 시각은 정확한 발화 시점이 아닌 검토 구간 시작점이다. 특히 미 국방 조달 규정 약칭, IEA의 2035년 ‘70%’ 지표, CATL 제품명은 원음과 원문 대조가 필요하다.</p>
+<h3>영상 주장과 투자 해석</h3>
+<p>| 주제 | 영상 주장 — 독립 미검증 | 투자 해석과 반론 |</p>
+<p>|---|---|---|</p>
+<p>| <strong>MP Materials: 가격 보호와 증설</strong> · <a href="https://www.youtube.com/watch?v=jXxZIlej0Js&amp;t=0s">00:00</a>, <a href="https://www.youtube.com/watch?v=jXxZIlej0Js&amp;t=254s">04:14</a> | 미 국방부가 4억 달러 지분 투자, NdPr <strong>110달러/kg</strong>의 10년 가격 보호, 신규 자석 공장 생산분 전량에 대한 10년 구매 약정, 별도 1억 5천만 달러 대출을 발표했고, JP모건·골드만삭스는 10억 달러 대출을 확약했다고 한다. 2026년 3분기 NdPr 생산 <strong>1,018톤(+41%)</strong>, 보전액 <strong>810만 달러(매출의 약 5.5%)</strong>, 2027년 애플 공급 및 2028년 10X 가동 목표도 제시한다. | 계약이 영상 설명대로라면 저가 구간의 손실과 신규 공장의 초기 판매 위험을 줄일 수 있다. 다만 가격 하한은 적격 물량과 계약 기준가에 따라 효과가 달라지며 전체 생산의 이익을 보장하지 않는다. 생산량과 판매량, 보전 계상액과 현금 수취액, 10X 명목 능력과 실제 출하량을 구분해야 한다. |</p>
+<p>| <strong>미국 조달·정부 및 은행 금융</strong> · <a href="https://www.youtube.com/watch?v=jXxZIlej0Js&amp;t=0s">00:00</a>, <a href="https://www.youtube.com/watch?v=jXxZIlej0Js&amp;t=254s">04:14</a> | 2027년 1월 1일부터 해당 미 국방 계약의 네오디뮴 자석 원산지 제한이 원료 추출까지 확대되고 예외가 가능하다고 한다. JP모건의 10년 <strong>1조 5천억 달러</strong> 지원 계획과 최대 <strong>100억 달러</strong> 직접투자, USA Rare Earth의 지원과 초기 판매, Vulcan Elements의 <strong>6억 2천만 달러</strong> 조건부 대출을 사례로 든다. | 적격 공급업체에 실제 발주가 늘면 수요 기반이 생길 수 있다. 그러나 규정은 미국 전체 시장에 적용되는 것으로 볼 수 없고, 예외가 넓으면 효과는 작아진다. 은행의 전체 지원 규모를 핵심광물 전용 자금으로, 조건부 확약을 인출 완료로, 초기 판매를 안정적 양산으로 해석할 수 없다. |</p>
+<p>| <strong>중국의 정제·자석 병목과 가격</strong> · <a href="https://www.youtube.com/watch?v=jXxZIlej0Js&amp;t=510s">08:30</a>, <a href="https://www.youtube.com/watch?v=jXxZIlej0Js&amp;t=758s">12:38</a> | 영상은 IEA를 인용해 중국 밖에서는 정제보다 자석 생산능력이 더 부족하다고 본다. 중국의 2025년 4월 희토류 7종 허가제는 유지되고 확대 조치의 유예는 <strong>2027년 1월 10일</strong>까지 연장됐다고 한다. 북미 NdPr의 110달러/kg 하회, 유럽 디스프로슘·테르븀의 중국 대비 약 5배 가격, 2026년 9월 중국 자석 수출 약 <strong>6,165톤</strong>도 인용한다. | 저가 NdPr과 중국 밖 중희토류 프리미엄은 동시에 나타날 수 있다. 전자는 가격 보호가 없는 신규 사업의 채산성을, 후자는 중국 밖 자석 업체의 원가를 압박할 수 있다. 같은 품위·인도조건·시점의 가격인지 확인해야 하며, 한 달의 통관량만으로 누적 주문 해소와 신규 수요 증가를 구별할 수 없다. |</p>
+<p>| <strong>희토류 없는 모터와 자석</strong> · <a href="https://www.youtube.com/watch?v=jXxZIlej0Js&amp;t=510s">08:30</a> | BMW가 희토류 없는 구동 모터를 양산하고, Niron의 철·질소 자석은 고객 샘플 단계라고 한다. | 전기차에서 대체 설계가 확산되면 차량당 희토류 자석 수요가 줄 수 있다. 다만 차량 생산 대수는 판매 대수가 아니며, 샘플은 상업 채택이 아니다. 전기차의 대체 속도를 방산·풍력·로봇에 그대로 적용할 수도 없다. |</p>
+<p>| <strong>리튬과 나트륨이온</strong> · <a href="https://www.youtube.com/watch?v=jXxZIlej0Js&amp;t=510s">08:30</a>, <a href="https://www.youtube.com/watch?v=jXxZIlej0Js&amp;t=758s">12:38</a> | CATL·창안의 2026년 말 나트륨이온 양산 계획과 3년 내 LFP 수준 에너지 밀도 목표, Lithium Americas의 Thacker Pass 1단계 2027년 말 설치 완료 목표를 제시한다. 영상이 인용한 2030년 차량시장 약 <strong>3%</strong>와 배터리 수요 약 <strong>135GWh</strong>는 별개 전망이다. | 나트륨이온이 특정 차종이나 용도에서 리튬이온을 대체할 수 있지만, 차량 비중과 배터리 용량 어느 쪽도 리튬 순대체량을 직접 보여주지 않는다. Thacker Pass의 설치 완료는 첫 생산이나 목표 생산량 도달과 다르며, IEA의 2035년 수급 전망도 원 시나리오 확인 전에는 지속적 공급 부족으로 해석할 수 없다. |</p>
+<h3>가까운 체크포인트와 투자 논리가 약해지는 조건</h3>
+<p>| 시점 | 확인할 자료와 관찰 항목 | 논리가 약해지는 신호 |</p>
+<p>|---|---|---|</p>
+<p>| <strong>2026년 말~2027년 1월</strong> | CATL·창안의 실제 양산·탑재 차량 등록 여부, LFP 대비 셀·팩별 실측 Wh/kg. 영상이 제시한 <strong>1월 1일·10일</strong>은 미 국방 조달 원문과 중국 상무부 고시로 적용 계약·품목·예외·현지 효력일을 대조할 날짜다. | 미국의 적격 발주가 늘지 않거나 예외 의존이 커지면 조달에 따른 수요 확대 논리가 약해진다. 반대로 나트륨이온의 성능과 판매가 함께 빠르게 늘면 리튬 대체가 제한적이라는 전제가 약해진다. |</p>
+<p>| <strong>다음 MP 실적·공시 및 월별 시장 자료</strong> | 계약 기준 NdPr 가격과 동일 사양 시세의 차이, 적격 판매량, 보전 계상액·현금 수취액, 공시 매출을 분모로 한 <strong>5.5%</strong> 재계산. 디스프로슘·테르븀 가격은 품목별로, 중국 자석 수출량은 동일 HS 코드의 월별 순중량으로 추적한다. | 가격 하회가 지속되고 보전 대상이 좁거나 현금 수취가 지연되는 가운데 판매량·마진도 개선되지 않으면 가격 보호에서 수익 성장으로 이어진다는 논리가 약해진다. |</p>
+<p>| <strong>2027~2028년 프로젝트 이정표</strong> | 애플 첫 재활용 소재 자석 인도, 10X 시운전·상업 출하, 스틸워터 반복 출하, Thacker Pass 설치·첫 생산·증산을 각각 확인한다. 정부·은행 금융은 발표 → 조건부 확약 → 종결 → 인출로 나눠 추적한다. | 자금은 약정에 머물고 공장 일정이 반복해서 밀리거나 고객 인증 이후에도 반복 출하가 늘지 않으면 중국 밖 병목 해소에 따른 성장 논리가 약해진다. BMW 적용 차종의 실제 판매와 Niron의 반복 유상 출하가 빠르게 늘면 전기차용 희토류 수요 가정도 다시 볼 필요가 있다. |</p>
+<p><strong>미검증·수동 확인 필요:</strong> 관련 Bloomberg·Morningstar 원문은 제공되지 않았다. S&amp;P Global 원시세·평가 방법론, SMM의 누적 주문 해설, 유료 전망의 전체 표·분모, 비공개 계약 조건과 고객별 출하·인출액도 확인되지 않았다. 영상의 가능성 평가는 검증된 시장 합의가 아니다. 이 테마의 핵심 확인 지표는 발표 금액이 아니라 <strong>실제 인출, 적격 발주, 반복 상업 출하, 현금 수취</strong>다.</p>
+  <details>
+    <summary>공개 요약 JSON</summary>
+    <pre>{
+  &quot;version&quot;: 4,
+  &quot;video_id&quot;: &quot;jXxZIlej0Js&quot;,
+  &quot;title&quot;: &quot;월가와 백악관이, 현시점 콕찝은 중장기 상승 테마&quot;,
+  &quot;url&quot;: &quot;https://www.youtube.com/watch?v=jXxZIlej0Js&quot;,
+  &quot;channel&quot;: &quot;경제사냥꾼&quot;,
+  &quot;channel_id&quot;: &quot;UC7usMJDHmtbs_oegmzQKKMA&quot;,
+  &quot;source_url&quot;: &quot;https://www.youtube.com/@%EA%B2%BD%EC%A0%9C%EC%82%AC%EB%83%A5%EA%BE%BC/videos&quot;,
+  &quot;thumbnail_url&quot;: &quot;https://i.ytimg.com/vi/jXxZIlej0Js/maxresdefault.jpg&quot;,
+  &quot;published_at&quot;: &quot;2026-12-05T12:30:33+00:00&quot;,
+  &quot;status&quot;: &quot;unverified&quot;,
+  &quot;strategy_source_tier&quot;: &quot;STANDARD&quot;,
+  &quot;strategy_evidence_weight&quot;: &quot;STANDARD&quot;,
+  &quot;strategy_validation_policy&quot;: &quot;STANDARD_REVIEW&quot;,
+  &quot;transcript_status&quot;: &quot;available&quot;,
+  &quot;transcript_source&quot;: &quot;automatic&quot;,
+  &quot;transcript_chars&quot;: 12281,
+  &quot;transcript_quality&quot;: {
+    &quot;status&quot;: &quot;good&quot;,
+    &quot;score&quot;: 1.0,
+    &quot;warnings&quot;: [],
+    &quot;source&quot;: &quot;automatic&quot;,
+    &quot;language&quot;: &quot;Korean&quot;,
+    &quot;model_or_format&quot;: &quot;json3&quot;,
+    &quot;chars&quot;: 12281,
+    &quot;segments&quot;: 583,
+    &quot;duration_seconds&quot;: 970,
+    &quot;repeated_ngram_ratio&quot;: 0.001
+  },
+  &quot;generated_at&quot;: &quot;2026-12-06T06:51:32.473518+09:00&quot;,
+  &quot;llm_status&quot;: &quot;success&quot;,
+  &quot;research_status&quot;: &quot;success&quot;,
+  &quot;claim_verification_status&quot;: &quot;success&quot;,
+  &quot;research_pipeline_version&quot;: 4,
+  &quot;evidence_count&quot;: 3,
+  &quot;claim_status_summary&quot;: {
+    &quot;unverified&quot;: 10
+  },
+  &quot;claims&quot;: [
+    {
+      &quot;claim_id&quot;: &quot;C1&quot;,
+      &quot;claim_text&quot;: &quot;영상은 2025년 7월 10일 미 국방부의 MP Materials 지분 투자와 최대주주 지위, NdPr 가격 보호, 신규 자석 공장 생산분 전량 오프테이크, JP모건·골드만삭스의 공장 대출 확약, 마운틴 패스 분리시설 증설을 위한 별도 국방부 대출 약정이 발표됐다고 주장한다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:00:00&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.0,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;2025-07-10 발표; 지분 투자 4억 달러; NdPr 110달러/kg 가격 보호 10년; 신규 공장 생산분 전량 오프테이크 10년; 은행 대출 확약 10억 달러; 별도 국방부 대출 약정 1억 5천만 달러&quot;,
+        &quot;observed&quot;: &quot;확인 가능한 계약·공시 수치 없음&quot;
+      },
+      &quot;investor_implication&quot;: &quot;가격 보호와 오프테이크의 적용 조건을 확인하기 전에는 전체 생산량의 수익성이나 현금흐름이 보장된다고 해석할 수 없다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C2&quot;,
+      &quot;claim_text&quot;: &quot;영상은 MP가 마운틴 패스 분리와 포트워스 인디펜던스 자석 생산을 연결했다고 주장하며, 2026년 3분기 NdPr 생산량·가격 보전액, 노스레이크 10X 증설, 애플 재활용 소재 자석 계약, 저가 시 미 국방부 부담에 대한 FAS 추정치를 제시한다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:04:14&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.0,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;2026년 3분기 NdPr 1,018톤(+41% YoY); 2025-10-01 가격 보호 발효; 3분기 보전 810만 달러(매출의 약 5.5%); 10X 부지 발표 2026-02-26, 2028년 가동 목표, 연 7,000톤 추가·총 연 10,000톤 목표; 애플 계약 2025-07-15 발표, 5억 달러, 2027년 공급 목표; NdPr 60달러/kg일 때 국방부 부담 연 약 3억 달러 추정&quot;,
+        &quot;observed&quot;: &quot;실적·공시 매출 분모·계약 조건·FAS 계산 가정 모두 미확인&quot;
+      },
+      &quot;investor_implication&quot;: &quot;보전액을 반복 매출로 보거나 10X·애플 목표 일정을 확정 출하로 반영하기 전에 공시와 실제 인도 실적을 확인해야 한다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C3&quot;,
+      &quot;claim_text&quot;: &quot;영상은 네오디뮴 자석 원산지 제한이 2027년 1월 1일부터 원료 추출까지 확대되고, 중국·러시아·북한·이란을 대상으로 하며, 관련 조항이 적용되는 국방 계약에 한정되고 예외가 가능하다고 주장한다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:00:00&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.0,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;2027-01-01부터 추출 단계까지 확대; 대상 4개국&quot;,
+        &quot;observed&quot;: &quot;규정 원문·시행일·적용 범위 미확인&quot;
+      },
+      &quot;investor_implication&quot;: &quot;적용 조항과 예외 범위를 확인하기 전에는 전체 미국 수요에 일괄 적용되는 원산지 제한으로 해석할 수 없다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C4&quot;,
+      &quot;claim_text&quot;: &quot;영상은 2026년 7월 IEA 보고서를 인용해 중국의 희토류 정제 비중, 중국 밖 정제시설 건설비와 2035년 정제·자석 생산능력, 선진국 공공자금 약정 증가 및 2035년 리튬 공급 부족 전망을 제시한다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:00:00&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.0,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;중국 정제 비중 2023년 90% 초과·2025년 85%·2035년 70%; 중국 외 정제시설 건설비 20%~150% 이상 높음; 2035년 중국 외 채굴량 대비 정제 약 3분의 2·자석 약 3분의 1; 2023~2025년 공공자금 약정 4배 이상 증가해 650억 달러; 2035년 리튬 공급 부족 전망&quot;,
+        &quot;observed&quot;: &quot;IEA 원 수치·지표 정의·시나리오 미확인&quot;
+      },
+      &quot;investor_implication&quot;: &quot;정제보다 자석 생산이 더 큰 병목이라는 판단이나 장기 리튬 공급 부족을 투자 전제로 삼기 전에 원 도표와 시나리오를 확인해야 한다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C5&quot;,
+      &quot;claim_text&quot;: &quot;영상은 중국의 2025년 4월 희토류 7종 수출 허가제가 유지되는 가운데 10월 확대 조치의 유예가 연장됐다고 주장한다. 또한 SMM이 2026년 9월 자석 수출을 연중 최고로 집계하고 누적 주문 출하를 증가 원인으로 제시했다고 전한다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:00:00&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.0,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;2025년 4월 7종 허가제·10월 확대 조치; 2026-11-09 미국 시간 발표로 유예 종료가 2026-11-10에서 2027-01-10으로 연장; 2026년 9월 자석 수출 약 6,165톤&quot;,
+        &quot;observed&quot;: &quot;고시·유예 종료일·월별 통관 수치 미확인&quot;
+      },
+      &quot;investor_implication&quot;: &quot;유예 종료일과 적용 품목이 확인되기 전에는 공급 정상화를 전제하지 말고, 한 달의 수출량만으로 수요 추세를 판단하지 않는다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C6&quot;,
+      &quot;claim_text&quot;: &quot;영상은 S&amp;P Global의 2026년 8월 18일 보도에서 북미 NdPr 가격이 kg당 110달러를 하회했고, IEA 보고서 발표 무렵 유럽 디스프로슘·테르븀 가격이 중국 내 가격의 약 5배였다고 주장한다. 저가와 지역 간 가격 격차의 지속은 영상이 제시한 별도 시나리오다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:08:30&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.0,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;2026-08-18 보도: 북미 NdPr 110달러/kg 미만; IEA 발표 무렵 유럽 디스프로슘·테르븀 가격은 중국 내 가격의 약 5배&quot;,
+        &quot;observed&quot;: &quot;NdPr 원 가격 및 디스프로슘·테르븀 개별 비교값 미확인&quot;
+      },
+      &quot;investor_implication&quot;: &quot;가격 보호 효과는 계약 기준 가격과 적격 판매량으로 평가하고, 중희토류 가격 격차는 품목별로 따로 추적해야 한다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C7&quot;,
+      &quot;claim_text&quot;: &quot;영상은 JP모건이 2025년 10월 13일 핵심광물을 포함한 안보산업의 장기 금융 지원과 직접 지분투자 계획을 발표했으며, Cato의 11월 41개 기업 집계에는 정부 지분 취득이 발표만 됐거나 미체결인 사례도 포함됐다고 주장한다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:04:14&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.0,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;2025-10-13 발표; 10년간 1조 5천억 달러 금융 지원; 직접 지분투자 최대 100억 달러; Cato 11월 집계 41개 기업&quot;,
+        &quot;observed&quot;: &quot;은행 발표 수치 및 집계 스냅샷 미확인&quot;
+      },
+      &quot;investor_implication&quot;: &quot;핵심광물에 실제로 배정된 금액과 지원 방식이 공개되기 전에는 전체 계획 규모를 업종 자금 유입으로 계산하지 않는다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C8&quot;,
+      &quot;claim_text&quot;: &quot;영상은 USA Rare Earth의 상무부 지원·대출 및 주식·워런트 거래, 스틸워터 첫 상업 판매, 라운드 톱 개발과 영국 LCM의 합금 역할을 제시한다. 또한 Vulcan Elements의 국방부 조건부 대출, 미 수출입은행의 핵심광물 비축 금융 승인, 미 에너지부의 Lithium Americas 주식 매수권 및 Thacker Pass 1단계 설치 완료 목표를 제시한다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:04:14&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.0,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;Vulcan 조건부 대출 6억 2천만 달러, 2025-11-03 발표; 스틸워터 2026년 9월 소량 첫 상업 판매; Thacker Pass 1단계 2027년 말 설치 완료 목표&quot;,
+        &quot;observed&quot;: &quot;금융 확약·출하량·시설 공정표 미확인&quot;
+      },
+      &quot;investor_implication&quot;: &quot;정부 금융의 실제 집행과 공정별 상업 출하를 별도로 추적해야 프로젝트 자금조달과 공급능력을 평가할 수 있다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C9&quot;,
+      &quot;claim_text&quot;: &quot;영상은 BMW가 2020년 첫 iX3부터 희토류 없는 구동 모터를 사용했고, 신형 iX3가 2025년 10월 말 헝가리에서 생산을 시작해 누적 5만 대에 이르렀다고 주장한다. Niron 철·질소 자석은 고객 샘플 단계이며, 두 조사기관은 희토류 자석 시장이 약 9년 안에 거의 두 배가 된다고 전망했다고 전한다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:08:30&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.0,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;첫 iX3 2020년; 신형 iX3 2025년 10월 말 양산 시작·누적 5만 대; 희토류 자석 시장 약 9년 안에 거의 2배 전망&quot;,
+        &quot;observed&quot;: &quot;생산 개시일·5만 대 기준일·전망의 기준연도 및 배율 미확인&quot;
+      },
+      &quot;investor_implication&quot;: &quot;대체 기술의 영향을 추정하려면 적용 차종의 판매량과 Niron의 상업 출하를 확인해야 한다. 시장 규모 전망은 실제 채택률의 증거가 아니다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C10&quot;,
+      &quot;claim_text&quot;: &quot;영상은 CATL·창안의 나트륨이온 배터리 적용, 2026년 2월 출시 계획과 4월 발표한 연말 양산 계획, 3년 내 LFP 수준 에너지 밀도 목표를 전한다. S&amp;P Global Mobility와 CRU의 2030년 차량시장 비중 및 2030·2035년 배터리 수요 전망을 인용한다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:08:30&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.0,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;2026년 2월 출시 계획·4월 연말 양산 계획 발표; 2026년 초부터 3년 내 LFP 수준 목표; S&amp;P의 2024년 3월 전망: 2030년 세계 승용차·경트럭 시장 약 3%; CRU 수요 전망: 2030년 약 135GWh·2035년 약 346GWh&quot;,
+        &quot;observed&quot;: &quot;제품·출하·실측 성능·전망 분모 및 수치 미확인&quot;
+      },
+      &quot;investor_implication&quot;: &quot;리튬 수요 영향을 추정하려면 탑재 차량의 실제 판매량, 배터리 용량, 어떤 리튬이온 배터리를 대체하는지 확인해야 한다.&quot;
+    }
+  ],
+  &quot;entities&quot;: [],
+  &quot;evidence&quot;: [
+    {
+      &quot;evidence_id&quot;: &quot;E1&quot;,
+      &quot;claim_id&quot;: &quot;C1&quot;,
+      &quot;title&quot;: &quot;LIXIL (TSE:5938) Stock Looks Above Fair Value As Shares Drifted Over 5 Years&quot;,
+      &quot;source_url&quot;: &quot;https://finance.yahoo.com/markets/stocks/articles/lixil-tse-5938-stock-looks-171203345.html&quot;,
+      &quot;publisher&quot;: &quot;Simply Wall St.&quot;,
+      &quot;published_at&quot;: &quot;2026-12-05T17:12:03+00:00&quot;,
+      &quot;source_tier&quot;: &quot;market_or_news&quot;,
+      &quot;excerpt&quot;: &quot;LIXIL (TSE:5938) Stock Looks Above Fair Value As Shares Drifted Over 5 Years Oops, something went wrong Skip to navigation Skip to main content Skip to right column Home News Finance Sports More News US Politics World Tech Science Originals 2026 Elections W...&quot;
+    },
+    {
+      &quot;evidence_id&quot;: &quot;E2&quot;,
+      &quot;claim_id&quot;: &quot;C2&quot;,
+      &quot;title&quot;: &quot;The CBSA launches investigations into the alleged dumping and subsidizing of low-voltage aluminum and copper electric power cables from China&quot;,
+      &quot;source_url&quot;: &quot;https://finance.yahoo.com/news/cbsa-launches-investigations-alleged-dumping-180000774.html&quot;,
+      &quot;publisher&quot;: &quot;CNW Group&quot;,
+      &quot;published_at&quot;: &quot;2026-12-04T18:00:00+00:00&quot;,
+      &quot;source_tier&quot;: &quot;market_or_news&quot;,
+      &quot;excerpt&quot;: &quot;The CBSA launches investigations into the alleged dumping and subsidizing of low-voltage aluminum and copper electric power cables from China Oops, something went wrong Skip to navigation Skip to main content Skip to right column Home News Finance Sports Mo...&quot;
+    },
+    {
+      &quot;evidence_id&quot;: &quot;E3&quot;,
+      &quot;claim_id&quot;: &quot;C2&quot;,
+      &quot;title&quot;: &quot;Where are Base Metals Heading in 2027?&quot;,
+      &quot;source_url&quot;: &quot;https://finance.yahoo.com/markets/commodities/articles/where-metals-heading-2027-153922156.html&quot;,
+      &quot;publisher&quot;: &quot;Barchart&quot;,
+      &quot;published_at&quot;: &quot;2026-12-04T15:39:22+00:00&quot;,
+      &quot;source_tier&quot;: &quot;news&quot;,
+      &quot;excerpt&quot;: &quot;&quot;
+    }
+  ],
+  &quot;source_policy&quot;: {
+    &quot;raw_transcript_published&quot;: false,
+    &quot;raw_transcript_in_evidence&quot;: false,
+    &quot;research_pipeline_version&quot;: 4,
+    &quot;closed_source_claims&quot;: &quot;unverified_external_source&quot;,
+    &quot;auto_caption_warning&quot;: true,
+    &quot;local_asr_warning&quot;: false
+  }
+}</pre>
+  </details>
+</article>
+</main>
+  <style>
+.reader-contents { margin: 16px 0; padding: 12px 16px; border: 1px solid var(--line, #64748b); border-radius: 12px; }
+.reader-contents > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 750; }
+.reader-contents nav { display: grid; gap: 4px; max-height: 45vh; overflow: auto; margin: 8px 0; }
+.reader-contents a { display: block; min-height: 44px; padding: 10px; border-radius: 6px; color: inherit; overflow-wrap: anywhere; }
+.reader-contents a:hover { background: #80808020; }
+.reader-contents .reader-subsection { padding-inline-start: 24px; font-size: .92em; }
+.reader-prose, .report { overflow-wrap: anywhere; line-height: 1.8; }
+.reader-prose p, .reader-prose li { max-width: 85ch; }
+.reader-prose h2, .reader-prose h3, .reader-prose h4, [data-reader-heading] { scroll-margin-top: 100px; line-height: 1.45; }
+.reader-prose h2 { margin-top: 1.8em; padding-bottom: 8px; border-bottom: 1px solid var(--line, #64748b); }
+.reader-prose h3 { margin-top: 1.5em; }
+.reader-prose li { margin: .5em 0; }
+.reader-prose pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.reader-prose blockquote { margin: 16px 0; padding: 4px 16px; border-left: 3px solid var(--accent, #64748b); }
+.reader-table { overflow: auto; max-width: 100%; margin: 16px 0; border: 1px solid var(--line, #64748b); border-radius: 10px; }
+.reader-table table { border-collapse: collapse; width: 100%; margin: 0; font-size: .92rem; }
+.reader-table th, .reader-table td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line, #64748b); min-width: 110px; max-width: 400px; overflow-wrap: anywhere; white-space: normal; }
+.reader-table th { background: #80808018; }
+.reader-table tr:nth-child(even) { background: #80808008; }
+.reader-search { display: grid; gap: 8px; margin: 16px 0; }
+.reader-search label { font-weight: 700; }
+.reader-search input { box-sizing: border-box; width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid var(--line, #64748b); border-radius: 10px; background: var(--panel, #fff); color: var(--text, #132238); font: inherit; }
+.reader-search p { margin: 0; font-size: .86rem; }
+.reader-back { position: fixed; bottom: max(14px, env(safe-area-inset-bottom)); right: 14px; z-index: 30; min-height: 44px; border: 1px solid #778899; border-radius: 99px; padding: 10px 16px; background: #18344a; color: #fff; font: 700 14px system-ui; cursor: pointer; box-shadow: 0 3px 12px #0003; }
+[data-reader-source] { margin-top: 20px; }
+[data-reader-source] > summary { min-height: 44px; cursor: pointer; }
+[data-reader-source] pre { font-size: .85rem; }
+[data-reader-source] pre, .reader-prose { min-width: 0; }
+.reader-contents :focus-visible, .reader-search :focus-visible, .reader-back:focus-visible, .reader-table:focus-visible { outline: 3px solid var(--accent, #008c95); outline-offset: 3px; }
+.reader-search + .grid > [hidden] { display: none !important; }
+@media (max-width: 600px) { .reader-prose { font-size: 1rem; } .reader-contents { padding: 8px 12px; } }
+@media print { .reader-back, .reader-search, .reader-contents, [data-reader-source] { display: none !important; } .reader-table { overflow: visible; } .reader-prose { color: #000; background: #fff; } }
+</style><script>
+(() => {
+  'use strict';
+  let serial = 0;
+  const rendered = new WeakMap();
+  const node = (tag, text) => { const el = document.createElement(tag); if (text != null) el.textContent = text; return el; };
+  function inline(parent, text) {
+    const pattern = /(`[^`]+`|\*\*[^*]+\*\*|\[[^\]]+\]\(https?:\/\/[^\s)]+\))/g;
+    let start = 0;
+    for (const match of String(text).matchAll(pattern)) {
+      parent.append(document.createTextNode(text.slice(start, match.index)));
+      const value = match[0];
+      if (value.startsWith('`')) parent.append(node('code', value.slice(1, -1)));
+      else if (value.startsWith('**')) parent.append(node('strong', value.slice(2, -2)));
+      else {
+        const link = value.match(/^\[([^\]]+)\]\((.+)\)$/);
+        const a = node('a', link[1]); a.href = link[2]; a.rel = 'noopener noreferrer'; parent.append(a);
+      }
+      start = match.index + value.length;
+    }
+    parent.append(document.createTextNode(text.slice(start)));
+  }
+  const cells = line => line.trim().replace(/^\|/, '').replace(/\|$/, '').split(/(?<!\\)\|/).map(v => v.trim().replace(/\\\|/g, '|'));
+  function markdown(source) {
+    const article = node('article'); article.className = 'reader-prose';
+    const lines = source.split(/\r?\n/); let list = null;
+    for (let i = 0; i < lines.length; i += 1) {
+      const line = lines[i], value = line.trim();
+      if (!value) { list = null; continue; }
+      if (/^```/.test(value)) {
+        const code = []; i += 1;
+        while (i < lines.length && !/^```/.test(lines[i].trim())) code.push(lines[i++]);
+        const pre = node('pre'); pre.append(node('code', code.join('\n'))); article.append(pre); list = null; continue;
+      }
+      if (i + 1 < lines.length && value.includes('|') && cells(lines[i + 1]).every(v => /^:?-{3,}:?$/.test(v))) {
+        const table = node('table'), head = node('thead'), body = node('tbody');
+        const row = (values, tag) => { const tr = node('tr'); values.forEach(v => { const cell = node(tag); if (tag === 'th') cell.scope = 'col'; inline(cell, v); tr.append(cell); }); return tr; };
+        head.append(row(cells(line), 'th')); i += 2;
+        while (i < lines.length && lines[i].trim() && lines[i].includes('|')) body.append(row(cells(lines[i++]), 'td'));
+        i -= 1; table.append(head, body); article.append(table); list = null; continue;
+      }
+      const heading = value.match(/^(#{1,6})\s+(.+)$/);
+      if (heading) { const h = node('h' + Math.min(4, heading[1].length + 1)); inline(h, heading[2]); article.append(h); list = null; continue; }
+      const bullet = value.match(/^(?:[-*+] |\d+\. )(.+)$/);
+      if (bullet) {
+        const tag = /^\d/.test(value) ? 'ol' : 'ul';
+        if (!list || list.tagName.toLowerCase() !== tag) { list = node(tag); if (tag === 'ol') list.start = parseInt(value, 10); article.append(list); }
+        const li = node('li'); inline(li, bullet[1]); list.append(li); continue;
+      }
+      list = null;
+      if (/^(---+|\*\*\*+)$/.test(value)) { article.append(node('hr')); continue; }
+      const p = node(value.startsWith('> ') ? 'blockquote' : 'p'); inline(p, value.startsWith('> ') ? value.slice(2) : line); article.append(p);
+    }
+    return article;
+  }
+  function contents(root) {
+    root.querySelectorAll(':scope > .reader-contents').forEach(el => el.remove());
+    const headings = [...root.querySelectorAll('h2,h3,h4')].filter(h => !h.closest('.card,.run-card,.reader-contents,[data-reader-source],[hidden]'));
+    if (headings.length < 2) return;
+    const details = node('details'); details.className = 'reader-contents';
+    details.append(node('summary', '이 리포트 목차 · ' + headings.length + '개 항목'));
+    const nav = node('nav'); nav.setAttribute('aria-label', '리포트 목차');
+    headings.forEach(h => {
+      if (!h.id) h.id = 'reader-section-' + (++serial);
+      h.dataset.readerHeading = ''; h.tabIndex = -1;
+      const a = node('a', h.textContent); a.href = '#' + h.id;
+      if (h.tagName !== 'H2') a.className = 'reader-subsection';
+      a.addEventListener('click', event => {
+        event.preventDefault();
+        for (let ancestor = h.parentElement; ancestor; ancestor = ancestor.parentElement) if (ancestor.tagName === 'DETAILS') ancestor.open = true;
+        h.scrollIntoView({block: 'start'}); h.focus({preventScroll: true});
+      }); nav.append(a);
+    });
+    details.append(nav); root.prepend(details);
+  }
+  function enhance(root) {
+    if (!root) return;
+    root.querySelectorAll('pre[data-report-markdown]').forEach(pre => {
+      const previous = rendered.get(pre);
+      if (previous && previous.source === pre.textContent) return;
+      const article = markdown(pre.textContent);
+      if (previous) previous.article.replaceWith(article);
+      else {
+        const details = node('details'); details.dataset.readerSource = '';
+        details.append(node('summary', 'Markdown 원문 보기'));
+        pre.before(article, details); details.append(pre);
+      }
+      rendered.set(pre, {source: pre.textContent, article});
+    });
+    root.querySelectorAll('table').forEach(table => {
+      if (table.closest('.reader-table,.account-table-wrap,.summary-scroll')) return;
+      const wrap = node('div'); wrap.className = 'reader-table'; wrap.tabIndex = 0;
+      wrap.setAttribute('role', 'region'); wrap.setAttribute('aria-label', '리포트 표 · 가로로 스크롤하여 전체 보기');
+      table.before(wrap); wrap.append(table);
+    });
+    root.querySelectorAll('.grid').forEach(grid => {
+      const cards = [...grid.querySelectorAll(':scope > a.card')];
+      if (cards.length < 2 || grid.dataset.readerSearch) return;
+      grid.dataset.readerSearch = 'true';
+      const box = node('div'); box.className = 'reader-search';
+      const input = node('input'); input.type = 'search'; input.placeholder = '제목 · 종목 · 채널 · 키워드'; input.id = 'report-search-' + (++serial);
+      const label = node('label', '리포트 찾기'); label.htmlFor = input.id;
+      const status = node('p'); status.setAttribute('role', 'status'); status.setAttribute('aria-live', 'polite');
+      const update = () => {
+        const terms = input.value.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean); let count = 0;
+        cards.forEach(card => { card.hidden = !terms.every(t => card.textContent.toLocaleLowerCase().includes(t)); if (!card.hidden) count += 1; });
+        status.textContent = cards.length + '개 중 ' + count + '개 표시' + (count ? '' : ' · 검색어를 지우거나 다른 키워드를 입력하세요.');
+      };
+      input.addEventListener('input', update); box.append(label, input, status); grid.before(box); update();
+    });
+    contents(root);
+  }
+  window.TradingAgentsReader = {enhance};
+  const main = document.querySelector('main');
+  if (main && !main.hasAttribute('data-reader-dynamic')) enhance(main);
+  if (main) {
+    const top = node('button', '↑ 맨 위'); top.type = 'button'; top.className = 'reader-back'; top.setAttribute('aria-label', '리포트 맨 위로 이동');
+    top.addEventListener('click', () => { const target = document.querySelector('h1') || main; target.tabIndex = -1; target.scrollIntoView({block: 'start'}); target.focus({preventScroll: true}); });
+    document.body.append(top);
+  }
+})();
+</script>
+</body>
+</html>
