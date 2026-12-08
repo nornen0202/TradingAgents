@@ -542,6 +542,7 @@ def build_performance_payload(
     now: datetime | None = None,
     benchmark_loader: BenchmarkLoader | None = None,
     use_cache: bool = True,
+    lane_comparison: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     now = (now or datetime.now(timezone.utc)).astimezone(timezone.utc).replace(microsecond=0)
     paper_dir = Path(archive_dir) / "paper"
@@ -569,6 +570,8 @@ def build_performance_payload(
         "benchmarks": [{"id": b["id"], "label": b["label"], "symbol": b["symbol"]} for b in BENCHMARKS],
         "accounts": [*combined, *accounts],
     }
+    if lane_comparison:
+        payload["lane_comparison"] = lane_comparison
     assert_public_safe(payload)
     return payload
 
@@ -585,15 +588,17 @@ def build_public_paper_performance(
     now: datetime | None = None,
     benchmark_loader: BenchmarkLoader | None = None,
     use_cache: bool = True,
+    lane_comparison: dict[str, Any] | None = None,
 ) -> Path:
     """Write ``paper/index.html`` and ``paper/performance.json`` under the site."""
     from .paper_performance_page import render_page
 
-    payload = build_performance_payload(archive_dir, now=now, benchmark_loader=benchmark_loader, use_cache=use_cache)
+    payload = build_performance_payload(archive_dir, now=now, benchmark_loader=benchmark_loader, use_cache=use_cache,
+                                        lane_comparison=lane_comparison)
     target = Path(site_dir) / "paper"
     target.mkdir(parents=True, exist_ok=True)
     document = (json.dumps(payload, ensure_ascii=False, indent=1, allow_nan=False) + "\n").encode("utf-8")
     atomic_write_bytes(target / "performance.json", document)
     index = target / "index.html"
-    atomic_write_bytes(index, render_page(_embed(payload)).encode("utf-8"))
+    atomic_write_bytes(index, render_page(_embed(payload), show_lanes=bool(lane_comparison)).encode("utf-8"))
     return index

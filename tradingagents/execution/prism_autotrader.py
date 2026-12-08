@@ -242,6 +242,28 @@ def _derive_candidate_score(candidate: Mapping[str, Any]) -> float:
     return round(max(0.0, min(10.0, score)), 2)
 
 
+def _report_reference_price(candidate: Mapping[str, Any], market: str, now: datetime) -> float | None:
+    from tradingagents.performance.price_evidence import native_reference
+
+    dh = candidate.get("data_health") if isinstance(candidate.get("data_health"), Mapping) else {}
+    pm = candidate.get("position_metrics") if isinstance(candidate.get("position_metrics"), Mapping) else {}
+    verified_ref, _ = native_reference(dh.get("price_reference"), market, now.isoformat())
+    dh_curr = str(dh.get("currency") or dh.get("price_currency") or "").strip().upper()
+    pm_curr = str(pm.get("currency") or pm.get("price_currency") or "").strip().upper()
+    expected_curr = MARKET_CURRENCIES[market]
+    ref_price = verified_ref.price if verified_ref else None
+    if ref_price is None or ref_price <= 0:
+        if not dh_curr or dh_curr == expected_curr:
+            ref_price = _num(dh.get("last_price")) or _num(dh.get("current_price"))
+    if (ref_price is None or ref_price <= 0) and market == "KR" and (not pm_curr or pm_curr == "KRW"):
+        ref_price = _num(pm.get("current_price"))
+    return ref_price
+
+
+def _premium_entry_ceiling(reference_price: float, premium_pct: float) -> float:
+    return round(reference_price * (1.0 + premium_pct / 100.0), 4)
+
+
 def _derive_stop_and_target(
     candidate: Mapping[str, Any],
     *,
@@ -1167,6 +1189,7 @@ class PrismAutoTrader:
         instrument_loader: Callable[[str, str], str | None] | None = None,
         earnings_loader: Callable[[str, str, Mapping], date | str | None] | None = None,
         fill_price_evidence: Callable[[datetime, datetime], dict[str, str | None]] | None = None,
+        ledger_path: Path | None = None,
     ) -> None:
         self.archive_dir = Path(archive_dir)
         self.state_dir = Path(state_dir)
@@ -1182,7 +1205,7 @@ class PrismAutoTrader:
         self.earnings_loader = earnings_loader or lane_options.default_earnings_loader
         self._bars_cache: dict[tuple[str, str, date, date], Mapping[date, Any]] = {}
         self._instrument_kinds: dict[tuple[str, str], str] = {}
-        self.db_path = self.archive_dir / "paper" / "autotrader.sqlite"
+        self.db_path = Path(ledger_path) if ledger_path is not None else self.archive_dir / "paper" / "autotrader.sqlite"
         if self.policy.mode == "shadow" and self.policy.enabled is True and not self.policy.kill_switch and not (self.state_dir / "HALT").exists():
             initialize_autotrader_db(self.db_path, self.policy)
 
@@ -1517,7 +1540,7 @@ class PrismAutoTrader:
         return lane_options.risk_quantity(market, entry, stop, nav, cash, self.policy.fee_bps,
                                           self.policy.risk_per_trade_pct, self.policy.max_symbol_weight_pct)
 
-    def _update_lane_trail(self, conn, pos, price, day, zone):
+    def _lane_trail(self, pos, price, day, zone):
         entry = pos["buy_price"]
         armed = pos["breakeven_armed"] or price >= entry + pos["breakeven_r"] * (entry - pos["initial_stop"])
         # Accumulate closes even before arming. Long-held positions can outlive the ATR lookback.
@@ -1536,9 +1559,13 @@ class PrismAutoTrader:
                 atr = self._lane_atr(pos["market"], pos["ticker"], day)
                 if atr is not None:
                     stop = max(stop, highest - pos["trail_multiple"] * atr)
-        conn.execute("UPDATE autotrader_positions SET stop_loss=?, breakeven_armed=?, highest_close=? WHERE id=?",
-                     (stop, int(armed), highest, pos["id"]))
-        pos.update(stop_loss=stop, breakeven_armed=armed, highest_close=highest)
+        return {"stop_loss": stop, "breakeven_armed": armed, "highest_close": highest}
+
+    def _update_lane_trail(self, conn, pos, price, day, zone):
+        levels = self._lane_trail(pos, price, day, zone)
+        conn.execute("UPDATE autotrader_positions SET stop_loss=:stop_loss, breakeven_armed=:breakeven_armed, "
+                     "highest_close=:highest_close WHERE id=:id", levels | {"id": pos["id"]})
+        pos.update(levels)
 
     def _lane_entry_filter(self, item, day):
         market, ticker = item["market"], item["ticker"]
@@ -1572,6 +1599,33 @@ class PrismAutoTrader:
 
     def _defer_shadow_buys(self, now: datetime) -> bool:
         return False
+
+    def _execute_fill(self, market, side, ticker, quantity, price, now):
+        return self.broker_executor(self.policy.mode, market, side, ticker, quantity, price, now)
+
+    def _market_inputs(self, market: str, now: datetime):
+        run_dir, manifest = self._latest_market_run(market, now)
+        candidates_payload: dict[str, Any] = {}
+        if run_dir is not None:
+            try:
+                candidates_payload = json.loads(
+                    (run_dir / "portfolio-private" / "portfolio_candidates.json").read_text(encoding="utf-8")
+                )
+            except Exception:
+                candidates_payload = {}
+        analysis, overrides = self._analysis_lineage(manifest, market, now)
+        regime, regime_source = _resolve_market_regime(run_dir, manifest, candidates_payload)
+        return manifest, candidates_payload, analysis, overrides, regime, regime_source
+
+    def _store_equity_point(self, conn, values):
+        conn.execute(
+            """
+            INSERT OR REPLACE INTO autotrader_equity_curve
+            (market, mode, session_date, observed_at, nav, cash, positions_value, return_pct, open_slots)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            values,
+        )
 
     def tick_market(self, market: str) -> dict[str, Any]:
         market = market.upper()
@@ -1610,19 +1664,10 @@ class PrismAutoTrader:
         quote_misses: list[str] = []
         exits_deferred_no_quote: list[str] = []
 
-        run_dir, manifest = self._latest_market_run(market, now)
-        candidates_payload: dict[str, Any] = {}
-        if run_dir is not None:
-            try:
-                candidates_payload = json.loads(
-                    (run_dir / "portfolio-private" / "portfolio_candidates.json").read_text(encoding="utf-8")
-                )
-            except Exception:
-                candidates_payload = {}
+        manifest, candidates_payload, analysis, analysis_overrides, regime, regime_source = self._market_inputs(market, now)
         candidate_list = candidates_payload.get("candidates") if isinstance(candidates_payload.get("candidates"), list) else []
         # The freshest report still drives risk exits. New entries are limited by the analysis it
         # descends from: a republication does not make an old thesis new.
-        analysis, analysis_overrides = self._analysis_lineage(manifest, market, now)
         entry_ttl = timedelta(hours=self.policy.session_entry_ttl_hours)
 
         def analysis_for(ticker: str) -> tuple[tuple[str, datetime | None] | None, bool]:
@@ -1630,7 +1675,6 @@ class PrismAutoTrader:
             return root, bool(root and root[1] is not None and timedelta(0) <= now - root[1] <= entry_ttl)
 
         analysis_fresh = analysis_for("")[1]
-        regime, regime_source = _resolve_market_regime(run_dir, manifest, candidates_payload)
         risk_veto_map = {
             str(c.get("canonical_ticker") or "").upper(): str(c.get("risk_action") or "NONE").upper()
             for c in candidate_list
@@ -1759,8 +1803,7 @@ class PrismAutoTrader:
                     conn.commit()
                     conn.execute("BEGIN IMMEDIATE")
                     try:
-                        exec_res = self.broker_executor(
-                            self.policy.mode, market, "SELL", ticker, int(pos["quantity"]), raw_price, filled_at)
+                        exec_res = self._execute_fill(market, "SELL", ticker, int(pos["quantity"]), raw_price, filled_at)
                     except Exception as exc:
                         conn.execute(
                             "UPDATE autotrader_order_intents SET status='UNKNOWN', reason=?, updated_at=? WHERE intent_id=?",
@@ -1954,19 +1997,7 @@ class PrismAutoTrader:
                         # minute republications of the report must not buy the name back.
                         record_skip(intent, "ANALYSIS_ALREADY_ENTERED")
                         continue
-                    from tradingagents.performance.price_evidence import native_reference
-                    dh = cand.get("data_health") if isinstance(cand.get("data_health"), Mapping) else {}
-                    pm = cand.get("position_metrics") if isinstance(cand.get("position_metrics"), Mapping) else {}
-                    verified_ref, _ = native_reference(dh.get("price_reference"), market, now.isoformat())
-                    dh_curr = str(dh.get("currency") or dh.get("price_currency") or "").strip().upper()
-                    pm_curr = str(pm.get("currency") or pm.get("price_currency") or "").strip().upper()
-                    expected_curr = MARKET_CURRENCIES[market]
-                    ref_price = verified_ref.price if verified_ref else None
-                    if ref_price is None or ref_price <= 0:
-                        if not dh_curr or dh_curr == expected_curr:
-                            ref_price = _num(dh.get("last_price")) or _num(dh.get("current_price"))
-                    if (ref_price is None or ref_price <= 0) and market == "KR" and (not pm_curr or pm_curr == "KRW"):
-                        ref_price = _num(pm.get("current_price"))
+                    ref_price = _report_reference_price(cand, market, now)
                     plan = _conditional_entry_plan(cand)
                     if (ref_price is None or ref_price <= 0) and is_open:
                         ref_price = self._entry_quote(market, ticker, now, require_fresh=bool(plan and "entry_conditions" in plan))
@@ -2034,8 +2065,7 @@ class PrismAutoTrader:
                         "WHERE market=? AND mode=? AND ticker=? AND status='QUEUED'",
                         (now.isoformat(), market, self.policy.mode, ticker),
                     )
-                    premium = 1.0 + self.policy.buy_max_premium_pct / 100.0
-                    max_entry = round(ref_price * premium, 4)
+                    max_entry = _premium_entry_ceiling(ref_price, self.policy.buy_max_premium_pct)
                     min_entry = None
                     pullback_ceiling = None
                     if plan is not None:
@@ -2047,7 +2077,7 @@ class PrismAutoTrader:
                             # A breakout is only valid at or above its level, and the premium cap
                             # is measured from that level when the price starts below it.
                             min_entry = round(float(plan["breakout_low"]), 4)
-                            max_entry = round(max(ref_price, min_entry) * premium, 4)
+                            max_entry = _premium_entry_ceiling(max(ref_price, min_entry), self.policy.buy_max_premium_pct)
                     # The entry window runs from the analysis, so republishing it never extends it.
                     expires = (cand_analysis[1] + entry_ttl).isoformat() if cand_analysis and cand_analysis[1] else now.isoformat()
                     conn.execute(
@@ -2345,7 +2375,7 @@ class PrismAutoTrader:
                     conn.commit()
                     conn.execute("BEGIN IMMEDIATE")
                     try:
-                        exec_res = self.broker_executor(self.policy.mode, market, "BUY", ticker, qty, raw_price, filled_at)
+                        exec_res = self._execute_fill(market, "BUY", ticker, qty, raw_price, filled_at)
                     except Exception as exc:
                         conn.execute(
                             "UPDATE autotrader_order_intents SET status='UNKNOWN', reason=?, updated_at=? WHERE intent_id=?",
@@ -2432,12 +2462,8 @@ class PrismAutoTrader:
             nav_val = cash_val + pos_val
             init_val = float(final_acct["initial_capital"])
             ret_val = (nav_val - init_val) / init_val * 100.0 if init_val > 0 else 0.0
-            conn.execute(
-                """
-                INSERT OR REPLACE INTO autotrader_equity_curve
-                (market, mode, session_date, observed_at, nav, cash, positions_value, return_pct, open_slots)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-                """,
+            self._store_equity_point(
+                conn,
                 (
                     market, self.policy.mode, local_now.date().isoformat(), now.isoformat(),
                     round(nav_val, 2), round(cash_val, 2), round(pos_val, 2), round(ret_val, 2), len(final_pos),

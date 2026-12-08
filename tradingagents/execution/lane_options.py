@@ -181,14 +181,14 @@ def _us_instrument(payload: object) -> str | None:
     return "STOCK" if name.strip() else None
 
 
-def default_instrument_loader(market: str, ticker: str) -> str | None:
+def default_instrument_loader(market: str, ticker: str, *, client=None) -> str | None:
     """Classify a listing with the read-only KIS quote and product metadata feeds."""
     if market not in _EQUITY_ETFS or not (symbol := _ticker(market, ticker)):
         return None
     from .prism_autotrader import _shared_kis_quote_client
 
     try:
-        client = _shared_kis_quote_client()
+        client = client if client is not None else _shared_kis_quote_client()
     except Exception:
         return None
     if market == "KR":
