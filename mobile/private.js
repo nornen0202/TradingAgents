@@ -700,6 +700,81 @@
       ${missing ? `<details><summary>추가로 확인할 자료</summary><ul>${missing}</ul></details>` : ''}
     </section>`;
   }
+  function orderCardBadges(order) {
+    const badges = (Array.isArray(order?.badges) ? order.badges : []).filter((badge) => badge && typeof badge === 'object' && !Array.isArray(badge));
+    if (!badges.length) return '';
+    return `<div class="oc-badges" role="list" aria-label="매수 금지·주의 배지">${badges.map((badge) => `<span class="oc-badge oc-${esc(badge.severity === 'warn' ? 'warn' : 'info')}" role="listitem" data-badge="${esc(badge.code)}">${esc(badge.label_ko)}</span>`).join('')}</div>`;
+  }
+  const orderBlockedText = '현재 주문 없음 · 장중 조건 재확인';
+  function orderCardBlock(order, blocked) {
+    if (!order || typeof order !== 'object') return '';
+    // The page's own gate (or the build-time gate) wins: no status, quantity or limit example.
+    const gate = blocked === true || order.execution_blocked === true;
+    const currency = order.currency === 'USD' ? 'USD' : 'KRW';
+    const sizing = order.sizing && typeof order.sizing === 'object' ? order.sizing : {};
+    const money = (value) => planMoney(value, currency);
+    const checklist = (Array.isArray(order.entry_checklist) ? order.entry_checklist : []).filter((item) => item && typeof item === 'object' && !Array.isArray(item));
+    const reasons = (Array.isArray(order.reasons) ? order.reasons : []).filter((reason) => typeof reason === 'string' && reason.trim());
+    const metCount = checklist.filter((item) => item.met === true).length;
+    const mark = (met) => met === true ? '충족' : met === false ? '미충족' : '미확인';
+    const items = checklist.map((item) => `<li class="oc-check oc-${item.met === true ? 'met' : item.met === false ? 'unmet' : 'unknown'}"><strong>${esc(mark(item.met))}</strong> ${esc(item.label)}<br><small>${esc(item.evidence)}</small></li>`).join('');
+    const performance = order.past_performance || {};
+    const stopRaise = order.stop_raise;
+    const target = order.target;
+    const rows = gate ? `
+      <div><dt>권장 수량</dt><dd>표시 보류<br><small>${esc(orderBlockedText)} · 최신 분석·시세·계좌가 확인되면 다시 계산됩니다</small></dd></div>` : sizing.computed ? `
+      <div><dt>권장 수량</dt><dd>${esc(sizing.quantity_label)}</dd></div>
+      <div><dt>진입가(범위 상단)</dt><dd>${esc(money(sizing.entry))}</dd></div>
+      <div><dt>손절가</dt><dd>${esc(money(sizing.stop))}<br><small>${esc(sizing.stop_source === 'ATR' ? 'ATR 기준' : '분석 지지·무효화선')} · 거리 ${esc(fmt(sizing.stop_distance_pct))}%</small></dd></div>
+      <div><dt>위험 금액</dt><dd>${esc(money(sizing.risk_amount))}<br><small>위성 자본의 ${esc(fmt(sizing.risk_pct_of_capital))}% · 1주 ${esc(money(sizing.one_share_risk))} (갭 여유 ${esc(fmt(sizing.gap_buffer_pct))}% 반영)</small></dd></div>
+      <div><dt>거래대금</dt><dd>${esc(money(sizing.notional))}<br><small>제한 요인 ${esc(sizing.binding_bound || '-')}</small></dd></div>` : `
+      <div><dt>권장 수량</dt><dd>${esc(sizing.quantity_label || '산출 보류')}${sizing.reason ? `<br><small>${esc(sizing.reason)}</small>` : ''}</dd></div>`;
+    return `<section class="order-card" data-status="${gate ? 'BLOCKED' : esc(order.status_code || '')}" aria-label="주문 카드 · 참고용">
+      <div class="oc-head"><strong>주문 카드</strong><span class="oc-status oc-status-${gate ? 'blocked' : esc(String(order.status_code || '').toLowerCase())}">${esc(gate ? orderBlockedText : (order.status || '-'))}</span></div>
+      <p class="oc-today"><strong>오늘 할 일</strong> ${esc(gate ? orderBlockedText : (order.today_action || '없음'))}</p>
+      <dl class="oc-grid">${rows}
+        <div><dt>ATR14</dt><dd>${esc(sizing.atr_status || '미확인')}${Number.isFinite(numeric(sizing.atr14)) ? ' · ' + esc(money(sizing.atr14)) : ''}</dd></div>
+        ${gate ? '' : `<div><dt>신규 매수 예산</dt><dd>${esc(sizing.budget_basis || (sizing.cash_status === '확인' ? '계좌 기준 확인' : '미확인 · 현금 한도 미적용'))}${sizing.budget_capped ? '<br><small>앞선 후보가 예산을 먼저 사용해 수량 제한</small>' : ''}</dd></div>`}
+      </dl>
+      ${stopRaise && !gate ? `<p class="oc-note"><strong>손절 상향 검토</strong> 기존 ${esc(money(stopRaise.existing_stop))} → 새 ${esc(money(stopRaise.proposed_stop))}</p>` : ''}
+      ${target ? `<p class="oc-note"><strong>목표</strong> ${target.status === '확인' ? esc(money(target.price)) + ' · 진입 대비 ' + esc(fmt(target.upside_pct)) + '%' : '목표가 미확인'}</p>` : ''}
+      <details class="oc-checklist"><summary>진입 체크리스트 ${esc(metCount)}/${esc(checklist.length)} 충족</summary>${items ? `<ul>${items}</ul>` : '<p>구조화된 진입 조건이 없습니다.</p>'}</details>
+      <p class="oc-note"><strong>이 유형 신호의 과거 성적</strong> ${esc(performance.status || '검증 전')} · 표본 ${esc(performance.samples ?? 0)}/${esc(performance.min_samples ?? '-')}</p>
+      ${reasons.length ? `<p class="oc-note">${esc(fullConditions(reasons))}</p>` : ''}
+      <p class="oc-disclaimer">참고용 정보이며 주문 승인이나 주문 가능 상태가 아닙니다.</p>
+    </section>`;
+  }
+  const orderUnavailableLabels = {
+    RECENT_STOP_OUT_24H: '최근 손절 이력 미확인',
+    EARNINGS_DATE: '실적 발표일 미확인',
+    MARKET_REGIME: '시장 레짐 미확인',
+    ATR14: 'ATR14 미확인',
+    TRACK_RECORD: '이 유형 신호의 과거 성적 검증 전',
+  };
+  function orderCardSummary(summary, blocked) {
+    if (!summary || typeof summary !== 'object') return '';
+    const status = String(summary.settings_status || '');
+    const notes = (Array.isArray(summary.notes) ? summary.notes : []).filter((note) => typeof note === 'string' && note.trim());
+    const noteList = notes.length ? `<ul class="oc-summary-notes">${notes.map((note) => `<li>${esc(note)}</li>`).join('')}</ul>` : '';
+    if (status === '카드 계산 실패') {
+      return `<section class="oc-summary oc-summary-alert" role="status" aria-label="주문 카드 요약"><strong>카드 계산 실패</strong> · 이번 빌드에서는 주문 카드를 표시하지 않습니다. 전략 정보는 그대로 확인할 수 있습니다.${noteList}</section>`;
+    }
+    if (status === '설정 미확인') {
+      return `<section class="oc-summary oc-summary-alert" role="status" aria-label="주문 카드 요약"><strong>설정 미확인</strong> · 주문 카드 설정을 확인할 수 없어 수량을 계산하지 않았습니다. 기본값을 추정하지 않습니다.${noteList}</section>`;
+    }
+    const count = (value) => Number.isFinite(numeric(value)) ? Number(value) : 0;
+    const gateBlocked = blocked === true || Boolean(summary.execution_gate && summary.execution_gate.blocked === true);
+    const unavailable = (Array.isArray(summary.unavailable_checks) ? summary.unavailable_checks : []).filter((code) => typeof code === 'string');
+    const unavailableList = unavailable.length ? `<p><strong>확인하지 못한 항목</strong></p><ul class="oc-summary-unavailable">${unavailable.map((code) => `<li>${esc(orderUnavailableLabels[code] || code)}</li>`).join('')}</ul>` : '';
+    const budget = Number.isFinite(numeric(summary.budget_krw))
+      ? `신규 매수 예산 ${esc(planMoney(summary.budget_krw, 'KRW'))} · 주문 가능 후보 배분 ${esc(planMoney(summary.budget_allocated_krw || 0, 'KRW'))} · 잔여 ${esc(planMoney(summary.budget_remaining_krw || 0, 'KRW'))}`
+      : '신규 매수 예산 미확인 · 현금 한도 미적용';
+    const fx = summary.fx_status && summary.fx_status !== '확인' ? ` · ${esc(summary.fx_status)}` : '';
+    if (gateBlocked) {
+      return `<section class="oc-summary oc-summary-alert" role="status" aria-label="주문 카드 요약"><p><strong>${esc(orderBlockedText)}</strong> 후보 판정과 수량·예산 표시를 보류합니다. 최신 분석·시세·계좌가 확인되면 다시 계산됩니다.</p>${unavailableList}<p class="oc-disclaimer">주문 승인이 아니며 주문 가능 상태가 아닙니다.</p></section>`;
+    }
+    return `<section class="oc-summary" role="status" aria-label="주문 카드 요약"><p><strong>주문 카드 요약 · 참고용</strong> 주문 가능 후보 ${esc(count(summary.ready_count))} · 매수 보류 권고 ${esc(count(summary.held_back_count))} · 권장 제외 ${esc(count(summary.excluded_count))} · 대기 ${esc(count(summary.wait_count))}</p><p>${budget}${fx}</p>${unavailableList}${noteList}</section>`;
+  }
   function card(row, market, topTickers, marketId) {
     const strategy = workStrategy(market, row.ticker);
     const hasWork = Object.keys(strategy).length > 0;
@@ -712,6 +787,7 @@
     const baseConclusion = valueText(row.strategy_ko) || (action.action_now ? actionLabel(action.action_now) : '');
     const direction = analysisDirection(row, strategy);
     const hasDatedPlan = (row.research_plan || {}).status === 'DATED_PLAN';
+    const orderCard = row.order_card && typeof row.order_card === 'object' ? row.order_card : null;
     const sizingBlocked = planBlocked(market) || readinessSeverity(readiness.code) >= readinessSeverity('RECHECK');
     const executionAction = sizingBlocked ? '현재 주문 없음 · 장중 조건 재확인' : currentExecutionAction(row, action);
     const guidance = accountGuidance(row, action);
@@ -758,12 +834,14 @@
       <button type="button" class="back-to-overview">↑ 전략 요약표로</button>
       <div class="card-title"><div><strong>${esc(displayName)} <span class="role-badge">${esc(roleLabel(role))}</span></strong><span class="ticker-code">${esc(row.ticker || '-')}</span></div><span class="row-mode mode-${esc(readiness.code.toLowerCase())}">${esc(readiness.label)}</span></div>
       ${row.candidate_research_omitted === true ? '<p class="readiness-note">원분석 누락 · 매수 후보 제외</p>' : ''}
+      ${orderCardBadges(orderCard)}
       <div class="price-line"><strong>${fmt(row.last_price)}</strong><span>${hasDatedPlan ? '주문 상태의 입력 시세' : '입력 시세'} ${esc(dateTime(row.market_data_asof))}${sizingBlocked ? ' · 분석 참고' : ''}</span></div>
       <div class="private-action" data-direction="${esc(direction.kind)}"><strong>분석 시점 전략 방향</strong><span class="strategy-direction">${esc(direction.text)}</span></div>
       ${researchDetails(row.research_plan)}
       ${axes}
       <div class="execution-status"><div><strong>현재 실행 상태·행동</strong><span class="row-mode mode-${esc(readiness.code.toLowerCase())}">${esc(readiness.label)}</span></div><span class="execution-action">${esc(executionAction)}</span><p class="readiness-note">${esc(readiness.note)}</p></div>
       ${guidance ? `<div class="account-guidance"><strong>계좌 운용 참고 · 현재 매도 지시와 별개</strong><p>${esc(guidance)}</p></div>` : ''}
+      ${orderCardBlock(orderCard, sizingBlocked)}
       ${signalStrip(row, confidence)}
       ${hasDatedPlan ? '' : `<div class="condition-grid">
         <div class="condition-block"><strong>전략 발동 조건</strong><p>${esc(entryCondition)}</p></div>
@@ -986,7 +1064,9 @@ const groups = ['TOP', 'HOLDING', 'WATCHLIST', 'NEW_CANDIDATE', 'ALL'];
     const direction = entry.querySelector('.strategy-direction').textContent;
     const readiness = entry.querySelector('.card-title .row-mode').textContent;
     const inputPrice = entry.querySelector('.price-line strong').textContent;
-    const research = (item.rows || []).find((row) => tickerKeys(row.ticker)[0] === ticker)?.research_plan;
+    const summaryRow = (item.rows || []).find((row) => tickerKeys(row.ticker)[0] === ticker);
+    const research = summaryRow?.research_plan;
+    const todayCard = summaryRow?.order_card;
     let plans = tradePlans(item, ticker);
     const hasPlan = plans.length > 0;
     if (!hasPlan) plans = [{phase: 'OBSERVE', action: 'WAIT', quantity: null, currency: panelCurrency(item), reasons: ['수량·가격 계획 자료를 다시 생성해야 합니다.'], conditions: []}];
@@ -1038,7 +1118,7 @@ const groups = ['TOP', 'HOLDING', 'WATCHLIST', 'NEW_CANDIDATE', 'ALL'];
       const issue = !recheck && Array.isArray(plan.reasons) ? plan.reasons[0] : '';
       return '<span class="plan-status">' + esc(state) + '</span>' + (issue ? '<small>' + esc(issue) + '</small>' : '') + (trigger || reasons ? '<details class="plan-details" data-plan-id="' + esc(plan.id || ticker + ':' + plan.phase) + '"><summary>' + (recheck ? '분석 당시 발동 조건 참고' : '발동 조건·산출 근거 전체 보기') + '</summary>' + (trigger ? '<span class="plan-condition">' + esc(trigger) + '</span>' : '') + (reasons ? '<small>' + esc(reasons) + '</small>' : '') + (plan.valid_until ? '<small>기한 ' + esc(dateTime(plan.valid_until)) + '</small>' : '') + '</details>' : '');
     });
-    return `<tr data-ticker="${esc(ticker)}"><td class="plan-symbol" data-label="종목"><button type="button" class="summary-detail" data-detail-target="${esc(entry.id)}" aria-label="${esc(entry.dataset.name)} 전략 조건·위험 상세 보기">${esc(entry.dataset.name)}</button><small>${esc(ticker)} · ${esc(roleLabel(entry.dataset.group))}</small><small>입력 시세 ${esc(inputPrice)}${panelCurrency(item) === 'USD' ? ' USD' : '원'}</small></td><td class="plan-action" data-label="전략"><span class="summary-direction" data-direction="${esc(entry.dataset.direction)}">${esc(direction)}</span><small>${esc(readiness)}</small></td><td class="plan-quantity" data-label="검토 수량">${quantities}</td><td class="plan-price" data-label="가격 범위·기준">${prices}</td><td class="plan-amount" data-label="예상 금액">${amounts}</td><td class="plan-check" data-label="발동 조건·현재 상태">${conditions}</td></tr>`;
+    return `<tr data-ticker="${esc(ticker)}"><td class="plan-symbol" data-label="종목"><button type="button" class="summary-detail" data-detail-target="${esc(entry.id)}" aria-label="${esc(entry.dataset.name)} 전략 조건·위험 상세 보기">${esc(entry.dataset.name)}</button><small>${esc(ticker)} · ${esc(roleLabel(entry.dataset.group))}</small><small>입력 시세 ${esc(inputPrice)}${panelCurrency(item) === 'USD' ? ' USD' : '원'}</small></td><td class="plan-action" data-label="전략"><span class="summary-direction" data-direction="${esc(entry.dataset.direction)}">${esc(direction)}</span><small>${esc(readiness)}</small>${todayCard ? `<small class="oc-today-line">${rowBlocked || todayCard.execution_blocked === true ? `오늘 할 일 · ${esc('현재 주문 없음 · 장중 조건 재확인')}` : `오늘 할 일 · ${esc(todayCard.today_action || '없음')} · ${esc(todayCard.status || '-')}`}</small>` : ''}</td><td class="plan-quantity" data-label="검토 수량">${quantities}</td><td class="plan-price" data-label="가격 범위·기준">${prices}</td><td class="plan-amount" data-label="예상 금액">${amounts}</td><td class="plan-check" data-label="발동 조건·현재 상태">${conditions}</td></tr>`;
   }
   function panelCurrency(item) { return String(item.market || '').toUpperCase() === 'US' ? 'USD' : 'KRW'; }
   function applyView(panel) {
@@ -1104,6 +1184,7 @@ const groups = ['TOP', 'HOLDING', 'WATCHLIST', 'NEW_CANDIDATE', 'ALL'];
     panel.querySelector('.plan-method').hidden = sizingBlocked;
     panel.querySelector('.overview-container').innerHTML = marketOverview(rows, item);
     panel.querySelector('.funded-container').innerHTML = fundedRebalance(item);
+    panel.querySelector('.order-summary-container').innerHTML = orderCardSummary(item.order_card_summary, sizingBlocked);
     panel.querySelector('.plan-overview-container').innerHTML = sizingBlocked ? '' : planOverview(item.trade_plan);
     panel.querySelector('.cards').innerHTML = ranked.map((row) => card(row, item, topTickers, panel.dataset.market)).join('') || '<p class="empty">' + esc(health.empty || '현재 표시할 전략 데이터가 없습니다.') + '</p>';
     const counts = {TOP: topTickers.size, ALL: rows.length};
@@ -1143,6 +1224,7 @@ const groups = ['TOP', 'HOLDING', 'WATCHLIST', 'NEW_CANDIDATE', 'ALL'];
       + '<nav class="strategy-filters" aria-label="종목 유형">' + groups.map((group, index) => '<button type="button" data-group-target="' + group + '" data-label="' + ['핵심','보유','관심','신규','전체'][index] + '" aria-pressed="false"></button>').join('') + '</nav>'
       + '<p class="result-count" role="status" aria-live="polite" aria-atomic="true"></p>'
       + '<div class="funded-container"></div>'
+      + '<div class="order-summary-container"></div>'
       + '<section class="strategy-summary" id="summary-' + market + '" tabindex="-1"><h3>전체 전략 한눈에</h3><p class="readiness-note">종목명을 누르면 상세 근거가 열립니다.</p><p class="plan-source-note">' + esc((item.trade_plan || {}).account_asof ? '수량 기준 계좌 ' + dateTime(item.trade_plan.account_asof) : '수량 기준 계좌 확인 불가') + ' · KR 원화 / US 달러</p><div class="plan-overview-container"></div><details class="plan-method"><summary>수량·비용 계산 기준</summary><p>' + esc(fullConditions((item.trade_plan || {}).assumptions) || '정수 수량과 수수료를 반영한 검토안입니다.') + '</p><p>조건부 계획은 현재 주문과 구분합니다. 여러 계획은 동시에 실행하는 주문 묶음이 아닙니다. 매도 예정 대금을 미리 매수 예산으로 쓰지 않으며, 종목별 상세 근거와 현재 상태를 함께 확인하세요.</p></details><div class="filter-empty" hidden><p>검색 조건에 맞는 종목이 없습니다.</p><button type="button" class="reset-filters">검색·필터 초기화</button></div><div class="summary-scroll" role="region" aria-label="종목별 매매 전략표 · 스크롤하여 전체 보기" tabindex="0"><table><thead><tr><th scope="col">종목</th><th scope="col">전략</th><th scope="col">검토 수량</th><th scope="col">가격 범위·기준</th><th scope="col">예상 금액</th><th scope="col">발동 조건·현재 상태</th></tr></thead><tbody></tbody></table></div></section>'
       + '<div class="cards" id="cards-' + market + '"></div>' + integratedReport(item) + integratedReport(item, 'reference_report');
     const search = panel.querySelector('input');
