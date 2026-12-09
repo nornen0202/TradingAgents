@@ -188,6 +188,20 @@ def test_corrupt_or_malformed_cache_is_ignored_and_replaced(archive, tmp_path, c
     assert scan(archive, cache)[1]["read"] == 0
 
 
+@pytest.mark.parametrize("missing", ["market", "finished_at", "candidates_mtime_ns", "candidates_size",
+                                     "candidates_sha256", "has_candidates", "symbols", "manifest_sha256"])
+def test_cache_entry_with_a_missing_key_is_rebuilt_instead_of_raising(archive, tmp_path, missing):
+    cache = tmp_path / "state" / "health" / "minute-scan-cache.json"
+    scan(archive, cache)
+    payload = json.loads(cache.read_text(encoding="utf-8"))
+    del payload["runs"]["20261202T160000_match_a"][missing]  # the manifest stamp still matches
+    cache.write_text(json.dumps(payload), encoding="utf-8")
+    result, stats = scan(archive, cache)
+    assert result == legacy_candidate_runs(archive, "US", FIRST, LAST, NOW)
+    assert stats["read"] >= 1
+    assert missing in json.loads(cache.read_text(encoding="utf-8"))["runs"]["20261202T160000_match_a"]
+
+
 def test_no_cache_without_state_dir_and_no_write_when_nothing_changed(archive, tmp_path, monkeypatch):
     before = sorted(path for path in tmp_path.rglob("*"))
     scan(archive)

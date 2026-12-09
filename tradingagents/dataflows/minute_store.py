@@ -399,11 +399,16 @@ def _file_stamp(path: Path) -> tuple[int, int] | None:
 def _scan_entry_is_valid(entry: Any) -> bool:
     if not isinstance(entry, dict):
         return False
+    # Every key must be present; only its value may be null. A missing key would later raise KeyError.
     def integer(key: str, *, nullable: bool = False) -> bool:
-        value = entry.get(key)
+        if key not in entry:
+            return False
+        value = entry[key]
         return (value is None and nullable) or (type(value) is int)
     def text(key: str, *, nullable: bool = False) -> bool:
-        value = entry.get(key)
+        if key not in entry:
+            return False
+        value = entry[key]
         return (value is None and nullable) or isinstance(value, str)
     if not (integer("manifest_mtime_ns") and integer("manifest_size") and text("market", nullable=True)
             and text("status") and text("finished_at", nullable=True) and text("manifest_sha256")
@@ -412,7 +417,8 @@ def _scan_entry_is_valid(entry: Any) -> bool:
     if not entry["candidates_checked"]:
         return True
     return (integer("candidates_mtime_ns", nullable=True) and integer("candidates_size", nullable=True)
-            and type(entry.get("has_candidates")) is bool and isinstance(entry.get("symbols"), list)
+            and "has_candidates" in entry and type(entry["has_candidates"]) is bool
+            and "symbols" in entry and isinstance(entry["symbols"], list)
             and text("candidates_sha256", nullable=True))
 
 
