@@ -202,3 +202,67 @@ def test_shadow_prewire_commit_durability_native_ref_and_vts_dashboard_overlay(t
     dash = publish_autotrader_dashboard(archive, policy=AutotraderPolicy(mode="kis_vts"), state_dir=state)
     us_dash = json.loads(dash["us_json"].read_text(encoding="utf-8"))
     assert [row["ticker"] for row in us_dash["pending_entries"]] == ["LIN"]
+
+
+# --- Follow-shadow mode invariants (owner decision 2026-12-09 15:21 KST) ---
+
+# Pre-registered L0 execution policy hash of the operating shadow season (2026-12-08).
+L0_POLICY_HASH = "565e9ec11230f630dc7d60e43c471bc33bfea90e4e334e4e4d1151291ed083e6"
+# `dataclasses.fields(AutotraderPolicy)` at the head of the follow-mode branch: no field is added.
+AUTOTRADER_POLICY_FIELDS = [
+    ("mode", "shadow"), ("enabled", True), ("live_orders_confirmed", False), ("live_promotion_override", ""),
+    ("kill_switch", False), ("max_slots", 10), ("max_same_sector", 3), ("kr_initial_capital", 10000000.0),
+    ("us_initial_capital", 10000.0), ("micro_split_enabled", True), ("one_share_nav_ceiling", 0.16),
+    ("session_entry_ttl_hours", 18), ("buy_max_premium_pct", 3.0), ("default_stop_loss_pct", 6.0),
+    ("min_stop_distance_pct", 2.0), ("default_target_profit_pct", 14.0), ("runner_activate_pct", 20.0),
+    ("runner_trail_drawdown_pct", 10.0), ("losing_time_stop_days", 30), ("max_daily_loss_pct", 3.0),
+    ("fee_bps", 5.0), ("slippage_bps", 5.0), ("kr_sell_tax_bps", 20.0), ("min_vts_trades_for_live", 20),
+    ("telegram_enabled", False), ("entry_mode", "llm_gate"), ("loss_reentry_cooldown_hours", 0),
+    ("exposure_mode", "off"), ("exposure_under_pressure_slot_ratio", 0.5), ("exposure_correction_slot_ratio", 0.0),
+    ("sizing_mode", "notional"), ("risk_per_trade_pct", 0.0), ("atr_stop_multiple", 0.0),
+    ("max_stop_distance_pct", 0.0), ("max_symbol_weight_pct", 0.0), ("exit_mode", "target"),
+    ("breakeven_r_multiple", 0.0), ("trail_atr_multiple", 0.0), ("max_daily_new_buys", 0),
+    ("universe_filter", "off"), ("min_avg_daily_value_kr", 0), ("min_avg_daily_value_us", 0),
+    ("earnings_blackout_before", 0), ("earnings_blackout_after", 0), ("entry_order", "buy_score"),
+]
+
+
+def test_follow_mode_leaves_the_l0_policy_hash_and_policy_fields_unchanged(tmp_path):
+    import dataclasses
+    import inspect
+
+    from tests.execution.test_prism_vts_candidate_path import OPERATING_SHADOW_POLICY
+    from tradingagents.execution import lane_prereg, policy_history
+    from tradingagents.execution.prism_autotrader import load_autotrader_policy
+
+    path = tmp_path / "autotrader" / "enabled.json"
+    atomic_write_json(path, OPERATING_SHADOW_POLICY)
+    policy = load_autotrader_policy(path.parent)
+    assert policy.mode == "shadow" and prism_candidate_runtime.observes(policy, follow_shadow=True)
+    assert policy_history.execution_policy_hash(policy) == L0_POLICY_HASH
+    assert policy_history.policy_sha256(path) == L0_POLICY_HASH
+    assert [(field.name, field.default) for field in dataclasses.fields(AutotraderPolicy)] == AUTOTRADER_POLICY_FIELDS
+    # The hash path depends on neither module that implements the follow mode.
+    for module in (policy_history, lane_prereg):
+        source = inspect.getsource(module)
+        assert "prism_candidate_runtime" not in source and "demo_runtime" not in source
+
+
+def test_follow_shadow_activation_matrix_never_accepts_kis_live(tmp_path):
+    observes, active = prism_candidate_runtime.observes, prism_candidate_runtime.active
+    shadow = AutotraderPolicy(mode="shadow")
+    assert not observes(shadow) and not active(tmp_path, shadow)  # Existing callers: kis_vts only.
+    assert observes(shadow, follow_shadow=True) and active(tmp_path, shadow, follow_shadow=True)
+    assert not observes(shadow, follow_shadow="yes")  # Only an explicit True follows.
+    vts = AutotraderPolicy(mode="kis_vts")
+    assert observes(vts) and observes(vts, follow_shadow=True) and active(tmp_path, vts, follow_shadow=True)
+    for live in (AutotraderPolicy(mode="kis_live"), AutotraderPolicy(mode="kis_live", live_orders_confirmed=True)):
+        assert not observes(live) and not observes(live, follow_shadow=True)
+        assert not active(tmp_path, live, follow_shadow=True)
+    for inactive in (AutotraderPolicy(mode="shadow", enabled=False),
+                     AutotraderPolicy(mode="shadow", live_orders_confirmed=True)):
+        assert not observes(inactive, follow_shadow=True) and not active(tmp_path, inactive, follow_shadow=True)
+    killed = AutotraderPolicy(mode="shadow", kill_switch=True)
+    assert observes(killed, follow_shadow=True) and not active(tmp_path, killed, follow_shadow=True)
+    (tmp_path / "HALT").touch()
+    assert not active(tmp_path, shadow, follow_shadow=True) and not active(tmp_path, vts)
