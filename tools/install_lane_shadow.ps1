@@ -46,6 +46,8 @@ if ($Run) {
     $env:TRADINGAGENTS_MARKET_CALENDAR_CACHE_PATH = Join-Path $stateRoot 'market-calendar.json'
     $env:TRADINGAGENTS_KIS_MARKET_CALENDAR_ENABLED = '1'
     $env:TRADINGAGENTS_SOURCE_SHA = [string]$revision
+    [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
+    $OutputEncoding = [Text.UTF8Encoding]::new($false)
     $started = [DateTimeOffset]::UtcNow
     Push-Location -LiteralPath $LaneRoot
     try {
@@ -63,6 +65,7 @@ if ($Run) {
         exit_code = $code
         output = $text.Substring(0, [Math]::Min($text.Length, 20000))
     }
+    [IO.File]::WriteAllText((Join-Path $outputRoot 'last-run-output.json'), $text, [Text.UTF8Encoding]::new($false))
     $json = $record | ConvertTo-Json -Depth 4
     [IO.File]::WriteAllText((Join-Path $outputRoot 'last-run.json'), $json, [Text.UTF8Encoding]::new($false))
     if ($code -ne 0) {
