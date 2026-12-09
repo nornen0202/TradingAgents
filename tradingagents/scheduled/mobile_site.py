@@ -11,7 +11,9 @@ from typing import Any, Mapping
 
 from tradingagents.report_reader import READER_CSS, READER_JS
 from tradingagents.dataflows.market_policy import aware_datetime
+from tradingagents.scheduled.account_first_screen import build_account_first_screens, load_account_rules_or_none
 from tradingagents.scheduled.order_card import build_order_cards, load_order_card_settings_or_none
+from tradingagents.scheduled.trade_journal import build_trade_journal, load_archived_performance
 from tradingagents.scheduled.trade_plan import build_trade_plan
 from tradingagents.portfolio.funded_rebalance import build_funded_rebalance
 from tradingagents.portfolio.capital_policy import load_policy
@@ -241,6 +243,7 @@ def build_mobile_site(
         "markets": {},
     }
 
+    first_screen_inputs: dict[str, dict[str, Any]] = {}
     for market in MARKETS:
         public_packet = _read_public_work_packet(site_root, market)
         if not public_packet:
@@ -294,7 +297,15 @@ def build_mobile_site(
         attach_research_plans(archive_dir, market_payload, now=plan_clock, refresh_prices=refresh_research_prices,
                               previous_closes=(previous_closes or {}).get(market.upper()))
         _attach_order_cards(market_payload, plan_sources, market=market, now=plan_clock)
+        _attach_trade_journal(market_payload, archive_dir=Path(archive_dir), market=market, now=plan_clock)
+        first_screen_inputs[market.upper()] = {
+            "payload": market_payload,
+            "account_snapshot": plan_sources.get("account_snapshot"),
+            "trade_plan": market_payload.get("trade_plan"),
+            "funded_rebalance": market_payload.get("funded_rebalance"),
+        }
         strategy_payload["markets"][market] = market_payload
+    _attach_account_first_screens(strategy_payload["markets"], first_screen_inputs, now=plan_clock)
 
     public_payload = _normalize_mobile_machine_values(public_payload)
     strategy_payload = _normalize_mobile_machine_values(
@@ -384,6 +395,71 @@ def _attach_order_cards(
         if card is not None:
             row["order_card"] = card
     market_payload["order_card_summary"] = result["summary"]
+
+
+def _attach_account_first_screens(
+    markets: dict[str, Any], inputs: dict[str, dict[str, Any]], *, now: datetime,
+) -> None:
+    """Attach the private "이번 주 할 일" block (information only, never an order).
+
+    Private payload only: the public payload never receives account data. A
+    display failure must not take the strategy page down.
+    """
+
+    try:
+        settings = load_order_card_settings_or_none()
+        blocks = build_account_first_screens(
+            inputs,
+            rules=load_account_rules_or_none(),
+            satellite_capital_krw=(settings or {}).get("satellite_capital_krw"),
+            now=now,
+        )
+    except Exception as exc:
+        for payload in markets.values():
+            payload["account_first_screen"] = {
+                "title_ko": "이번 주 할 일",
+                "settings_status": "계산 실패",
+                "error": type(exc).__name__,
+                "information_only": True,
+                "order_ready": False,
+                "execution_authorized": False,
+                "cells": [],
+            }
+        return
+    for market, block in blocks.items():
+        markets[market.lower()]["account_first_screen"] = block
+
+
+def _attach_trade_journal(market_payload: dict[str, Any], *, archive_dir: Path, market: str, now: datetime) -> None:
+    """Attach the private journal and three-returns block (information only).
+
+    No network or broker access. Real fills are not archived as a file in this
+    build path, so no fills are passed and the journal shows 미확인. The archived
+    performance series of the exact run is reused only when the run manifest's
+    publish_to_site switch is exactly true (strategy.json is a published plaintext
+    file); otherwise the journal shows 미확인(비공개 설정).
+    """
+
+    try:
+        archived = load_archived_performance(archive_dir, market_payload, now=now)
+        market_payload["trade_journal"] = build_trade_journal(
+            market=market.upper(),
+            now=now,
+            fills=None,
+            report_rows_for=None,
+            performance=archived.get("performance"),
+            publish_to_site=archived.get("publish_to_site"),
+        )
+    except Exception as exc:
+        market_payload["trade_journal"] = {
+            "title_ko": "매매 일지와 세 수익률",
+            "status": "UNAVAILABLE",
+            "error": type(exc).__name__,
+            "information_only": True,
+            "order_ready": False,
+            "execution_authorized": False,
+            "journal": [],
+        }
 
 
 def sanitize_public_decision_bundle(
@@ -1612,6 +1688,20 @@ dd { margin: 0; text-align: right; overflow-wrap: anywhere; font-size: .88rem; }
 .oc-summary ul { margin: 4px 0 0; padding-left: 18px; color: var(--muted); }
 .oc-summary-alert { border-color: #c2410c; }
 .oc-disclaimer { margin: 8px 0 0; color: var(--muted); font-size: .72rem; }
+.first-screen, .trade-journal { margin: 12px 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); font-size: .84rem; overflow-wrap: anywhere; }
+.first-screen h3, .trade-journal h3 { margin: 0 0 6px; font-size: 1rem; }
+.first-screen p, .trade-journal p { margin: 4px 0; }
+.fs-grid { display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 8px; }
+.fs-cell { padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; }
+.fs-cell h4 { margin: 0 0 4px; font-size: .86rem; }
+.fs-cell ul { margin: 4px 0 0; padding-left: 18px; color: var(--muted); font-size: .76rem; }
+.fs-status { display: inline-block; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--line); font-size: .76rem; }
+.fs-needed .fs-status, .fs-over .fs-status, .fs-stopped .fs-status, .fs-exhausted .fs-status { border-color: #c2410c; }
+.fs-note { color: var(--muted); font-size: .72rem; }
+.tj-scroll { overflow-x: auto; margin-top: 8px; }
+.tj-scroll table { width: 100%; border-collapse: collapse; font-size: .76rem; }
+.tj-scroll th, .tj-scroll td { padding: 4px 6px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+@media (min-width: 720px) { .fs-grid { grid-template-columns: 1fr 1fr; } }
 .oc-today-line { display: block; color: var(--accent); }
 .signal-strip { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 7px; margin: 12px 0; }
 .signal { min-width: 0; padding: 8px; border-radius: 10px; background: rgba(255,255,255,.045); }
@@ -2690,6 +2780,46 @@ const groups = ['TOP', 'HOLDING', 'WATCHLIST', 'NEW_CANDIDATE', 'ALL'];
       + (plan.capital_policy ? '<p>균형 전략 · 현금 기준 순자산의 ' + esc(fmt(plan.capital_policy.cash_reserve_nav_ratio * 100)) + '% (최소 ' + esc(planMoney(plan.capital_policy.cash_reserve_floor_krw, 'KRW')) + ') · 순자산 ' + esc(planMoney(cash.account_value_krw, 'KRW')) + ' · 원분석 현금 기준 ' + esc(planMoney(cash.previous_cash_buffer_krw, 'KRW')) + '</p><p>위험 축소는 목표 감축량을 정수 단위로 올림합니다. 익절·자금 이동은 가까운 정수와 핵심 보유 기준을 적용합니다. 조건 확인 후 매도하고, 체결·정산 확인 후 매수 예산을 다시 계산합니다.</p><p>정책 적용 ' + esc(dateTime(plan.capital_policy.effective_at)) + ' · 자료 기준 계좌와 별도 · <a href="https://github.com/nornen0202/TradingAgents/blob/main/Docs/balanced_capital_policy_ko.md">현금·수량 검증 근거</a></p>' : '')
       + (plan.market === 'US' ? '<p>수량 환산 기준 USD/KRW ' + (Number.isFinite(numeric(plan.fx_krw_per_usd)) ? esc(fmt(plan.fx_krw_per_usd)) + ' · ' + esc(dateTime(plan.fx_asof)) : '확인 필요') + ' · 실제 환전 체결 호가와 구별</p>' : '') + '</div>';
   }
+  function fsToken(value) { return String(value ?? '').toLowerCase().replace(/[^a-z0-9_-]/g, ''); }
+  function firstScreenBlock(screen) {
+    if (!screen || typeof screen !== 'object') return '';
+    const cells = (Array.isArray(screen.cells) ? screen.cells : []).filter((cell) => cell && typeof cell === 'object');
+    const notes = (Array.isArray(screen.notes_ko) ? screen.notes_ko : []).filter((note) => typeof note === 'string');
+    const title = screen.title_ko || '이번 주 할 일';
+    const settings = screen.settings_status && screen.settings_status !== '확인' ? `<p class="fs-note">${esc(screen.settings_status)} · 해당 칸은 수치를 표시하지 않습니다.</p>` : '';
+    return `<section class="first-screen" aria-label="${esc(title)}"><h3>${esc(title)}</h3>
+      <p class="fs-note">${esc(screen.disclaimer_ko || '참고용 정보이며 주문 승인이나 주문 가능 상태가 아닙니다.')}</p>${settings}
+      <div class="fs-grid">${cells.map((cell) => {
+        const details = (Array.isArray(cell.details_ko) ? cell.details_ko : []).filter((line) => typeof line === 'string');
+        return `<article class="fs-cell fs-${esc(fsToken(cell.status))}"><h4>${esc(cell.title_ko || '-')}</h4>
+          <p><strong class="fs-status">${esc(cell.status_ko || '미확인')}</strong></p><p>${esc(cell.summary_ko || '미확인')}</p>
+          ${details.length ? `<ul>${details.map((line) => `<li>${esc(line)}</li>`).join('')}</ul>` : ''}</article>`;
+      }).join('')}</div>${notes.map((note) => `<p class="fs-note">${esc(note)}</p>`).join('')}</section>`;
+  }
+  function journalPct(value) {
+    const number = numeric(value);
+    return Number.isFinite(number) ? (number * 100).toFixed(2) + '%' : '미확인';
+  }
+  function tradeJournalBlock(journal) {
+    if (!journal || typeof journal !== 'object') return '';
+    const returns = journal.returns && typeof journal.returns === 'object' ? journal.returns : {};
+    const rows = (Array.isArray(returns.rows) ? returns.rows : []).filter((row) => row && typeof row === 'object');
+    const lines = (Array.isArray(journal.journal) ? journal.journal : []).filter((line) => line && typeof line === 'object');
+    const followedText = returns.followed_status === '확인' ? '' : esc(returns.followed_reason_ko || '산출 불가');
+    const returnRows = rows.slice(-10).reverse().map((row) => `<tr><td>${esc(row.date)}</td><td>${esc(journalPct(row.actual_return))}</td><td>${row.followed_return == null ? '산출 불가' : esc(journalPct(row.followed_return))}</td><td>${esc(journalPct(row.benchmark_return))}</td><td>${esc(journalPct(row.gap_discretion))}</td><td>${esc(journalPct(row.gap_report))}</td></tr>`).join('');
+    const returnTable = rows.length ? `<div class="tj-scroll" role="region" aria-label="세 수익률 비교 · 스크롤하여 전체 보기" tabindex="0"><table><thead><tr><th scope="col">날짜</th><th scope="col">① 실제 계좌</th><th scope="col">② 보고서 그대로</th><th scope="col">③ 지수 보유${returns.benchmark ? ' (' + esc(returns.benchmark) + ')' : ''}</th><th scope="col">①−② 내 재량</th><th scope="col">②−③ 보고서</th></tr></thead><tbody>${returnRows}</tbody></table></div><p class="fs-note">누적 수익률 · ${esc(returns.basis_ko || '미확인')}</p>${followedText ? `<p class="fs-note">② 산출 불가: ${followedText}</p>` : ''}` : `<p>${esc(returns.reason_ko || '수익률 시계열 미확인')}</p>`;
+    const flag = (state) => state && typeof state === 'object' ? esc(state.text_ko || '미확인') : '미확인';
+    const journalRows = lines.slice(-30).reverse().map((line) => {
+      const report = line.report && typeof line.report === 'object' ? line.report : {};
+      const adherence = line.adherence && typeof line.adherence === 'object' ? line.adherence : {};
+      const price = (value) => Number.isFinite(numeric(value)) ? esc(fmt(value)) : '미확인';
+      return `<tr><td>${esc(line.date)}</td><td>${esc(line.display_name || line.ticker)} (${esc(line.ticker)})</td><td>${esc(line.side === 'BUY' ? '매수' : line.side === 'SELL' ? '매도' : '미확인')}</td><td>${esc(fmt(line.quantity))}주 · ${price(line.price)}</td><td>${esc(report.action_ko || '미확인')} · ${esc(line.match_ko || '미확인')}<br><small>손절 ${price(report.stop_price)} · 목표 ${price(report.target_price)}</small></td><td>${flag(adherence.stop)}<br>${flag(adherence.profit_taking)}</td><td>${esc(line.rationale_ko || '미확인')}</td></tr>`;
+    }).join('');
+    const summary = journal.summary && typeof journal.summary === 'object' ? journal.summary : {};
+    const journalTable = lines.length ? `<div class="tj-scroll" role="region" aria-label="매매 일지 · 스크롤하여 전체 보기" tabindex="0"><table><thead><tr><th scope="col">날짜</th><th scope="col">종목</th><th scope="col">구분</th><th scope="col">수량·가격</th><th scope="col">그날 보고서</th><th scope="col">계획 이행</th><th scope="col">보고서 근거</th></tr></thead><tbody>${journalRows}</tbody></table></div><p class="fs-note">체결 ${esc(summary.fill_count ?? 0)}건 · 손절 미준수 가능 ${esc(summary.stop_not_honoured ?? 0)}건 · 조기 익절 가능 ${esc(summary.early_profit_taking ?? 0)}건</p>` : `<p>${esc(journal.fills_reason_ko || (journal.fills_status === '체결 없음' ? '기간 내 체결 없음' : '체결 기록 미확인'))}</p>`;
+    return `<section class="trade-journal" aria-label="${esc(journal.title_ko || '매매 일지와 세 수익률')}"><h3>${esc(journal.title_ko || '매매 일지와 세 수익률')}</h3>
+      <p class="fs-note">${esc(journal.disclaimer_ko || '참고용 기록이며 주문 승인이나 주문 가능 상태가 아닙니다.')}</p>${returnTable}${journalTable}</section>`;
+  }
   function fundedRebalance(item) {
     const plan = item.funded_rebalance;
     if (!plan || planBlocked(item)) return '';
@@ -2842,6 +2972,8 @@ const groups = ['TOP', 'HOLDING', 'WATCHLIST', 'NEW_CANDIDATE', 'ALL'];
     if (reportWarning) reportWarning.hidden = !sizingBlocked;
     panel.querySelector('.plan-method').hidden = sizingBlocked;
     panel.querySelector('.overview-container').innerHTML = marketOverview(rows, item);
+    panel.querySelector('.first-screen-container').innerHTML = firstScreenBlock(item.account_first_screen);
+    panel.querySelector('.journal-container').innerHTML = tradeJournalBlock(item.trade_journal);
     panel.querySelector('.funded-container').innerHTML = fundedRebalance(item);
     panel.querySelector('.order-summary-container').innerHTML = orderCardSummary(item.order_card_summary, sizingBlocked);
     panel.querySelector('.plan-overview-container').innerHTML = sizingBlocked ? '' : planOverview(item.trade_plan);
@@ -2873,6 +3005,7 @@ const groups = ['TOP', 'HOLDING', 'WATCHLIST', 'NEW_CANDIDATE', 'ALL'];
       : item.reference_report ? '기본 전략 · 분석 시점 Work 참고' : '기본 전략';
     const receipt = item.freshness_receipt || {};
     panel.innerHTML = '<div class="market-head"><div><p class="eyebrow">' + market.toUpperCase() + ' STRATEGY</p><h2>' + market.toUpperCase() + ' 투자 액션</h2></div><div><span class="health health-neutral">' + sourceLabel + '</span><span class="health market-health"></span></div></div>'
+      + '<div class="first-screen-container"></div>'
       + '<p class="snapshot-clock">입력 시세 기준 ' + esc(dateTime(receipt.market_data_oldest_at)) + ' · 입력 계좌 기준 ' + esc(dateTime(receipt.account_as_of)) + '</p>'
       + attemptStatus(item)
       + '<p class="expiry-warning execution-warning" role="status" hidden><strong>장중 적용 보류</strong> · 최신 전체 분석, 시세, 계좌가 확인될 때까지 매매 가격·수량·예상 금액 표시를 보류합니다. 아래 전략과 발동 조건은 분석 당시 참고 자료입니다.</p>'
@@ -2885,7 +3018,7 @@ const groups = ['TOP', 'HOLDING', 'WATCHLIST', 'NEW_CANDIDATE', 'ALL'];
       + '<div class="funded-container"></div>'
       + '<div class="order-summary-container"></div>'
       + '<section class="strategy-summary" id="summary-' + market + '" tabindex="-1"><h3>전체 전략 한눈에</h3><p class="readiness-note">종목명을 누르면 상세 근거가 열립니다.</p><p class="plan-source-note">' + esc((item.trade_plan || {}).account_asof ? '수량 기준 계좌 ' + dateTime(item.trade_plan.account_asof) : '수량 기준 계좌 확인 불가') + ' · KR 원화 / US 달러</p><div class="plan-overview-container"></div><details class="plan-method"><summary>수량·비용 계산 기준</summary><p>' + esc(fullConditions((item.trade_plan || {}).assumptions) || '정수 수량과 수수료를 반영한 검토안입니다.') + '</p><p>조건부 계획은 현재 주문과 구분합니다. 여러 계획은 동시에 실행하는 주문 묶음이 아닙니다. 매도 예정 대금을 미리 매수 예산으로 쓰지 않으며, 종목별 상세 근거와 현재 상태를 함께 확인하세요.</p></details><div class="filter-empty" hidden><p>검색 조건에 맞는 종목이 없습니다.</p><button type="button" class="reset-filters">검색·필터 초기화</button></div><div class="summary-scroll" role="region" aria-label="종목별 매매 전략표 · 스크롤하여 전체 보기" tabindex="0"><table><thead><tr><th scope="col">종목</th><th scope="col">전략</th><th scope="col">검토 수량</th><th scope="col">가격 범위·기준</th><th scope="col">예상 금액</th><th scope="col">발동 조건·현재 상태</th></tr></thead><tbody></tbody></table></div></section>'
-      + '<div class="cards" id="cards-' + market + '"></div>' + integratedReport(item) + integratedReport(item, 'reference_report');
+      + '<div class="cards" id="cards-' + market + '"></div><div class="journal-container"></div>' + integratedReport(item) + integratedReport(item, 'reference_report');
     const search = panel.querySelector('input');
     const sort = panel.querySelector('select');
     sort.value = view.sort;
