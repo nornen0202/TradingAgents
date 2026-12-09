@@ -146,6 +146,20 @@ dd { margin: 0; text-align: right; overflow-wrap: anywhere; font-size: .88rem; }
 .oc-summary ul { margin: 4px 0 0; padding-left: 18px; color: var(--muted); }
 .oc-summary-alert { border-color: #c2410c; }
 .oc-disclaimer { margin: 8px 0 0; color: var(--muted); font-size: .72rem; }
+.first-screen, .trade-journal { margin: 12px 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); font-size: .84rem; overflow-wrap: anywhere; }
+.first-screen h3, .trade-journal h3 { margin: 0 0 6px; font-size: 1rem; }
+.first-screen p, .trade-journal p { margin: 4px 0; }
+.fs-grid { display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 8px; }
+.fs-cell { padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; }
+.fs-cell h4 { margin: 0 0 4px; font-size: .86rem; }
+.fs-cell ul { margin: 4px 0 0; padding-left: 18px; color: var(--muted); font-size: .76rem; }
+.fs-status { display: inline-block; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--line); font-size: .76rem; }
+.fs-needed .fs-status, .fs-over .fs-status, .fs-stopped .fs-status, .fs-exhausted .fs-status { border-color: #c2410c; }
+.fs-note { color: var(--muted); font-size: .72rem; }
+.tj-scroll { overflow-x: auto; margin-top: 8px; }
+.tj-scroll table { width: 100%; border-collapse: collapse; font-size: .76rem; }
+.tj-scroll th, .tj-scroll td { padding: 4px 6px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+@media (min-width: 720px) { .fs-grid { grid-template-columns: 1fr 1fr; } }
 .oc-today-line { display: block; color: var(--accent); }
 .signal-strip { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 7px; margin: 12px 0; }
 .signal { min-width: 0; padding: 8px; border-radius: 10px; background: rgba(255,255,255,.045); }
