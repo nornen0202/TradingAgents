@@ -118,15 +118,15 @@ def test_missing_rules_show_unconfirmed_and_no_numbers():
     block = screen(inputs, rules=None)
     assert block["settings_status"] == "설정 미확인" and block["rules"] is None
     rebalance = cell(block, "REBALANCE")
-    assert rebalance["status"] == "UNKNOWN" and rebalance["values"] == {}
+    assert rebalance["status"] == "UNKNOWN" and rebalance["metrics"] == {}
     # the satellite limit does not depend on the ratio rules
-    assert cell(block, "SATELLITE_LIMIT")["values"]["remaining_krw"] is not None
+    assert cell(block, "SATELLITE_LIMIT")["metrics"]["remaining_pct"] is not None
 
 
 def test_missing_satellite_capital_shows_unconfirmed():
     block = screen({"KR": kr_input([row("AAA")], [("AAA", 10)])}, capital=None)
     limit = cell(block, "SATELLITE_LIMIT")
-    assert limit["status"] == "UNKNOWN" and "remaining_krw" not in limit["values"]
+    assert limit["status"] == "UNKNOWN" and "remaining_pct" not in limit["metrics"]
     assert block["settings_status"] == "설정 미확인"
 
 
@@ -182,14 +182,14 @@ def test_pending_buy_orders_are_shown_separately_or_marked_unreflected():
         {"canonical_ticker": "AAA", "side": "sell", "remaining_qty": 50},     # sells are ignored
     ]
     limit = cell(screen({"KR": base}), "SATELLITE_LIMIT")
-    assert limit["values"]["used_krw"] == 5_000_000 and limit["values"]["remaining_krw"] == 15_000_000
-    assert limit["values"]["pending_buy_krw"] == 1_000_000 and limit["values"]["remaining_after_pending_krw"] == 14_000_000
-    assert "미체결 매수 반영 시 잔여 14,000,000원" in limit["summary_ko"]
+    assert limit["metrics"]["used_pct_of_limit"] == 25.0 and limit["metrics"]["remaining_pct"] == 75.0
+    assert limit["metrics"]["pending_pct_of_limit"] == 5.0 and limit["metrics"]["remaining_after_pending_pct"] == 70.0
+    assert "미체결 매수 반영 시 잔여 70.0%" in limit["summary_ko"]
     unvalued = kr_input([row("AAA", price=50_000)], [("AAA", 100)])
     unvalued["account_snapshot"]["pending_orders"] = [{"canonical_ticker": "ZZZ", "side": "buy", "remaining_qty": 3}]
     limit = cell(screen({"KR": unvalued}), "SATELLITE_LIMIT")
     assert limit["status"] == "UNDER" and "미체결 주문 미반영(1건 평가 불가)" in limit["summary_ko"]
-    assert "remaining_after_pending_krw" not in limit["values"] and limit["values"]["pending_unvalued_count"] == 1
+    assert "remaining_after_pending_pct" not in limit["metrics"] and limit["metrics"]["pending_unpriced_count"] == 1
     none_pending = kr_input([row("AAA", price=50_000)], [("AAA", 100)])
     none_pending["account_snapshot"]["pending_orders"] = []
     assert "미체결" not in cell(screen({"KR": none_pending}), "SATELLITE_LIMIT")["summary_ko"]
@@ -204,7 +204,7 @@ def test_rebalance_needed_when_core_is_below_the_band():
     inputs = {"KR": kr_input([etf_row(), row("AAA")], [("069500", 70), ("AAA", 30)])}  # 70 / 30
     rebalance = cell(screen(inputs), "REBALANCE")
     assert rebalance["status"] == "NEEDED" and rebalance["status_ko"] == "필요"
-    assert rebalance["values"]["core_pct"] == 70.0 and rebalance["values"]["drift_pct_points"] == -15.0
+    assert rebalance["metrics"]["core_pct"] == 70.0 and rebalance["metrics"]["drift_pct_points"] == -15.0
     assert any("위성 비중 초과" in line for line in rebalance["details_ko"])
 
 
@@ -226,7 +226,8 @@ def test_rebalance_reports_the_existing_funded_rebalance_and_cash_policy():
     inputs = {"KR": kr_input([etf_row(), row("AAA")], [("069500", 85), ("AAA", 15)], funded=funded, plan=plan)}
     rebalance = cell(screen(inputs), "REBALANCE")
     text = " ".join(rebalance["details_ko"])
-    assert "교체 검토안 3건" in text and "1,500,000원" in text
+    assert "교체 검토안 3건" in text and "부족" in text and "1,500,000" not in text
+    assert rebalance["metrics"]["reserve_status"] == "SHORTFALL"
     unavailable = {"KR": kr_input([etf_row(), row("AAA")], [("069500", 85), ("AAA", 15)], funded={"status": "UNAVAILABLE", "reason": "계좌 확인 불가"})}
     assert "계좌 확인 불가" in " ".join(cell(screen(unavailable), "REBALANCE")["details_ko"])
     assert "미확인" in " ".join(cell(screen(unavailable), "REBALANCE")["details_ko"])  # cash policy unknown
@@ -250,18 +251,18 @@ def test_rebalance_is_unknown_without_any_snapshot_or_holdings():
 
 def test_satellite_limit_under_exact_and_over():
     under = cell(screen({"KR": kr_input([row("AAA", price=50_000)], [("AAA", 100)])}), "SATELLITE_LIMIT")  # 5,000,000 used
-    assert under["status"] == "UNDER" and under["values"]["used_krw"] == 5_000_000 and under["values"]["remaining_krw"] == 15_000_000
+    assert under["status"] == "UNDER" and under["metrics"]["used_pct_of_limit"] == 25.0 and under["metrics"]["remaining_pct"] == 75.0 and under["metrics"]["over_limit"] is False
     exact = cell(screen({"KR": kr_input([row("AAA", price=100_000)], [("AAA", 200)])}), "SATELLITE_LIMIT")  # 20,000,000
-    assert exact["status"] == "EXHAUSTED" and exact["values"]["remaining_krw"] == 0 and exact["values"]["over_by_krw"] == 0
+    assert exact["status"] == "EXHAUSTED" and exact["metrics"]["used_pct_of_limit"] == 100.0 and exact["metrics"]["remaining_pct"] == 0 and exact["metrics"]["over_limit"] is False
     over = cell(screen({"KR": kr_input([row("AAA", price=100_000)], [("AAA", 250)])}), "SATELLITE_LIMIT")  # 25,000,000
-    assert over["status"] == "OVER" and over["values"]["remaining_krw"] == 0 and over["values"]["over_by_krw"] == 5_000_000
+    assert over["status"] == "OVER" and over["metrics"]["remaining_pct"] == 0 and over["metrics"]["over_limit"] is True and over["metrics"]["over_pct_of_limit"] == 25.0
     assert "초과" in over["summary_ko"]
 
 
 def test_core_etf_holdings_do_not_use_satellite_capital():
     inputs = {"KR": kr_input([etf_row(price=1_000_000), row("AAA", price=10_000)], [("069500", 100), ("AAA", 10)])}
     limit = cell(screen(inputs), "SATELLITE_LIMIT")
-    assert limit["values"]["used_krw"] == 100_000 and limit["status"] == "UNDER"
+    assert limit["metrics"]["used_pct_of_limit"] == 0.5 and limit["status"] == "UNDER"
 
 
 def test_unclassifiable_or_unpriced_holdings_make_the_limit_unknown_not_a_guess():
@@ -273,8 +274,8 @@ def test_unclassifiable_or_unpriced_holdings_make_the_limit_unknown_not_a_guess(
         inputs = {"KR": kr_input([row("AAA", price=50_000), bad_row], [("AAA", 100), ("BBB", 5)])}
         block = screen(inputs)
         limit = cell(block, "SATELLITE_LIMIT")
-        assert limit["status"] == "UNKNOWN" and "remaining_krw" not in limit["values"]
-        assert limit["values"]["known_used_krw"] == 5_000_000
+        assert limit["status"] == "UNKNOWN" and "remaining_pct" not in limit["metrics"]
+        assert limit["metrics"]["known_used_pct_of_limit"] == 25.0
         assert cell(block, "REBALANCE")["status"] == "UNKNOWN"
     missing_row = {"KR": kr_input([row("AAA")], [("AAA", 1), ("ZZZ", 1)])}
     assert cell(screen(missing_row), "SATELLITE_LIMIT")["status"] == "UNKNOWN"
@@ -289,7 +290,7 @@ def test_us_holdings_need_a_fresh_fx_rate_and_are_pooled_with_kr():
     blocks = build_account_first_screens(inputs, rules=RULES, satellite_capital_krw=CAPITAL, now=NOW)
     for market in ("KR", "US"):
         limit = cell(blocks[market], "SATELLITE_LIMIT")
-        assert limit["values"]["used_krw"] == 5_000_000 + 1_400_000
+        assert limit["metrics"]["used_pct_of_limit"] == 32.0
         assert any("합산" in note for note in blocks[market]["notes_ko"])
     stale = {**inputs, "US": {**inputs["US"], "trade_plan": {**us_plan, "fx_asof": (NOW - timedelta(hours=30)).isoformat()}}}
     stale_limit = cell(build_account_first_screens(stale, rules=RULES, satellite_capital_krw=CAPITAL, now=NOW)["KR"], "SATELLITE_LIMIT")
@@ -303,7 +304,7 @@ def test_same_ticker_in_both_snapshots_counts_once_and_conflicts_are_unknown():
         "KR": kr_input([row("AAA", price=50_000)], [("AAA", 100)]),
         "US": {"payload": {"rows": [row("AAA", price=50_000)]}, "account_snapshot": snapshot(("AAA", 100)), "trade_plan": {}},
     }
-    assert cell(build_account_first_screens(same, rules=RULES, satellite_capital_krw=CAPITAL, now=NOW)["KR"], "SATELLITE_LIMIT")["values"]["used_krw"] == 5_000_000
+    assert cell(build_account_first_screens(same, rules=RULES, satellite_capital_krw=CAPITAL, now=NOW)["KR"], "SATELLITE_LIMIT")["metrics"]["used_pct_of_limit"] == 25.0
     conflict = {**same, "US": {**same["US"], "account_snapshot": snapshot(("AAA", 7))}}
     assert cell(build_account_first_screens(conflict, rules=RULES, satellite_capital_krw=CAPITAL, now=NOW)["KR"], "SATELLITE_LIMIT")["status"] == "UNKNOWN"
 
@@ -339,7 +340,7 @@ def test_regime_helper_ignores_unknown_values():
 
 def test_tax_account_cell_is_only_a_direct_check_placeholder():
     tax = cell(screen({"KR": kr_input([row("AAA")], [("AAA", 1)])}), "TAX_ACCOUNT_LIMIT")
-    assert tax["status_ko"] == "직접 확인" and tax["values"] == {}
+    assert tax["status_ko"] == "직접 확인" and tax["metrics"] == {}
     assert not re.search(r"\d", tax["summary_ko"])
 
 
@@ -361,11 +362,74 @@ def test_blocks_are_information_only_and_deterministic_without_mutating_inputs()
         build_account_first_screens(inputs, rules=RULES, satellite_capital_krw=CAPITAL, now=datetime(2026, 12, 9))
 
 
+FORBIDDEN_KEY = re.compile(r"_krw|_usd|amount|value|cash|(?<!re)balance|notional", re.I)
+ALLOWED_KEYS = {"satellite_capital_krw"}  # the configured limit itself
+AMOUNT_TEXT = re.compile(r"\d[\d,]*\s*(?:원|KRW|USD|달러)")
+
+
+def _walk(value, path="$"):
+    """Yield (path, key, leaf) for every key and leaf of a nested payload."""
+
+    if isinstance(value, dict):
+        for key, item in value.items():
+            yield path, key, None
+            yield from _walk(item, f"{path}.{key}")
+    elif isinstance(value, list):
+        for index, item in enumerate(value):
+            yield from _walk(item, f"{path}[{index}]")
+    else:
+        yield path, None, value
+
+
+def assert_no_account_amounts(payload, limit):
+    for path, key, leaf in _walk(payload):
+        if key is not None:
+            assert key in ALLOWED_KEYS or not FORBIDDEN_KEY.search(str(key)), f"amount-like key {path}.{key}"
+        elif isinstance(leaf, (int, float)) and not isinstance(leaf, bool):
+            assert abs(leaf) <= limit, f"numeric leaf above the limit at {path}: {leaf}"
+        elif isinstance(leaf, str):
+            # the only currency text allowed is the configured limit itself
+            found = AMOUNT_TEXT.findall(leaf)
+            assert all(item.replace(" ", "") == f"{limit:,.0f}원" for item in found), f"amount text at {path}: {found}"
+
+
+def test_the_emitted_block_carries_no_absolute_account_amounts():
+    funded = {"status": "CONDITIONAL_FUNDED", "sell_legs": [{"net_funding_krw": 987_654_321}], "buy_legs": []}
+    plan = {"capital_context": {"cash_buffer_shortfall_krw": 7_777_777, "account_value_krw": 123_456_789}}
+    base = kr_input([row("AAA", price=50_000), row("BBB", price=100_000), etf_row(price=9_999_999)], [("AAA", 100), ("069500", 100)], funded=funded, plan=plan)
+    base["account_snapshot"]["pending_orders"] = [{"canonical_ticker": "BBB", "side": "buy", "remaining_qty": 10}]
+    inputs = {
+        "KR": base,
+        "US": {"payload": {"rows": [row("MSFT", price=412.5, sector="Technology")]}, "account_snapshot": snapshot(("MSFT", 33)),
+               "trade_plan": {"fx_krw_per_usd": 1400, "fx_asof": (NOW - timedelta(hours=1)).isoformat()}},
+    }
+    for blocks in (
+        build_account_first_screens(inputs, rules=RULES, satellite_capital_krw=CAPITAL, now=NOW),
+        build_account_first_screens({"KR": kr_input([row("AAA", price=900_000)], [("AAA", 400)])}, rules=RULES, satellite_capital_krw=CAPITAL, now=NOW),  # over the limit
+        build_account_first_screens({"KR": kr_input([row("AAA", sector="")], [("AAA", 400)])}, rules=RULES, satellite_capital_krw=CAPITAL, now=NOW),  # unknown path
+    ):
+        for block in blocks.values():
+            assert_no_account_amounts(block, CAPITAL)
+    # the walker itself rejects what it should
+    with pytest.raises(AssertionError):
+        assert_no_account_amounts({"x": {"used_krw": 1}}, CAPITAL)
+    with pytest.raises(AssertionError):
+        assert_no_account_amounts({"x": [CAPITAL + 1]}, CAPITAL)
+    with pytest.raises(AssertionError):
+        assert_no_account_amounts({"x": "사용 5,000,000원"}, CAPITAL)
+    # the limit itself is the one allowed figure
+    block = screen(inputs)
+    assert cell(block, "SATELLITE_LIMIT")["metrics"]["satellite_capital_krw"] == CAPITAL
+    raw = json.dumps(block, ensure_ascii=False)
+    for secret in ("987654321", "7777777", "123456789", "9999999", "50000", "5000000", "412.5"):
+        assert secret not in raw.replace(",", "")
+
+
 def test_old_snapshot_gets_a_note_but_still_computes():
     old = kr_input([row("AAA", price=50_000)], [("AAA", 100)], snap=snapshot(("AAA", 100), asof=NOW - timedelta(hours=30)))
     block = screen({"KR": old})
     assert any("24시간" in note for note in block["notes_ko"])
-    assert cell(block, "SATELLITE_LIMIT")["values"]["used_krw"] == 5_000_000
+    assert cell(block, "SATELLITE_LIMIT")["metrics"]["used_pct_of_limit"] == 25.0
 
 
 def test_modules_import_no_execution_or_broker_module():
@@ -415,6 +479,7 @@ def test_site_build_attaches_the_block_to_the_private_payload_only(tmp_path, mon
         assert block["title_ko"] == "이번 주 할 일" and block["order_ready"] is False and block["execution_authorized"] is False
         assert block["settings_status"] == "확인"
         assert [item["code"] for item in block["cells"]][-1] == "TAX_ACCOUNT_LIMIT"
+        assert_no_account_amounts(block, CAPITAL)
         # the fake snapshot holds one position without a report row: the amounts stay unconfirmed
         assert cell(block, "SATELLITE_LIMIT")["status"] == "UNKNOWN"
         assert cell(block, "SATELLITE_BUY_GATE")["status"] == "UNKNOWN"

@@ -7,6 +7,11 @@ strict rules file when asked) and imports no execution module. Anything that
 cannot be derived from the supplied account snapshot and report rows is shown
 as "미확인"; nothing is guessed or defaulted.
 
+Privacy: the strategy file is published as plaintext on a public site, so the
+block carries ratios, percentages, counts and statuses only. It never emits an
+absolute account amount (market values, used/remaining, pending notional, cash);
+the only currency figure is the configured satellite limit itself.
+
 Inputs are the structures the private payload build already holds: the
 identifier-free account snapshot (positions with quantities), the report rows
 (last price, sector, display name), the trade plan's FX/cash context and the
@@ -149,7 +154,7 @@ def _krw_text(value: Any) -> str:
     return UNKNOWN if number is None else f"{number:,.0f}원"
 
 
-def _cell(code: str, title: str, status: str, status_ko: str, summary: str, details: list[str], values: dict[str, Any]) -> dict[str, Any]:
+def _cell(code: str, title: str, status: str, status_ko: str, summary: str, details: list[str], metrics: dict[str, Any]) -> dict[str, Any]:
     return {
         "code": code,
         "title_ko": title,
@@ -157,7 +162,7 @@ def _cell(code: str, title: str, status: str, status_ko: str, summary: str, deta
         "status_ko": status_ko,
         "summary_ko": summary,
         "details_ko": details,
-        "values": values,
+        "metrics": metrics,
     }
 
 
@@ -343,7 +348,7 @@ def _rebalance_cell(book: Mapping[str, Any], rules: Mapping[str, Any] | None, fu
     drift = core_pct - rules["core_target_pct"]
     needed = abs(drift) > rules["rebalance_drift_pct"]
     details = [
-        f"코어(ETF·지수) {_krw_text(core)} · 위성(개별 종목) {_krw_text(satellite)} · 비율은 현금을 뺀 보유 평가액 기준",
+        f"코어(ETF·지수) {core_pct:.1f}% · 위성(개별 종목) {100 - core_pct:.1f}% · 비율은 현금을 뺀 보유 평가액 기준 (금액은 표시하지 않음)",
         f"목표 코어 {rules['core_target_pct']:g}% · 위성 {rules['satellite_target_pct']:g}% · 허용 오차 ±{rules['rebalance_drift_pct']:g}%p ({rules['status']})",
     ]
     status_ko = "필요" if needed else "불필요"
@@ -355,65 +360,70 @@ def _rebalance_cell(book: Mapping[str, Any], rules: Mapping[str, Any] | None, fu
     elif funded.get("status") == "UNAVAILABLE":
         details.append("교체 검토안: " + (str(funded.get("reason")) if funded.get("reason") else UNKNOWN))
     shortfall = _num(_mapping(plan.get("capital_context")).get("cash_buffer_shortfall_krw"))
-    if shortfall is not None:
-        details.append("현금 보유 기준(균형 전략) 부족 " + _krw_text(shortfall) if shortfall > 0 else "현금 보유 기준(균형 전략) 충족")
-    else:
-        details.append("현금 보유 기준(균형 전략): " + UNKNOWN)
-    values = {
-        "core_value_krw": _krw(core),
-        "satellite_value_krw": _krw(satellite),
+    cash_status = None if shortfall is None else ("SHORTFALL" if shortfall > 0 else "MET")
+    details.append("현금 보유 기준(균형 전략): " + {"SHORTFALL": "부족", "MET": "충족", None: UNKNOWN}[cash_status])
+    metrics = {
         "core_pct": round(core_pct, 2),
         "satellite_pct": round(100 - core_pct, 2),
         "core_target_pct": rules["core_target_pct"],
         "drift_pct_points": round(drift, 2),
         "rebalance_drift_pct": rules["rebalance_drift_pct"],
         "funded_rebalance_status": funded.get("status") if isinstance(funded, Mapping) else None,
+        "reserve_status": cash_status,
     }
     return _cell("REBALANCE", title, "NEEDED" if needed else "NOT_NEEDED", status_ko,
-                 f"리밸런싱 {status_ko} · 코어 {core_pct:.1f}% / 위성 {100 - core_pct:.1f}%", details, values)
+                 f"리밸런싱 {status_ko} · 코어 {core_pct:.1f}% / 위성 {100 - core_pct:.1f}%", details, metrics)
+
+
+def _pct_text(value: float) -> str:
+    return f"{value:.1f}%"
 
 
 def _satellite_limit_cell(book: Mapping[str, Any], capital: float | None) -> dict[str, Any]:
-    title = "위성 한도 잔여"
+    title = "위성 한도 사용률"
     if capital is None or capital <= 0:
         return _cell("SATELLITE_LIMIT", title, "UNKNOWN", UNKNOWN, f"{RULES_UNKNOWN_KO} · 위성 자본 설정을 읽을 수 없어 수치를 표시하지 않습니다.", [], {})
     positions = list(book["positions"].values())
     known_used = sum(p["value_krw"] for p in positions if p["class"] == "SATELLITE" and p["value_krw"] is not None)
     unknown = [p for p in positions if p["value_krw"] is None]
-    values: dict[str, Any] = {"satellite_capital_krw": _krw(capital), "known_used_krw": _krw(known_used)}
+    limit_text = _krw_text(capital)
+    metrics: dict[str, Any] = {"satellite_capital_krw": _krw(capital)}
     if book["missing_markets"] or unknown:
         reasons = []
         if book["missing_markets"]:
             reasons.append("계좌 스냅샷 없음: " + ", ".join(book["missing_markets"]))
         reasons += [f"{p['identity']} {p['reason']}" for p in unknown]
-        reasons.append(f"확인된 위성 사용분 {_krw_text(known_used)} (미확인 항목 제외, 참고용)")
-        return _cell("SATELLITE_LIMIT", title, "UNKNOWN", UNKNOWN, "미확인 · 위성 사용액을 확정할 수 없어 잔여 한도를 계산하지 않습니다.", reasons, values)
-    remaining = max(0.0, capital - known_used)
-    over_by = max(0.0, known_used - capital)
+        reasons.append(f"확인된 위성 사용분은 한도의 {_pct_text(known_used / capital * 100)} (미확인 항목 제외, 참고용)")
+        metrics["known_used_pct_of_limit"] = round(known_used / capital * 100, 2)
+        return _cell("SATELLITE_LIMIT", title, "UNKNOWN", UNKNOWN, "미확인 · 위성 사용 비율을 확정할 수 없어 잔여 한도를 계산하지 않습니다.", reasons, metrics)
+    used_pct = known_used / capital * 100
+    remaining_pct = max(0.0, 100 - used_pct)
+    over_pct = max(0.0, used_pct - 100)
     orders = list(book["pending"])
     unvalued = [o for o in orders if o["value_krw"] is None]
     pending_satellite = sum(o["value_krw"] for o in orders if o["value_krw"] is not None and o["class"] == "SATELLITE")
-    values["pending_buy_order_count"] = len(orders)
-    values["pending_unvalued_count"] = len(unvalued)
+    metrics["pending_buy_order_count"] = len(orders)
+    metrics["pending_unpriced_count"] = len(unvalued)
     pending_text = ""
     if unvalued:
         pending_text = f" · 미체결 주문 미반영({len(unvalued)}건 평가 불가)"
     elif orders and pending_satellite > 0:
-        after = max(0.0, capital - known_used - pending_satellite)
-        values.update(pending_buy_krw=_krw(pending_satellite), remaining_after_pending_krw=_krw(after))
-        pending_text = f" · 미체결 매수 반영 시 잔여 {_krw_text(after)} (미체결 {_krw_text(pending_satellite)})"
-    if over_by > 0:
+        pending_pct = pending_satellite / capital * 100
+        after_pct = max(0.0, 100 - used_pct - pending_pct)
+        metrics.update(pending_pct_of_limit=round(pending_pct, 2), remaining_after_pending_pct=round(after_pct, 2))
+        pending_text = f" · 미체결 매수 반영 시 잔여 {_pct_text(after_pct)} (미체결 {_pct_text(pending_pct)})"
+    if over_pct > 0:
         status, status_ko = "OVER", "한도 초과"
-        summary = f"위성 한도 초과 {_krw_text(over_by)} · 사용 {_krw_text(known_used)} / 한도 {_krw_text(capital)}" + pending_text
-    elif remaining == 0:
+        summary = f"위성 한도 초과 {_pct_text(over_pct)}p · 사용 {_pct_text(used_pct)} (한도 {limit_text} 대비)" + pending_text
+    elif remaining_pct == 0:
         status, status_ko = "EXHAUSTED", "한도 소진"
-        summary = f"위성 한도 소진 · 사용 {_krw_text(known_used)} / 한도 {_krw_text(capital)}" + pending_text
+        summary = f"위성 한도 소진 · 사용 {_pct_text(used_pct)} (한도 {limit_text} 대비)" + pending_text
     else:
         status, status_ko = "UNDER", "여유 있음"
-        summary = f"위성 잔여 {_krw_text(remaining)} · 사용 {_krw_text(known_used)} / 한도 {_krw_text(capital)}" + pending_text
-    values.update(used_krw=_krw(known_used), remaining_krw=_krw(remaining), over_by_krw=_krw(over_by))
+        summary = f"위성 잔여 {_pct_text(remaining_pct)} · 사용 {_pct_text(used_pct)} (한도 {limit_text} 대비)" + pending_text
+    metrics.update(used_pct_of_limit=round(used_pct, 2), remaining_pct=round(remaining_pct, 2), over_limit=over_pct > 0, over_pct_of_limit=round(over_pct, 2))
     return _cell("SATELLITE_LIMIT", title, status, status_ko, summary,
-                 ["사용액 = 보유 개별 종목의 평가액(보고서 행 시세 × 보유 수량). ETF·지수는 제외", "잔여 = 위성 자본 − 사용액 (0 미만이면 0, 초과분은 별도 표시)", "체결 전 미체결 매수 주문은 사용액에 넣지 않고 별도로 표시합니다"], values)
+                 ["사용률 = 보유 개별 종목 평가액(보고서 행 시세 × 보유 수량) ÷ 위성 한도. ETF·지수는 제외하며 금액은 표시하지 않음", "잔여 = 100% − 사용률 (0% 미만이면 0, 초과분은 별도 표시)", "체결 전 미체결 매수 주문은 사용률에 넣지 않고 별도로 표시합니다"], metrics)
 
 
 def _regime_cell(regime: str | None, market: str) -> dict[str, Any]:

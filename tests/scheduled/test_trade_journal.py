@@ -76,7 +76,8 @@ def test_followed_buy_carries_the_report_row_levels_and_one_line_rationale():
     result = journal([fill()], {D1: [report_row()]})
     line = result["journal"][0]
     assert line["match"] == "FOLLOWED" and line["match_ko"] == "권고대로"
-    assert (line["date"], line["ticker"], line["side"], line["quantity"], line["price"]) == ("2026-12-07", "AAA", "BUY", 10, 10_000)
+    assert (line["date"], line["ticker"], line["side"]) == ("2026-12-07", "AAA", "BUY")
+    assert "quantity" not in line and "price" not in line and "currency" not in line
     assert line["report"]["action_code"] == "BUY_NOW" and line["report"]["action_ko"] == "매수"
     assert line["report"]["stop_price"] == 9_000 and line["report"]["target_price"] == 12_000
     assert line["rationale_ko"] == "실적 개선이 이어집니다."
@@ -600,3 +601,33 @@ def test_unreconciled_performance_is_withheld_but_ok_and_warning_are_shown(statu
     for good in ("OK", "WARNING", "warning"):
         perf["reconciliation"] = {"reconciliation_status": good}
         assert build_three_returns(perf, market="KR", now=NOW)["status"] == "OK"
+
+
+def test_journal_never_emits_real_fill_quantities_prices_or_amounts():
+    import re as _re
+
+    block = journal(
+        [fill(D1, quantity=123, price=10_234), fill(D2, side="SELL", quantity=77, price=11_321)],
+        {D1: [report_row()], D2: [report_row("AAA", "HOLD")]},
+        performance=performance(SERIES),
+    )
+    forbidden = _re.compile(r"_krw|_usd|amount|value|cash|(?<!re)balance|notional|quantity", _re.I)
+
+    def walk(value, path="$"):
+        if isinstance(value, dict):
+            for key, item in value.items():
+                assert not forbidden.search(str(key)), f"{path}.{key}"
+                assert not (key in {"price", "quantity", "currency"}), f"{path}.{key}"
+                walk(item, f"{path}.{key}")
+        elif isinstance(value, list):
+            for index, item in enumerate(value):
+                walk(item, f"{path}[{index}]")
+
+    walk(block)
+    text = json.dumps(block, ensure_ascii=False)
+    for secret in ("10234", "11321", "123,", '"quantity"'):
+        assert secret not in text
+    line = block["journal"][0]
+    assert set(line) == {"date", "ticker", "display_name", "side", "report", "match", "match_ko", "adherence", "rationale_ko"}
+    assert line["report"]["stop_price"] == 9_000 and line["report"]["target_price"] == 12_000  # plan reference from the report
+    assert block["returns"]["rows"][-1]["actual_return"] == 0.0302  # returns are fractions

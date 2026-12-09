@@ -1,5 +1,11 @@
 """Deterministic trade journal and three-returns comparison for the private page (M4).
 
+Privacy: the strategy file is published as plaintext on a public site, so a
+journal line never carries the real fill quantity, fill price or any amount
+(they are used internally to judge plan adherence only). A line holds the date,
+ticker, side, the report's own action and planned stop/target, the match
+category and the adherence flags; returns are fractions (percentages).
+
 Information for a person, never an order authorization: ``order_ready`` and
 ``execution_authorized`` are always False. The builder is pure. Fills, that
 day's report rows and the archived performance series arrive through injected
@@ -489,9 +495,6 @@ def build_trade_journal(
             "ticker": fill["ticker"],
             "display_name": str(_mapping(row).get("display_name") or fill["ticker"]),
             "side": fill["side"],
-            "quantity": fill["quantity"],
-            "price": fill["price"],
-            "currency": currency,
             "report": {
                 "status": "확인" if report_rows is not None else UNKNOWN,
                 "action_code": strategy_code,
