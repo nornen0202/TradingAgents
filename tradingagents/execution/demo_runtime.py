@@ -593,6 +593,25 @@ def _follow_candidates(archive, lane, market, now, session, policy, halted):
             "blockers": list(produced.get("blockers") or [])}
 
 
+def _observe_live_limits(archive, lane, market, now, production, policy):
+    """Record would-the-real-account-pass verdicts for this tick's candidates; observe-only.
+
+    Writes only under ``<lane>/live-limit-observations`` (and only once ``<lane>/live-limits.json``
+    exists), never alters ``result`` or any order decision, and swallows every failure.
+    """
+    try:
+        if getattr(policy, "mode", None) not in FOLLOW_MODES:
+            return
+        from . import live_limit_observer
+        live_limit_observer.observe_tick(
+            archive=archive, lane=lane, market=market, now=now, production=production,
+            max_slots=getattr(policy, "max_slots", None),
+            locate_account_run=lambda: _latest_source(
+                archive, market.lower(), now, required_artifacts=("portfolio-private/account_snapshot.json",)))
+    except Exception:
+        pass
+
+
 def advance(archive, root, validation_root, market, *, clock, tickers, broker_factory, quote_loader, account_loader, session_resolver, gate,
             allocation_mode="ARCHIVED_PROPOSALS", authorize=None, limits=None, v2_settings=None, policy_revision=None, benchmark_loader=None,
             prism_candidate_gate=False, native_active_universe=False, prism_follow_policy=None):
@@ -701,8 +720,10 @@ def advance(archive, root, validation_root, market, *, clock, tickers, broker_fa
         if prism_candidate_gate:
             # Once per tick and market, after reconciliation (current holdings) and before planning.
             # A failure is recorded and never aborts the tick, reconciliation or any exit path.
+            follow_now = at(clock())
             result["candidate_production"] = _follow_candidates(
-                archive, lane, market, at(clock()), session, prism_follow_policy, prism_halted)
+                archive, lane, market, follow_now, session, prism_follow_policy, prism_halted)
+            _observe_live_limits(archive, lane, market, follow_now, result["candidate_production"], prism_follow_policy)
         source = None if prism_halted else latest(archive, market.lower(), at(clock()))
         try:
             result["source_diagnostics"] = diagnose_source(source, at(clock()),

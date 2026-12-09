@@ -25,7 +25,14 @@ AS_OF = SESSION_OPEN + timedelta(hours=1)
 PREVIOUS_SESSION = SESSION_OPEN - timedelta(days=1)
 
 # 보고서 전용 소비 모듈만 여기에 추가한다
-REPORT_ONLY_CONSUMERS = frozenset({"tradingagents/execution/autotrading_readiness.py"})
+# The order process (demo_runtime, prism_autotrader, brokers) must not depend on the guardrails.
+# live_limit_observer is an explicit, observe-only exception: it only records verdicts under the lane
+# directory, and demo_runtime reaches it solely through a lazy import inside its swallow-all hook
+# (asserted in test_live_limit_observer.py::test_observer_is_wired_through_one_lazy_observe_only_path).
+REPORT_ONLY_CONSUMERS = frozenset({
+    "tradingagents/execution/autotrading_readiness.py",
+    "tradingagents/execution/live_limit_observer.py",
+})
 
 
 @pytest.fixture
