@@ -157,6 +157,7 @@ class KisClient:
     @classmethod
     def from_api_keys(
         cls, *, environment: str = "real", min_request_interval_seconds: float = 0.0,
+        token_cache_path: str | Path | None = None,
     ) -> "KisClient":
         _kis_base_url(environment)
         prefix = "KIS_DEMO" if environment == "demo" else "KIS"
@@ -173,6 +174,7 @@ class KisClient:
             environment=environment,
             timeout_seconds=max(1.0, timeout_seconds),
             min_request_interval_seconds=min_request_interval_seconds,
+            **({"token_cache_path": token_cache_path} if token_cache_path is not None else {}),
         )
 
     def issue_access_token(self, *, force: bool = False) -> str:

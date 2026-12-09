@@ -582,5 +582,51 @@ setupUp(); render();
 """
 
 
-def render_page(embedded_json: str) -> str:
-    return _TEMPLATE.replace("__TITLE__", PAGE_TITLE).replace("__DATA__", embedded_json)
+_LANE_VIEW = """
+function renderLaneComparison(app){
+  var comparison=DATA.lane_comparison, primary=comparison.primary;
+  var card=h("section",{class:"card","aria-labelledby":"lane-primary"},[
+    h("h2",{id:"lane-primary",text:"주 가설 "+primary.id+" · "+primary.market}),
+    h("p",{text:primary.status})
+  ]);
+  if(primary.target_sessions!=null){
+    card.appendChild(h("p",{text:"거래일 "+primary.sessions+" / "+primary.target_sessions
+      +" · L1 청산 "+primary.closed_trades+" / "+primary.min_closed_trades+"건"}));
+  }
+  if(primary.reason){
+    var reasons={WINDOW_NOT_RECORDED:"검정 창 시작 전",TOO_FEW_TRADES:"청산 표본 부족",
+      MISSING_NAV_OR_SESSION:"거래일 또는 순자산 누락",PREREGISTRATION_CHANGED:"사전등록 변경"};
+    card.appendChild(h("p",{text:reasons[primary.reason]||primary.reason}));
+  }
+  if(primary.edge_pp!=null){
+    card.appendChild(h("p",{text:"누적 순수익률 차이 "+fmtNum(primary.edge_pp,2)+"%p · 최소 "
+      +fmtNum(primary.min_edge_pp,2)+"%p"}));
+    card.appendChild(h("p",{text:"부트스트랩 단측 하한 "+fmtNum(primary.lower_bound_pp,4)+"%p"}));
+  }
+  app.appendChild(card);
+  var exploratory=h("details",{class:"card",open:""},[
+    h("summary",{text:"탐색 비교"}),
+    h("p",{text:"각 시장 레인의 현재 실행 구간 기준"})
+  ]);
+  var list=h("ul");
+  comparison.exploratory.forEach(function(row){
+    var value=row.value==null?"자료 부족":fmtNum(row.value,2)+row.unit;
+    if(row.lower_bound_pp!=null) value+=" · 부트스트랩 단측 하한 "+fmtNum(row.lower_bound_pp,4)+"%p";
+    list.appendChild(h("li",{text:row.label+" · "+value}));
+  });
+  exploratory.appendChild(list);
+  app.appendChild(exploratory);
+}
+"""
+
+
+def render_page(embedded_json: str, *, show_lanes: bool = False) -> str:
+    template = _TEMPLATE
+    if show_lanes:
+        template = template.replace('if (k.indexOf("live")<0) k.push("live"); return k;',
+                                    'if (k.indexOf("live")<0) k.push("live"); k.push("lanes"); return k;')
+        template = template.replace('live:"실계좌"};', 'live:"실계좌", lanes:"레인 비교"};')
+        template = template.replace("var chartRedraw=[];", _LANE_VIEW + "\nvar chartRedraw=[];")
+        template = template.replace("  var a=current();\n", '  if(state.kind==="lanes"){ renderLaneComparison(app); return; }\n'
+                                    "  var a=current();\n")
+    return template.replace("__TITLE__", PAGE_TITLE).replace("__DATA__", embedded_json)

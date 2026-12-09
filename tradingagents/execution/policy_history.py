@@ -44,6 +44,12 @@ def policy_hash_with_models(execution_hash: str, models: Mapping[str, str]) -> s
     return _sha256({"execution_policy_hash": execution_hash, "analysis_models": models}) if models else execution_hash
 
 
+def execution_policy_hash(policy: AutotraderPolicy) -> str:
+    data = policy_payload(policy)
+    del data["live_orders_confirmed"]
+    return _sha256(data)
+
+
 def policy_sha256(enabled_json: Path, *, analysis_models: Mapping[str, Any] | None = None) -> str:
     """Hash the execution policy, optionally including analysis model identifiers."""
     raw = json.loads(Path(enabled_json).read_text(encoding="utf-8-sig"))
@@ -51,9 +57,7 @@ def policy_sha256(enabled_json: Path, *, analysis_models: Mapping[str, Any] | No
         raise ValueError(f"{enabled_json}: expected a JSON object")
     allowed = set(AutotraderPolicy.__dataclass_fields__)
     policy = AutotraderPolicy(**{key: value for key, value in raw.items() if key in allowed})
-    data = policy_payload(policy)
-    del data["live_orders_confirmed"]
-    return policy_hash_with_models(_sha256(data), analysis_model_ids(analysis_models))
+    return policy_hash_with_models(execution_policy_hash(policy), analysis_model_ids(analysis_models))
 
 
 def _instant(value: Any) -> datetime | None:
