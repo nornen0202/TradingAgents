@@ -1,0 +1,127 @@
+{
+  "schema": "tradingagents.lane_prereg/v2",
+  "supersedes": "Docs/prereg/lane_prereg_v1.json",
+  "change_note": "v2 adds missing_day_policy only. Owner request 2026-12-09: the window must survive a few sessions on which the lanes did not run. No window had started under v1, so nothing restarts.",
+  "status": "OWNER_CONFIRMED_VALUES_PENDING_IMPLEMENTATION",
+  "owner_confirmed_at": "2026-12-08T03:05:38+09:00",
+  "window_trading_days": 63,
+  "window_starts": "first trading day after R6 lanes are live and this file's sha256 is recorded in policy_history",
+  "primary_hypothesis": {
+    "id": "H1",
+    "market": "US",
+    "treatment_lane": "L1",
+    "baseline_lane": "L4",
+    "metric": "cumulative net return on lane NAV over the window, treatment minus baseline, percentage points",
+    "min_edge_pp": 1.5,
+    "interval": {
+      "method": "paired circular block bootstrap of daily return differences",
+      "block_days": 5,
+      "resamples": 10000,
+      "seed": 20261208,
+      "one_sided_confidence": 0.95,
+      "lower_bound_must_be_at_least": 0.0
+    },
+    "min_closed_treatment_trades": 20,
+    "if_under_min_trades": "INCONCLUSIVE; extend once to 126 trading days, no parameter change",
+    "verdicts": [
+      "ACCEPT",
+      "REJECT",
+      "INCONCLUSIVE"
+    ]
+  },
+  "missing_day_policy": {
+    "missing_session": "a session in the window without a numeric close NAV for both the treatment and the baseline lane",
+    "treatment": "all lanes were offline for that session; nothing is reconstructed, positions carry to the next recorded session",
+    "return_attribution": "zero paired difference on a missing session; the whole multi-session paired difference on the next recorded session",
+    "max_missing_sessions": 6,
+    "max_consecutive_missing_sessions": 3,
+    "extension": "one extra session for each missing session over either limit; the window must end on a recorded session",
+    "max_extension_sessions": 10,
+    "trade_extension_limit_multiplier": 2,
+    "if_over_extension": "INCONCLUSIVE",
+    "sensitivity": "mean and lower bound of the paired differences without the missing sessions and the first recorded session after each run; reported, not used for the verdict"
+  },
+  "exploratory_comparisons": [
+    "KR L1 vs L4",
+    "L3 vs L2",
+    "L2 vs L4",
+    "L1 vs L0",
+    "L1 percentile within L5",
+    "exposure_mode=live twin vs base lane"
+  ],
+  "shared_execution": {
+    "risk_per_trade_pct_of_lane_nav": 0.5,
+    "stop_distance": "max(llm_support_distance, 2.0 * ATR14)",
+    "atr": {
+      "period": 14,
+      "smoothing": "wilder",
+      "bars": "daily, through the prior session close"
+    },
+    "max_stop_distance_pct_of_entry": 12.0,
+    "stop_fill_buffer_pct": {
+      "KR": 1.0,
+      "US": 0.5
+    },
+    "quantity": "floor(risk_budget / (stop_distance + stop_fill_buffer)), then capped by symbol weight",
+    "max_symbol_weight_pct": 20.0,
+    "buy_max_premium_pct": 1.0,
+    "target_price": null,
+    "breakeven_at_r_multiple": 1.0,
+    "trail_after_breakeven": "highest close since entry minus 2.0 * ATR14, never lowered",
+    "losing_time_stop_days": 30,
+    "max_daily_new_buys": 3,
+    "max_slots": 10,
+    "max_same_sector": 3,
+    "universe_exclusions": [
+      "cash_like_etf",
+      "bond_etf",
+      "leveraged_etf",
+      "inverse_etf"
+    ],
+    "min_avg_daily_value_20d": {
+      "KR_krw": 5000000000,
+      "US_usd": 20000000
+    },
+    "earnings_blackout_trading_days": {
+      "before": 2,
+      "after": 1
+    },
+    "virtual_capital": {
+      "KR_krw": 20000000,
+      "US_usd": 100000
+    },
+    "costs": "same fee, slippage and sale tax assumptions as L0",
+    "llm_model_change": "treated as a policy change; the window restarts"
+  },
+  "lanes": {
+    "L0": {
+      "role": "control",
+      "definition": "current production shadow policy, frozen by hash"
+    },
+    "L1": {
+      "role": "primary candidate",
+      "entry": "llm_gate, same-day candidates ordered by buy_matrix total_score, top max_daily_new_buys"
+    },
+    "L2": {
+      "role": "rules only",
+      "entry": "rules_only (close > MA20 > MA60 and 60-day return > 0)"
+    },
+    "L3": {
+      "role": "rules with LLM veto",
+      "entry": "rules_llm_veto"
+    },
+    "L4": {
+      "role": "baseline",
+      "definition": "for every L1 fill, the same notional at the same timestamp in the index ETF, closed when the L1 position closes",
+      "index_etf": {
+        "US": "SPY",
+        "KR": "069500"
+      }
+    },
+    "L5": {
+      "role": "null distribution",
+      "definition": "for every L1 entry, a random symbol from the same sector and universe, 100 fixed seeds, L1 exits and sizing"
+    }
+  },
+  "change_rule": "Any change to this file after the window starts creates v2 and restarts the 63-day count."
+}

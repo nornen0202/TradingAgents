@@ -11,7 +11,7 @@ from . import lane_options
 from .policy_history import execution_policy_hash
 from .prism_autotrader import AutotraderPolicy, policy_payload
 
-DEFAULT_PREREG = Path(__file__).resolve().parents[2] / "Docs" / "prereg" / "lane_prereg_v1.json"
+DEFAULT_PREREG = Path(__file__).resolve().parents[2] / "Docs" / "prereg" / "lane_prereg_v2.json"
 LANES = ("L0", "L1", "L2", "L3", "L4", "L5", "regime")
 KIS_SECTOR_LANES = ("L1", "L2", "L3", "L5", "regime")
 MARKETS = ("KR", "US")
@@ -28,6 +28,35 @@ _DIRECT = {
     "max_slots": "max_slots",
     "max_same_sector": "max_same_sector",
 }
+
+
+_SCHEMAS = {
+    "tradingagents.lane_prereg/v1": "",
+    "tradingagents.lane_prereg/v2": " supersedes change_note missing_day_policy",
+}
+_MISSING_TEXT = {
+    "missing_session": "a session in the window without a numeric close NAV for both the treatment and the baseline lane",
+    "treatment": "all lanes were offline for that session; nothing is reconstructed, positions carry to the next recorded session",
+    "return_attribution": "zero paired difference on a missing session; the whole multi-session paired difference on "
+                          "the next recorded session",
+    "extension": "one extra session for each missing session over either limit; the window must end on a recorded session",
+    "if_over_extension": "INCONCLUSIVE",
+    "sensitivity": "mean and lower bound of the paired differences without the missing sessions and the first recorded "
+                   "session after each run; reported, not used for the verdict",
+}
+_MISSING_LIMITS = ("max_missing_sessions", "max_consecutive_missing_sessions", "max_extension_sessions",
+                   "trade_extension_limit_multiplier")
+
+
+def _missing_policy(value):
+    policy = _keys(value, set(_MISSING_TEXT) | set(_MISSING_LIMITS), "missing_day_policy")
+    for field, text in _MISSING_TEXT.items():
+        if policy[field] != text:
+            raise ValueError(f"Unsupported preregistration missing_day_policy {field}: {policy[field]!r}")
+    if any(isinstance(policy[field], bool) or not isinstance(policy[field], int) or policy[field] < 0
+           for field in _MISSING_LIMITS) or policy["trade_extension_limit_multiplier"] < 1:
+        raise ValueError("Invalid missing_day_policy limits")
+    return {field: policy[field] for field in _MISSING_LIMITS}
 
 
 def _keys(value, keys, name):
@@ -57,6 +86,7 @@ class Preregistration:
     extension_days: int
     hypothesis: dict
     explorations: list
+    missing_policy: dict | None = None
 
     @property
     def digest(self) -> str:
@@ -97,10 +127,13 @@ class Preregistration:
 
 def read_preregistration(path: Path = DEFAULT_PREREG, *, raw: bytes | None = None) -> Preregistration:
     raw = path.read_bytes() if raw is None else raw
-    doc = _keys(json.loads(raw), "schema status owner_confirmed_at window_trading_days window_starts "
-                "primary_hypothesis exploratory_comparisons shared_execution lanes change_rule", "preregistration")
-    if doc["schema"] != "tradingagents.lane_prereg/v1":
+    doc = json.loads(raw)
+    version = doc.get("schema") if isinstance(doc, dict) else None
+    if version not in _SCHEMAS:
         raise ValueError("Unsupported preregistration schema")
+    doc = _keys(doc, "schema status owner_confirmed_at window_trading_days window_starts primary_hypothesis "
+                "exploratory_comparisons shared_execution lanes change_rule" + _SCHEMAS[version], "preregistration")
+    missing_policy = _missing_policy(doc["missing_day_policy"]) if "missing_day_policy" in doc else None
     shared = _keys(doc["shared_execution"], set(_DIRECT) | set(
         "stop_distance atr stop_fill_buffer_pct quantity target_price trail_after_breakeven universe_exclusions "
         "min_avg_daily_value_20d earnings_blackout_trading_days virtual_capital costs llm_model_change".split()
@@ -173,4 +206,4 @@ def read_preregistration(path: Path = DEFAULT_PREREG, *, raw: bytes | None = Non
             and 0 < interval["one_sided_confidence"] < 1):
         raise ValueError("Invalid window, seeds or bootstrap parameters")
     return Preregistration(raw, params, etfs, int(count), doc["window_trading_days"], int(extension),
-                           hypothesis, doc["exploratory_comparisons"])
+                           hypothesis, doc["exploratory_comparisons"], missing_policy)

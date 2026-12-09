@@ -595,7 +595,7 @@ function renderLaneComparison(app){
   }
   if(primary.reason){
     var reasons={WINDOW_NOT_RECORDED:"검정 창 시작 전",TOO_FEW_TRADES:"청산 표본 부족",
-      MISSING_NAV_OR_SESSION:"거래일 또는 순자산 누락",PREREGISTRATION_CHANGED:"사전등록 변경"};
+      MISSING_NAV_OR_SESSION:"거래일 또는 순자산 누락",TOO_MANY_MISSING_SESSIONS:"실행이 빠진 거래일이 허용 한도 초과",PREREGISTRATION_CHANGED:"사전등록 변경"};
     card.appendChild(h("p",{text:reasons[primary.reason]||primary.reason}));
   }
   if(primary.edge_pp!=null){
