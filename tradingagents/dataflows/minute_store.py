@@ -15,7 +15,9 @@ import os
 from pathlib import Path
 import re
 import sqlite3
+import stat
 import subprocess
+import time
 from typing import Any
 from uuid import uuid4
 from zoneinfo import ZoneInfo
@@ -380,47 +382,160 @@ def _sessions(market: str, first: date, last: date, now: datetime) -> dict[date,
             if close + _ONE_MINUTE <= now}
 
 
-def _candidate_runs(archive: Path, market: str, first: date, last: date, now: datetime) -> list[tuple]:
+_ACCEPTED_RUN_STATUS = frozenset({"success", "partial_failure", "partial", "degraded"})
+_SCAN_CACHE_SCHEMA = "tradingagents.minute-scan-cache/v1"
+_SCAN_CACHE_DAYS = 30
+
+
+def _file_stamp(path: Path) -> tuple[int, int] | None:
+    """(mtime_ns, size) of a regular file, or None when it is absent or not a regular file."""
+    try:
+        info = path.stat()
+    except OSError:
+        return None
+    return (info.st_mtime_ns, info.st_size) if stat.S_ISREG(info.st_mode) else None
+
+
+def _scan_entry_is_valid(entry: Any) -> bool:
+    if not isinstance(entry, dict):
+        return False
+    def integer(key: str, *, nullable: bool = False) -> bool:
+        value = entry.get(key)
+        return (value is None and nullable) or (type(value) is int)
+    def text(key: str, *, nullable: bool = False) -> bool:
+        value = entry.get(key)
+        return (value is None and nullable) or isinstance(value, str)
+    if not (integer("manifest_mtime_ns") and integer("manifest_size") and text("market", nullable=True)
+            and text("status") and text("finished_at", nullable=True) and text("manifest_sha256")
+            and type(entry.get("candidates_checked")) is bool):
+        return False
+    if not entry["candidates_checked"]:
+        return True
+    return (integer("candidates_mtime_ns", nullable=True) and integer("candidates_size", nullable=True)
+            and type(entry.get("has_candidates")) is bool and isinstance(entry.get("symbols"), list)
+            and text("candidates_sha256", nullable=True))
+
+
+def _load_scan_cache(path: Path | None) -> dict[str, dict]:
+    # The cache only accelerates the scan: any unreadable or malformed content is treated as empty.
+    if path is None:
+        return {}
+    try:
+        payload = _archive_object(path.read_bytes())
+    except OSError:
+        return {}
+    runs = payload.get("runs") if payload.get("schema") == _SCAN_CACHE_SCHEMA else None
+    if not isinstance(runs, dict):
+        return {}
+    return {name: entry for name, entry in runs.items() if isinstance(name, str) and _scan_entry_is_valid(entry)}
+
+
+def _prune_scan_cache(entries: dict[str, dict], now: datetime) -> dict[str, dict]:
+    # Age a run by the UTC date in its directory name; names without one age by manifest mtime.
+    cutoff = now.astimezone(timezone.utc).date() - timedelta(days=_SCAN_CACHE_DAYS)
+
+    def recent(name: str, entry: dict) -> bool:
+        if re.fullmatch(r"[0-9]{8}", name[:8]):
+            return name[:8] >= cutoff.strftime("%Y%m%d")
+        return entry["manifest_mtime_ns"] >= datetime.combine(cutoff, datetime.min.time(), timezone.utc).timestamp() * 1e9
+
+    return {name: entry for name, entry in entries.items() if recent(name, entry)}
+
+
+def _store_scan_cache(path: Path, loaded: dict[str, dict], refreshed: dict[str, dict], now: datetime) -> None:
+    # Best effort: a cache that cannot be written must not fail a collection.
+    try:
+        with interprocess_file_lock(path.with_suffix(".lock")):
+            merged = _prune_scan_cache({**_load_scan_cache(path), **refreshed}, now)
+            if merged != loaded:
+                atomic_write_json(path, {"schema": _SCAN_CACHE_SCHEMA, "runs": merged}, indent=None)
+    except (OSError, TimeoutError):
+        pass
+
+
+def _manifest_facts(raw: bytes, stamp: tuple[int, int]) -> dict:
+    manifest = _archive_object(raw)
+    settings = manifest.get("settings")
+    finished = instant(manifest.get("finished_at"))
+    return {
+        "manifest_mtime_ns": stamp[0], "manifest_size": stamp[1], "manifest_sha256": _sha(raw),
+        "market": str(settings.get("market")).upper() if isinstance(settings, dict) else None,
+        "status": str(manifest.get("status")).lower(),
+        "finished_at": finished.isoformat() if finished is not None else None,
+        "candidates_checked": False,
+    }
+
+
+def _candidate_facts(entry: dict, stamp: tuple[int, int] | None, raw: bytes | None) -> dict:
+    facts = {**entry, "candidates_checked": True, "candidates_mtime_ns": stamp[0] if stamp else None,
+             "candidates_size": stamp[1] if stamp else None, "has_candidates": False, "symbols": [],
+             "candidates_sha256": None}
+    if raw is not None:
+        candidates = _archive_object(raw).get("candidates")
+        if isinstance(candidates, list):
+            facts.update(has_candidates=True, candidates_sha256=_sha(raw), symbols=[
+                row.get("canonical_ticker") or row.get("broker_symbol") or row.get("ticker")
+                for row in candidates if isinstance(row, dict)])
+    return facts
+
+
+def _candidate_runs(
+    archive: Path, market: str, first: date, last: date, now: datetime,
+    cache_path: Path | None = None, scan: dict | None = None,
+) -> list[tuple]:
+    started = time.monotonic()
     runs = _inside(archive, archive / "runs")
-    if not runs.is_dir():
-        return []
-    # Directory clocks identify possible matches. The manifest's finished_at
-    # controls inclusion across midnight and across UTC/local date differences.
-    first_hint, last_hint = _lookback_start(first, 8), last + timedelta(days=2)
-    lower_hint, upper_hint = first_hint.strftime("%Y%m%d"), last_hint.strftime("%Y%m%d")
-    search_roots = [runs, *(runs / str(year) for year in range(first_hint.year, last_hint.year + 1))]
+    seen = hits = 0
     found = []
-    for folder in search_roots:
-        if not _inside(archive, folder).is_dir():
-            continue
-        for manifest_path in sorted(folder.glob("*/run.json")):
-            run_dir = manifest_path.parent
-            hint = run_dir.name[:8]
-            if re.fullmatch(r"[0-9]{8}", hint) and not lower_hint <= hint <= upper_hint:
+    refreshed: dict[str, dict] = {}
+    if cache_path is not None and cache_path.resolve().is_relative_to(archive):
+        raise ValueError("Use a state directory outside the read-only archive.")
+    loaded = _load_scan_cache(cache_path)
+    if runs.is_dir():
+        # Directory clocks identify possible matches. The manifest's finished_at
+        # controls inclusion across midnight and across UTC/local date differences.
+        # A run directory is stamped with its UTC start; it finishes hours later, not days.
+        first_hint, last_hint = _lookback_start(first, 3), last + timedelta(days=2)
+        lower_hint, upper_hint = first_hint.strftime("%Y%m%d"), last_hint.strftime("%Y%m%d")
+        search_roots = [runs, *(runs / str(year) for year in range(first_hint.year, last_hint.year + 1))]
+        for folder in search_roots:
+            if not _inside(archive, folder).is_dir():
                 continue
-            manifest_raw = _inside(archive, manifest_path).read_bytes()
-            manifest = _archive_object(manifest_raw)
-            settings = manifest.get("settings")
-            if (not isinstance(settings, dict) or str(settings.get("market")).upper() != market
-                    or str(manifest.get("status")).lower() not in {"success", "partial_failure", "partial", "degraded"}):
-                continue
-            finished = instant(manifest.get("finished_at"))
-            if finished is None or finished > now:
-                continue
-            local_day = finished.astimezone(_ZONES[market]).date()
-            if not first <= local_day <= last:
-                continue
-            candidates_path = _inside(archive, run_dir / "portfolio-private" / "portfolio_candidates.json")
-            if not candidates_path.is_file():
-                continue
-            raw = candidates_path.read_bytes()
-            candidates = _archive_object(raw).get("candidates")
-            if not isinstance(candidates, list):
-                continue
-            evidence = {"run_id": run_dir.name, "manifest_sha256": _sha(manifest_raw), "candidates_sha256": _sha(raw)}
-            symbols = [row.get("canonical_ticker") or row.get("broker_symbol") or row.get("ticker")
-                       for row in candidates if isinstance(row, dict)]
-            found.append((local_day, symbols, evidence))
+            for manifest_path in sorted(folder.glob("*/run.json")):
+                run_dir = manifest_path.parent
+                hint = run_dir.name[:8]
+                if re.fullmatch(r"[0-9]{8}", hint) and not lower_hint <= hint <= upper_hint:
+                    continue
+                seen += 1
+                read = False
+                info = _inside(archive, manifest_path).stat()
+                stamp = (info.st_mtime_ns, info.st_size)
+                entry = loaded.get(run_dir.name)
+                if entry is None or (entry["manifest_mtime_ns"], entry["manifest_size"]) != stamp:
+                    entry, read = _manifest_facts(_inside(archive, manifest_path).read_bytes(), stamp), True
+                if entry["market"] == market and entry["status"] in _ACCEPTED_RUN_STATUS:
+                    finished = instant(entry["finished_at"])
+                    if finished is not None and finished <= now:
+                        local_day = finished.astimezone(_ZONES[market]).date()
+                        if first <= local_day <= last:
+                            candidates_path = _inside(archive, run_dir / "portfolio-private" / "portfolio_candidates.json")
+                            current = _file_stamp(candidates_path)
+                            if not (entry["candidates_checked"]
+                                    and (entry["candidates_mtime_ns"], entry["candidates_size"]) == (current or (None, None))):
+                                raw = candidates_path.read_bytes() if current is not None else None
+                                entry, read = _candidate_facts(entry, current, raw), True
+                            if entry["has_candidates"]:
+                                found.append((local_day, entry["symbols"], {
+                                    "run_id": run_dir.name, "manifest_sha256": entry["manifest_sha256"],
+                                    "candidates_sha256": entry["candidates_sha256"]}))
+                if read:
+                    refreshed[run_dir.name] = entry
+                else:
+                    hits += 1
+    if cache_path is not None and refreshed:
+        _store_scan_cache(cache_path, loaded, refreshed, now)
+    if scan is not None:
+        scan.update(runs_seen=seen, cache_hits=hits, read=seen - hits, seconds=round(time.monotonic() - started, 3))
     return found
 
 
@@ -465,8 +580,10 @@ def _shadow_rows(
 
 def _universe(
     archive: Path, market: str, sessions: dict, now: datetime, lookback_days: int, *, include_pending: bool,
+    cache_path: Path | None = None, scan: dict | None = None,
 ) -> dict:
-    candidates = _candidate_runs(archive, market, _lookback_start(min(sessions), lookback_days), max(sessions), now)
+    candidates = _candidate_runs(archive, market, _lookback_start(min(sessions), lookback_days), max(sessions), now,
+                                 cache_path, scan)
     positions, pending, shadow_status = _shadow_rows(archive, market, include_pending=include_pending)
     result = {}
     for day, (opening, close) in sessions.items():
@@ -531,6 +648,9 @@ def _collect(args: argparse.Namespace) -> int:
         for path in (receipt_path, receipt_path.with_suffix(".lock")):
             if path.resolve().is_relative_to(archive):
                 raise ValueError("Use a state directory outside the read-only archive.")
+        for path in (receipt_path.with_name("minute-scan-cache.json"), receipt_path.with_name("minute-scan-cache.lock")):
+            if path.resolve().is_relative_to(archive):
+                raise ValueError("Use a state directory outside the read-only archive.")
 
     retention = _retention_start(market, local_today)
     first = last if args.command == "collect" else retention
@@ -588,9 +708,14 @@ def _run_collection(
     if args.tickers:
         tickers = sorted({_ticker(market, ticker) for ticker in args.tickers})
         universe = {day: {"tickers": tickers} for day in sessions}
+        scan = {}
     else:
+        state_dir = getattr(args, "state_dir", None)
+        cache_path = state_dir / "health" / "minute-scan-cache.json" if state_dir is not None else None
+        scan = {}
         universe = (_universe(archive, market, sessions, now, args.lookback_days,
-                              include_pending=summary is not None) if sessions else {})
+                              include_pending=summary is not None, cache_path=cache_path, scan=scan)
+                    if sessions else {})
 
     parameters = {
         "command": args.command, "market": market, "requested_date": last.isoformat(),
@@ -653,7 +778,7 @@ def _run_collection(
         "schema": "tradingagents.minute-store-run/v1", "code_revision": revision,
         "parameters": parameters, "started_at": now.isoformat(),
         "universe": {day.isoformat(): entry for day, entry in universe.items()},
-        "fetches": fetches, "errors": errors,
+        "fetches": fetches, "errors": errors, "scan": scan or None,
         "no_sessions": None if sessions else "outside_retention" if first > last else "closed_or_unfinished",
     })
     print(json.dumps({"note": str(note_path), "sessions": len(sessions), "errors": errors}))
