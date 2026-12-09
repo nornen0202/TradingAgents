@@ -9,7 +9,7 @@ from tradingagents.charting.bars import instant
 ACTION_STATUSES = {"ACTION_SIGNAL_PRESENT", "DATA_RECHECK_REQUIRED", "WAITING_TRIGGER", "NO_EXECUTION_ACTION"}
 
 
-def diagnose_source(source, now, *, include_proposals=True):
+def diagnose_source(source, now, *, include_proposals=True, max_age_seconds=120):
     if source is None:
         return {"status": "NO_SOURCE", "blockers": ["NO_RECENT_COMPLETED_SOURCE"]}
     bundle = json.loads((source / "decision_bundle_v2.json").read_text(encoding="utf-8-sig"))
@@ -28,7 +28,7 @@ def diagnose_source(source, now, *, include_proposals=True):
             received = instant(row.get("snapshot_received_at"))
             if quality.get("generated_in_current_run") is True and received is not None and clock <= received <= generated:
                 receipt_times.append(received)
-            if (now - clock).total_seconds() < 120:
+            if (now - clock).total_seconds() < max_age_seconds:
                 fresh += 1
                 current_and_ready = quality.get("execution_ready") is True and quality.get("generated_in_current_run") is True
                 ready += current_and_ready

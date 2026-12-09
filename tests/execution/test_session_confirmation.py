@@ -168,3 +168,48 @@ def test_archive_paper_entry_consumes_explicit_session_proof(tmp_path, case):
         assert signal["entry_confirmation"]["paper_candidate_ready"] is ready
         if case == "near_deadline":
             assert signal["valid_until"] == "2026-11-30T14:40:00+00:00"
+
+
+def _pilot_plan():
+    return {**PLAN, "alternatives": [[{"id": "pilot", "stage": "intraday", "direction": "above", "level": 100}]]}
+
+
+def _quote_age(seconds, **changes):
+    from datetime import timedelta
+    moment = (datetime.fromisoformat(NOW.replace("Z", "+00:00")) - timedelta(seconds=seconds)).isoformat()
+    return _evaluate(_pilot_plan(), live_quote=_feed("quote", moment), **changes)
+
+
+def test_default_quote_age_is_the_plans_own_120_seconds():
+    assert _quote_age(119)["paper_candidate_ready"]
+    for age in (120, 121, 200):
+        result = _quote_age(age)
+        assert not result["paper_candidate_ready"] and result["quote_fresh"] is False
+
+
+def test_quote_age_override_widens_only_the_quote_test_and_deadline():
+    from datetime import timedelta
+    assert _quote_age(200, quote_max_age_override=240)["paper_candidate_ready"]
+    assert _quote_age(239, quote_max_age_override=240)["paper_candidate_ready"]
+    for age in (240, 241):
+        assert not _quote_age(age, quote_max_age_override=240)["paper_candidate_ready"]
+    # A tighter override is allowed and applies too.
+    assert not _quote_age(60, quote_max_age_override=30)["paper_candidate_ready"]
+    result = _quote_age(200, quote_max_age_override=240)
+    quote_at = datetime.fromisoformat(NOW.replace("Z", "+00:00")) - timedelta(seconds=200)
+    assert result["quote_expires_at"] == (quote_at + timedelta(seconds=240)).isoformat()
+    assert result["candidate_valid_until"] == result["quote_expires_at"]
+
+
+@pytest.mark.parametrize("bad", [0, -1, 301, True, False, 2.5, "240", float("nan")])
+def test_invalid_quote_age_override_is_rejected(bad):
+    with pytest.raises(ValueError, match="Invalid quote age override"):
+        _quote_age(10, quote_max_age_override=bad)
+
+
+def test_override_never_relaxes_the_stored_plan_validation():
+    for value in (121, 240):
+        with pytest.raises(ValueError, match="quote_max_age_seconds"):
+            _evaluate({**_pilot_plan(), "quote_max_age_seconds": value}, quote_max_age_override=240)
+        with pytest.raises(ValueError, match="quote_max_age_seconds"):
+            _evaluate({**_pilot_plan(), "quote_max_age_seconds": value})

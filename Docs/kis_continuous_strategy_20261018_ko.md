@@ -63,3 +63,10 @@
 - Windows 예약 작업은 Codex MSIX 앱의 가상화된 LocalAppData 저장소를 공유하지 않을 수 있다. 이번 운영에서는 앱 안에서 보이던 DPAPI 설정이 예약 작업에서는 존재하지 않았다. 사용자 범위 DPAPI 암호문만 실제 사용자 저장소에 복사하고, 예약 작업과 동일한 실행 계정에서 국내·미국 설정 복호화와 브로커 생성까지 검증했다. 평문 키를 저장하거나 계좌 정보를 출력하지 않았다.
 - 국내 VTS는 취소 완료 후 원주문에 `cncl_yn=N`, `cncl_cfrm_qty=1`, 잔량 0을 반환하고, 별도 취소 주문 행에 `cncl_yn=Y`를 표시했다. 원주문의 확인 취소 수량과 원주문 수량·체결·잔량이 일치할 때만 취소 완료로 해석한다. 잔량 0만으로는 취소로 간주하지 않는다. 기존 주문 식별자와 원장을 유지한 읽기 조회로 복구하며 재주문하지 않는다.
 - [KIS 공식 일별주문체결조회 예제](https://github.com/koreainvestment/open-trading-api/blob/main/examples_llm/domestic_stock/inquire_daily_ccld/chk_inquire_daily_ccld.py)의 취소확인수량 별칭 `cnc_cfrm_qty`도 지원한다. 두 필드가 함께 오면 값이 같아야 한다. 누락·음수·비정상 형식·불일치·미래 또는 잘못된 주문시각은 검증을 우회할 수 없다.
+
+## 2026-12-09 VTS 전략 원본 신선도 240초 (소유자 결정)
+
+- 소유자가 2026-12-09 14:30 KST에 결정했다. 오버레이 원본이 약 150~180초마다 갱신되어 120초 기준에서는 틱의 절반이 `SOURCE_SIGNALS_EXPIRED_OR_UNDATED`로 막혔다. VTS(모의계좌) 전략 주문 경로(`allocation_mode == KIS_DEMO_STRATEGY_NATIVE`)에 한해 원본 관측 신선도 창을 240초(엄격히 미만)로 늘렸다. 상수는 `demo_runtime.STRATEGY_SOURCE_MAX_AGE_SECONDS`이다.
+- 실계좌 경로(`kis_live*`, `paper_runtime`, `refresh_runtime`, `source_handoff`, `prism_candidate_runtime` 등)와 `ARCHIVED_PROPOSALS` 모드는 기존 120초를 유지한다. `diagnose_source`와 `demo_strategy_plan.plan`의 기본값은 120초이다.
+- 주문 시점 검사(호가·시세 120초, 상·하단 호가 확인, `recheck_entry`의 실시간 호가 재검증, 계좌·환율 신선도, 일일 한도, 장 시작·마감 경계)는 바뀌지 않았다. 보관된 진입 증거의 시세 나이는 같은 240초 창을 쓰되, 저장된 계획의 `quote_max_age_seconds` 검증(120초 이하)은 그대로이다.
+- 제출 단계: `kis_paper*.submit`의 신호 나이(`available_at`) 검사는 브로커 인스턴스 속성 `signal_max_age_seconds`(기본 `None`=정책의 120초)로 분리했다. `demo_runtime.advance`가 VTS 전략 경로에서만 240초로 설정하며, 허용 범위는 정책 시세 나이 이상 240 이하의 정수이다. 불변 `PaperOrderPolicy`와 저널에 묶인 정책 행은 바뀌지 않는다. 시세·계좌 나이와 주문 마감(`deadline`)은 계속 120초 기준이다. 이전에 알려졌던 제출 단계 BLOCKED 제한은 해소되었다.

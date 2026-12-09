@@ -201,7 +201,7 @@ def _entry_proof(run, ticker, contract, raw, market_data_asof, generated):
         return {}
 
 
-def _entry_confirmation(evidence, ticker, market, generated, evaluated):
+def _entry_confirmation(evidence, ticker, market, generated, evaluated, *, quote_max_age_override=None):
     try:
         plan = evidence["plan"]
         currency = "KRW" if market == "kr" else "USD"
@@ -216,7 +216,7 @@ def _entry_confirmation(evidence, ticker, market, generated, evaluated):
                     observations[name] = None
             except (KeyError, TypeError, ValueError, OverflowError):
                 observations[name] = None
-        return evaluate_plan(plan, analysis_as_of=evaluated, **observations)
+        return evaluate_plan(plan, analysis_as_of=evaluated, quote_max_age_override=quote_max_age_override, **observations)
     except (AttributeError, IndexError, KeyError, TypeError, ValueError, OverflowError):
         return {"paper_candidate_ready": False, "reason": "SESSION_CONFIRMATION_UNVERIFIED"}
 

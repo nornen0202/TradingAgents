@@ -36,11 +36,20 @@ from .paper_runtime import _latest_source, _runtime_session
 from .strategy_evaluation import evaluate_strategy_orders
 
 FIXTURE_SCOPE = "ISOLATED_FIXTURE"
+# Owner decision 2026-12-09 14:30 KST: the overlay source is refreshed every ~150-180 s, so the
+# 120 s source-observation window blocked about half of all VTS ticks. Relax it to 240 s for the
+# VTS (demo-account) strategy-order lane only. Order-time checks (120 s quote, top of book, live
+# recheck_entry, account/FX freshness) and every real-account/other consumer keep 120 s.
+STRATEGY_SOURCE_MAX_AGE_SECONDS = 240
 TERMINAL = {"FILLED", "CANCELLED", "REJECTED", "NOT_SENT", "BLOCKED"}
 DECISIONS = {"STARTER_NOW": "BUY", "ADD_NOW": "BUY", "BUY_NOW": "BUY",
              "REDUCE_NOW": "SELL", "EXIT_NOW": "SELL", "TAKE_PROFIT_NOW": "SELL",
              "TRIM_NOW": "SELL", "STOP_LOSS_NOW": "SELL"}
 at = validation._at
+
+
+def _source_max_age(allocation_mode):
+    return STRATEGY_SOURCE_MAX_AGE_SECONDS if allocation_mode == demo_strategy_plan.MODE else 120
 
 
 def read(path, default=None):
@@ -523,7 +532,8 @@ def _plan_native(archive, source, market, now, tickers, owned, session, scope, b
     if native_active_universe:
         from .kis_strategy_universe import select
         broker.day_universe, tickers = select(archive, source, market, session, now, scope, owned, omitted)
-    signals, diagnostics = demo_strategy_plan.plan(source, market, now, tickers, owned, omitted)
+    signals, diagnostics = demo_strategy_plan.plan(source, market, now, tickers, owned, omitted,
+                                                   max_age_seconds=STRATEGY_SOURCE_MAX_AGE_SECONDS)
     if prism_candidate_gate and lane is not None:
         from . import prism_candidate_runtime
         signals, bridged = prism_candidate_runtime.supplement_native_signals(
@@ -589,6 +599,10 @@ def advance(archive, root, validation_root, market, *, clock, tickers, broker_fa
     marks = {}
     with broker_factory(market, path, clock, tickers, scope) as broker:
         initialize(broker.db)
+        if allocation_mode == demo_strategy_plan.MODE and hasattr(broker, "signal_max_age_seconds"):
+            # Same 240 s owner decision as the planner: `submit` would otherwise reject the signal's
+            # available_at at 120 s. A broker instance setting only; the journal-bound policy is untouched.
+            broker.signal_max_age_seconds = STRATEGY_SOURCE_MAX_AGE_SECONDS
         if prism_candidate_gate:
             broker.client.order_halt_paths = tuple(p / "HALT" for p in (root, validation_root, lane))
         if policy_revision is not None:
@@ -640,7 +654,8 @@ def advance(archive, root, validation_root, market, *, clock, tickers, broker_fa
         source = None if prism_halted else latest(archive, market.lower(), at(clock()))
         try:
             result["source_diagnostics"] = diagnose_source(source, at(clock()),
-                include_proposals=allocation_mode != demo_strategy_plan.MODE)
+                include_proposals=allocation_mode != demo_strategy_plan.MODE,
+                max_age_seconds=_source_max_age(allocation_mode))
             if allocation_mode == demo_strategy_plan.MODE and source:
                 signals, plan_diagnostics = _plan_native(archive, source, market, at(clock()), tickers, current["owned"],
                                                         session, scope, broker, native_active_universe,
@@ -667,7 +682,8 @@ def advance(archive, root, validation_root, market, *, clock, tickers, broker_fa
                         result["gate_passed"] = False
                     source = selected
                     result["source_diagnostics"] = diagnose_source(source, at(clock()),
-                        include_proposals=allocation_mode != demo_strategy_plan.MODE)
+                        include_proposals=allocation_mode != demo_strategy_plan.MODE,
+                        max_age_seconds=_source_max_age(allocation_mode))
                     if allocation_mode == demo_strategy_plan.MODE:
                         signals, plan_diagnostics = _plan_native(archive, source, market, at(clock()), tickers, current["owned"],
                                                                 session, scope, broker, native_active_universe,
