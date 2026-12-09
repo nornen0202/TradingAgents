@@ -48,3 +48,14 @@ L5는 뽑힌 종목의 보고서 기준가에 L1과 동일한 매수 프리미�
   - 빠진 날이 총 6일 이하이고 연속 3일 이하이면 63거래일 창 그대로 판정합니다. 한도를 넘은 일수만큼 창을 연장하고, 창은 기록된 거래일에서 끝나야 합니다. 연장이 10거래일을 넘어야 하면 `INCONCLUSIVE`(`TOO_MANY_MISSING_SESSIONS`)입니다. 거래 수 부족으로 126거래일로 연장된 경우 한도는 두 배입니다.
   - 판정 출력에 `missing_sessions`, `max_consecutive_missing`, `extended_for_missing`과, 빠진 날과 그 직후 기록일을 뺀 민감도 값(`sensitivity_without_missing`)을 함께 냅니다. 민감도 값은 판정에 쓰지 않습니다.
   - 창 시작 직전 거래일의 NAV(시작 기준값)는 여전히 필요합니다.
+
+## 예약 작업과 고정 체크아웃 (2026-12-09 등록)
+
+검증 창이 끝날 때까지 레인 코드와 사전등록 파일이 바뀌면 안 되므로, 레인은 메인 체크아웃과 분리된 **고정 체크아웃**에서 실행합니다.
+
+- 고정 체크아웃: `C:\Projects\TradingAgents-lane`(`git worktree`, detached, 등록 시점 main `ecc1526b9`). **이 체크아웃은 `git pull`/`checkout`/`reset`을 하지 않고 파일도 수정하지 않습니다.** 창이 끝난 뒤에만 새 main으로 옮기며, 그때 창을 새로 시작합니다.
+- 메인 체크아웃(`C:\Projects\TradingAgents`)은 분봉 수집 등 다른 작업이 계속 최신 main으로 갱신합니다. 레인은 이 갱신의 영향을 받지 않습니다.
+- 예약 작업 `\TradingAgents\LocalAutomation-lane-shadow`: 5분 주기(운영 autotrader보다 2분 늦은 :x3/:x8), 로그온 3분 뒤에도 시작, `StartWhenAvailable`, `IgnoreNew`, 실행 제한 30분. 실행기는 `C:\TradingAgentsMaintenance\run_lane_shadow.ps1`(`tools/install_lane_shadow.ps1`의 사본)이며 `lane_shadow run --market ALL`을 한 번 실행합니다. KIS 키는 메인 체크아웃의 `config\api_keys.json`을 `TRADINGAGENTS_API_KEYS_PATH`로 읽고 복사하지 않습니다.
+- 결과: `.runtime\local-automation\lane-shadow\last-run.json`(마지막 패스), 실패 시 `failures.log`.
+- 설치/재등록: `powershell -File tools\install_lane_shadow.ps1 -Install` (기존 작업은 건드리지 않음, 관리자 권한 불필요). 중지: `Disable-ScheduledTask -TaskPath '\TradingAgents\' -TaskName 'LocalAutomation-lane-shadow'`.
+- 사전등록 `Docs/prereg/lane_prereg_v2.json`의 sha256은 `ae219af6165d55e116fa222dfff10bbd5e4088eb0c5a6153105cdfed82c96ce9`입니다. 기록 명령(`record-preregistration`)은 고정 체크아웃의 python 경로(`PYTHONPATH=C:\Projects\TradingAgents-lane`)로 실행합니다.
