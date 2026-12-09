@@ -722,7 +722,8 @@ def test_snapshot_filters_future_missing_and_malformed_bars_and_reuses_unknown_c
     ("few", "INCONCLUSIVE"), ("extended_accept", "ACCEPT"), ("extended_few", "INCONCLUSIVE"),
 ])
 def test_verdict_uses_fixed_window_and_one_extension(case, expected):
-    prereg = read_preregistration()
+    prereg = read_preregistration(DEFAULT_PREREG.with_name("lane_prereg_v1.json"))
+    assert prereg.missing_policy is None
     total = 62 if case == "short" else 126 if case.startswith("extended") else 63
     days = list(range(total))
     growth = .999 if case == "reject" else 1.001
@@ -744,6 +745,104 @@ def test_verdict_uses_fixed_window_and_one_extension(case, expected):
         assert result["extended"] and result["target_sessions"] == 126
     if case in {"accept", "extended_accept", "reject"}:
         assert result["lower_bound_pp"] == pytest.approx((growth - 1) * 100)
+
+
+def _curves(total, missing=(), growth=1.001):
+    days = list(range(total))
+    left = {day: {"nav": 100 * growth ** (day + 1), "closed_trades": 1} for day in days if day not in missing}
+    right = {day: {"nav": 100, "closed_trades": 0} for day in days if day not in missing}
+    return days, left, right
+
+
+def test_v2_changes_only_the_missing_day_policy():
+    old = json.loads(DEFAULT_PREREG.with_name("lane_prereg_v1.json").read_bytes())
+    new = json.loads(DEFAULT_PREREG.read_bytes())
+    assert new.pop("schema") == "tradingagents.lane_prereg/v2" and old.pop("schema") == "tradingagents.lane_prereg/v1"
+    assert new.pop("supersedes") == "Docs/prereg/lane_prereg_v1.json" and new.pop("change_note")
+    assert set(new.pop("missing_day_policy")) >= {"max_missing_sessions", "max_extension_sessions"}
+    assert new == old
+    assert read_preregistration().missing_policy == {
+        "max_missing_sessions": 6, "max_consecutive_missing_sessions": 3, "max_extension_sessions": 10,
+        "trade_extension_limit_multiplier": 2}
+    for field, value in (("treatment", "replayed from daily bars"), ("max_missing_sessions", -1), ("max_missing_sessions", True)):
+        values = json.loads(DEFAULT_PREREG.read_bytes())
+        values["missing_day_policy"][field] = value
+        with pytest.raises(ValueError, match="missing_day_policy"):
+            read_preregistration(raw=json.dumps(values).encode())
+
+
+def test_missing_sessions_within_limits_keep_the_window_and_the_edge():
+    prereg = read_preregistration()
+    missing = {4, 20, 21, 22, 40, 50}
+    days, left, right = _curves(63, missing)
+    result = calculate_verdict(prereg, days, left, right, (100, 100))
+    full = calculate_verdict(prereg, *_curves(63), (100, 100))
+    assert result["status"] == "ACCEPT" and result["sessions"] == 63 and result["extended_for_missing"] == 0
+    assert result["missing_sessions"] == [str(day) for day in sorted(missing)]
+    assert result["max_consecutive_missing"] == 3
+    # The cumulative edge is the same; the lumped multi-session differences only widen the interval.
+    assert result["edge_pp"] == pytest.approx(full["edge_pp"])
+    assert result["lower_bound_pp"] <= full["lower_bound_pp"]
+    assert result["sensitivity_without_missing"]["sessions"] == 63 - len(missing) - 4
+    assert "sensitivity_without_missing" not in full and full["missing_sessions"] == []
+    # A missing session is recognised when either lane lacks a numeric NAV, e.g. NO_INTRADAY_PASS.
+    left[4] = {"nav": None, "closed_trades": 0, "reason": "NO_INTRADAY_PASS"}
+    assert calculate_verdict(prereg, days, left, right, (100, 100))["missing_sessions"] == result["missing_sessions"]
+    assert calculate_verdict(prereg, days, left, right, (100, 100)) == calculate_verdict(prereg, days, left, right, (100, 100))
+
+
+def test_missing_session_returns_are_not_taken_from_later_sessions():
+    prereg = read_preregistration()
+    days, left, right = _curves(63, {10})
+    baseline = calculate_verdict(prereg, days, left, right, (100, 100))
+    days, left, right = _curves(70, {10})
+    left[65]["nav"] = 1
+    assert calculate_verdict(prereg, days, left, right, (100, 100)) == baseline
+
+
+@pytest.mark.parametrize("missing,total,status,extended", [
+    ({1, 3, 5, 7, 9, 11, 13}, 63, "진행 중", None),      # seven missing: one extra session is still owed
+    ({1, 3, 5, 7, 9, 11, 13}, 64, "ACCEPT", 1),
+    ({10, 11, 12, 13, 14}, 64, "진행 중", None),          # a five-session outage owes two extra sessions
+    ({10, 11, 12, 13, 14}, 65, "ACCEPT", 2),
+    ({62}, 63, "진행 중", None),                          # the window must end on a recorded session
+    ({62}, 64, "ACCEPT", 1),
+    ({62, 63}, 65, "ACCEPT", 2),
+    (set(range(0, 34, 2)), 80, "INCONCLUSIVE", None),     # 17 missing needs 11 extra sessions, over the cap of 10
+    (set(range(20, 34)), 80, "INCONCLUSIVE", None),       # a 14-session outage needs 11 extra sessions
+])
+def test_missing_sessions_over_limits_extend_then_fail(missing, total, status, extended):
+    prereg = read_preregistration()
+    days, left, right = _curves(total, missing)
+    result = calculate_verdict(prereg, days, left, right, (100, 100))
+    assert result["status"] == status
+    if status == "ACCEPT":
+        assert result["extended_for_missing"] == extended and result["sessions"] == 63 + extended
+        assert result["target_sessions"] == 63 + extended
+    elif status == "INCONCLUSIVE":
+        assert result["reason"] == "TOO_MANY_MISSING_SESSIONS" and "edge_pp" not in result
+    else:
+        assert result["waiting_for_missing_session_extension"] and "edge_pp" not in result
+
+
+def test_missing_opening_nav_and_trade_extension_use_the_scaled_limits():
+    prereg = read_preregistration()
+    days, left, right = _curves(63, {5})
+    assert calculate_verdict(prereg, days, left, right, (None, 100))["reason"] == "MISSING_NAV_OR_SESSION"
+    # Twelve missing sessions fit the doubled limit of the 126-session trade extension without extra sessions.
+    days, left, right = _curves(126, set(range(1, 25, 2)))
+    for row in left.values():
+        row["closed_trades"] = 0
+    left[125]["closed_trades"] = 20
+    result = calculate_verdict(prereg, days, left, right, (100, 100))
+    assert result["status"] == "ACCEPT" and result["extended"] and result["sessions"] == 126
+    assert result["extended_for_missing"] == 0 and len(result["missing_sessions"]) == 12
+    # A thirteenth owes one more session, so 126 sessions leave the trade extension in progress.
+    days, left, right = _curves(126, set(range(1, 27, 2)))
+    for row in left.values():
+        row["closed_trades"] = 0
+    result = calculate_verdict(prereg, days, left, right, (100, 100))
+    assert result["status"] == "INCONCLUSIVE" and result["reason"] == "TOO_FEW_TRADES" and result["extension_in_progress"]
 
 
 def test_circular_bootstrap_uses_wrapped_blocks_and_partial_tail():
