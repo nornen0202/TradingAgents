@@ -1,9 +1,9 @@
 {
   "schema": "tradingagents.work-context/v1",
   "surface": "us",
-  "event_id": "us:ac8a2b0207acb3bec8f06e6d18c040c7",
-  "source_sha256": "07ffa2adc8e5f05ad480f295b6f328f2bfc33aaa2dc4836447860f297d1ba1c1",
-  "packet_sha256": "40929f067f21d68eefe900cd9399672b668d3fd9f1a5b3fb2b4056db05390531",
+  "event_id": "us:f8db711b02c7d291032977e96a6e6526",
+  "source_sha256": "f6323f7975a13854e54ed0b5f693932e258f9482805163b302beabc7706a4d17",
+  "packet_sha256": "d2301dfba930c3df6b644df892c455784609176cd035afcbe9f87b652ab3e015",
   "prompt_contract_version": "market-work-v13-us",
   "prompt_sha256": "a577e06278002eebd491db51786019336a00da570d5c47886bad031cf01cf7fe",
   "skill_sha256": "2fef99f1af403675549a13813e0fe5597a241a964affeada56e9f64e9f398fe9",
@@ -11,29 +11,53 @@
   "workflow_contract_sha256": "c43e03e786420c6d542d346e0a06ae138ac11850adb820262e9f349ae6ce8b9a",
   "status_url": "https://nornen0202.github.io/TradingAgents/work/v1/us/status.json",
   "latest_url": "https://nornen0202.github.io/TradingAgents/work/v1/us/latest.json",
-  "event_url": "https://nornen0202.github.io/TradingAgents/work/v1/us/events/us-ac8a2b0207acb3bec8f06e6d18c040c7.json",
+  "event_url": "https://nornen0202.github.io/TradingAgents/work/v1/us/events/us-f8db711b02c7d291032977e96a6e6526.json",
   "prompt_url": "https://nornen0202.github.io/TradingAgents/work/v1/prompts/market_us.md",
   "source_health": "STALE",
   "report_mode": "OUTAGE",
   "freshness_receipt": {
     "schema": "tradingagents.source-freshness/v1",
-    "producer_run_id": "20261209T180043_local-scheduler-us-full",
-    "producer_started_at": "2026-12-09T18:00:43.958935+09:00",
-    "producer_finished_at": "2026-12-09T20:16:41.776664+09:00",
+    "producer_run_id": "20261209T235416_local-freshness-us-overlay",
+    "producer_started_at": "2026-12-09T23:54:16.955297+09:00",
+    "producer_finished_at": "2026-12-09T23:55:09.469915+09:00",
     "analysis_run_id": "20261209T180043_local-scheduler-us-full",
     "analysis_lineage_status": "RESOLVED",
     "analysis_completed_at": "2026-12-09T19:56:56.048160+09:00",
     "analysis_trade_date_oldest": "2026-12-08",
     "analysis_trade_date_latest": "2026-12-08",
-    "market_data_oldest_at": "2026-12-08T04:10:00-05:00",
-    "market_data_latest_at": "2026-12-09T05:30:00-05:00",
+    "market_data_oldest_at": "2026-12-09T14:53:00+00:00",
+    "market_data_latest_at": "2026-12-09T09:54:00-05:00",
     "market_data_status": "STALE",
     "publication_does_not_refresh_inputs": true,
-    "execution_max_age_seconds": 180.0,
+    "execution_max_age_seconds": 120.0,
     "research_market_data_status": "UNVERIFIED",
     "research_market_data_receipts": [
       {
-        "ticker": "NVDA",
+        "ticker": "TSM",
+        "research_valid": false,
+        "category": "UNVERIFIED_RESEARCH_INPUT",
+        "execution_eligible": false,
+        "basis": "ORIGINAL_RESEARCH_CONTRACT",
+        "market_data_asof": null
+      },
+      {
+        "ticker": "GEV",
+        "research_valid": false,
+        "category": "UNVERIFIED_RESEARCH_INPUT",
+        "execution_eligible": false,
+        "basis": "ORIGINAL_RESEARCH_CONTRACT",
+        "market_data_asof": null
+      },
+      {
+        "ticker": "AAPL",
+        "research_valid": false,
+        "category": "UNVERIFIED_RESEARCH_INPUT",
+        "execution_eligible": false,
+        "basis": "ORIGINAL_RESEARCH_CONTRACT",
+        "market_data_asof": null
+      },
+      {
+        "ticker": "DELL",
         "research_valid": false,
         "category": "UNVERIFIED_RESEARCH_INPUT",
         "execution_eligible": false,
@@ -57,31 +81,15 @@
         "market_data_asof": null
       },
       {
+        "ticker": "MPWR",
+        "research_valid": false,
+        "category": "UNVERIFIED_RESEARCH_INPUT",
+        "execution_eligible": false,
+        "basis": "ORIGINAL_RESEARCH_CONTRACT",
+        "market_data_asof": null
+      },
+      {
         "ticker": "LLY",
-        "research_valid": false,
-        "category": "UNVERIFIED_RESEARCH_INPUT",
-        "execution_eligible": false,
-        "basis": "ORIGINAL_RESEARCH_CONTRACT",
-        "market_data_asof": null
-      },
-      {
-        "ticker": "GEV",
-        "research_valid": false,
-        "category": "UNVERIFIED_RESEARCH_INPUT",
-        "execution_eligible": false,
-        "basis": "ORIGINAL_RESEARCH_CONTRACT",
-        "market_data_asof": null
-      },
-      {
-        "ticker": "V",
-        "research_valid": false,
-        "category": "UNVERIFIED_RESEARCH_INPUT",
-        "execution_eligible": false,
-        "basis": "ORIGINAL_RESEARCH_CONTRACT",
-        "market_data_asof": null
-      },
-      {
-        "ticker": "ETN",
         "research_valid": false,
         "category": "UNVERIFIED_RESEARCH_INPUT",
         "execution_eligible": false,
@@ -97,7 +105,7 @@
         "market_data_asof": null
       },
       {
-        "ticker": "TSM",
+        "ticker": "COST",
         "research_valid": false,
         "category": "UNVERIFIED_RESEARCH_INPUT",
         "execution_eligible": false,
@@ -105,39 +113,7 @@
         "market_data_asof": null
       },
       {
-        "ticker": "AAPL",
-        "research_valid": false,
-        "category": "UNVERIFIED_RESEARCH_INPUT",
-        "execution_eligible": false,
-        "basis": "ORIGINAL_RESEARCH_CONTRACT",
-        "market_data_asof": null
-      },
-      {
-        "ticker": "MPWR",
-        "research_valid": false,
-        "category": "UNVERIFIED_RESEARCH_INPUT",
-        "execution_eligible": false,
-        "basis": "ORIGINAL_RESEARCH_CONTRACT",
-        "market_data_asof": null
-      },
-      {
-        "ticker": "DELL",
-        "research_valid": false,
-        "category": "UNVERIFIED_RESEARCH_INPUT",
-        "execution_eligible": false,
-        "basis": "ORIGINAL_RESEARCH_CONTRACT",
-        "market_data_asof": null
-      },
-      {
-        "ticker": "PG",
-        "research_valid": false,
-        "category": "UNVERIFIED_RESEARCH_INPUT",
-        "execution_eligible": false,
-        "basis": "ORIGINAL_RESEARCH_CONTRACT",
-        "market_data_asof": null
-      },
-      {
-        "ticker": "IBM",
+        "ticker": "V",
         "research_valid": false,
         "category": "UNVERIFIED_RESEARCH_INPUT",
         "execution_eligible": false,
@@ -153,15 +129,7 @@
         "market_data_asof": null
       },
       {
-        "ticker": "GE",
-        "research_valid": false,
-        "category": "UNVERIFIED_RESEARCH_INPUT",
-        "execution_eligible": false,
-        "basis": "ORIGINAL_RESEARCH_CONTRACT",
-        "market_data_asof": null
-      },
-      {
-        "ticker": "ABBV",
+        "ticker": "RTX",
         "research_valid": false,
         "category": "UNVERIFIED_RESEARCH_INPUT",
         "execution_eligible": false,
@@ -177,15 +145,7 @@
         "market_data_asof": null
       },
       {
-        "ticker": "JNJ",
-        "research_valid": false,
-        "category": "UNVERIFIED_RESEARCH_INPUT",
-        "execution_eligible": false,
-        "basis": "ORIGINAL_RESEARCH_CONTRACT",
-        "market_data_asof": null
-      },
-      {
-        "ticker": "RTX",
+        "ticker": "GE",
         "research_valid": false,
         "category": "UNVERIFIED_RESEARCH_INPUT",
         "execution_eligible": false,
@@ -201,7 +161,7 @@
         "market_data_asof": null
       },
       {
-        "ticker": "MA",
+        "ticker": "IBM",
         "research_valid": false,
         "category": "UNVERIFIED_RESEARCH_INPUT",
         "execution_eligible": false,
@@ -209,7 +169,7 @@
         "market_data_asof": null
       },
       {
-        "ticker": "COST",
+        "ticker": "PG",
         "research_valid": false,
         "category": "UNVERIFIED_RESEARCH_INPUT",
         "execution_eligible": false,
@@ -241,7 +201,47 @@
         "market_data_asof": null
       },
       {
+        "ticker": "NVDA",
+        "research_valid": false,
+        "category": "UNVERIFIED_RESEARCH_INPUT",
+        "execution_eligible": false,
+        "basis": "ORIGINAL_RESEARCH_CONTRACT",
+        "market_data_asof": null
+      },
+      {
+        "ticker": "ETN",
+        "research_valid": false,
+        "category": "UNVERIFIED_RESEARCH_INPUT",
+        "execution_eligible": false,
+        "basis": "ORIGINAL_RESEARCH_CONTRACT",
+        "market_data_asof": null
+      },
+      {
         "ticker": "META",
+        "research_valid": false,
+        "category": "UNVERIFIED_RESEARCH_INPUT",
+        "execution_eligible": false,
+        "basis": "ORIGINAL_RESEARCH_CONTRACT",
+        "market_data_asof": null
+      },
+      {
+        "ticker": "ABBV",
+        "research_valid": false,
+        "category": "UNVERIFIED_RESEARCH_INPUT",
+        "execution_eligible": false,
+        "basis": "ORIGINAL_RESEARCH_CONTRACT",
+        "market_data_asof": null
+      },
+      {
+        "ticker": "MA",
+        "research_valid": false,
+        "category": "UNVERIFIED_RESEARCH_INPUT",
+        "execution_eligible": false,
+        "basis": "ORIGINAL_RESEARCH_CONTRACT",
+        "market_data_asof": null
+      },
+      {
+        "ticker": "JNJ",
         "research_valid": false,
         "category": "UNVERIFIED_RESEARCH_INPUT",
         "execution_eligible": false,
@@ -256,17 +256,17 @@
   "readable_url": "https://nornen0202.github.io/TradingAgents/work/v1/us/status.html",
   "integrated_report": {
     "schema": "tradingagents.work-report/v1",
-    "report_id": "us:12a3ea45eefbd35305e0bd4f4bf48290",
-    "report_sha256": "12a3ea45eefbd35305e0bd4f4bf482903e502551c2cef580bab10a4d000fad82",
-    "event_id": "us:4d35467d25af82febc455c1368823561",
-    "source_sha256": "f6732b1c87d33b6effd07f462cd4be833bb0afddbc9f72d2fe2f84e1ac8c8030",
-    "published_at": "2026-12-09T03:34:44.576973+09:00",
-    "as_of": "2026-12-08T13:09:00-05:00",
+    "report_id": "us:6fa5e1092c1cd8b7f6f060c5dc4c935a",
+    "report_sha256": "6fa5e1092c1cd8b7f6f060c5dc4c935aec81c2cd6fbd572d75b271484b1efb2b",
+    "event_id": "us:2553596605ca8a430e653b2e1563284a",
+    "source_sha256": "1f17ca4b6f65d6b8ce7f1c120ccdb2de3f463d510abecec1f0c91f84734202c5",
+    "published_at": "2026-12-09T23:09:45.807192+09:00",
+    "as_of": "2026-12-08T04:10:00-05:00",
     "readable_url": "https://nornen0202.github.io/TradingAgents/work/v1/us/report/latest.html",
     "markdown_url": "https://nornen0202.github.io/TradingAgents/work/v1/us/report/latest.md",
     "latest_url": "https://nornen0202.github.io/TradingAgents/work/v1/us/report/latest.json",
-    "event_url": "https://nornen0202.github.io/TradingAgents/work/v1/us/report/events/12a3ea45eefbd35305e0bd4f4bf482903e502551c2cef580bab10a4d000fad82.json",
+    "event_url": "https://nornen0202.github.io/TradingAgents/work/v1/us/report/events/6fa5e1092c1cd8b7f6f060c5dc4c935aec81c2cd6fbd572d75b271484b1efb2b.json",
     "history_url": "https://nornen0202.github.io/TradingAgents/work/v1/us/report/index.html",
-    "history_count": 45
+    "history_count": 46
   }
 }
