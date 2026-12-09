@@ -1,4 +1,4 @@
-from datetime import timedelta
+from datetime import datetime, timedelta
 import json
 import sqlite3
 from zoneinfo import ZoneInfo
@@ -466,7 +466,8 @@ def test_expiry_during_account_lookup_does_not_consume_strategy_intent(tmp_path)
     h = Harness(tmp_path, "US")
     native_source(h)
     def delayed_account(*args):
-        h.now += timedelta(seconds=121)
+        # The VTS strategy signal now lives to observation + STRATEGY_SOURCE_MAX_AGE_SECONDS (240 s).
+        h.now += timedelta(seconds=demo_runtime.STRATEGY_SOURCE_MAX_AGE_SECONDS)
         return h.account(*args)
     row = h.tick(account_loader=delayed_account)
     assert "STRATEGY_SIGNAL_EXPIRED_DURING_PREPARATION" in row["blockers"]
@@ -516,3 +517,177 @@ def test_strategy_quote_must_recheck_the_requested_symbols_halt(monkeypatch):
     with pytest.raises(ValueError, match="US_TRADING_HALT_NOT_CLEAR"):
         demo_runtime.current_quote("US", "MSFT", lambda: None)
     assert seen == ["MSFT"]
+
+
+def _aged(h, age):
+    """The fixture row was observed 5 s before h.now; evaluate it when it is exactly `age` seconds old."""
+    return h.now + timedelta(seconds=age - 5)
+
+
+@pytest.mark.parametrize("market,action,owned", [("KR", "STARTER_NOW", {}), ("US", "STARTER_NOW", {}),
+                                                  ("US", "EXIT_NOW", {"AAPL": 1})])
+@pytest.mark.parametrize("age", [121, 150, 239])
+def test_vts_source_window_accepts_121_to_239_seconds_only_when_requested(tmp_path, market, action, owned, age):
+    h = Harness(tmp_path, market)
+    run, _ = native_source(h, action=action)
+    when, observed = _aged(h, age), h.now - timedelta(seconds=5)
+    side = "SELL" if action == "EXIT_NOW" else "BUY"
+    rows, diagnostics = planner.plan(run, market, when, (h.ticker,), owned)
+    assert rows == [] and diagnostics["ticker_blockers"][h.ticker] == "STRATEGY_OBSERVATION_NOT_EXECUTABLE"
+    rows, diagnostics = planner.plan(run, market, when, (h.ticker,), owned, max_age_seconds=240)
+    assert [row["side"] for row in rows] == [side], diagnostics
+    assert rows[0]["signal"]["valid_until"] == (observed + timedelta(seconds=240)).isoformat()
+    assert h.calls == []
+
+
+@pytest.mark.parametrize("age", [240, 241])
+def test_vts_source_window_is_exclusive_at_240_seconds(tmp_path, age):
+    h = Harness(tmp_path, "KR")
+    run, _ = native_source(h)
+    rows, diagnostics = planner.plan(run, "KR", _aged(h, age), (h.ticker,), {}, max_age_seconds=240)
+    assert rows == [] and diagnostics["ticker_blockers"][h.ticker] == "STRATEGY_OBSERVATION_NOT_EXECUTABLE"
+
+
+def test_vts_source_window_never_outlives_the_research_deadline(tmp_path):
+    h = Harness(tmp_path, "KR")
+    deadline = h.now + timedelta(seconds=100)
+    contract = {"ticker": h.ticker, "analysis_asof": (h.now - timedelta(hours=1)).isoformat(),
+        "action_if_triggered": "STARTER", "entry_valid_until": deadline.isoformat(),
+        "entry_action_base": "WAIT", "risk_action": "HOLD", "invalid_if_intraday_below": h.price * .98}
+    run, _ = native_source(h, contract=contract)
+    rows, _ = planner.plan(run, "KR", _aged(h, 90), (h.ticker,), {}, max_age_seconds=240)
+    assert rows[0]["signal"]["valid_until"] == deadline.isoformat()
+
+
+def _entry_proof_source(h, quote_age_at_observation):
+    """A BUY whose archived live quote predates the row's own observation by the given seconds."""
+    run, contract = native_source(h)
+    contract["structured_levels"] = [{"level_type": "BREAKOUT", "price": h.price - 100,
+                                       "confirmation": "intraday", "confirmation_group": "pilot"}]
+    directory = run / "tickers" / h.ticker
+    atomic_write_json(directory / "execution_contract.json", contract)
+    update = json.loads((directory / "execution_update.json").read_text())
+    quote_at = (h.now - timedelta(seconds=5 + quote_age_at_observation)).isoformat()
+    update["entry_confirmation_v2"] = {
+        "plan": {"ticker": h.ticker, "market": h.market, "currency": "KRW" if h.market == "KR" else "USD",
+                 "origin_session": quote_at[:10], "created_at": contract["analysis_asof"], "valid_sessions": 1,
+                 "quote_max_age_seconds": 120, "max_open_delay_seconds": 60, "execution_window_seconds": 1800,
+                 "max_gap_bps": 200,
+                 "alternatives": [[{"id": "pilot-0", "stage": "intraday", "direction": "above", "level": h.price - 100}]]},
+        "live_quote": {"source": "kis", "ticker": h.ticker, "market": h.market, "session": quote_at[:10],
+                       "currency": "KRW" if h.market == "KR" else "USD", "kind": "quote", "price": h.price,
+                       "event_at": quote_at, "observed_at": quote_at}}
+    atomic_write_json(directory / "execution_update.json", update)
+    return run, datetime.fromisoformat(quote_at)
+
+
+@pytest.mark.parametrize("age", [121, 150, 239])
+def test_entry_proof_quote_window_follows_the_vts_source_window_only(tmp_path, age):
+    h = Harness(tmp_path, "KR")
+    # Source observation is fresh (100 s) for the default planner, but its archived quote is `age` s old.
+    run, quote_at = _entry_proof_source(h, age - 100)
+    when = _aged(h, 100)
+    rows, diagnostics = planner.plan(run, "KR", when, (h.ticker,), {})
+    assert rows == [] and diagnostics["ticker_blockers"][h.ticker] == "ENTRY_SESSION_CONFIRMATION_UNVERIFIED"
+    rows, diagnostics = planner.plan(run, "KR", when, (h.ticker,), {}, max_age_seconds=240)
+    assert len(rows) == 1, diagnostics
+    assert datetime.fromisoformat(rows[0]["signal"]["valid_until"]) == min(
+        h.now - timedelta(seconds=5) + timedelta(seconds=240), quote_at + timedelta(seconds=240))
+
+
+def test_entry_proof_quote_is_exclusive_at_240_seconds_under_the_vts_window(tmp_path):
+    h = Harness(tmp_path, "KR")
+    run, _ = _entry_proof_source(h, 140)  # the archived quote is 140 s older than the observation
+    rows, _ = planner.plan(run, "KR", _aged(h, 99), (h.ticker,), {}, max_age_seconds=240)  # quote 239 s
+    assert len(rows) == 1
+    for source_age in (100, 101):  # quote 240 s and 241 s, observation itself still fresh
+        rows, diagnostics = planner.plan(run, "KR", _aged(h, source_age), (h.ticker,), {}, max_age_seconds=240)
+        assert rows == [] and diagnostics["ticker_blockers"][h.ticker] == "ENTRY_SESSION_CONFIRMATION_UNVERIFIED"
+
+
+def test_recheck_entry_never_uses_the_archived_quote_override(tmp_path):
+    import inspect
+    assert "quote_max_age_override" not in inspect.getsource(planner.recheck_entry)
+    assert inspect.signature(planner.plan).parameters["max_age_seconds"].default == 120
+
+
+@pytest.mark.parametrize("market", ["KR", "US"])
+def test_vts_native_lane_admits_a_150_second_old_source_to_the_order_path(tmp_path, market):
+    h = Harness(tmp_path, market)
+    native_source(h)
+    h.now += timedelta(seconds=145)  # observation is now 150 s old; the live quote is fresh
+    row = h.tick()
+    assert "SOURCE_SIGNALS_EXPIRED_OR_UNDATED" not in row["blockers"]
+    assert row["source_diagnostics"]["blockers"] == []
+    # Candidate, fresh order-time quote, account and sizing all passed for the 150 s old source.
+    assert row["admission_counts"] == {"strategy_signals": 1, "candidates_checked": 1, "priced": 1,
+                                       "cash_and_size_passed": 1}
+
+
+@pytest.mark.parametrize("market", ["KR", "US"])
+def test_vts_native_lane_submits_a_150_second_old_source(tmp_path, market):
+    h = Harness(tmp_path, market)
+    native_source(h)
+    h.now += timedelta(seconds=145)
+    row = h.tick()
+    assert row["orders"] and row["orders"][0]["status"] == "ACKNOWLEDGED", row
+
+
+@pytest.mark.parametrize("market", ["KR", "US"])
+def test_vts_native_lane_still_refuses_a_source_240_seconds_old(tmp_path, market):
+    h = Harness(tmp_path, market)
+    native_source(h)
+    h.now += timedelta(seconds=235)
+    row = h.tick()
+    assert "SOURCE_SIGNALS_EXPIRED_OR_UNDATED" in row["blockers"] and not h.orders
+
+
+def test_order_time_quote_older_than_120_seconds_is_still_refused_with_an_extended_source(tmp_path):
+    h = Harness(tmp_path, "KR")
+    native_source(h)
+    h.now += timedelta(seconds=145)
+    def stale_quote(market, ticker, clock):
+        old = (h.now - timedelta(seconds=121)).isoformat()
+        return {**h.quote(market, ticker, clock), "observed_at": old, "ingested_at": old}
+    row = h.tick(quote_loader=stale_quote)
+    assert not h.orders and not row["orders"], row
+    assert row["source_diagnostics"]["blockers"] == []  # the source was accepted; the quote was not
+
+
+def test_account_lookup_delay_of_121_seconds_still_never_submits(tmp_path):
+    h = Harness(tmp_path, "US")
+    native_source(h)
+    def delayed_account(*args):
+        h.now += timedelta(seconds=121)
+        return h.account(*args)
+    row = h.tick(account_loader=delayed_account)
+    assert not h.orders and all(order["status"] == "BLOCKED" for order in row["orders"])
+
+
+def test_archived_proposals_mode_keeps_the_120_second_source_window(tmp_path):
+    h = BrokerHarness(tmp_path, "KR")  # default allocation mode: ARCHIVED_PROPOSALS
+    h.now += timedelta(seconds=145)
+    row = h.tick()
+    assert "SOURCE_SIGNALS_EXPIRED_OR_UNDATED" in row["blockers"] and not h.orders
+
+
+@pytest.mark.parametrize("market", ["KR", "US"])
+@pytest.mark.parametrize("native", [True, False])
+def test_signal_age_limit_is_set_on_the_broker_only_for_the_vts_strategy_lane(tmp_path, market, native):
+    from contextlib import contextmanager
+    h = Harness(tmp_path, market) if native else BrokerHarness(tmp_path, market)
+    if native:
+        native_source(h)
+    seen = []
+    original = h.factory
+
+    @contextmanager
+    def watching(*args, **kwargs):
+        with original(*args, **kwargs) as broker:
+            seen.append(broker)
+            yield broker
+            seen.append(broker.signal_max_age_seconds)
+    h.factory = watching
+    h.tick(**({"session_resolver": regular_session} if not native else {}))
+    limits = [item for item in seen if item is None or type(item) is int]
+    assert limits and set(limits) == ({demo_runtime.STRATEGY_SOURCE_MAX_AGE_SECONDS} if native else {None})

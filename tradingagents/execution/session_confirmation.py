@@ -95,8 +95,16 @@ def _validate_plan(plan):
             identities.add(rule["id"])
 
 
-def evaluate_plan(plan, *, analysis_as_of, regular_close=None, official_open=None, live_quote=None, calendar=None):
+def evaluate_plan(plan, *, analysis_as_of, regular_close=None, official_open=None, live_quote=None, calendar=None,
+                  quote_max_age_override=None):
     _validate_plan(plan)
+    # The stored plan must still satisfy its own <=120 s bound above. A caller that
+    # consumes an archived (not order-time) quote may widen only the quote-age test.
+    quote_max_age = plan["quote_max_age_seconds"]
+    if quote_max_age_override is not None:
+        if type(quote_max_age_override) is not int or not 1 <= quote_max_age_override <= 300:
+            raise ValueError("Invalid quote age override")
+        quote_max_age = quote_max_age_override
     now, created = _stamp(analysis_as_of), _stamp(plan["created_at"])
     sessions = list((calendar or _schedule)(plan["market"], plan["origin_session"]))
     if not sessions or sessions[0][0] != plan["origin_session"] or created > now:
@@ -108,7 +116,7 @@ def evaluate_plan(plan, *, analysis_as_of, regular_close=None, official_open=Non
     if allowed:
         day, market_open, _ = sessions[position]
         quote = _read_market_record(live_quote, plan, day, purpose="quote", earliest=max(market_open, created), latest=now, now=now)
-        if quote and (now - _stamp(live_quote["event_at"])).total_seconds() >= plan["quote_max_age_seconds"]:
+        if quote and (now - _stamp(live_quote["event_at"])).total_seconds() >= quote_max_age:
             quote = None
     close = None
     if now >= origin_close and created <= origin_close:
@@ -143,7 +151,7 @@ def evaluate_plan(plan, *, analysis_as_of, regular_close=None, official_open=Non
             if any(rule["stage"] != "intraday" for rule in group):
                 session_deadline = min(session_deadline, market_open + timedelta(seconds=plan["execution_window_seconds"]))
             deadlines.append(session_deadline)
-    quote_deadline = (_stamp(live_quote["event_at"]) + timedelta(seconds=plan["quote_max_age_seconds"])) if quote else None
+    quote_deadline = (_stamp(live_quote["event_at"]) + timedelta(seconds=quote_max_age)) if quote else None
     return {
         "paper_candidate_ready": bool(ready_groups), "execution_authority": False,
         "matched_alternatives": ready_groups, "conditions": results,

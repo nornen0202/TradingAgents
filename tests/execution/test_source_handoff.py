@@ -89,7 +89,8 @@ def test_paper_rebuilds_after_wait_and_rechecks_account_and_close(tmp_path, monk
 @pytest.mark.parametrize('native', [False, True])
 def test_demo_wait_revalidates_session_and_scope_before_real_guarded_mock_broker(tmp_path, monkeypatch, market, stop, native):
     h = Harness(tmp_path, market); original_now = h.now
-    h.now -= timedelta(seconds=125)
+    # The VTS native lane accepts sources up to STRATEGY_SOURCE_MAX_AGE_SECONDS old; stale means older than that.
+    h.now -= timedelta(seconds=demo_runtime.STRATEGY_SOURCE_MAX_AGE_SECONDS + 5 if native else 125)
     old = native_source(h)[0] if native else h.source()
     h.now = original_now
     pending(h.root.parent, old, market.lower(), h.now)

@@ -99,7 +99,7 @@ def _original_entry_research(read, ticker, contract, generated, candidate):
     return analysis, original
 
 
-def plan(source, market, now, tickers, owned, omitted=()):
+def plan(source, market, now, tickers, owned, omitted=(), max_age_seconds=120):
     def read(name):
         return json.loads((source / name).read_text(encoding="utf-8-sig"))
 
@@ -143,7 +143,7 @@ def plan(source, market, now, tickers, owned, omitted=()):
             try:
                 observed = _at(row.get("market_data_asof"))
                 quality = row.get("quality") or {}
-                if not (observed <= generated <= now < observed + timedelta(seconds=120)
+                if not (observed <= generated <= now < observed + timedelta(seconds=max_age_seconds)
                         and quality.get("execution_ready") is True
                         and quality.get("generated_in_current_run") is True
                         and row.get("market_session") == "regular"):
@@ -157,7 +157,7 @@ def plan(source, market, now, tickers, owned, omitted=()):
                         or _at(update.get("execution_asof")) > generated
                         or _at(update.get("market_data_asof")) != observed):
                     raise ValueError("STRATEGY_LINEAGE_MISMATCH")
-                expiry = observed + timedelta(seconds=120)
+                expiry = observed + timedelta(seconds=max_age_seconds)
                 if side == "SELL" and decision == "REDUCE_NOW" and contract.get("risk_action") not in {"REDUCE_RISK", "STOP_LOSS", "EXIT"}:
                     # A one-share account cannot infer a discretionary trim or
                     # profit-taking fraction/core-retention policy.
@@ -175,7 +175,10 @@ def plan(source, market, now, tickers, owned, omitted=()):
                         raise ValueError("ENTRY_RESEARCH_EXPIRED")
                     proof = _entry_proof(source, ticker, contract, row["raw_codes"], row["market_data_asof"], generated)
                     if proof is not None:
-                        confirmed = _entry_confirmation(proof, ticker, market.lower(), generated, now)
+                        # Only a widened source window widens the archived quote's age test;
+                        # order-time rechecks never pass this override.
+                        confirmed = _entry_confirmation(proof, ticker, market.lower(), generated, now,
+                            quote_max_age_override=None if max_age_seconds == 120 else max_age_seconds)
                         if confirmed.get("paper_candidate_ready") is not True:
                             raise ValueError("ENTRY_SESSION_CONFIRMATION_UNVERIFIED")
                         expiry = min(expiry, _at(confirmed["candidate_valid_until"]))

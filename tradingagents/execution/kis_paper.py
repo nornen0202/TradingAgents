@@ -135,6 +135,21 @@ class PaperOrderPolicy:
         validate_buy_nav(self.max_order_nav, self.one_share_nav_ceiling, self.max_position_fraction)
 
 
+MAX_SIGNAL_AGE_SECONDS = 240
+
+
+def signal_age_limit(broker) -> int:
+    """Signal-age limit for ``submit``: the policy's quote age unless the owner-approved VTS strategy
+    lane widened this broker instance (never the immutable, journal-bound policy). Quote, account
+    and order-deadline ages always stay on the policy values."""
+    configured = broker.signal_max_age_seconds
+    if configured is None:
+        return broker.policy.max_quote_age_seconds
+    if type(configured) is not int or not broker.policy.max_quote_age_seconds <= configured <= MAX_SIGNAL_AGE_SECONDS:
+        raise DemoError("Invalid signal age limit")
+    return configured
+
+
 def read_paper_account(client: KisDemoClient, *, ticker: str, limit_price: int, clock=None) -> dict:
     """Read complete VTS holdings and cash-only capacity for this exact order.
 
@@ -178,6 +193,7 @@ class KisPaperBroker:
     has no caller-supplied historical ``now`` and cannot backdate a live request.
     """
     day_universe = None
+    signal_max_age_seconds = None  # Instance setting; deliberately not part of PaperOrderPolicy.
 
     def __init__(self, path: Path | str, client: KisDemoClient, policy: PaperOrderPolicy,
                  *, paper_enabled: bool = False, clock=None, strategy_policy_revision=None):
@@ -232,7 +248,7 @@ class KisPaperBroker:
         if signal.get("ticker") != ticker or signal.get("execution_ready") is not True or signal.get("decision_now") not in expected[side]:
             raise DemoError("Existing execution verdict does not authorize this side")
         available, expiry = _clock(signal.get("available_at")), _clock(signal.get("valid_until"))
-        if not available <= now < expiry or (now - available).total_seconds() >= self.policy.max_quote_age_seconds:
+        if not available <= now < expiry or (now - available).total_seconds() >= signal_age_limit(self):
             raise DemoError("Signal future, stale or expired")
         if quote.get("ticker") != ticker or quote.get("provider") not in {"kis", "kis_quote", "kis_microstructure"} or quote.get("currency") != "KRW" or quote.get("session") != "regular" or quote.get("execution_ready") is not True or quote.get("instrument_type") not in {"STOCK", "ETF"}:
             raise DemoError("Verified same-symbol KIS KRW regular quote required")

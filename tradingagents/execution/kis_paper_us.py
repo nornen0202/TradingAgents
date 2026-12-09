@@ -19,7 +19,7 @@ from tradingagents.performance.lifecycle import append_lifecycle_event, initiali
 from tradingagents.scheduled.market_calendar import market_session_state
 from .kis_demo import DEMO_HOST, DemoError, DemoOrderJournal, has_unresolved_demo_requests
 from .kis_demo_us import KisDemoUSClient, EXCHANGES, NEW_YORK, SEOUL
-from .kis_paper import (PROTECTIVE_SELL_COLLAR_BPS, PROTECTIVE_SELL_DAILY_ORDERS, _clock, _number, _integer,
+from .kis_paper import (PROTECTIVE_SELL_COLLAR_BPS, signal_age_limit, PROTECTIVE_SELL_DAILY_ORDERS, _clock, _number, _integer,
                         _broker_number, _stable, _fresh, execution_notional)
 from .kis_strategy_limits import bind_broker_policy, broker_policy_fields, daily_buy_commitment, reserved_cost, validate_buy_nav, within_buy_nav, within_daily_buy_limit
 from .paper import stamp
@@ -299,6 +299,7 @@ class KisPaperUSBroker:
     has no caller-supplied historical ``now`` and cannot backdate a live request.
     """
     day_universe = None
+    signal_max_age_seconds = None  # Instance setting; deliberately not part of USPaperOrderPolicy.
 
     def __init__(self, path: Path | str, client: KisDemoUSClient, policy: USPaperOrderPolicy,
                  *, paper_enabled: bool = False, clock=None, strategy_policy_revision=None):
@@ -356,7 +357,7 @@ class KisPaperUSBroker:
         if signal.get("ticker") != ticker or signal.get("execution_ready") is not True or signal.get("decision_now") not in expected[side]:
             raise DemoError("Existing execution verdict does not authorize this side")
         available, expiry = _clock(signal.get("available_at")), _clock(signal.get("valid_until"))
-        if not available <= now < expiry or (now - available).total_seconds() >= self.policy.max_quote_age_seconds:
+        if not available <= now < expiry or (now - available).total_seconds() >= signal_age_limit(self):
             raise DemoError("Signal future, stale or expired")
         if quote.get("ticker") != ticker or quote.get("exchange") != exchange or quote.get("provider") not in {"kis", "kis_quote", "kis_microstructure"} or quote.get("currency") != "USD" or quote.get("session") != "regular" or quote.get("execution_ready") is not True or quote.get("instrument_type") not in {"STOCK", "ETF"}:
             raise DemoError("Verified same-symbol KIS USD regular quote required")
