@@ -24,12 +24,21 @@ SOURCE_OBSERVATION_MAX_AGE = timedelta(seconds=360)
 MAX_OVERLAY_LINEAGE = max(MAX_LINEAGE, 512)
 
 
-def active(lane, policy):
-    return observes(policy) and policy.kill_switch is False and not (lane / "HALT").exists()
+def active(lane, policy, *, follow_shadow=False):
+    return (observes(policy, follow_shadow=follow_shadow) and policy.kill_switch is False
+            and not (lane / "HALT").exists())
 
 
-def observes(policy):
-    return policy.mode == "kis_vts" and policy.enabled is True and policy.live_orders_confirmed is False
+def observes(policy, *, follow_shadow=False):
+    """Candidates feed only the VTS demo lane; a ``kis_live`` policy is never accepted.
+
+    ``follow_shadow`` is set only by the VTS strategy tick when its own
+    ``prism_candidate_gate`` is on (owner decision 2026-12-09: shadow keeps
+    running, the demo account follows). The autotrader policy and its mode are
+    read, never changed; existing callers pass nothing and keep ``kis_vts`` only.
+    """
+    accepted = policy.mode == "kis_vts" or (follow_shadow is True and policy.mode == "shadow")
+    return accepted and policy.enabled is True and policy.live_orders_confirmed is False
 
 
 def baseline(archive, source, market, now):
@@ -278,11 +287,14 @@ def _receipt(lane, market):
     return {}
 
 
-def produce(archive, lane, market, now, session, policy):
+def produce(archive, lane, market, now, session, policy, *, follow_shadow=False):
+    """Write the candidate receipt and observe-only snapshots inside ``lane``; never an order."""
     path = _path(lane, market)
+    follow = {"follow_mode": policy.mode} if follow_shadow else {}
     with interprocess_file_lock(path.with_suffix(".lock"), timeout=0):
         try:
-            if not observes(policy) or session.get("source") != "exchange_calendars" or session.get("phase") in {None, "unknown"}:
+            if (not observes(policy, follow_shadow=follow_shadow) or session.get("source") != "exchange_calendars"
+                    or session.get("phase") in {None, "unknown"}):
                 raise ValueError("Candidate lane or calendar unverified")
             source = _latest_source(archive, market.lower(), now, required_artifacts=SOURCE_ARTIFACTS)
             if source is None:
@@ -296,7 +308,7 @@ def produce(archive, lane, market, now, session, policy):
             quotes, generated = _execution_rows(source, market, now)
             exits, marks = _exits(quotes, generated, market, now, session, research, owned, orders,
                                   _receipt(lane, market).get("marks", {}), policy)
-            stopped = not active(lane, policy)
+            stopped = not active(lane, policy, follow_shadow=follow_shadow)
             execution_identity = digest(source / SOURCE_ARTIFACTS[0])
             observed = _forward_snapshot(lane, market, source, execution_identity, now, session, quotes, entries, exits)
             atomic_write_json(path, {
@@ -307,10 +319,11 @@ def produce(archive, lane, market, now, session, policy):
                 "execution_id": source.name, "execution_sha256": execution_identity,
                 "produced_at": now.isoformat(), "entry_expires_at": entry_expires.isoformat(),
                 "entries": entries, "exits": exits, "marks": marks, "entry_first_exclusions": reasons,
+                **follow,
             })
         except (OSError, ValueError, TypeError, KeyError, AttributeError, ArithmeticError, sqlite3.Error):
-            return {"blockers": ["VTS_CANDIDATE_SOURCE_UNVERIFIED"]}
-    return {"source_run_id": source.name, "entries_queued": sorted(entries),
+            return {"blockers": ["VTS_CANDIDATE_SOURCE_UNVERIFIED"], **follow}
+    return {**follow, "source_run_id": source.name, "entries_queued": sorted(entries),
             "entry_research_expired": now >= entry_expires, "risk_exit_candidates": len(exits),
             "evaluated_research_rows": len(research), "entry_first_exclusions": reasons,
             "entries_waiting_for_native_price": sum(row["requires_native_price"] for row in entries.values()),
@@ -318,10 +331,11 @@ def produce(archive, lane, market, now, session, policy):
             "transmission_halted": stopped, "blockers": ["KILL_SWITCH_ACTIVE"] if stopped else []}
 
 
-def authorize(archive, lane, market, source, candidate, terms, quote, account, current, now, session):
+def authorize(archive, lane, market, source, candidate, terms, quote, account, current, now, session, *,
+              follow_shadow=False):
     """Constrain a native candidate and native quantity; never create an intent."""
     policy = load_autotrader_policy(lane)
-    if not active(lane, policy) or not _regular(session, now):
+    if not active(lane, policy, follow_shadow=follow_shadow) or not _regular(session, now):
         raise ValueError("Five-minute lane halted or market closed")
     receipt = _receipt(lane, market)
     produced = instant(receipt.get("produced_at"))
@@ -419,7 +433,8 @@ def recheck_bridged_entry(source, candidate, market, quote, now):
     return _at(candidate["signal"]["valid_until"])
 
 
-def supplement_native_signals(archive, lane, source, market, now, tickers, owned, existing_signals):
+def supplement_native_signals(archive, lane, source, market, now, tickers, owned, existing_signals, *,
+                              follow_shadow=False):
     """Bridge verified 5-minute PRISM risk exits and conditional entries into the VTS native planner."""
     import hashlib
     import json
@@ -428,8 +443,13 @@ def supplement_native_signals(archive, lane, source, market, now, tickers, owned
     from tradingagents.dataflows.research_evidence import assess_tool_evidence, evidence_review_reason
 
     info = {"bridged_exits": 0, "bridged_entries": 0}
-    policy = load_autotrader_policy(lane)
-    if not active(lane, policy):
+    try:
+        policy = load_autotrader_policy(lane)
+    except (OSError, ValueError, TypeError):
+        # An unreadable or invalid autotrader policy bridges nothing; the native
+        # plan (including its own risk-reducing sales) is kept unchanged.
+        return existing_signals, info
+    if not active(lane, policy, follow_shadow=follow_shadow):
         return existing_signals, info
     receipt = _receipt(lane, market)
     produced = instant(receipt.get("produced_at"))

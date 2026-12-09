@@ -7,7 +7,9 @@ import sys
 import pytest
 
 from tradingagents.atomic_io import atomic_write_json
-from tradingagents.execution import demo_runtime, kis_paper, kis_paper_us, paper_runtime, prism_autotrader
+from tradingagents.execution import (
+    demo_runtime, kis_paper, kis_paper_us, paper_runtime, prism_autotrader, prism_candidate_runtime,
+)
 from tradingagents.execution.kis_demo import KisDemoClient, RequestPacer
 from tradingagents.execution.kis_demo_us import KisDemoUSClient
 from tradingagents.execution.kis_strategy_limits import APPROVED_CAPS, DAILY_LIMIT_REVISION
@@ -687,3 +689,276 @@ def test_normal_entrypoints_preserve_the_separate_admission_boundaries(cli, agai
                 "halt": "PRISM_CANDIDATE_HALTED", "stale": "CANDIDATE_EVIDENCE_UNVERIFIED"}
     assert expected.get(against, "PRISM_CANDIDATE_NOT_ADMITTED") in result["blockers"], result
     assert h.orders == {} and cli.prepared_at_wire == [] and cli.fill_events() == []
+
+
+# --- Follow-shadow mode (owner decision 2026-12-09 15:21 KST: "shadow 유지, 모의 계좌가 추종") ---
+# The autotrader keeps mode "shadow"; the VTS strategy tick with its own `prism_candidate_gate`
+# produces the PRISM candidates and orders them on the demo account under the unchanged caps.
+# Fields of the current operating shadow policy (its execution hash is the pre-registered L0 hash).
+OPERATING_SHADOW_POLICY = {
+    "mode": "shadow", "enabled": True, "live_orders_confirmed": False, "kill_switch": False, "max_slots": 10,
+    "max_same_sector": 3, "micro_split_enabled": True, "kr_initial_capital": 10000000.0, "us_initial_capital": 10000.0,
+    "default_stop_loss_pct": 5.0, "default_target_profit_pct": 12.0, "runner_activate_pct": 20.0,
+    "runner_trail_drawdown_pct": 10.0, "losing_time_stop_days": 30, "buy_max_premium_pct": 3.0,
+    "session_entry_ttl_hours": 20, "max_daily_loss_pct": 3.0, "min_vts_trades_for_live": 20, "telegram_enabled": True,
+    "season_started_at": "2026-12-08T00:00:00+09:00", "loss_reentry_cooldown_hours": 24,
+}
+
+
+def follow(cli, **changes):
+    atomic_write_json(cli.lane_policy, {**OPERATING_SHADOW_POLICY, **changes})
+
+
+def lane_files(cli):
+    return sorted(path.relative_to(cli.lane).as_posix() for path in cli.lane.rglob("*") if path.is_file())
+
+
+def _no_order(cli):
+    return cli.h.orders == {} and cli.prepared_at_wire == [] and cli.fill_events() == []
+
+
+def test_follow_shadow_produces_and_submits_one_share_to_the_vts_demo_broker(cli):
+    h = cli.h
+    m = h.market.lower()
+    follow(cli)
+    policy_bytes = cli.lane_policy.read_bytes()
+    baseline = cli.source("production-full", action="WAIT")  # Only the bridged PRISM entry can buy.
+    result = cli.run("strategy-kis")
+    assert result["follow_mode"] == "shadow"
+    production = result["candidate_production"]
+    assert production["producer"] == "kis_strategy" and production["blockers"] == [], production
+    assert production["entries_queued"] == 1 and production["queued_tickers"] == [h.ticker]
+    assert production["broker_orders_sent"] == 0 and production["transmission_halted"] is False
+    assert result["allocation_diagnostics"]["prism_bridged_candidates"]["bridged_entries"] == 1
+    order = result["orders"][0]
+    assert (order["status"], order["side"], order["quantity"]) == ("ACKNOWLEDGED", "BUY", 1), result
+    assert len(h.orders) == 1 and int(h.orders["1"]["body"]["ORD_QTY"]) == 1 and h.orders["1"]["side"] == "BUY"
+    hint = cli.prepared_at_wire[0]["prism_candidate"]
+    assert hint["baseline_id"] == baseline.name and hint["side"] == "BUY"
+    receipt = read(cli.receipt)
+    assert (receipt["follow_mode"], receipt["mode"], receipt["real_orders_enabled"]) == ("shadow", "kis_vts", False)
+    assert receipt["transmission_halted"] is False and list(receipt["entries"]) == [h.ticker]
+    # The autotrader policy is only read; no shadow ledger or autotrader status is written, and
+    # production writes nothing but its receipt, lock and observe-only snapshot inside the lane.
+    assert cli.lane_policy.read_bytes() == policy_bytes
+    assert not (h.archive / "paper/autotrader.sqlite").exists()
+    files = lane_files(cli)
+    snapshots = [name for name in files if name.startswith(f"forward-observations/{m}/")]
+    assert sorted(set(files) - set(snapshots)) == ["enabled.json", f"{m}-vts-candidates.json",
+                                                   f"{m}-vts-candidates.lock"], files
+    assert len(snapshots) == 1 and read(cli.lane / snapshots[0])["broker_orders_sent"] == 0
+
+
+@pytest.mark.parametrize("block", ["none", "kis_live", "kis_live_unconfirmed", "kill_switch", "lane_halt",
+                                   "strategy_halt", "live_confirmed", "disabled", "stale_quote", "premium",
+                                   "over_cap", "non_demo_account", "real_orders_config"])
+def test_follow_shadow_orders_stay_bound_by_every_existing_gate(cli, monkeypatch, block):
+    h = cli.h
+    caps = {"KR": 3_100_000, "US": 3_100}
+    if block == "over_cap":
+        h.price = caps[h.market]  # Above the native per-order amount limit in kis-strategy/enabled.json.
+    policy = {"kis_live": {"mode": "kis_live", "live_orders_confirmed": True},
+              "kis_live_unconfirmed": {"mode": "kis_live"},
+              "kill_switch": {"kill_switch": True}, "live_confirmed": {"live_orders_confirmed": True},
+              "disabled": {"enabled": False}}.get(block, {})
+    follow(cli, **policy)
+    cli.source("production-full", action="WAIT" if block == "premium" else "STARTER_NOW")
+    if block == "lane_halt":
+        (cli.lane / "HALT").touch()
+    elif block == "strategy_halt":
+        (h.root / "HALT").touch()
+    elif block == "stale_quote":
+        def stale(market, ticker, clock, **options):
+            return {**cli.quote(market, ticker, clock, **options),
+                    "observed_at": (h.now - timedelta(seconds=121)).isoformat()}
+        monkeypatch.setattr(demo_runtime, "current_quote", stale)
+    elif block == "premium":
+        # Live book above the research reference by more than buy_max_premium_pct (3 %).
+        h.price = int(h.price * 1.04) if h.market == "KR" else round(h.price * 1.04, 2)
+    elif block == "non_demo_account":
+        monkeypatch.setattr(demo_runtime.validation, "current_account",
+                            lambda *args: {**cli.account(*args), "environment": "real"})
+    elif block == "real_orders_config":
+        config = read(h.root / "enabled.json")
+        atomic_write_json(h.root / "enabled.json", {**config, "real_orders_enabled": True})
+        # The bound native limits refuse the whole configuration before any market runs.
+        with pytest.raises(ValueError, match="exact scoped native policy"):
+            cli.run("strategy-kis")
+        assert _no_order(cli) and h.calls == [] and not cli.receipt.exists()
+        return
+    result = cli.run("strategy-kis")
+    if block == "none":
+        assert result["orders"][0]["status"] == "ACKNOWLEDGED" and result["orders"][0]["quantity"] == 1, result
+        assert len(h.orders) == 1 and cli.prepared_at_wire[0]["prism_candidate"]["side"] == "BUY"
+        return
+    assert _no_order(cli), result
+    expected = {"kis_live": demo_runtime.FOLLOW_LIVE_POLICY_REFUSED,
+                "kis_live_unconfirmed": demo_runtime.FOLLOW_LIVE_POLICY_REFUSED,
+                "lane_halt": "PRISM_CANDIDATE_HALTED", "strategy_halt": "HALTED",
+                "stale_quote": "CANDIDATE_EVIDENCE_UNVERIFIED", "over_cap": "NO_STRATEGY_QUANTITY_WITHIN_LIMITS",
+                "non_demo_account": "CANDIDATE_EVIDENCE_UNVERIFIED"}.get(block, "PRISM_CANDIDATE_NOT_ADMITTED")
+    assert result["status"] == "BLOCKED" and expected in result["blockers"], result
+    production = result["candidate_production"]
+    if block.startswith("kis_live"):
+        assert result["follow_mode"] is None and production == {"blockers": [demo_runtime.FOLLOW_LIVE_POLICY_REFUSED]}
+        assert "PRISM_CANDIDATE_NOT_ADMITTED" in result["blockers"] and not cli.receipt.exists()
+    elif block == "lane_halt":
+        assert production["blockers"] == ["PRISM_CANDIDATE_HALTED"] and not cli.receipt.exists()
+    elif block in {"live_confirmed", "disabled"}:
+        assert production["blockers"] == ["PRISM_FOLLOW_POLICY_INACTIVE"] and not cli.receipt.exists()
+    elif block == "kill_switch":
+        # Observation continues; transmission is halted and admission refuses every candidate.
+        assert production["blockers"] == ["KILL_SWITCH_ACTIVE"] and production["transmission_halted"] is True
+        assert read(cli.receipt)["transmission_halted"] is True
+    else:
+        assert production["blockers"] == [] and production["entries_queued"] == 1, production
+
+
+def test_follow_lane_halt_during_transport_pacing_is_never_sent(cli, monkeypatch):
+    h = cli.h
+    follow(cli)
+    cli.source("production-full")
+    original_wait = RequestPacer.wait
+
+    def wait(pacer):
+        original_wait(pacer)
+        with sqlite3.connect(cli.journal) as reader:
+            if reader.execute("SELECT 1 FROM requests WHERE status='UNKNOWN'").fetchone():
+                (cli.lane / "HALT").touch()  # broker.client.order_halt_paths includes the lane HALT.
+
+    monkeypatch.setattr(RequestPacer, "wait", wait)
+    result = cli.run("strategy-kis")
+    assert result["orders"][0]["status"] == "NOT_SENT", result
+    assert not h.orders and not cli.fill_events()
+
+
+@pytest.mark.parametrize("limit", ["new_entry", "daily_orders"])
+def test_follow_second_entry_same_session_keeps_the_daily_limits(cli, limit):
+    h = cli.h
+    follow(cli)
+    cli.source("production-full", action="WAIT")
+    assert cli.run("strategy-kis")["orders"][0]["status"] == "ACKNOWLEDGED"
+    h.now += timedelta(minutes=6)  # An unfilled order is cancelled after five minutes.
+    assert cli.run("strategy-kis")["orders"][0]["cancel_status"] == "ACKNOWLEDGED"
+    h.now += timedelta(seconds=10)
+    if limit == "daily_orders":
+        with sqlite3.connect(cli.journal) as db:
+            ticker, run_id, terms = db.execute("SELECT ticker,run_id,terms FROM strategy_attempts").fetchone()
+            sale = json.dumps({**json.loads(terms), "side": "SELL"}, sort_keys=True)
+            db.executemany("INSERT INTO strategy_attempts VALUES (?,?,?,?,?,?)", [
+                (f"sent-today-{i}", ticker, run_id, (h.now - timedelta(seconds=i + 1)).isoformat(), sale, "CANCELLED")
+                for i in range(2)])
+    cli.source("second-full", action="WAIT")  # A new contract: a new PRISM entry identity.
+    result = cli.run("strategy-kis")
+    assert result["candidate_production"]["entries_queued"] == 1
+    assert ("DAILY_NEW_ENTRY_LIMIT" if limit == "new_entry" else "DAILY_ORDER_LIMIT") in result["blockers"], result
+    assert len(h.orders) == 1 and len(cli.prepared_at_wire) == 1
+
+
+def _follow_bought(cli):
+    h = cli.h
+    follow(cli)
+    baseline = cli.source("production-full", action="WAIT")
+    assert cli.run("strategy-kis")["orders"][0]["status"] == "ACKNOWLEDGED"
+    h.fill()
+    h.now += timedelta(seconds=20)
+    assert cli.run("strategy-kis")["owned"][h.ticker] == 1
+    return baseline
+
+
+def test_follow_entry_for_an_already_held_strategy_ticker_is_not_queued(cli):
+    h = cli.h
+    baseline = _follow_bought(cli)
+    h.now += timedelta(seconds=20)
+    cli.source("again-overlay", action="WAIT", parent=baseline)
+    result = cli.run("strategy-kis")
+    production = result["candidate_production"]
+    assert production["entries_queued"] == 0, production
+    assert production["entry_first_exclusions"] == {"STRATEGY_POSITION_ALREADY_OPEN": 1}
+    assert read(cli.receipt)["entries"] == {}
+    assert [row["side"] for row in h.orders.values()] == ["BUY"]
+
+
+def test_follow_bridges_a_protective_exit_for_a_held_vts_lot(cli):
+    h = cli.h
+    baseline = _follow_bought(cli)
+    h.price = round(h.price * 0.90, 2) if h.market == "US" else int(h.price * 0.90)
+    h.now += timedelta(seconds=20)
+    hold = cli.source("hold-overlay", action="WAIT", parent=baseline)
+    bundle = read(hold / "decision_bundle_v2.json")
+    bundle["strategy_table"][0]["raw_codes"]["decision_now"] = "HOLD"
+    atomic_write_json(hold / "decision_bundle_v2.json", bundle)
+    cli.account_cash = 0
+    sell = cli.run("strategy-kis")
+    assert sell["candidate_production"]["risk_exit_candidates"] == 1, sell
+    assert sell["allocation_diagnostics"]["prism_bridged_candidates"]["bridged_exits"] == 1
+    assert sell["orders"][-1]["status"] == "ACKNOWLEDGED" and sell["orders"][-1]["quantity"] == 1, sell
+    assert [row["side"] for row in h.orders.values()] == ["BUY", "SELL"]
+    assert cli.prepared_at_wire[-1]["prism_candidate"]["side"] == "SELL"
+
+
+def test_follow_production_failure_keeps_the_tick_and_native_risk_reduction(cli, monkeypatch):
+    h = cli.h
+    baseline = _follow_bought(cli)
+
+    def broken(*args, **kwargs):
+        raise RuntimeError("producer failed")
+
+    monkeypatch.setattr(prism_candidate_runtime, "produce", broken)
+    h.now += timedelta(seconds=15)
+    cli.source("reduce-overlay", action="REDUCE_NOW", parent=baseline, risk_action="REDUCE_RISK")
+    sell = cli.run("strategy-kis")
+    assert sell["candidate_production"] == {"producer": "kis_strategy", "blockers": ["VTS_CANDIDATE_PRODUCTION_FAILED"]}
+    assert "RUNTIME_EVIDENCE_UNVERIFIED" not in sell["blockers"]
+    assert sell["orders"][-1]["status"] == "ACKNOWLEDGED" and sell["orders"][-1]["side"] == "SELL", sell
+    assert [row["side"] for row in h.orders.values()] == ["BUY", "SELL"]
+
+
+def test_follow_unreadable_autotrader_policy_produces_nothing_and_admits_nothing(cli):
+    h = cli.h
+    cli.source("production-full")
+    cli.lane_policy.write_text("{not json", encoding="utf-8")
+    result = cli.run("strategy-kis")
+    assert result["follow_mode"] is None
+    assert result["candidate_production"] == {"blockers": ["PRISM_FOLLOW_POLICY_UNVERIFIED"]}
+    assert "PRISM_CANDIDATE_NOT_ADMITTED" in result["blockers"] and _no_order(cli), result
+    assert not cli.receipt.exists()
+
+
+def test_kis_vts_policy_keeps_the_autotrader_as_the_only_producer(cli):
+    h = cli.h
+    cli.source("production-full")
+    assert cli.run("autotrader")["entries_queued"] == [h.ticker]
+    receipt = read(cli.receipt)
+    result = cli.run("strategy-kis")
+    assert result["follow_mode"] == "kis_vts"
+    assert result["candidate_production"] == {"producer": "autotrader", "blockers": []}
+    assert result["orders"][0]["status"] == "ACKNOWLEDGED"
+    assert read(cli.receipt) == receipt and "follow_mode" not in receipt
+
+
+def test_follow_flag_absent_or_false_is_identical_and_never_enters_the_follow_path(tmp_path, monkeypatch):
+    receipts = []
+    for variant in ("absent", "false"):
+        monkeypatch.undo()
+        cli = NormalCli(tmp_path / variant, monkeypatch, "KR")
+
+        def forbidden(*args, **kwargs):
+            pytest.fail("The follow path ran without prism_candidate_gate")
+
+        for name in ("produce", "authorize", "supplement_native_signals", "observes", "active"):
+            monkeypatch.setattr(prism_candidate_runtime, name, forbidden)
+        monkeypatch.setattr(demo_runtime, "load_follow_policy", forbidden)
+        follow(cli)
+        cli.source("production-full")
+        cli.configure(candidate=False)
+        if variant == "false":
+            config = read(cli.h.root / "enabled.json")
+            assert "prism_candidate_gate" not in config
+            atomic_write_json(cli.h.root / "enabled.json", {**config, "prism_candidate_gate": False})
+        result = cli.run("strategy-kis")
+        assert result["orders"][0]["status"] == "ACKNOWLEDGED", result
+        assert "candidate_production" not in result and "follow_mode" not in result
+        assert lane_files(cli) == ["enabled.json"]
+        receipts.append(read(cli.h.archive / "paper/kis-strategy-runtime.json"))
+    assert receipts[0] == receipts[1]

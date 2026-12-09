@@ -537,7 +537,7 @@ def _plan_native(archive, source, market, now, tickers, owned, session, scope, b
     if prism_candidate_gate and lane is not None:
         from . import prism_candidate_runtime
         signals, bridged = prism_candidate_runtime.supplement_native_signals(
-            archive, lane, source, market, now, tickers, owned, signals
+            archive, lane, source, market, now, tickers, owned, signals, follow_shadow=True
         )
         diagnostics["prism_bridged_candidates"] = bridged
         diagnostics["eligible_candidates"] = len(signals)
@@ -549,11 +549,58 @@ def _plan_native(archive, source, market, now, tickers, owned, session, scope, b
     return signals, diagnostics
 
 
+# Owner decision 2026-12-09 15:21 KST ("shadow 유지, 모의 계좌가 추종"): with the strategy's own
+# `prism_candidate_gate`, the VTS lane produces PRISM candidates itself while the autotrader stays in
+# shadow mode. The autotrader policy is only read; a `kis_live` policy is refused.
+FOLLOW_MODES = ("shadow", "kis_vts")
+FOLLOW_LIVE_POLICY_REFUSED = "PRISM_FOLLOW_LIVE_POLICY_REFUSED"
+
+
+def load_follow_policy(lane):
+    """Read the autotrader policy for the follow path; ``None`` when it cannot be verified."""
+    from .prism_autotrader import load_autotrader_policy
+    try:
+        return load_autotrader_policy(lane)
+    except (OSError, ValueError, TypeError):
+        return None
+
+
+def _follow_candidates(archive, lane, market, now, session, policy, halted):
+    """Produce this tick's candidate receipt in follow-shadow mode; never raises, never orders."""
+    from . import prism_candidate_runtime
+    if policy is None:
+        return {"blockers": ["PRISM_FOLLOW_POLICY_UNVERIFIED"]}
+    if policy.mode == "kis_live":
+        return {"blockers": [FOLLOW_LIVE_POLICY_REFUSED]}
+    if policy.mode == "kis_vts":
+        # The autotrader produces in this mode; the strategy never rewrites its queue.
+        return {"producer": "autotrader", "blockers": []}
+    if halted:
+        return {"producer": "kis_strategy", "blockers": ["PRISM_CANDIDATE_HALTED"]}
+    if not prism_candidate_runtime.observes(policy, follow_shadow=True):
+        return {"producer": "kis_strategy", "blockers": ["PRISM_FOLLOW_POLICY_INACTIVE"]}
+    try:
+        produced = prism_candidate_runtime.produce(archive, lane, market, now, session, policy, follow_shadow=True)
+    except Exception:
+        return {"producer": "kis_strategy", "blockers": ["VTS_CANDIDATE_PRODUCTION_FAILED"]}
+    queued = produced.get("entries_queued")
+    keys = ("source_run_id", "entry_research_expired", "risk_exit_candidates", "evaluated_research_rows",
+            "entry_first_exclusions", "entries_waiting_for_native_price", "forward_observations",
+            "transmission_halted", "broker_orders_sent")
+    return {"producer": "kis_strategy", **{key: produced[key] for key in keys if key in produced},
+            "entries_queued": len(queued) if isinstance(queued, list) else 0,
+            "queued_tickers": list(queued) if isinstance(queued, list) else [],
+            "blockers": list(produced.get("blockers") or [])}
+
+
 def advance(archive, root, validation_root, market, *, clock, tickers, broker_factory, quote_loader, account_loader, session_resolver, gate,
             allocation_mode="ARCHIVED_PROPOSALS", authorize=None, limits=None, v2_settings=None, policy_revision=None, benchmark_loader=None,
-            prism_candidate_gate=False, native_active_universe=False):
+            prism_candidate_gate=False, native_active_universe=False, prism_follow_policy=None):
     now, path = at(clock()), root / f"{market.lower()}-strategy.sqlite"
     result = {"status": "WAITING_VALIDATION", "blockers": [], "gate_passed": False, "orders": [], "order_counts": {}, "performance": None}
+    if prism_candidate_gate:
+        follow_mode = getattr(prism_follow_policy, "mode", None)
+        result["follow_mode"] = follow_mode if follow_mode in FOLLOW_MODES else None
     def finish(status, *blockers):
         result.update(status=status, blockers=list(blockers), checked_at=at(clock()).isoformat())
         if at(result["checked_at"]) < now:
@@ -651,6 +698,11 @@ def advance(archive, root, validation_root, market, *, clock, tickers, broker_fa
         def latest(archive, market_key, instant_now):
             return _latest_source(archive, market_key, instant_now, required_artifacts=required,
                                   accept_partial=accept_partial)
+        if prism_candidate_gate:
+            # Once per tick and market, after reconciliation (current holdings) and before planning.
+            # A failure is recorded and never aborts the tick, reconciliation or any exit path.
+            result["candidate_production"] = _follow_candidates(
+                archive, lane, market, at(clock()), session, prism_follow_policy, prism_halted)
         source = None if prism_halted else latest(archive, market.lower(), at(clock()))
         try:
             result["source_diagnostics"] = diagnose_source(source, at(clock()),
@@ -857,6 +909,7 @@ def advance(archive, root, validation_root, market, *, clock, tickers, broker_fa
                     try:
                         hint = prism_candidate_runtime.authorize(
                             archive, lane, market, source, candidate, terms, quote, account, current, at(clock()), session,
+                            follow_shadow=True,
                         )
                     except (OSError, ValueError, TypeError, KeyError, AttributeError, ArithmeticError, sqlite3.Error):
                         if not native_risk_reduction:
@@ -904,6 +957,10 @@ def advance(archive, root, validation_root, market, *, clock, tickers, broker_fa
                                 issues.append(reason)
                     issues.append("SUBMISSION_BLOCKED_OR_UNRESOLVED")
                 break
+        if prism_candidate_gate and getattr(prism_follow_policy, "mode", None) == "kis_live":
+            # Refused configuration: no candidate was produced or admitted (`observes` never accepts
+            # kis_live). Recorded after admission so reconciliation and native risk reduction keep running.
+            issues.append(FOLLOW_LIVE_POLICY_REFUSED)
         current = summary(broker.db, at(clock()), market)
         for ticker, qty in current["owned"].items():
             if qty and holdings_verified:
@@ -948,6 +1005,9 @@ def tick(archive, root, validation_root, *, clock=None, broker_factory=None, quo
         if (type(prism_candidate_gate) is not bool or prism_candidate_gate and (
                 allocation_mode != demo_strategy_plan.MODE or set(market_limits) != set(ZONES) or policy_revision is None)):
             raise ValueError("Five-minute candidates require normal VTS allocation and bound native limits")
+        # Read-only: the follow path never edits the autotrader policy. A kis_live policy is refused
+        # per market as BLOCKED evidence (PRISM_FOLLOW_LIVE_POLICY_REFUSED) by `advance`.
+        prism_follow_policy = load_follow_policy(root.parent / "autotrader") if prism_candidate_gate else None
         native_active_universe = config.get("native_active_universe", False) if enabled else False
         if (type(native_active_universe) is not bool or native_active_universe and (
                 allocation_mode != demo_strategy_plan.MODE or policy_revision != DAILY_LIMIT_REVISION)):
@@ -969,7 +1029,8 @@ def tick(archive, root, validation_root, *, clock=None, broker_factory=None, quo
                     gate=gate or validation_gate, allocation_mode=allocation_mode, authorize=authorize,
                     limits=market_limits.get(market), v2_settings=v2_settings.get(market), policy_revision=policy_revision,
                     benchmark_loader=(benchmark_loader or current_v2_benchmark) if evidence_scope is None else benchmark_loader,
-                    prism_candidate_gate=prism_candidate_gate, native_active_universe=native_active_universe)
+                    prism_candidate_gate=prism_candidate_gate, native_active_universe=native_active_universe,
+                    **({"prism_follow_policy": prism_follow_policy} if prism_candidate_gate else {}))
             except Exception:
                 markets[market] = {"status": "BLOCKED", "checked_at": at(clock()).isoformat(), "gate_passed": False, "blockers": ["RUNTIME_EVIDENCE_UNVERIFIED"]}
         finished = at(clock())
