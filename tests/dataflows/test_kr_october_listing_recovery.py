@@ -12,7 +12,7 @@ from tradingagents.dataflows.daily_history_selection import activate_daily_histo
 from tradingagents.dataflows.vendor_exceptions import VendorInputError, VendorMalformedResponseError
 
 
-NOW = datetime(2026, 11, 26, 2, 0, 0, tzinfo=timezone.utc)
+NOW = datetime(2026, 12, 10, 5, 0, 0, tzinfo=timezone.utc)
 START, END = "2021-10-28", "2026-10-28"
 CASES = [("179880.KQ", "2026-10-15", "KR7179880000"),
          ("443670.KQ", "2024-02-15", "KR7443670005"),
@@ -20,7 +20,8 @@ CASES = [("179880.KQ", "2026-10-15", "KR7179880000"),
          ("396470.KQ", "2023-10-26", "KR7396470007"),
          ("402340.KS", "2021-11-29", "KR7402340004"),
          ("460940.KQ", "2024-07-31", "KR7460940000"),
-         ("356680.KQ", "2023-03-16", "KR7356680009")]
+         ("356680.KQ", "2023-03-16", "KR7356680009"),
+         ("452190.KQ", "2024-01-04", "KR7452190002")]
 
 
 def metadata(symbol, now=NOW):
@@ -155,7 +156,7 @@ def test_bad_or_predecessor_bars_never_become_analysis_evidence(broker, bad):
         kr.load_kr_daily_bars(state.symbol, START, END, require_complete=True)
 
 
-@pytest.mark.parametrize("symbol", ["443670.KQ", "356680.KQ"])
+@pytest.mark.parametrize("symbol", ["443670.KQ", "356680.KQ", "452190.KQ"])
 def test_missing_regular_day_is_still_rejected_and_future_rows_are_excluded(broker, symbol):
     state, _ = broker
     state.symbol, state.future = symbol, True
@@ -165,3 +166,46 @@ def test_missing_regular_day_is_still_rejected_and_future_rows_are_excluded(brok
     state.missing = {"2025-09-19"}
     with pytest.raises(VendorMalformedResponseError, match="missing required sessions"):
         kr.load_kr_daily_bars(state.symbol, START, END, require_complete=True)
+
+
+def test_hbl_yahoo_history_truncated_after_listing_needs_full_kis_series_from_first_session(broker):
+    # Observed Yahoo shape: gap-free rows only from 2025-11-04, though the
+    # SPAC-dissolution common stock first traded on 2024-01-04.
+    state, _ = broker
+    state.symbol = "452190.KQ"
+    yahoo = pd.DataFrame({"Date": pd.bdate_range("2025-11-04", END), "Open": 10., "High": 11.,
+                          "Low": 9., "Close": 10., "Volume": 20.})
+    result = kr.validate_with_kr_fallback(yahoo, state.symbol, START, END)
+    assert result.attrs["source"] == kr.SOURCE and result.attrs["complete"] is True
+    assert result.Date.tolist() == pd.bdate_range("2024-01-04", END).tolist() and set(result.Close) == {105.}
+    contract = result.attrs["listing_contract"]
+    assert contract["required_start"] == "2024-01-04" and contract["original_requested_start"] == START
+    assert contract["reviewed_event"]["predecessor_history_allowed"] is False
+    kr._CACHE.clear()
+    state.missing = {"2024-01-04"}
+    with pytest.raises(VendorMalformedResponseError, match="first regular session"):
+        kr.load_kr_daily_bars(state.symbol, START, END, require_complete=True)
+
+
+def test_hbl_spac_predecessor_bar_is_rejected(broker):
+    state, client = broker
+    state.symbol = "452190.KQ"
+    reply = client.domestic_daily_itemchartprice.side_effect
+    def with_predecessor(symbol, **kwargs):
+        payload = reply(symbol, **kwargs)
+        payload["output2"].append({**payload["output2"][0], "stck_bsop_date": "20240103"})
+        return payload
+    client.domestic_daily_itemchartprice.side_effect = with_predecessor
+    with pytest.raises(VendorMalformedResponseError, match="predates the verified first listing"):
+        kr.load_kr_daily_bars(state.symbol, START, END, require_complete=True)
+
+
+def test_hbl_review_is_not_used_for_analysis_before_its_collection(broker):
+    state, _ = broker
+    state.symbol = "452190.KQ"
+    yahoo = pd.DataFrame({"Date": pd.bdate_range("2025-11-04", END), "Open": 10., "High": 11.,
+                          "Low": 9., "Close": 10., "Volume": 20.})
+    with run_config({"analysis_as_of": "2026-12-09"}):
+        assert listing.collect_listing_contract(state.symbol, requested_start=START, end_date=END) is None
+        with pytest.raises(VendorInputError, match="unavailable for this analysis"):
+            kr.validate_with_kr_fallback(yahoo, state.symbol, START, END)
