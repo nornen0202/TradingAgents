@@ -7,28 +7,26 @@ import pytest
 import yaml
 
 
-def test_ci_does_not_run_twice_for_pull_request_branches() -> None:
+def test_ci_runs_on_pull_requests_and_a_weekday_main_integration_run_only() -> None:
     workflow = yaml.safe_load(Path(".github/workflows/ci.yml").read_text(encoding="utf-8"))
     triggers = workflow[True]
 
-    assert triggers["pull_request"] is None
-    assert triggers["push"]["branches"] == ["main"]
-    assert triggers["push"]["paths"] == [
-        "**",
-        "!Docs/**/*.md",
-        "Docs/chatgpt_work_migration_ko.md",
-        "Docs/list_api_keys.md",
-        "Docs/prompts_*_for_chatgpt.md",
-    ]
+    # Every PR runs the full required check; merges to main are not re-run per push.
+    assert triggers == {
+        "pull_request": None,
+        "schedule": [{"cron": "40 21 * * 0-4"}],
+        "workflow_dispatch": None,
+    }
+    assert "push" not in triggers
 
 
-def test_codeql_keeps_main_and_pr_scans_with_a_monthly_baseline():
+def test_codeql_scans_pull_requests_with_a_weekly_main_baseline():
     workflow = yaml.safe_load(Path(".github/workflows/codeql.yml").read_text(encoding="utf-8"))
 
     assert workflow[True] == {
-        "push": {"branches": ["main"], "paths-ignore": ["Docs/**/*.md"]},
         "pull_request": {"branches": ["main"]},
-        "schedule": [{"cron": "17 18 1 * *"}],
+        "schedule": [{"cron": "17 18 * * 0"}],
+        "workflow_dispatch": None,
     }
 
 
