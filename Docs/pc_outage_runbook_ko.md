@@ -15,13 +15,13 @@
 
 ## 원장 백업과 예약 작업
 
-백업 대상은 `<archive-root>/paper/autotrader.sqlite`, `<state-root>/autotrader/enabled.json`, `<state-root>/autotrader/policy-history.json`이다. `<state-root>`는 `local-automation` 상태 디렉터리다. `-BackupRoot`에는 운영 PC 장애 후에도 접근할 수 있고 접근 권한이 제한된 전용 폴더를 지정한다. `-PythonPath`에는 SQLite 모듈을 포함하는 설치된 Python 실행 파일 경로를 지정할 수 있다.
+백업 대상은 `<archive-root>/paper/autotrader.sqlite`, `<state-root>/autotrader/enabled.json`, `<state-root>/autotrader/policy-history.json`이다. 있으면 VTS 전략 원장 `<state-root>/kis-strategy/kr-strategy.sqlite`, `us-strategy.sqlite`와 레인 원장 `<state-root>/autotrader/lanes/<레인>/<시장>/epoch-<n>/autotrader.sqlite`, 같은 폴더의 `policy.json`, `lanes/frozen-l0.json`, `lanes/window.json`, `lanes/policy-history.json`, 하위 폴더의 `window.json`도 같은 상대 경로로 담는다. `market-data.sqlite`, `*.lock`, 이름에 `token`이 들어간 파일(증권사 토큰)은 복사하지 않는다. `<state-root>`는 `local-automation` 상태 디렉터리다. `-BackupRoot`에는 운영 PC 장애 후에도 접근할 수 있고 접근 권한이 제한된 전용 폴더를 지정한다. `-PythonPath`에는 SQLite 모듈을 포함하는 설치된 Python 실행 파일 경로를 지정할 수 있다.
 
 ```powershell
 & .\tools\backup_ledgers.ps1 -ArchiveRoot $archiveRoot -StateRoot $stateRoot `
     -BackupRoot $backupRoot -PythonPath $pythonPath
 ```
 
-원장과 `enabled.json`을 백업하면 `ledgers-YYYY-MM-DD` 폴더가 만들어진다. `policy-history.json`은 소유자가 정책 해시를 처음 기록하기 전에는 없으므로 있을 때만 함께 담고, 같은 날 뒤늦게 생기면 그날 사본에 추가한다. 날짜는 PC의 현지 시간 기준이다. 같은 날 다시 실행하면 처음 완성된 사본을 유지한다. 오늘을 포함한 최근 30일의 사본을 보관한다. 입력이 빠져 백업에 실패하면 기존 사본을 유지한다. SQLite 사본에는 백업 시점의 커밋된 데이터가 포함된다. 두 정책 파일은 각각 읽은 시점의 사본이므로 정책을 바꾸는 중에 실행하면 세 파일의 시점이 다를 수 있다.
+원장과 `enabled.json`을 백업하면 `ledgers-YYYY-MM-DD` 폴더가 만들어진다. 모든 SQLite 사본은 `PRAGMA integrity_check` 결과가 `ok`여야 하며 하나라도 실패하면 실행이 실패하고 기존 사본은 그대로 둔다. 사본의 `manifest.json`에는 파일별 상대 경로, 크기, SHA-256, SQLite 무결성 결과, 생성 시각과 원본 루트가 기록된다. `policy-history.json`처럼 선택 입력이 같은 날 뒤늦게 생기거나 매니페스트가 없는 이전 형식 사본이면 새 사본을 만들어 그날 사본과 교체한다. 날짜는 PC의 현지 시간 기준이다. 같은 날 다시 실행하면 처음 완성된 사본을 유지한다. 오늘을 포함한 최근 30일의 사본을 보관한다. 입력이 빠져 백업에 실패하면 기존 사본을 유지한다. SQLite 사본에는 백업 시점의 커밋된 데이터가 포함된다. 두 정책 파일은 각각 읽은 시점의 사본이므로 정책을 바꾸는 중에 실행하면 세 파일의 시점이 다를 수 있다.
 
 운영 담당자가 Windows 작업 스케줄러의 `\TradingAgents\` 폴더에 작업을 등록한다. `health`는 `LocalAutomation-health`, `LocalAutomation-minute-collection-kr`, `LocalAutomation-minute-collection-us`, `LocalAutomation-backup-ledgers`를 확인한다. 백업 작업은 위 명령을 하루 한 번 실행하도록 설정한다. 미등록 경보는 `health`가 실행될 때 전송된다. `health` 자체가 미등록이면 수동 점검을 실행해 확인한다.
