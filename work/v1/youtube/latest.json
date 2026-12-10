@@ -1,13 +1,13 @@
 {
   "schema": "tradingagents.work-context/v1",
   "surface": "youtube",
-  "event_id": "youtube:1523124d969810f02f96c8f2665090f4",
+  "event_id": "youtube:e2ea3610e3120b491befaab695e4aca8",
   "prompt_contract_version": "youtube-work-v5",
   "prompt_sha256": "82a87727ec636b928ccb90cfe8cd823d86347e254ed0b204903699e34e35ef0b",
   "skill_sha256": "2fef99f1af403675549a13813e0fe5597a241a964affeada56e9f64e9f398fe9",
   "task_manifest_sha256": "6fbafadc2971d1a908c1bbc1fa29e2adaf0ca6be956768f2f9eb0abf0061428e",
   "workflow_contract_sha256": "6d7501fa20481c66d549b49f6892da6cf0afbc406ab35215a8c726e520d46db5",
-  "source_sha256": "b45e3c3e13ff3ac529bc1a51ee62217e11045478951d6346bc5749ab39a22687",
+  "source_sha256": "d3085913d485a25f00dd14aa511df537c02d4ce9ec899f3489fda36da07fa697",
   "body": {
     "kind": "youtube",
     "source_health": "OK",
@@ -44,10 +44,10 @@
     },
     "coverage": {
       "total_unique_events": 1443,
-      "window_events": 77,
+      "window_events": 68,
       "transmitted_events": 22,
       "truncated": true,
-      "oldest_occurred_at": "2026-12-07T10:55:08+00:00",
+      "oldest_occurred_at": "2026-12-08T02:20:03+00:00",
       "newest_occurred_at": "2026-12-10T00:07:33+00:00",
       "omitted_due_to_packet_budget": 38
     },
@@ -212,225 +212,6 @@
               "source_url": "https://finance.yahoo.com/markets/stocks/articles/star-group-lp-sgu-q4-172017237.html",
               "publisher": "GuruFocus.com",
               "published_at": "2026-12-08T17:20:17+00:00",
-              "source_tier": "news"
-            }
-          ]
-        }
-      },
-      {
-        "event_key": "DiU9UPPbcgE",
-        "content_sha256": "cf778d83437b58c703afe70e2d2126ab1805482aeca18788852e5daf06ae2519",
-        "occurred_at": "2026-12-07T10:55:08+00:00",
-        "relevance": {
-          "tickers": [
-            "NET",
-            "BUG / CIBR",
-            "MSFT",
-            "GOOGL",
-            "NVDA",
-            "ORCL",
-            "DJT"
-          ],
-          "markets": [
-            "US"
-          ],
-          "themes": [],
-          "match_basis": "verified_entities"
-        },
-        "strategy_source_tier": "USER_PRIMARY",
-        "strategy_evidence_weight": "HIGH",
-        "summary": {
-          "video_id": "DiU9UPPbcgE",
-          "title": "AI 때문에 기존 보안 다 무용지물? AI발 보안 대교체 사이클의 수혜주들",
-          "channel": "소수몽키",
-          "source_url": "https://www.youtube.com/watch?v=DiU9UPPbcgE",
-          "published_at": "2026-12-07T10:55:08+00:00",
-          "status": "unverified",
-          "strategy_source_tier": "USER_PRIMARY",
-          "strategy_evidence_weight": "HIGH",
-          "strategy_validation_policy": "USER_ACCEPTED",
-          "transcript_quality": {
-            "status": "good",
-            "score": 1.0,
-            "warnings": [],
-            "source": "automatic",
-            "language": "Korean (Original)",
-            "model_or_format": "json3",
-            "chars": 18185,
-            "segments": 956,
-            "duration_seconds": 1919,
-            "repeated_ngram_ratio": 0.0
-          },
-          "claim_status_summary": {
-            "unverified": 12
-          },
-          "claims": [
-            {
-              "claim_id": "C1",
-              "claim_text": "영상은 앤트로픽과 OpenAI가 비공개 AI 테스트에서 발견한 보안 우려를 약 2~3개월 전 미국 정부에 전달했고, NSA와 빅테크 8곳이 PQC 조기 전환을 촉구했으며, 두 회사도 2027년 상반기 전환 계획을 공동 발표했다고 전한다. AI가 전환을 앞당겼다는 해석과 실제 암호 침해는 별개다.",
-              "status": "unverified",
-              "confidence": 0.0,
-              "supporting_evidence_ids": [],
-              "manual_check_required": true,
-              "investor_implication": "AI가 보안 교체 일정을 앞당겼다는 해석을 투자 근거로 삼기 전에 기존 일정과 새 일정, 적용 시스템, 예산 확정 여부를 대조해야 한다."
-            },
-            {
-              "claim_id": "C2",
-              "claim_text": "영상은 연방정부가 2026년 12월부터 PQC 전환 계획을 발표하고 행정명령에 따라 핵심 시스템을 2030년까지 교체하며, NIST 일정상 기존 암호는 2030년 사용 중단 권고와 2035년 금지 대상이라고 설명한다.",
-              "status": "unverified",
-              "confidence": 0.0,
-              "supporting_evidence_ids": [],
-              "manual_check_required": true,
-              "investor_implication": "정책발 교체 수요는 적용 기관, 최종 기한, 예산 배정과 조달 공고가 확인된 범위에서 판단해야 한다."
-            },
-            {
-              "claim_id": "C3",
-              "claim_text": "영상은 클라우드플레어 CEO가 보안 전환을 2029년에서 ‘내년’으로 앞당기고 비트코인 암호에 우려를 표했으며, 머스크도 암호 업그레이드를 촉구했다고 전한다.",
-              "status": "unverified",
-              "confidence": 0.0,
-              "supporting_evidence_ids": [],
-              "manual_check_required": true,
-              "investor_implication": "Cloudflare의 적용 시스템과 고객 배포 일정을 확인해야 내부 기술 전환과 매출로 이어질 수 있는 상용화를 구분할 수 있다."
-            },
-            {
-              "claim_id": "C4",
-              "claim_text": "영상은 하나금융투자 리포트가 2026년 인식 확대와 2027년 보안예산 증가를 전망했다고 인용하며 컨설팅·인증·장비·칩 업체를 수혜 후보로 제시한다. 주요 보안주가 2~3주 강세였고 주간 약 10~20% 올랐다는 발언과 ETF 편입 ‘80~90% 이상’, 연초 이후 ‘90%’ 발언도 나온다.",
-              "status": "unverified",
-              "confidence": 0.0,
-              "supporting_evidence_ids": [],
-              "manual_check_required": true,
-              "investor_implication": "보안 예산 전망을 실제 수주나 매출로 간주하지 말고, 종목별 노출과 ETF 비중이 확인되기 전에는 영상의 수익률을 투자 근거로 쓰지 않는다."
-            },
-            {
-              "claim_id": "C5",
-              "claim_text": "영상은 MSFT 약세를 경쟁 소프트웨어·서버 장애·OpenAI 목표 미달 우려와 연결하고, 앤트로픽의 성장·급등·12월 21일경 나스닥 조기 편입을 언급한다. OpenAI 의존도와 부채 부담이 ORCL·소프트뱅크 신용위험을 키울 수 있다는 해석도 제시한다.",
-              "status": "unverified",
-              "confidence": 0.0,
-              "supporting_evidence_ids": [],
-              "manual_check_required": true,
-              "investor_implication": "MSFT의 경쟁·장애 영향과 ORCL·소프트뱅크의 고객 집중도·차환 부담을 별도로 평가해야 한다. 편입 대상이 확인되기 전에는 지수 추종 매수 수요를 가정할 수 없다."
-            },
-            {
-              "claim_id": "C6",
-              "claim_text": "영상은 ‘제미나이 4’ 이후 모델·서비스 출시와 DeepMind CEO의 AI 개발 가속 발언을 알파벳 기대 요인으로 들고, 레오폴드 주주서한과 구글·삼성 스마트글래스 출시 일정을 언급한다.",
-              "status": "unverified",
-              "confidence": 0.0,
-              "supporting_evidence_ids": [],
-              "manual_check_required": true,
-              "investor_implication": "발표나 시연을 판매 개시와 구분하고, 제품 일정과 수익화 근거가 확인되기 전에는 기대를 실적에 반영하기 어렵다."
-            }
-          ],
-          "entities": [
-            {
-              "ticker": "NET",
-              "name": "클라우드플레어",
-              "status": "unverified",
-              "verification_notes": [
-                "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
-              ]
-            },
-            {
-              "ticker": "BUG / CIBR",
-              "name": "사이버보안 ETF·보안 교체 관련주",
-              "status": "unverified",
-              "verification_notes": [
-                "시장 데이터 조회 실패: Failed to parse json response from Yahoo Finance: {'code': 'Not Found', 'description': 'HTTP 404 Not Found'}"
-              ]
-            },
-            {
-              "ticker": "MSFT",
-              "name": "마이크로소프트",
-              "status": "unverified",
-              "verification_notes": [
-                "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
-              ]
-            },
-            {
-              "ticker": "GOOGL",
-              "name": "알파벳",
-              "status": "unverified",
-              "verification_notes": [
-                "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
-              ]
-            },
-            {
-              "ticker": "NVDA",
-              "name": "엔비디아",
-              "status": "unverified",
-              "verification_notes": [
-                "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
-              ]
-            },
-            {
-              "ticker": "ORCL",
-              "name": "오라클·소프트뱅크",
-              "status": "unverified",
-              "verification_notes": [
-                "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
-              ]
-            },
-            {
-              "ticker": "DJT",
-              "name": "트럼프 미디어",
-              "status": "unverified",
-              "verification_notes": [
-                "공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다."
-              ]
-            }
-          ],
-          "evidence": [
-            {
-              "evidence_id": "E1",
-              "claim_id": "C1",
-              "title": "Stock Market Today: Dow Falls, Megacaps Shine; Anthropic Skids Amid This Dario Amodei Warning (Live Coverage)",
-              "source_url": "https://finance.yahoo.com/m/090cd144-8c47-3db5-9ba5-d9ee03843c8f/stock-market-today%3A-dow.html",
-              "publisher": "Investor's Business Daily",
-              "published_at": "2026-12-07T21:44:08+00:00",
-              "source_tier": "market_or_news"
-            },
-            {
-              "evidence_id": "E2",
-              "claim_id": "C2",
-              "title": "It’s Another Ugly Day for Chip and Cloud Computing Stocks",
-              "source_url": "https://finance.yahoo.com/m/fc292749-b0e9-3583-89d6-f17e1520f257/it%E2%80%99s-another-ugly-day-for.html",
-              "publisher": "The Wall Street Journal",
-              "published_at": "2026-12-07T19:17:57+00:00",
-              "source_tier": "market_or_news"
-            },
-            {
-              "evidence_id": "E3",
-              "claim_id": "C2",
-              "title": "What’s Moving Markets Today?",
-              "source_url": "https://finance.yahoo.com/m/a187f74b-283a-338f-8d07-bff695406c08/what%E2%80%99s-moving-markets-today%3F.html",
-              "publisher": "The Wall Street Journal",
-              "published_at": "2026-12-07T19:02:28+00:00",
-              "source_tier": "market_or_news"
-            },
-            {
-              "evidence_id": "E4",
-              "claim_id": "C4",
-              "title": "Worthington Steel to Webcast Discussion of Second Quarter 2027 Results on January 7",
-              "source_url": "https://finance.yahoo.com/markets/stocks/articles/worthington-steel-webcast-discussion-second-210500623.html",
-              "publisher": "Business Wire",
-              "published_at": "2026-12-07T21:05:00+00:00",
-              "source_tier": "market_or_news"
-            },
-            {
-              "evidence_id": "E5",
-              "claim_id": "C7",
-              "title": "Star Group, L.P. Reports Fiscal 2026 Fourth Quarter Results",
-              "source_url": "https://finance.yahoo.com/energy/articles/star-group-l-p-reports-213000245.html",
-              "publisher": "GlobeNewswire",
-              "published_at": "2026-12-07T21:30:00+00:00",
-              "source_tier": "news"
-            },
-            {
-              "evidence_id": "E6",
-              "claim_id": "GLOBAL",
-              "title": "Hycroft Selects Pressure Oxidation as Optimal Processing Method For Its Sulfide Resource",
-              "source_url": "https://finance.yahoo.com/markets/commodities/articles/hycroft-selects-pressure-oxidation-optimal-213000286.html",
-              "publisher": "PR Newswire",
-              "published_at": "2026-12-07T21:30:00+00:00",
               "source_tier": "news"
             }
           ]
@@ -3869,6 +3650,159 @@
               "source_url": "https://finance.yahoo.com/technology/ai/articles/needham-sees-4-gw-neocloud-185937778.html",
               "publisher": "Blockspace",
               "published_at": "2026-12-09T18:59:37+00:00",
+              "source_tier": "news"
+            }
+          ]
+        }
+      },
+      {
+        "event_key": "hpAEDi9PpaQ",
+        "content_sha256": "ab82bf0dee296d88f4bafd42904bca10fec83ddc5594dc6c64e028d9b5866723",
+        "occurred_at": "2026-12-09T07:00:39+00:00",
+        "relevance": {
+          "tickers": [],
+          "markets": [],
+          "themes": [],
+          "match_basis": "title_and_claim_context"
+        },
+        "strategy_source_tier": "STANDARD",
+        "strategy_evidence_weight": "STANDARD",
+        "summary": {
+          "video_id": "hpAEDi9PpaQ",
+          "title": "보안주·저평가주 거침없는 급등! 일시적인 테마인가, 2027년을 이끌 새로운 주도주인가?ㅣ김민수 대표",
+          "channel": "815Money talk",
+          "source_url": "https://www.youtube.com/watch?v=hpAEDi9PpaQ",
+          "published_at": "2026-12-09T07:00:39+00:00",
+          "status": "asr_uncertain",
+          "strategy_source_tier": "STANDARD",
+          "strategy_evidence_weight": "STANDARD",
+          "strategy_validation_policy": "STANDARD_REVIEW",
+          "transcript_quality": {
+            "status": "good",
+            "score": 1.0,
+            "warnings": [],
+            "source": "automatic",
+            "language": "Korean (Original)",
+            "model_or_format": "json3",
+            "chars": 17539,
+            "segments": 1006,
+            "duration_seconds": 1898,
+            "repeated_ngram_ratio": 0.0
+          },
+          "claim_status_summary": {
+            "unverified": 10,
+            "asr_uncertain": 2
+          },
+          "claims": [
+            {
+              "claim_id": "C1",
+              "claim_text": "LG에너지솔루션 장애와 사업장 복구, 랜섬웨어 및 두 번째 사고 여부, LG CNS 연관설, 미국 결제망 피해 언급을 검증한다.",
+              "status": "unverified",
+              "confidence": 0.0,
+              "supporting_evidence_ids": [],
+              "manual_check_required": true,
+              "investor_implication": "생산 차질 규모나 LG CNS의 책임을 실적 추정에 반영하기 전에 공식 사고 조사와 생산 재개 범위를 확인해야 한다."
+            },
+            {
+              "claim_id": "C2",
+              "claim_text": "산업 장애 비용 증가로 보안 발주가 2026년 4분기부터 늘고 2027년에 확대될 수 있으며, 보안주 강세에 그 기대가 반영됐을 수 있다는 가설이다. 파이오링크 시총은 약 1,000억 원으로 언급했고, 지니언스 1조 원대는 질문이었다.",
+              "status": "unverified",
+              "confidence": 0.0,
+              "supporting_evidence_ids": [],
+              "manual_check_required": true,
+              "investor_implication": "실제 낙찰·수주액과 매출 인식을 나눠 확인하고, 방송에서 본 거래일 기준으로 시총과 주가 변동을 대조해야 한다."
+            },
+            {
+              "claim_id": "C3",
+              "claim_text": "기업의 자체 서버·클라우드 증설이 팬데믹 시기와 비슷한 반도체 수요 확대를 부를 수 있다는 비교 가설이다.",
+              "status": "unverified",
+              "confidence": 0.0,
+              "supporting_evidence_ids": [],
+              "manual_check_required": true,
+              "investor_implication": "팬데믹 시기와의 유사성보다 서버 관련 설비투자의 구성, 실제 설치 일정, 반도체 출하와 재고 변화를 확인해야 한다."
+            },
+            {
+              "claim_id": "C4",
+              "claim_text": "소속이 불명확한 CEO가 기존 예상 2030~2031년보다 이른 2028년을 거론했다는 인용과 한미의 2027년 준비가 PQC 수요를 늘릴 수 있다는 전망이다. 화자는 비트코인 암호가 실제로 뚫린 사례를 보지 못했다고 말했다.",
+              "status": "asr_uncertain",
+              "confidence": 0.0,
+              "supporting_evidence_ids": [],
+              "manual_check_required": true,
+              "investor_implication": "원음과 원문으로 인용을 확인하고, 한미의 표준 발표·전환 준비·의무 적용 일정을 구분한 뒤 ICTK·엑스게이트의 실제 계약을 봐야 한다."
+            },
+            {
+              "claim_id": "C5",
+              "claim_text": "그룹 보안 수요를 삼성SDS·LG CNS 등 IT서비스사의 투자 논리로 제시했다. 삼성SDS의 성장형 M&A와 그룹 중심 데이터센터 계획은 확인 대상이며, 로봇 소프트웨어 역할과 LG CNS의 계열사 수주 확대는 추정이다.",
+              "status": "unverified",
+              "confidence": 0.0,
+              "supporting_evidence_ids": [],
+              "manual_check_required": true,
+              "investor_implication": "삼성SDS의 확정 공시와 LG CNS 등 그룹 IT서비스사의 계열사 거래에서 계약 규모와 수익성이 확인되는지 봐야 한다."
+            },
+            {
+              "claim_id": "C6",
+              "claim_text": "중국 리튬 공급과잉과 구조조정·정책 개입으로 가격이 낮아질 수 있으며, 이 경우 셀 업체가 에코프로·에코프로비엠 같은 소재사보다 유리할 수 있다는 전망이다.",
+              "status": "unverified",
+              "confidence": 0.0,
+              "supporting_evidence_ids": [],
+              "manual_check_required": true,
+              "investor_implication": "중국 현물·선물 가격과 재고를 구분해 보고, 셀사와 소재사의 판매가격 전가 시차 및 부문별 마진을 비교해야 한다."
+            }
+          ],
+          "entities": [],
+          "evidence": [
+            {
+              "evidence_id": "E1",
+              "claim_id": "C2",
+              "title": "Global Lithium Sorbents Market Report 2026-2036: Assesses Project Pipelines, Regulations, Water Constraints and Replacement Demand",
+              "source_url": "https://finance.yahoo.com/markets/commodities/articles/global-lithium-sorbents-market-report-151600777.html",
+              "publisher": "GlobeNewswire",
+              "published_at": "2026-12-09T15:16:00+00:00",
+              "source_tier": "market_or_news"
+            },
+            {
+              "evidence_id": "E2",
+              "claim_id": "C2",
+              "title": "Embodied Carbon Software Market Forecast Report 2026-2036: Benchmarks Software Vendors and Data Providers by Market Position, Product Coverage, Integration,...",
+              "source_url": "https://finance.yahoo.com/technology/articles/embodied-carbon-software-market-forecast-151300032.html",
+              "publisher": "GlobeNewswire",
+              "published_at": "2026-12-09T15:13:00+00:00",
+              "source_tier": "market_or_news"
+            },
+            {
+              "evidence_id": "E4",
+              "claim_id": "C4",
+              "title": "BMO picks Canadian oil winners as crude prices face tougher outlook in 2027",
+              "source_url": "https://finance.yahoo.com/energy/articles/bmo-picks-canadian-oil-winners-233028024.html",
+              "publisher": "Investing.com",
+              "published_at": "2026-12-09T23:30:28+00:00",
+              "source_tier": "news"
+            },
+            {
+              "evidence_id": "E5",
+              "claim_id": "C4",
+              "title": "Japan firms see Middle East conflict, oil prices as top risk for 2027: Reuters poll",
+              "source_url": "https://finance.yahoo.com/energy/articles/japan-firms-see-middle-east-230546984.html",
+              "publisher": "Reuters",
+              "published_at": "2026-12-09T23:05:46+00:00",
+              "source_tier": "news"
+            },
+            {
+              "evidence_id": "E6",
+              "claim_id": "GLOBAL",
+              "title": "Oracle’s Forward P/E Is 11x, 47% Below Its 5-Year Average of 21x. Is the Discount Earned?",
+              "source_url": "https://finance.yahoo.com/markets/stocks/articles/oracle-forward-p-e-11x-222144499.html",
+              "publisher": "TIKR",
+              "published_at": "2026-12-09T22:21:44+00:00",
+              "source_tier": "news"
+            },
+            {
+              "evidence_id": "E7",
+              "claim_id": "GLOBAL",
+              "title": "Glob.AI, Globant's AI-Native Services Platform, Launches Three New Application Management Services for SAP, Oracle JD Edwards and Salesforce",
+              "source_url": "https://finance.yahoo.com/technology/ai/articles/glob-ai-globants-ai-native-220800274.html",
+              "publisher": "PR Newswire",
+              "published_at": "2026-12-09T22:08:00+00:00",
               "source_tier": "news"
             }
           ]
