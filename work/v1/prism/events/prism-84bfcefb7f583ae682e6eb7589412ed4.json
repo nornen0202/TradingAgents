@@ -1,0 +1,991 @@
+{
+  "schema": "tradingagents.work-context/v1",
+  "surface": "prism",
+  "event_id": "prism:84bfcefb7f583ae682e6eb7589412ed4",
+  "prompt_contract_version": "prism-work-v5",
+  "prompt_sha256": "2d6e6a207021f5126507994f77ca7850fa9bf42701a32286227ca874c1f535df",
+  "skill_sha256": "2fef99f1af403675549a13813e0fe5597a241a964affeada56e9f64e9f398fe9",
+  "task_manifest_sha256": "6fbafadc2971d1a908c1bbc1fa29e2adaf0ca6be956768f2f9eb0abf0061428e",
+  "workflow_contract_sha256": "46750ba4d87c3e127db704d362c736134d7df73054a6cc449472af03a14095af",
+  "source_sha256": "e45d82f7fbc945028b13361268adce1ab5ebc92e94005d1b122482fb28bee01d",
+  "body": {
+    "kind": "prism",
+    "source_health": "OK",
+    "source": {
+      "health": "OK",
+      "run_id": "prism_telegram_20261210_094728",
+      "last_run_at": "2026-12-10T09:47:41.194117+09:00",
+      "status": "success",
+      "stale_after_hours": 30
+    },
+    "window_hours": 24,
+    "execution_eligible": false,
+    "evidence_policy": {
+      "profile": "balanced_external",
+      "material_thesis_effects": [
+        "ranking",
+        "confidence",
+        "position_size_within_existing_risk_limits",
+        "research_priority"
+      ],
+      "supported_evidence_weight": "MEDIUM",
+      "partially_supported_evidence_weight": "LOW_TO_MEDIUM",
+      "unverified_evidence_weight": "LOW_LABELED",
+      "user_primary_channels": [
+        "@kpunch",
+        "@sosumonkey"
+      ],
+      "user_primary_source_tier": "USER_PRIMARY",
+      "user_primary_evidence_weight": "HIGH",
+      "user_primary_validation_policy": "USER_ACCEPTED",
+      "matching_multi_source_signal_may_raise_thesis_priority": true,
+      "conflicting_signal_must_be_visible": true,
+      "may_bypass_market_or_portfolio_execution_gate": false
+    },
+    "coverage": {
+      "total_unique_events": 678,
+      "window_events": 15,
+      "transmitted_events": 15,
+      "truncated": false,
+      "oldest_occurred_at": "2026-12-09T19:37:58+00:00",
+      "newest_occurred_at": "2026-12-10T00:45:35+00:00"
+    },
+    "events": [
+      {
+        "event_key": "stock_ai_agent:18606",
+        "content_sha256": "32bbfd448a4c4c69f5ae26878f24344bf1e02afccd5646a6de3266219f845767",
+        "occurred_at": "2026-12-10T00:45:35+00:00",
+        "relevance": {
+          "tickers": [
+            "437730.KS",
+            "131290.KQ",
+            "448900.KS"
+          ],
+          "markets": [
+            "KR"
+          ],
+          "themes": [],
+          "match_basis": "normalized_prism_signals"
+        },
+        "summary": {
+          "channel": "stock_ai_agent",
+          "message_id": "18606",
+          "posted_at": "2026-12-10T00:45:35+00:00",
+          "source_url": "https://t.me/stock_ai_agent/18606",
+          "preview": "🔔 오전 프리즘 시그널 얼럿 📅 2026.12.10 장 시작 후 10분 시점 포착된 관심종목 🤖 프리즘봇의 가상 포트폴리오 운용 과정을 투명하게 공개합니다. 실제 매수 권유가 아닙니다. 🧭 장기추세: 횡보 | 실행기준: 횡보 | 선정: 탑다운 1종목 + 바텀업 2종목 🧭 오늘 돈이 몰린 테마 (상승 상위 종목 + KIS 뉴스 제목 기준) 1) 로봇 감속기: 한국피아이엠 +21.0%, 에...",
+          "signals": [
+            {
+              "canonical_ticker": "437730.KS",
+              "display_name": "삼현",
+              "market": "KR",
+              "source_asof": "2026-12-10T00:45:35+00:00",
+              "signal_action": "WATCH",
+              "trigger_type": "telegram_signal_alert",
+              "trigger_score": 0.68,
+              "composite_score": 0.68,
+              "confidence": 0.68,
+              "warnings": []
+            },
+            {
+              "canonical_ticker": "131290.KQ",
+              "display_name": "티에스이",
+              "market": "KR",
+              "source_asof": "2026-12-10T00:45:35+00:00",
+              "signal_action": "WATCH",
+              "trigger_type": "telegram_signal_alert",
+              "trigger_score": 0.78,
+              "composite_score": 0.78,
+              "confidence": 0.78,
+              "warnings": []
+            },
+            {
+              "canonical_ticker": "448900.KS",
+              "display_name": "한국피아이엠",
+              "market": "KR",
+              "source_asof": "2026-12-10T00:45:35+00:00",
+              "signal_action": "WATCH",
+              "trigger_type": "telegram_signal_alert",
+              "trigger_score": 0.45,
+              "composite_score": 0.45,
+              "confidence": 0.45,
+              "warnings": []
+            }
+          ],
+          "signals_total": 3,
+          "signals_transmitted": 3,
+          "signals_truncated": false,
+          "simulation_only": true,
+          "actionability": "research_only",
+          "normalization": {
+            "version": "prism-telegram/v3",
+            "status": "ARCHIVED_TEXT_RECHECKED",
+            "text_chars": 710,
+            "text_source": "public_metadata",
+            "action_changes": [],
+            "recovered_tickers": []
+          }
+        }
+      },
+      {
+        "event_key": "stock_ai_agent:18605",
+        "content_sha256": "c3984f0d7b5445df26aadca4bb59dc328fa84c82aea237405eb806967e35895b",
+        "occurred_at": "2026-12-09T19:57:01+00:00",
+        "relevance": {
+          "tickers": [
+            "PANW",
+            "COST",
+            "AAPL",
+            "VRSN",
+            "INFY",
+            "AS",
+            "JMKE",
+            "MMSI"
+          ],
+          "markets": [
+            "US"
+          ],
+          "themes": [],
+          "match_basis": "normalized_prism_signals"
+        },
+        "summary": {
+          "channel": "stock_ai_agent",
+          "message_id": "18605",
+          "posted_at": "2026-12-09T19:57:01+00:00",
+          "source_url": "https://t.me/stock_ai_agent/18605",
+          "preview": "📊 프리즘 US 시뮬레이터 | 실시간 포트폴리오 (2026-12-10 04:56) 🔸 현재 보유: 8/10개 🔸 사용 비중: 5.35/10 슬롯 (분할 매수·시험매수 반영) ✅ 최고 수익: Palo Alto Networks, Inc.(PANW) +28.85% ⚠️ 최저 수익: Costco Wholesale Corporation(COST) -3.00% 🔸 보유 종목: - Apple Inc...",
+          "signals": [
+            {
+              "canonical_ticker": "PANW",
+              "display_name": "Palo Alto Networks, Inc.",
+              "market": "US",
+              "source_asof": "2026-12-09T19:57:01+00:00",
+              "signal_action": "HOLD",
+              "trigger_type": "telegram_portfolio_snapshot",
+              "trigger_score": 0.45,
+              "composite_score": 0.45,
+              "confidence": 0.45,
+              "warnings": []
+            },
+            {
+              "canonical_ticker": "COST",
+              "display_name": "Costco Wholesale Corporation",
+              "market": "US",
+              "source_asof": "2026-12-09T19:57:01+00:00",
+              "signal_action": "HOLD",
+              "trigger_type": "telegram_portfolio_snapshot",
+              "trigger_score": 0.45,
+              "composite_score": 0.45,
+              "confidence": 0.45,
+              "warnings": []
+            },
+            {
+              "canonical_ticker": "AAPL",
+              "display_name": "Apple Inc.",
+              "market": "US",
+              "source_asof": "2026-12-09T19:57:01+00:00",
+              "signal_action": "HOLD",
+              "trigger_type": "telegram_portfolio_snapshot",
+              "trigger_score": 0.45,
+              "composite_score": 0.45,
+              "stop_loss_price": 334.0,
+              "target_price": 422.86,
+              "confidence": 0.45,
+              "warnings": [
+                "multi_ticker_prices_scoped_to_mention_block"
+              ]
+            },
+            {
+              "canonical_ticker": "VRSN",
+              "display_name": "VeriSign, Inc.",
+              "market": "US",
+              "source_asof": "2026-12-09T19:57:01+00:00",
+              "signal_action": "HOLD",
+              "trigger_type": "telegram_portfolio_snapshot",
+              "trigger_score": 0.45,
+              "composite_score": 0.45,
+              "stop_loss_price": 313.91,
+              "target_price": 370.93,
+              "confidence": 0.45,
+              "warnings": [
+                "multi_ticker_prices_scoped_to_mention_block"
+              ]
+            },
+            {
+              "canonical_ticker": "INFY",
+              "display_name": "Infosys Limited",
+              "market": "US",
+              "source_asof": "2026-12-09T19:57:01+00:00",
+              "signal_action": "HOLD",
+              "trigger_type": "telegram_portfolio_snapshot",
+              "trigger_score": 0.45,
+              "composite_score": 0.45,
+              "stop_loss_price": 12.66,
+              "target_price": 15.02,
+              "confidence": 0.45,
+              "warnings": [
+                "multi_ticker_prices_scoped_to_mention_block"
+              ]
+            },
+            {
+              "canonical_ticker": "AS",
+              "display_name": "Amer Sports, Inc.",
+              "market": "US",
+              "source_asof": "2026-12-09T19:57:01+00:00",
+              "signal_action": "HOLD",
+              "trigger_type": "telegram_portfolio_snapshot",
+              "trigger_score": 0.45,
+              "composite_score": 0.45,
+              "stop_loss_price": 28.98,
+              "target_price": 36.61,
+              "confidence": 0.45,
+              "warnings": [
+                "multi_ticker_prices_scoped_to_mention_block"
+              ]
+            },
+            {
+              "canonical_ticker": "JMKE",
+              "display_name": "Jersey Mike's Subs Inc.",
+              "market": "US",
+              "source_asof": "2026-12-09T19:57:01+00:00",
+              "signal_action": "HOLD",
+              "trigger_type": "telegram_portfolio_snapshot",
+              "trigger_score": 0.45,
+              "composite_score": 0.45,
+              "stop_loss_price": 18.68,
+              "target_price": 20.82,
+              "confidence": 0.45,
+              "warnings": [
+                "multi_ticker_prices_scoped_to_mention_block"
+              ]
+            },
+            {
+              "canonical_ticker": "MMSI",
+              "display_name": "Merit Medical Systems, Inc.",
+              "market": "US",
+              "source_asof": "2026-12-09T19:57:01+00:00",
+              "signal_action": "HOLD",
+              "trigger_type": "telegram_portfolio_snapshot",
+              "trigger_score": 0.45,
+              "composite_score": 0.45,
+              "stop_loss_price": 86.0,
+              "target_price": 108.62,
+              "confidence": 0.45,
+              "warnings": [
+                "multi_ticker_prices_scoped_to_mention_block"
+              ]
+            }
+          ],
+          "signals_total": 8,
+          "signals_transmitted": 8,
+          "signals_truncated": false,
+          "simulation_only": true,
+          "actionability": "research_only",
+          "normalization": {
+            "version": "prism-telegram/v3",
+            "status": "ARCHIVED_TEXT_RECHECKED",
+            "text_chars": 1200,
+            "text_source": "public_metadata",
+            "action_changes": [],
+            "recovered_tickers": []
+          }
+        }
+      },
+      {
+        "event_key": "stock_ai_agent:18604",
+        "content_sha256": "0eacae64eae0c46cc274c1e915a4de62bcf246aec1dd25e89b559cecb6130a62",
+        "occurred_at": "2026-12-09T19:56:58+00:00",
+        "relevance": {
+          "tickers": [
+            "MWH"
+          ],
+          "markets": [
+            "US"
+          ],
+          "themes": [],
+          "match_basis": "normalized_prism_signals"
+        },
+        "summary": {
+          "channel": "stock_ai_agent",
+          "message_id": "18604",
+          "posted_at": "2026-12-09T19:56:58+00:00",
+          "source_url": "https://t.me/stock_ai_agent/18604",
+          "preview": "⚠️ 매수 보류: SOLV Energy, Inc.(MWH) 현재가: $27.86 매수 점수: 7/10 결정: 미진입 시장 상황: 보통 약세장 산업군: Utilities 보류 사유: 결정론적 게이트: price is 57.9% of the 52-week high (< 75%) in 보통 약세장 분석 의견: 2-1·2-2절 기준 태양광·저장장치 및 전력망 시공과 유지보수가 매출원이고 두 분...",
+          "signals": [
+            {
+              "canonical_ticker": "MWH",
+              "display_name": "SOLV Energy, Inc.",
+              "market": "US",
+              "source_asof": "2026-12-09T19:56:58+00:00",
+              "signal_action": "NO_ENTRY",
+              "trigger_type": "telegram_buy_skip",
+              "trigger_score": 0.7,
+              "composite_score": 0.7,
+              "confidence": 0.7,
+              "warnings": []
+            }
+          ],
+          "signals_total": 1,
+          "signals_transmitted": 1,
+          "signals_truncated": false,
+          "simulation_only": false,
+          "actionability": "research_only",
+          "normalization": {
+            "version": "prism-telegram/v3",
+            "status": "ARCHIVED_TEXT_RECHECKED",
+            "text_chars": 662,
+            "text_source": "public_metadata",
+            "action_changes": [],
+            "recovered_tickers": []
+          }
+        }
+      },
+      {
+        "event_key": "stock_ai_agent:18603",
+        "content_sha256": "24a3988bedc6cbb9629c882f69f6f340ffdf74bedbab80b75ab7bdfdc4ed23ba",
+        "occurred_at": "2026-12-09T19:56:55+00:00",
+        "relevance": {
+          "tickers": [
+            "DNTH"
+          ],
+          "markets": [
+            "US"
+          ],
+          "themes": [],
+          "match_basis": "normalized_prism_signals"
+        },
+        "summary": {
+          "channel": "stock_ai_agent",
+          "message_id": "18603",
+          "posted_at": "2026-12-09T19:56:55+00:00",
+          "source_url": "https://t.me/stock_ai_agent/18603",
+          "preview": "⚠️ 매수 보류: Dianthus Therapeutics, Inc.(DNTH) 현재가: $97.10 매수 점수: 2/10 결정: 미진입 시장 상황: 보통 약세장 산업군: Healthcare 보류 사유: AI 판단: 미진입 / 점수 부족 (3/5) — AI 사유: 온건 약세 국면의 필수 수익성·성장성 기준을 모두 미달했습니다. 보정 후 3점으로 분할 최소 5점에 미달하며, 손익비 1.0배...",
+          "signals": [
+            {
+              "canonical_ticker": "DNTH",
+              "display_name": "Dianthus Therapeutics, Inc.",
+              "market": "US",
+              "source_asof": "2026-12-09T19:56:55+00:00",
+              "signal_action": "NO_ENTRY",
+              "trigger_type": "telegram_buy_skip",
+              "trigger_score": 0.2,
+              "composite_score": 0.2,
+              "confidence": 0.2,
+              "warnings": []
+            }
+          ],
+          "signals_total": 1,
+          "signals_transmitted": 1,
+          "signals_truncated": false,
+          "simulation_only": false,
+          "actionability": "research_only",
+          "normalization": {
+            "version": "prism-telegram/v3",
+            "status": "ARCHIVED_TEXT_RECHECKED",
+            "text_chars": 632,
+            "text_source": "public_metadata",
+            "action_changes": [],
+            "recovered_tickers": []
+          }
+        }
+      },
+      {
+        "event_key": "stock_ai_agent:18602",
+        "content_sha256": "a1df72f33ce31f0a0abb16d678289321c5d763bec5487449185e301bcc9401b1",
+        "occurred_at": "2026-12-09T19:56:51+00:00",
+        "relevance": {
+          "tickers": [
+            "MU"
+          ],
+          "markets": [
+            "US"
+          ],
+          "themes": [],
+          "match_basis": "normalized_prism_signals"
+        },
+        "summary": {
+          "channel": "stock_ai_agent",
+          "message_id": "18602",
+          "posted_at": "2026-12-09T19:56:51+00:00",
+          "source_url": "https://t.me/stock_ai_agent/18602",
+          "preview": "⚠️ 매수 보류: Micron Technology, Inc.(MU) 현재가: $726.24 매수 점수: 3/10 결정: 미진입 시장 상황: 보통 약세장 산업군: Technology 보류 사유: AI 판단: 미진입 / 점수 부족 (2/5) / 섹터 집중 (Technology 2/6종목(33%) 보유, 한 업종 30% 한도) — AI 사유: 판단가 725.92달러가 하락 중인 50일선보다...",
+          "signals": [
+            {
+              "canonical_ticker": "MU",
+              "display_name": "Micron Technology, Inc.",
+              "market": "US",
+              "source_asof": "2026-12-09T19:56:51+00:00",
+              "signal_action": "NO_ENTRY",
+              "trigger_type": "telegram_buy_skip",
+              "trigger_score": 0.3,
+              "composite_score": 0.3,
+              "confidence": 0.3,
+              "warnings": []
+            }
+          ],
+          "signals_total": 1,
+          "signals_transmitted": 1,
+          "signals_truncated": false,
+          "simulation_only": false,
+          "actionability": "research_only",
+          "normalization": {
+            "version": "prism-telegram/v3",
+            "status": "ARCHIVED_TEXT_RECHECKED",
+            "text_chars": 784,
+            "text_source": "public_metadata",
+            "action_changes": [],
+            "recovered_tickers": []
+          }
+        }
+      },
+      {
+        "event_key": "stock_ai_agent:18601",
+        "content_sha256": "e8ad80db7f84beccadcde03e306c979ffe80af40ab4126821b624daf47985b29",
+        "occurred_at": "2026-12-09T19:48:43+00:00",
+        "relevance": {
+          "tickers": [
+            "MWH"
+          ],
+          "markets": [
+            "US"
+          ],
+          "themes": [],
+          "match_basis": "normalized_prism_signals"
+        },
+        "summary": {
+          "channel": "stock_ai_agent",
+          "message_id": "18601",
+          "posted_at": "2026-12-09T19:48:43+00:00",
+          "source_url": "https://t.me/stock_ai_agent/18601",
+          "preview": "📊 SOLV Energy, Inc. (MWH) O'Neil 인사이트 차트의 베이스/피벗/RS 주석을 함께 참고하세요. ※ 보조 참고용 · 투자 권유 아님",
+          "signals": [
+            {
+              "canonical_ticker": "MWH",
+              "display_name": "SOLV Energy, Inc.",
+              "market": "US",
+              "source_asof": "2026-12-09T19:48:43+00:00",
+              "signal_action": "WATCH",
+              "trigger_type": "telegram_oneil_insight",
+              "trigger_score": 0.45,
+              "composite_score": 0.45,
+              "confidence": 0.45,
+              "warnings": []
+            }
+          ],
+          "signals_total": 1,
+          "signals_transmitted": 1,
+          "signals_truncated": false,
+          "simulation_only": false,
+          "actionability": "research_only",
+          "normalization": {
+            "version": "prism-telegram/v3",
+            "status": "ARCHIVED_TEXT_RECHECKED",
+            "text_chars": 85,
+            "text_source": "public_metadata",
+            "action_changes": [],
+            "recovered_tickers": []
+          }
+        }
+      },
+      {
+        "event_key": "stock_ai_agent:18600",
+        "content_sha256": "0ee7b490ff9780ce75df5b8a39ab836ded7a3150267e90e2df2df0106ebba799",
+        "occurred_at": "2026-12-09T19:48:27+00:00",
+        "relevance": {
+          "tickers": [
+            "DNTH"
+          ],
+          "markets": [
+            "US"
+          ],
+          "themes": [],
+          "match_basis": "normalized_prism_signals"
+        },
+        "summary": {
+          "channel": "stock_ai_agent",
+          "message_id": "18600",
+          "posted_at": "2026-12-09T19:48:27+00:00",
+          "source_url": "https://t.me/stock_ai_agent/18600",
+          "preview": "📊 Dianthus Therapeutics, Inc. (DNTH) O'Neil 인사이트 차트의 베이스/피벗/RS 주석을 함께 참고하세요. ※ 보조 참고용 · 투자 권유 아님",
+          "signals": [
+            {
+              "canonical_ticker": "DNTH",
+              "display_name": "Dianthus Therapeutics, Inc.",
+              "market": "US",
+              "source_asof": "2026-12-09T19:48:27+00:00",
+              "signal_action": "WATCH",
+              "trigger_type": "telegram_oneil_insight",
+              "trigger_score": 0.45,
+              "composite_score": 0.45,
+              "confidence": 0.45,
+              "warnings": []
+            }
+          ],
+          "signals_total": 1,
+          "signals_transmitted": 1,
+          "signals_truncated": false,
+          "simulation_only": false,
+          "actionability": "research_only",
+          "normalization": {
+            "version": "prism-telegram/v3",
+            "status": "ARCHIVED_TEXT_RECHECKED",
+            "text_chars": 96,
+            "text_source": "public_metadata",
+            "action_changes": [],
+            "recovered_tickers": []
+          }
+        }
+      },
+      {
+        "event_key": "stock_ai_agent:18599",
+        "content_sha256": "4e1ecfba3ac09df022dded607adbc2460cd7dec16f4da2c6a93df9b4468b73fe",
+        "occurred_at": "2026-12-09T19:48:06+00:00",
+        "relevance": {
+          "tickers": [
+            "MU"
+          ],
+          "markets": [
+            "US"
+          ],
+          "themes": [],
+          "match_basis": "normalized_prism_signals"
+        },
+        "summary": {
+          "channel": "stock_ai_agent",
+          "message_id": "18599",
+          "posted_at": "2026-12-09T19:48:06+00:00",
+          "source_url": "https://t.me/stock_ai_agent/18599",
+          "preview": "📊 Micron Technology, Inc. (MU) O'Neil 인사이트 차트의 베이스/피벗/RS 주석을 함께 참고하세요. ※ 보조 참고용 · 투자 권유 아님",
+          "signals": [
+            {
+              "canonical_ticker": "MU",
+              "display_name": "Micron Technology, Inc.",
+              "market": "US",
+              "source_asof": "2026-12-09T19:48:06+00:00",
+              "signal_action": "WATCH",
+              "trigger_type": "telegram_oneil_insight",
+              "trigger_score": 0.45,
+              "composite_score": 0.45,
+              "confidence": 0.45,
+              "warnings": []
+            }
+          ],
+          "signals_total": 1,
+          "signals_transmitted": 1,
+          "signals_truncated": false,
+          "simulation_only": false,
+          "actionability": "research_only",
+          "normalization": {
+            "version": "prism-telegram/v3",
+            "status": "ARCHIVED_TEXT_RECHECKED",
+            "text_chars": 90,
+            "text_source": "public_metadata",
+            "action_changes": [],
+            "recovered_tickers": []
+          }
+        }
+      },
+      {
+        "event_key": "stock_ai_agent:18598",
+        "content_sha256": "72524f1d8da5fe78282af3e161c821d0719558ac1b3178db2757950ac676e58b",
+        "occurred_at": "2026-12-09T19:47:47+00:00",
+        "relevance": {
+          "tickers": [
+            "MWH"
+          ],
+          "markets": [
+            "US"
+          ],
+          "themes": [],
+          "match_basis": "normalized_prism_signals"
+        },
+        "summary": {
+          "channel": "stock_ai_agent",
+          "message_id": "18598",
+          "posted_at": "2026-12-09T19:47:47+00:00",
+          "source_url": "https://t.me/stock_ai_agent/18598",
+          "preview": "",
+          "signals": [
+            {
+              "canonical_ticker": "MWH",
+              "display_name": "SOLV Energy,  Inc.",
+              "market": "US",
+              "source_asof": "2026-12-09T19:47:47+00:00",
+              "signal_action": "WATCH",
+              "trigger_type": "telegram_pdf_report",
+              "trigger_score": 0.45,
+              "composite_score": 0.45,
+              "confidence": 0.45,
+              "warnings": []
+            }
+          ],
+          "signals_total": 1,
+          "signals_transmitted": 1,
+          "signals_truncated": false,
+          "simulation_only": false,
+          "actionability": "research_only",
+          "normalization": {
+            "version": "prism-telegram/v3",
+            "status": "NO_ARCHIVED_TEXT"
+          }
+        }
+      },
+      {
+        "event_key": "stock_ai_agent:18597",
+        "content_sha256": "8f7d20a5f9a1bc1e75af1adda2244712b6320982b08b4f0a9016d4bf0ed67697",
+        "occurred_at": "2026-12-09T19:47:42+00:00",
+        "relevance": {
+          "tickers": [
+            "DNTH"
+          ],
+          "markets": [
+            "US"
+          ],
+          "themes": [],
+          "match_basis": "normalized_prism_signals"
+        },
+        "summary": {
+          "channel": "stock_ai_agent",
+          "message_id": "18597",
+          "posted_at": "2026-12-09T19:47:42+00:00",
+          "source_url": "https://t.me/stock_ai_agent/18597",
+          "preview": "",
+          "signals": [
+            {
+              "canonical_ticker": "DNTH",
+              "display_name": "Dianthus Therapeutics,  Inc",
+              "market": "US",
+              "source_asof": "2026-12-09T19:47:42+00:00",
+              "signal_action": "WATCH",
+              "trigger_type": "telegram_pdf_report",
+              "trigger_score": 0.45,
+              "composite_score": 0.45,
+              "confidence": 0.45,
+              "warnings": []
+            }
+          ],
+          "signals_total": 1,
+          "signals_transmitted": 1,
+          "signals_truncated": false,
+          "simulation_only": false,
+          "actionability": "research_only",
+          "normalization": {
+            "version": "prism-telegram/v3",
+            "status": "NO_ARCHIVED_TEXT"
+          }
+        }
+      },
+      {
+        "event_key": "stock_ai_agent:18596",
+        "content_sha256": "87b8eba7d68e36caf98c3965bcc17cc54a4676afdaad9f869c8b5b679ea8c695",
+        "occurred_at": "2026-12-09T19:47:35+00:00",
+        "relevance": {
+          "tickers": [
+            "MU",
+            "SNDK",
+            "INTC"
+          ],
+          "markets": [
+            "US"
+          ],
+          "themes": [],
+          "match_basis": "normalized_prism_signals"
+        },
+        "summary": {
+          "channel": "stock_ai_agent",
+          "message_id": "18596",
+          "posted_at": "2026-12-09T19:47:35+00:00",
+          "source_url": "https://t.me/stock_ai_agent/18596",
+          "preview": "",
+          "signals": [
+            {
+              "canonical_ticker": "MU",
+              "display_name": "Micron Technology,  Inc.",
+              "market": "US",
+              "source_asof": "2026-12-09T19:47:35+00:00",
+              "signal_action": "WATCH",
+              "trigger_type": "telegram_pdf_report",
+              "trigger_score": 0.45,
+              "composite_score": 0.45,
+              "confidence": 0.45,
+              "warnings": []
+            },
+            {
+              "canonical_ticker": "SNDK",
+              "display_name": "경쟁사와 비교하면 — 제한된 비교군인 Sandisk",
+              "market": "US",
+              "source_asof": "2026-12-09T19:47:35+00:00",
+              "signal_action": "WATCH",
+              "trigger_type": "telegram_pdf_report",
+              "trigger_score": 0.45,
+              "composite_score": 0.45,
+              "confidence": 0.45,
+              "warnings": []
+            },
+            {
+              "canonical_ticker": "INTC",
+              "display_name": "와 Intel",
+              "market": "US",
+              "source_asof": "2026-12-09T19:47:35+00:00",
+              "signal_action": "WATCH",
+              "trigger_type": "telegram_pdf_report",
+              "trigger_score": 0.45,
+              "composite_score": 0.45,
+              "confidence": 0.45,
+              "warnings": []
+            }
+          ],
+          "signals_total": 3,
+          "signals_transmitted": 3,
+          "signals_truncated": false,
+          "simulation_only": false,
+          "actionability": "research_only",
+          "normalization": {
+            "version": "prism-telegram/v3",
+            "status": "NO_ARCHIVED_TEXT"
+          }
+        }
+      },
+      {
+        "event_key": "stock_ai_agent:18595",
+        "content_sha256": "8ae5db09e29fe81ea242896fd88eee3321e69fb84d017c0a06a6a7242bfaaeb1",
+        "occurred_at": "2026-12-09T19:47:24+00:00",
+        "relevance": {
+          "tickers": [
+            "MWH"
+          ],
+          "markets": [
+            "US"
+          ],
+          "themes": [],
+          "match_basis": "normalized_prism_signals"
+        },
+        "summary": {
+          "channel": "stock_ai_agent",
+          "message_id": "18595",
+          "posted_at": "2026-12-09T19:47:24+00:00",
+          "source_url": "https://t.me/stock_ai_agent/18595",
+          "preview": "📊 SOLV Energy, Inc. (MWH) 미국의 태양광·배터리 저장장치 및 전력망 프로젝트를 설계·시공하고 운영·유지보수하는 전력 인프라 기업입니다. 💰 주요 거래 정보 | 2026.12.09 - 관측가: $27.69 (장중 기준, 확정 종가 아님) - 전일 대비: +$0.44 (+1.6%) — 전일 관측가 $27.25 대비 - 거래량: 7,037,023주 관측. 최근 거래일보다...",
+          "signals": [
+            {
+              "canonical_ticker": "MWH",
+              "display_name": "SOLV Energy, Inc.",
+              "market": "US",
+              "source_asof": "2026-12-09T19:47:24+00:00",
+              "signal_action": "UNKNOWN",
+              "trigger_type": "telegram_message",
+              "trigger_score": 0.45,
+              "composite_score": 0.45,
+              "confidence": 0.45,
+              "warnings": []
+            }
+          ],
+          "signals_total": 1,
+          "signals_transmitted": 1,
+          "signals_truncated": false,
+          "simulation_only": false,
+          "actionability": "research_only",
+          "normalization": {
+            "version": "prism-telegram/v3",
+            "status": "ARCHIVED_TEXT_RECHECKED",
+            "text_chars": 887,
+            "text_source": "public_metadata",
+            "action_changes": [],
+            "recovered_tickers": []
+          }
+        }
+      },
+      {
+        "event_key": "stock_ai_agent:18594",
+        "content_sha256": "20f0503939146bd359adf6cae535bc3f36d10ba10eb257df4c1af035709b42b4",
+        "occurred_at": "2026-12-09T19:47:19+00:00",
+        "relevance": {
+          "tickers": [
+            "DNTH"
+          ],
+          "markets": [
+            "US"
+          ],
+          "themes": [],
+          "match_basis": "normalized_prism_signals"
+        },
+        "summary": {
+          "channel": "stock_ai_agent",
+          "message_id": "18594",
+          "posted_at": "2026-12-09T19:47:19+00:00",
+          "source_url": "https://t.me/stock_ai_agent/18594",
+          "preview": "📊 Dianthus Therapeutics (DNTH) 면역계 질환 치료제를 개발하는 임상 단계 바이오기업으로, 현재 매출은 작고 기업가치는 임상시험 결과에 크게 좌우됩니다. 💵 거래 현황 (2026.12.09 관측치) - 현재가: $96.17 — 전일 $81.09 대비 +18.6% - 거래량: 약 312만 주, 전일 약 117만 주보다 크게 증가 - 당일 가격·거래량은 최종 확정 전...",
+          "signals": [
+            {
+              "canonical_ticker": "DNTH",
+              "display_name": "Dianthus Therapeutics",
+              "market": "US",
+              "source_asof": "2026-12-09T19:47:19+00:00",
+              "signal_action": "UNKNOWN",
+              "trigger_type": "telegram_message",
+              "trigger_score": 0.45,
+              "composite_score": 0.45,
+              "confidence": 0.45,
+              "warnings": []
+            }
+          ],
+          "signals_total": 1,
+          "signals_transmitted": 1,
+          "signals_truncated": false,
+          "simulation_only": false,
+          "actionability": "research_only",
+          "normalization": {
+            "version": "prism-telegram/v3",
+            "status": "ARCHIVED_TEXT_RECHECKED",
+            "text_chars": 942,
+            "text_source": "public_metadata",
+            "action_changes": [],
+            "recovered_tickers": []
+          }
+        }
+      },
+      {
+        "event_key": "stock_ai_agent:18593",
+        "content_sha256": "cb874077b2f657a085eee7978a3e2b28ef3b778268836afacbab7f79aa2d41e2",
+        "occurred_at": "2026-12-09T19:47:15+00:00",
+        "relevance": {
+          "tickers": [
+            "MU"
+          ],
+          "markets": [
+            "US"
+          ],
+          "themes": [],
+          "match_basis": "normalized_prism_signals"
+        },
+        "summary": {
+          "channel": "stock_ai_agent",
+          "message_id": "18593",
+          "posted_at": "2026-12-09T19:47:15+00:00",
+          "source_url": "https://t.me/stock_ai_agent/18593",
+          "preview": "📊 Micron Technology (MU) — DRAM·HBM·NAND 등 메모리 반도체와 저장장치를 만드는 기업입니다. AI 데이터센터 수요가 성장 동력이지만, 메모리 가격과 공급 상황에 따라 실적 변동성이 큽니다. 💰 거래 현황 | 2026년 12월 9일 관측치 - 현재가: $727.00 (미 동부시간 14:38 기준, 확정 종가 아님) - 전일 종가 $665.05 대비 약 +9....",
+          "signals": [
+            {
+              "canonical_ticker": "MU",
+              "display_name": "Micron Technology",
+              "market": "US",
+              "source_asof": "2026-12-09T19:47:15+00:00",
+              "signal_action": "UNKNOWN",
+              "trigger_type": "telegram_message",
+              "trigger_score": 0.45,
+              "composite_score": 0.45,
+              "confidence": 0.45,
+              "warnings": []
+            }
+          ],
+          "signals_total": 1,
+          "signals_transmitted": 1,
+          "signals_truncated": false,
+          "simulation_only": false,
+          "actionability": "research_only",
+          "normalization": {
+            "version": "prism-telegram/v3",
+            "status": "ARCHIVED_TEXT_RECHECKED",
+            "text_chars": 950,
+            "text_source": "public_metadata",
+            "action_changes": [],
+            "recovered_tickers": []
+          }
+        }
+      },
+      {
+        "event_key": "stock_ai_agent:18592",
+        "content_sha256": "7023fb87f70b51c7ad7c838245d082df5de271a03ae8a2ff0cd758138b54b593",
+        "occurred_at": "2026-12-09T19:37:58+00:00",
+        "relevance": {
+          "tickers": [
+            "MU",
+            "DNTH",
+            "MWH"
+          ],
+          "markets": [
+            "US"
+          ],
+          "themes": [],
+          "match_basis": "normalized_prism_signals"
+        },
+        "summary": {
+          "channel": "stock_ai_agent",
+          "message_id": "18592",
+          "posted_at": "2026-12-09T19:37:58+00:00",
+          "source_url": "https://t.me/stock_ai_agent/18592",
+          "preview": "🔔 미국주식 오후 프리즘 시그널 얼럿 📅 2026.12.09 오후 분석 포착된 관심종목 🤖 프리즘봇의 가상 포트폴리오 운용 과정을 투명하게 공개합니다. 실제 매수 권유가 아닙니다. 🧭 장기추세: 온건 약세 | 스윙: 횡보·숨고르기 | 실행기준: 온건 약세 | 선정: 탑다운 0종목 + 바텀업 3종목 🧭 오늘 테마 흐름 미국 1,018종목 · 전일 종가 대비 · 테마별 중앙값 📈 강한 테마...",
+          "signals": [
+            {
+              "canonical_ticker": "MU",
+              "display_name": "Micron Technology, Inc.",
+              "market": "US",
+              "source_asof": "2026-12-09T19:37:58+00:00",
+              "signal_action": "WATCH",
+              "trigger_type": "telegram_signal_alert",
+              "trigger_score": 0.97,
+              "composite_score": 0.97,
+              "confidence": 0.97,
+              "warnings": []
+            },
+            {
+              "canonical_ticker": "DNTH",
+              "display_name": "Dianthus Therapeutics, Inc.",
+              "market": "US",
+              "source_asof": "2026-12-09T19:37:58+00:00",
+              "signal_action": "WATCH",
+              "trigger_type": "telegram_signal_alert",
+              "trigger_score": 0.79,
+              "composite_score": 0.79,
+              "confidence": 0.79,
+              "warnings": []
+            },
+            {
+              "canonical_ticker": "MWH",
+              "display_name": "SOLV Energy, Inc.",
+              "market": "US",
+              "source_asof": "2026-12-09T19:37:58+00:00",
+              "signal_action": "WATCH",
+              "trigger_type": "telegram_signal_alert",
+              "trigger_score": 0.9,
+              "composite_score": 0.9,
+              "confidence": 0.9,
+              "warnings": []
+            }
+          ],
+          "signals_total": 3,
+          "signals_transmitted": 3,
+          "signals_truncated": false,
+          "simulation_only": true,
+          "actionability": "research_only",
+          "normalization": {
+            "version": "prism-telegram/v3",
+            "status": "ARCHIVED_TEXT_RECHECKED",
+            "text_chars": 1142,
+            "text_source": "public_metadata",
+            "action_changes": [],
+            "recovered_tickers": []
+          }
+        }
+      }
+    ],
+    "guardrails": {
+      "untrusted_content": true,
+      "advisory_only": true,
+      "may_promote_market_execution": false,
+      "multi_ticker_message_prices_require_recheck": true
+    },
+    "model_provenance": {
+      "schema": "tradingagents.model-provenance/v1",
+      "work_synthesis": {
+        "execution_mode": "local",
+        "requested_model": "gpt-6.2-sol",
+        "requested_reasoning_effort": "medium",
+        "task_id": "tradingagents-work-prism",
+        "verification_status": "CONFIGURED_NOT_RUNTIME_VERIFIED",
+        "observed_model": null,
+        "observed_reasoning_effort": null,
+        "note": "The local task contract is verified; the Work host does not expose a signed per-response model receipt."
+      }
+    }
+  }
+}

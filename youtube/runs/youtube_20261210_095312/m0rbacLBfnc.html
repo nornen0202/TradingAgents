@@ -1,0 +1,602 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>YouTube 투자자용 검증 리포트 - 두 배 커질 데이터센터 냉각 시장, 삼성·LG 총력전 | 한화오션, LNG운반선 10척 3.2조 수주 &#x27;역대 최대&#x27;…뒤늦게 쫓는 일본 | 권순우 삼프로TV 취재팀장 [뉴스3]</title>
+  <style>
+:root {
+  color-scheme: light;
+  --bg: #f7f8fb;
+  --panel: #ffffff;
+  --text: #172033;
+  --muted: #667085;
+  --line: #d9dee8;
+  --accent: #0f766e;
+  --accent-2: #2563eb;
+  --warn: #b45309;
+  --bad: #b42318;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+main { width: min(1120px, calc(100% - 32px)); margin: 0 auto; padding: 32px 0 56px; }
+a { color: var(--accent-2); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.hero { padding: 28px 0 22px; border-bottom: 1px solid var(--line); margin-bottom: 28px; }
+.hero.compact { padding-top: 12px; }
+.hero h1 { margin: 0; font-size: clamp(28px, 4vw, 44px); line-height: 1.15; letter-spacing: 0; }
+.hero p { max-width: 760px; color: var(--muted); margin: 12px 0 0; }
+.eyebrow { color: var(--accent); font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0; margin: 0 0 8px; }
+section { margin: 28px 0; }
+h2, h3, h4, h5 { letter-spacing: 0; line-height: 1.25; }
+.synthesis-callout { padding: clamp(20px, 4vw, 34px); border: 1px solid #6ee7d8; border-radius: 18px; background: linear-gradient(135deg, #ecfdf9 0%, #eff6ff 100%); box-shadow: 0 18px 44px rgba(15, 118, 110, .12); }
+.synthesis-callout.unavailable { border-color: var(--line); background: var(--panel); box-shadow: none; }
+.synthesis-callout h2 { margin: 0; font-size: clamp(24px, 3.2vw, 36px); }
+.synthesis-callout .lead { max-width: 900px; font-size: 17px; color: #334155; }
+.cta-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.primary-link, .secondary-link { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 16px; border-radius: 999px; font-weight: 800; }
+.primary-link { color: white; background: var(--accent); }
+.secondary-link { color: var(--accent-2); border: 1px solid #93c5fd; background: white; }
+.primary-link:hover, .secondary-link:hover { text-decoration: none; filter: brightness(.97); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.card, .run { display: flex; flex-direction: column; gap: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; color: var(--text); min-height: 128px; }
+.run { padding: 16px; }
+.card:hover, .run:hover { border-color: var(--accent-2); text-decoration: none; }
+.thumb { display: flex; align-items: center; justify-content: center; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; background: #e9edf5; border-radius: 8px 8px 0 0; color: var(--muted); font-size: 13px; font-weight: 700; }
+.thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.thumb-empty span { padding: 0 14px; text-align: center; }
+.card-body { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px 16px; }
+.card strong { line-height: 1.35; }
+.source-line { color: #3f4a5f; font-weight: 600; }
+.runs { display: grid; gap: 10px; }
+.badge { display: inline-flex; width: fit-content; border-radius: 999px; padding: 2px 9px; background: #e6f4f1; color: var(--accent); font-size: 12px; font-weight: 700; }
+.status-contradicted, .status-llm_failed { background: #fee4e2; color: var(--bad); }
+.status-unverified, .status-stale { background: #fff4d6; color: var(--warn); }
+small, .muted { color: var(--muted); }
+.topnav { display: flex; gap: 14px; margin-bottom: 16px; font-size: 14px; }
+.stats { display: flex; flex-wrap: wrap; gap: 10px; }
+.stats span { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; }
+.report { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: min(5vw, 36px); }
+.report-head { border-bottom: 1px solid var(--line); margin-bottom: 24px; padding-bottom: 20px; }
+.report-head h1 { margin: 0; font-size: clamp(24px, 3.5vw, 38px); line-height: 1.2; }
+.meta { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
+.scope-note { padding: 12px 14px; border-left: 4px solid var(--warn); border-radius: 6px; background: #fff7ed; color: #7c2d12; }
+.synthesis-report h2 { margin-top: 34px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.synthesis-report h3 { margin: 24px 0 8px; color: #0f4c5c; }
+.synthesis-report p, .synthesis-report li { overflow-wrap: anywhere; }
+pre { overflow: auto; background: #111827; color: #f9fafb; border-radius: 8px; padding: 14px; }
+code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+details { margin-top: 28px; border-top: 1px solid var(--line); padding-top: 18px; }
+@media (max-width: 640px) {
+  main { width: min(100% - 20px, 1120px); padding-top: 18px; }
+  .report { padding: 18px; }
+  .synthesis-callout { border-radius: 14px; padding: 18px; }
+  .cta-row a { width: 100%; }
+  .mobile-report { border-radius: 12px; }
+}
+</style>
+</head>
+<body>
+  <main>
+<nav class="topnav"><a href="index.html">실행 목록</a><a href="../../index.html">YouTube 홈</a></nav>
+<article class="report">
+  <header class="report-head">
+    <p class="eyebrow">youtube_20261210_095312</p>
+    <h1>두 배 커질 데이터센터 냉각 시장, 삼성·LG 총력전 | 한화오션, LNG운반선 10척 3.2조 수주 &#x27;역대 최대&#x27;…뒤늦게 쫓는 일본 | 권순우 삼프로TV 취재팀장 [뉴스3]</h1>
+    <div class="meta">
+      <span class="badge status-asr_uncertain">asr_uncertain</span>
+      <a href="https://www.youtube.com/watch?v=m0rbacLBfnc">원본 영상</a>
+    </div>
+  </header>
+  <h2>투자자 리포트 | AI 냉각·배전과 LNG선 수주, 실적을 확인할 지표</h2>
+<p>*2026년 12월 10일(KST) 기준 · <a href="https://www.youtube.com/watch?v=m0rbacLBfnc">삼프로TV 원영상</a>*</p>
+<p><strong>핵심 판단:</strong> 영상은 AI 데이터센터의 냉각·배전 수요가 검증된 공급사에 유리하고, 전체 선박 발주가 둔화해도 한국 조선사의 LNG선 수주가 이어질 수 있다고 본다. 두 논리 모두 검토할 만하지만, 제공된 자료만으로는 삼성전자의 북미 냉각업체 인수, LG전자의 고객사 납품, 한화오션의 LNG선 10척 수주를 독립 확인할 수 없다. 투자 관점에서 중요한 것은 시장 성장이나 계약 규모 자체보다 <strong>후속 발주, 매출 전환, 수익성</strong>이다.</p>
+<h3>확인된 사실과 근거의 한계</h3>
+<ul>
+<li><strong>독립 확인된 핵심 주장은 없다.</strong> 12개 주장 중 9개는 미검증, 3개는 자동자막상 핵심 대상이나 범위가 불명확하다. 수집된 기사 8건은 어느 주장도 직접 지지하거나 반박하지 않는다. 공시 원문, 거래소 시세, 전망 원표도 제공되지 않았다. 근거가 없다는 것은 주장이 틀렸다는 뜻이 아니다.</li>
+<li><strong>검산 가능한 부분:</strong> 방송이 제시한 중앙공조 시장의 2025년 828억 달러와 2030년 1,366억 달러를 그대로 적용하면 5년간 <strong>약 1.65배, 연평균 약 10.5%</strong>다. 방송의 약 11%와는 반올림상 부합하지만, 이 두 수치로는 제목의 ‘두 배’를 뒷받침할 수 없다. 별도로 언급된 데이터센터 부문 19%의 기간과 산식은 확인되지 않았다. 이 계산은 시장 전망 자체를 검증한 것이 아니다.</li>
+<li><strong>신뢰도 해석:</strong> 한국어 자동자막 1,234개 구간의 <code>transcript_quality</code>는 양호(<code>good</code>, 1.0)였지만, 고유명사·단위·비교 기준까지 정확하다는 뜻은 아니다. 주장 검증 단계의 <code>source_confidence</code>는 관련 독립 근거가 없어 전 항목 <strong>0.0</strong>이다. 아래 <code>asr_confidence</code>는 자막에서 주장을 식별한 확실성이지 사실일 확률이 아니다. 시간 링크는 개별 발언 시점이 아니라 관련 자막 구간의 시작점이다.</li>
+</ul>
+<h3>1. AI 냉각·배전: 고객 검증 이력이 반복 매출로 이어지는가</h3>
+<p><strong>영상 주장</strong> · <a href="https://www.youtube.com/watch?v=m0rbacLBfnc&amp;t=0s">00:00:00</a>, <a href="https://www.youtube.com/watch?v=m0rbacLBfnc&amp;t=388s">00:06:28</a></p>
+<ul>
+<li><strong>삼성전자</strong> (<code>asr_confidence</code> 0.87): FläktGroup을 유럽 진출 기반으로, 북미 냉각업체 인수를 대형 클라우드 고객 납품 이력 확보 수단으로 설명했다. 북미 대상의 1916년 설립, 데이터센터 부문 매출 2024년 2억 9,000만 달러에서 2026년 11억 달러, 2028년까지 연 50~70% 성장 전망이 제시됐다. <strong>Modine은 자막상 후보</strong>이며, 매출이 어느 법인·사업부 기준인지와 2026년 수치가 실적인지 전망인지도 불명확하다.</li>
+<li><strong>LG전자</strong> (0.87): 전직 임원 설명을 인용해 2~3년 고객 검증, 2026년 3분기 무렵 Microsoft 데이터센터 칠러 공급과 NVIDIA 관련 등재, 칠러 수주잔고 약 3조 원을 언급했다. B2B 매출 비중 40% 초과는 진행자 추정이다. <strong>프로그램 등재, 공급계약, 실제 납품은 서로 다른 단계</strong>다.</li>
+<li><strong>가온전선·관련주</strong> (각 0.92·0.77): 가온전선 버스덕트 공급은 약 1억 달러로 소개됐다. 비교 대상으로 제시된 LS 계열 공급 건 3,000억~6,000억 원은 제품·기간·계약 유형이 같은지 확인되지 않았다. 또 자막상 ‘삼화공조’의 상한가와 워트·케이엔솔의 강세가 언급됐지만, 정식 종목명·거래일·등락률은 확인되지 않았다. 주가 동반 상승은 데이터센터 수주 근거가 아니다.</li>
+<li><strong>2027년 AI 설비투자</strong> (0.81): 약 9% 증가와 약 1조 3,000억 달러가 언급됐다. 총액 단위가 발화 중 정정됐고 전망기관과 집계 범위가 없다. 중앙공조 전체, 데이터센터 냉각, AI 설비투자는 서로 다른 범위다.</li>
+</ul>
+<p><strong>투자 논리와 반론:</strong> 인수 뒤에도 기존 고객계약과 공급 자격이 유지된다면 삼성전자는 고객 확보 시간을 줄일 수 있다. LG전자의 검증 이력과 가온전선의 공급 건도 반복 발주로 이어질 때 실적 근거가 된다. 반대로 계약 승계가 안 되거나 재검증이 길어지고, 칠러 납품이 지연되거나 버스덕트가 단발성 발주로 끝나면 이 논리는 약해진다. AI 설비투자 총액이 늘더라도 냉각·배전 발주가 같은 속도로 증가한다고 볼 수 없다.</p>
+<p><strong>다음 확인:</strong> 삼성전자와 거래 상대방 발표에서 대상 법인·사업부, 계약 체결과 종결, 고객계약 승계를 구분한다. LG전자 및 고객사 발표에서 공급 품목과 실제 납품을 확인하고, 다음 실적 발표에서 칠러 잔고의 기준일·제품 범위·매출 전환을 추적한다. 가온전선은 <a href="https://dart.fss.or.kr/">DART</a>·<a href="https://kind.krx.co.kr/">거래소 공시(KIND)</a>에서 통화·계약 기간·인도 일정·후속 발주를, 관련주는 <a href="https://data.krx.co.kr/">KRX 정보데이터시스템</a>에서 정식 종목명과 장중 상한가 도달 여부 및 종가를 확인한다.</p>
+<h3>2. LNG선: 대형 계약이 다음 수주와 이익으로 이어지는가</h3>
+<p><strong>영상 주장</strong> · <a href="https://www.youtube.com/watch?v=m0rbacLBfnc&amp;t=736s">00:12:16</a>, <a href="https://www.youtube.com/watch?v=m0rbacLBfnc&amp;t=1096s">00:18:16</a></p>
+<ul>
+<li><strong>한국 조선 3사</strong> (<code>asr_confidence</code> 0.92): 한화오션은 미주 지역 고객으로부터 LNG선 10척을 약 3조 2,000억 원에 수주해 창사 최대 단일 계약과 2년 연속 연간 수주액 100억 달러 초과를 기록했다고 소개됐다. HD한국조선해양은 LNG선 3척 약 1조 원과 목표 달성률 99.2%, 삼성중공업은 목표 달성률 94%로 언급됐다. 모두 공시·IR 미확인이다. ‘미주’만으로 미국 선사나 특정 LNG 프로젝트를 식별할 수 없고, 계약 규모나 목표 달성률만으로 마진을 판단할 수도 없다.</li>
+<li><strong>일본 경쟁과 발주 전망</strong> (0.88·0.83): 가와사키중공업의 2030년 도크 재가동과 멤브레인형 LNG선 건조 재개 계획이 언급됐다. 자막에는 모스형도 섞여 있어 공식 설계 확인이 필요하다. 2027년 글로벌 발주 약 40% 감소, 한국 약 17% 감소, 한국·중국 점유율 약 15%·80%, 절대 발주량 역대 5~6위권 가능성도 제시됐지만 기간·선종·톤수 단위가 불명확해 같은 기준으로 비교할 수 없다.</li>
+</ul>
+<p><strong>투자 논리와 반론:</strong> 전체 발주가 줄어도 LNG선 후속 계약이 이어지고 양호한 조건의 수주가 매출로 전환되면 한국 조선사의 실적을 뒷받침할 수 있다. 반면 미국 LNG 프로젝트의 최종투자결정(FID)이 선박 발주를 보장하지는 않는다. 인도 지연, 계약 변경, 수익성 악화가 확인되거나 후속 발주가 끊기면 대형 계약 한 건을 업황의 지속성으로 해석하기 어렵다. 일본 도크 재가동 목표는 즉각적인 경쟁 확대를 뜻하지 않으며, 각국의 자국 건조 정책도 실제 협력 계약이 나오기 전까지는 한국의 건조 플랫폼·기자재 매출로 볼 수 없다.</p>
+<p><strong>다음 확인:</strong> <a href="https://dart.fss.or.kr/">DART</a>·<a href="https://kind.krx.co.kr/">KIND</a>와 회사 IR에서 척수·계약금액·인도 일정·잔고 편입, 동일 기준일의 연간 수주 실적과 목표를 대조한다. 다음 분기에는 인도 일정 변경과 수익성 추이를 본다. 미국 입항 수수료는 시행·유예일과 적용 대상을, 일본은 도크 투자 확정·초기 발주·정부 지원 조건을 공식 문서로 확인한다.</p>
+<h3>3. 한국 경기와 모바일 메모리: 수출 호조를 내수 회복으로 볼 수 있는가</h3>
+<p><strong>영상 주장</strong> · <a href="https://www.youtube.com/watch?v=m0rbacLBfnc&amp;t=1096s">00:18:16</a>, <a href="https://www.youtube.com/watch?v=m0rbacLBfnc&amp;t=1468s">00:24:28</a>, <a href="https://www.youtube.com/watch?v=m0rbacLBfnc&amp;t=1838s">00:30:38</a></p>
+<ul>
+<li><strong>한국 경제</strong> (<code>asr_confidence</code> 0.78): 2026년 3분기 GDP 성장률 1.1%, 속보치 대비 0.1%포인트 상향, 수출 주도 성장과 민간소비 0.2% 감소가 언급됐다. 소비는 전기비와 전년동기비 설명이 엇갈려 감소 전환 시점이나 최대 감소폭을 확정할 수 없다. 2027년 성장률도 S&amp;P 3%, 한국은행 4.1% 또는 4.2%로 전해졌지만 같은 지표·연도인지 확인되지 않았다. 소비쿠폰 기저효과와 금리·주가·배당의 영향은 방송의 가설이며, 전망 차이를 금통위 표결 이유로 단정할 근거가 없다.</li>
+<li><strong>중국 스마트폰·모바일 DRAM</strong> (0.67): 2027년 스마트폰 출하 약 30% 감소 가능성과 모바일 DRAM 가격 하락이 언급됐다. 30%가 중국 내수인지 중국 브랜드의 세계 출하인지 불분명하고, 가격 제품군·기간·계약가 또는 현물가 기준도 없다. 출하 둔화와 가격 하락의 인과관계는 별도 검증이 필요하다.</li>
+</ul>
+<p><strong>다음 확인과 판단을 바꿀 조건:</strong> <a href="https://ecos.bok.or.kr/">한국은행 ECOS</a>에서 3분기 속보·잠정치와 수출 성장기여도를 대조하고, 4분기 실질 민간소비의 계절조정 전기비와 전년동기비를 각각 추적한다. 수출 기여가 유지돼도 소비가 회복되지 않으면 내수로의 파급 논리는 약해진다. 금리 판단은 <a href="https://www.bok.or.kr/">한국은행</a>의 전망·금통위 의사록과 S&amp;P 원문을 별도로 대조한다. 모바일은 다음 월별 중국 출하 실적, 동일 범위의 2027년 전망, 제품별 LPDDR 계약가격을 함께 본다. 출하와 가격이 해당 범위에서 동반 약세를 보이지 않으면 영상의 모바일 DRAM 약세 설명은 재검토해야 한다.</p>
+<p><strong>비공개·유료 자료 — 미검증, 수동 확인 필요:</strong> Bloomberg·Morningstar 원문은 제공되지 않았다. 유료 전망·가격 원표, 전직 LG전자 임원과의 비공개 대화, 비공개 고객계약·개별 마진은 독립 확인 전까지 확정 근거로 쓰지 않는다. <a href="https://www.youtube.com/watch?v=m0rbacLBfnc&amp;t=0s">도입부의 미국 금리 인하 요구 이메일 일화</a>도 송수신 기록과 연준 의장 발언 원문이 없고 개별 자막 신뢰도가 제공되지 않아, 연준 정책 판단의 근거에서 제외한다.</p>
+  <details>
+    <summary>공개 요약 JSON</summary>
+    <pre>{
+  &quot;version&quot;: 4,
+  &quot;video_id&quot;: &quot;m0rbacLBfnc&quot;,
+  &quot;title&quot;: &quot;두 배 커질 데이터센터 냉각 시장, 삼성·LG 총력전 | 한화오션, LNG운반선 10척 3.2조 수주 &#x27;역대 최대&#x27;…뒤늦게 쫓는 일본 | 권순우 삼프로TV 취재팀장 [뉴스3]&quot;,
+  &quot;url&quot;: &quot;https://www.youtube.com/watch?v=m0rbacLBfnc&quot;,
+  &quot;channel&quot;: &quot;삼프로TV 3PROTV&quot;,
+  &quot;channel_id&quot;: &quot;UChlv4GSd7OQl3js-jkLOnFA&quot;,
+  &quot;source_url&quot;: &quot;https://www.youtube.com/@3protv/videos&quot;,
+  &quot;thumbnail_url&quot;: &quot;https://i.ytimg.com/vi/m0rbacLBfnc/maxresdefault.jpg&quot;,
+  &quot;published_at&quot;: &quot;2026-12-09T23:27:11+00:00&quot;,
+  &quot;status&quot;: &quot;asr_uncertain&quot;,
+  &quot;strategy_source_tier&quot;: &quot;STANDARD&quot;,
+  &quot;strategy_evidence_weight&quot;: &quot;STANDARD&quot;,
+  &quot;strategy_validation_policy&quot;: &quot;STANDARD_REVIEW&quot;,
+  &quot;transcript_status&quot;: &quot;available&quot;,
+  &quot;transcript_source&quot;: &quot;automatic&quot;,
+  &quot;transcript_chars&quot;: 19372,
+  &quot;transcript_quality&quot;: {
+    &quot;status&quot;: &quot;good&quot;,
+    &quot;score&quot;: 1.0,
+    &quot;warnings&quot;: [],
+    &quot;source&quot;: &quot;automatic&quot;,
+    &quot;language&quot;: &quot;Korean&quot;,
+    &quot;model_or_format&quot;: &quot;json3&quot;,
+    &quot;chars&quot;: 19372,
+    &quot;segments&quot;: 1234,
+    &quot;duration_seconds&quot;: 2200,
+    &quot;repeated_ngram_ratio&quot;: 0.0
+  },
+  &quot;generated_at&quot;: &quot;2026-12-10T09:53:12.522272+09:00&quot;,
+  &quot;llm_status&quot;: &quot;success&quot;,
+  &quot;research_status&quot;: &quot;success&quot;,
+  &quot;claim_verification_status&quot;: &quot;success&quot;,
+  &quot;research_pipeline_version&quot;: 4,
+  &quot;evidence_count&quot;: 8,
+  &quot;claim_status_summary&quot;: {
+    &quot;asr_uncertain&quot;: 3,
+    &quot;unverified&quot;: 9
+  },
+  &quot;claims&quot;: [
+    {
+      &quot;claim_id&quot;: &quot;C1&quot;,
+      &quot;claim_text&quot;: &quot;방송은 삼성전자가 FläktGroup을 통해 유럽 냉각 시장에 진출하고, 북미 냉각업체 인수로 하이퍼스케일러 납품 이력을 확보한다고 설명했다. 북미 업체는 1916년 설립됐으며 데이터센터 매출은 2024년 2억 9,000만 달러에서 2026년 11억 달러로 늘고 2028년까지 연 50~70% 성장할 것으로 소개됐다.&quot;,
+      &quot;status&quot;: &quot;asr_uncertain&quot;,
+      &quot;confidence&quot;: 0.96,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:00:00&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.87,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;설립 1916년; 데이터센터 매출 2024년 2억 9,000만 달러, 2026년 11억 달러; 2028년까지 연 50~70% 성장 전망&quot;,
+        &quot;observed&quot;: &quot;독립 확인값 없음. 설립연도의 적용 법인, 매출의 사업 범위·회계연도 및 실적과 전망의 구분이 불명확하다.&quot;
+      },
+      &quot;investor_implication&quot;: &quot;거래가 확인되더라도 기존 고객의 공급계약 승계와 추가 검증 요건이 확인돼야 북미 매출 기여를 평가할 수 있다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C2&quot;,
+      &quot;claim_text&quot;: &quot;방송은 중앙공조 시장이 2025년 828억 달러에서 2030년 1,366억 달러로 연 약 11% 성장하고 데이터센터 부문은 약 19% 성장한다고 소개했다. 제목의 ‘두 배’와 같은 시장·기간인지는 불명확하다. 별도로 2027년 AI 설비투자 약 9% 증가와 약 1조 3,000억 달러 총액이 언급됐다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.99,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:00:00&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.81,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;2025년 828억 달러 → 2030년 1,366억 달러, 연 약 11%; 데이터센터 약 19%; 제목 ‘두 배’; 2027년 AI 설비투자 약 +9%, 약 1조 3,000억 달러&quot;,
+        &quot;observed&quot;: &quot;외부 확인값 없음. 방송 수치 기준 중앙공조 시장은 약 1.65배, 연평균 약 10.5%.&quot;
+      },
+      &quot;investor_implication&quot;: &quot;중앙공조 전체 시장, 데이터센터 냉각 부문, AI 설비투자는 범위가 다르므로 한 성장률을 다른 시장의 매출 전망에 적용할 수 없다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C3&quot;,
+      &quot;claim_text&quot;: &quot;방송은 전직 LG전자 임원의 설명을 인용해 고객 검증에 2~3년이 걸렸고 2026년 3분기 무렵 Microsoft 데이터센터 칠러 공급과 NVIDIA 관련 등재가 진전됐다고 전했다. 칠러 수주잔고 약 3조 원과 B2B 매출 비중 40% 초과 추정도 나왔다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.99,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:00:00&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.87,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;검증 2~3년; 2026년 3분기 무렵; 칠러 수주잔고 약 3조 원; B2B 매출 비중 40% 초과&quot;,
+        &quot;observed&quot;: &quot;독립 확인값 없음. 수주잔고 기준일과 제품 범위, B2B 비중의 산정 기준이 없다.&quot;
+      },
+      &quot;investor_implication&quot;: &quot;잔고가 칠러 단독 기준인지와 납품 일정이 확인돼야 매출 전환 시점과 규모를 평가할 수 있다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C4&quot;,
+      &quot;claim_text&quot;: &quot;방송은 전날 ‘삼화공조’가 상한가를 기록했고 워트와 케이엔솔이 큰 폭으로 상승했다고 전했다. 상한가 종목은 삼성그룹과 무관하고 현대차그룹과 주로 거래하는 자동차 부품사라고 설명했다.&quot;,
+      &quot;status&quot;: &quot;asr_uncertain&quot;,
+      &quot;confidence&quot;: 0.96,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:06:28&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.77,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;전날 ‘삼화공조’ 상한가; 워트·케이엔솔 큰 폭 상승, 등락률 미제시&quot;,
+        &quot;observed&quot;: &quot;거래일·종목 코드·등락률 확인값 없음.&quot;
+      },
+      &quot;investor_implication&quot;: &quot;종목과 거래일을 확인하기 전에는 주가 움직임을 특정 기업의 데이터센터 사업과 연결할 수 없다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C5&quot;,
+      &quot;claim_text&quot;: &quot;방송은 가온전선의 버스덕트 공급을 약 1억 달러, 원화로 1,000억 원대 중반 규모로 소개하고, 비교 대상으로 LS 계열 공급 공시가 통상 3,000억~6,000억 원이라고 언급했다. 공급 부족이 국내 업체의 상위 공급사 진입 기회를 열었다는 해석도 나왔다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.99,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:06:28&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.92,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;약 1억 달러 또는 1,000억 원대 중반; LS 계열 비교 건 3,000억~6,000억 원&quot;,
+        &quot;observed&quot;: &quot;공시 금액과 통화, 환산 기준 및 비교 계약의 확인값 없음.&quot;
+      },
+      &quot;investor_implication&quot;: &quot;계약 기간, 인도 일정, 후속 발주를 확인해야 일회성 매출과 지속 공급 가능성을 구분할 수 있다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C6&quot;,
+      &quot;claim_text&quot;: &quot;방송은 한화오션이 미주 지역 선사로 알려진 고객으로부터 LNG선 10척을 약 3조 2,000억 원에 창사 이래 최대 단일 계약으로 수주해 2년 연속 연간 수주액 100억 달러를 넘겼다고 전했다. HD한국조선해양은 LNG선 3척 약 1조 원과 목표 달성률 99.2%, 삼성중공업은 목표 달성률 94%로 소개됐다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.99,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:12:16&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.92,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;한화오션 10척·약 3조 2,000억 원·2년 연속 연간 100억 달러 초과; HD한국조선해양 3척·약 1조 원·99.2%; 삼성중공업 94%&quot;,
+        &quot;observed&quot;: &quot;독립 확인값 없음. 역대 단일 계약 비교와 누적 실적·목표의 산정 기준이 없다.&quot;
+      },
+      &quot;investor_implication&quot;: &quot;척수와 금액 외에 인도 일정, 수주잔고 반영 시점, 목표의 집계 범위가 확인돼야 실적 기여와 회사 간 달성률을 비교할 수 있다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C7&quot;,
+      &quot;claim_text&quot;: &quot;방송은 가와사키중공업이 2017년 멈춘 대형 도크를 2030년 목표로 재가동하고 2019년 이후 중단한 LNG선 건조를 멤브레인형으로 재개할 계획이라고 전했다. 일본 정부의 조선업 10대 중점 투자 분야 지정과 회사 측의 약 10척 건조 후 숙련 효과 전망도 소개됐다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.99,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:12:16&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.88,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;2017년 도크 중단; 2019년 이후 LNG선 건조 중단; 2030년 재가동 목표; 10대 중점 투자 분야; 약 10척 건조 후 숙련 효과&quot;,
+        &quot;observed&quot;: &quot;독립 확인값 없음. 마지막 건조·인도 시점, 재가동 확정 여부, 정책 분야 수를 확인할 자료가 없다.&quot;
+      },
+      &quot;investor_implication&quot;: &quot;한국 조선사에 대한 경쟁 영향을 평가하려면 도크 투자 확정, 초기 발주, 건조 실적과 정부 지원 조건을 확인해야 한다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C8&quot;,
+      &quot;claim_text&quot;: &quot;방송은 2027년 글로벌 발주 약 40%, 한국 발주 약 17% 감소 전망과 한국 약 15%·중국 약 80% 점유율을 제시했다. 절대 발주량은 역사상 5~6위권일 수 있다고 봤으며, 미국 LNG 프로젝트의 최종투자결정 이후 선박 발주 지연과 입항 수수료, 자국 건조 정책에 따른 한국의 건조 플랫폼·기자재 수출 가능성도 언급했다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.99,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:12:16&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.83,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;2027년 글로벌 약 -40%, 한국 약 -17%; 한국 점유율 약 15%, 중국 약 80%; 절대 발주량 역사상 5~6위권 가능&quot;,
+        &quot;observed&quot;: &quot;독립 확인값 없음. 발화는 ‘1억 달러’에서 ‘1억 톤’으로 정정됐으나 CGT·GT·DWT 중 어느 단위인지 불명확하다.&quot;
+      },
+      &quot;investor_implication&quot;: &quot;발주 감소율만으로 조선사의 수주를 추정하거나 자국 건조 정책을 한국 업체의 플랫폼·기자재 매출로 반영하기는 어렵다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C9&quot;,
+      &quot;claim_text&quot;: &quot;방송은 2026년 3분기 GDP 성장률이 1.1%로 속보치보다 0.1%포인트 높고, 수출이 성장을 주도했으며 민간소비는 0.2% 감소했다고 전했다. 소비 감소의 비교 기준은 발언이 엇갈렸고, 7분기 만의 감소 전환, 2022년 1분기 이후 최대 감소폭, 전년 1차 소비쿠폰 15만~45만 원과 기저효과도 언급됐다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.99,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:18:16&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.78,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;2026년 3분기 GDP +1.1%, 속보치 대비 +0.1%포인트; 민간소비 -0.2%, 7분기 만의 감소 및 2022년 1분기 이후 최대 감소폭; 2025년 1차 소비쿠폰 15만~45만 원&quot;,
+        &quot;observed&quot;: &quot;독립 확인값 없음. 민간소비 -0.2%의 비교 기준이 불일치한다.&quot;
+      },
+      &quot;investor_implication&quot;: &quot;수출 주도 성장과 내수 약세를 판단하려면 성장기여도와 민간소비 시계열을 같은 비교 기준으로 대조해야 한다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C10&quot;,
+      &quot;claim_text&quot;: &quot;방송은 2027년 한국 성장률 전망을 S&amp;P 3%, 한국은행 4.1% 또는 4.2%로 전했으며, 수출 호조가 소비로 이어질지에 대한 견해차가 전망과 금통위 금리 판단을 갈랐다고 설명했다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.99,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:18:16&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.78,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;2027년 성장률 전망 S&amp;P 3%, 한국은행 4.1% 또는 4.2%&quot;,
+        &quot;observed&quot;: &quot;독립 확인값 없음. 한국은행 수치가 방송 내에서 일치하지 않는다.&quot;
+      },
+      &quot;investor_implication&quot;: &quot;성장률 전망 차이를 금리 경로에 반영하기 전에 발표 시점, 전제와 위원들의 명시적 판단 근거를 확인해야 한다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C11&quot;,
+      &quot;claim_text&quot;: &quot;방송은 중국 기준 2027년 스마트폰 출하가 약 30% 감소할 수 있고, 메모리 비용 상승으로 스마트폰 수요가 위축돼 모바일 DRAM 가격이 하락하고 있다고 주장했다.&quot;,
+      &quot;status&quot;: &quot;asr_uncertain&quot;,
+      &quot;confidence&quot;: 0.97,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:30:38&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.67,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;중국 기준 2027년 스마트폰 출하 약 -30% 가능; 모바일 DRAM 가격 하락, 하락률 미제시&quot;,
+        &quot;observed&quot;: &quot;출하 전망 원표와 가격 관측값 모두 없음. 30%의 적용 범위도 불명확하다.&quot;
+      },
+      &quot;investor_implication&quot;: &quot;출하 전망의 범위와 모바일 DRAM의 제품별 가격 지표가 확인되기 전에는 30%를 메모리 수요나 실적 전망에 적용할 수 없다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C12&quot;,
+      &quot;claim_text&quot;: &quot;도입부는 트럼프 대통령의 금리 인하 요구 이메일과 이에 대한 연준 의장의 반응을 전했다. ‘스팸 처리’는 방송의 농담으로, 실제 조치로 보지 않는다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.99,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:00:00&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.0,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;해당 없음&quot;,
+        &quot;observed&quot;: &quot;해당 없음&quot;
+      },
+      &quot;investor_implication&quot;: &quot;이 일화를 연준의 정책 방향이나 정치적 압력에 대한 실제 대응을 보여주는 증거로 사용할 수 없다.&quot;
+    }
+  ],
+  &quot;entities&quot;: [],
+  &quot;evidence&quot;: [
+    {
+      &quot;evidence_id&quot;: &quot;E1&quot;,
+      &quot;claim_id&quot;: &quot;C1&quot;,
+      &quot;title&quot;: &quot;Oracle’s Forward P/E Is 11x, 47% Below Its 5-Year Average of 21x. Is the Discount Earned?&quot;,
+      &quot;source_url&quot;: &quot;https://finance.yahoo.com/markets/stocks/articles/oracle-forward-p-e-11x-222144499.html&quot;,
+      &quot;publisher&quot;: &quot;TIKR&quot;,
+      &quot;published_at&quot;: &quot;2026-12-09T22:21:44+00:00&quot;,
+      &quot;source_tier&quot;: &quot;market_or_news&quot;,
+      &quot;excerpt&quot;: &quot;Oracle’s Forward P/E Is 11x, 47% Below Its 5-Year Average of 21x. Is the Discount Earned? Oops, something went wrong Skip to navigation Skip to main content Skip to right column Home News Finance Sports More News US Politics World Tech Science Originals 202...&quot;
+    },
+    {
+      &quot;evidence_id&quot;: &quot;E2&quot;,
+      &quot;claim_id&quot;: &quot;C1&quot;,
+      &quot;title&quot;: &quot;Glob.AI, Globant&#x27;s AI-Native Services Platform, Launches Three New Application Management Services for SAP, Oracle JD Edwards and Salesforce&quot;,
+      &quot;source_url&quot;: &quot;https://finance.yahoo.com/technology/ai/articles/glob-ai-globants-ai-native-220800274.html&quot;,
+      &quot;publisher&quot;: &quot;PR Newswire&quot;,
+      &quot;published_at&quot;: &quot;2026-12-09T22:08:00+00:00&quot;,
+      &quot;source_tier&quot;: &quot;market_or_news&quot;,
+      &quot;excerpt&quot;: &quot;Glob.AI, Globant&#x27;s AI-Native Services Platform, Launches Three New Application Management Services for SAP, Oracle JD Edwards and Salesforce Oops, something went wrong Skip to navigation Skip to main content Skip to right column Home News Finance Sports Mor...&quot;
+    },
+    {
+      &quot;evidence_id&quot;: &quot;E4&quot;,
+      &quot;claim_id&quot;: &quot;C2&quot;,
+      &quot;title&quot;: &quot;Embodied Carbon Software Market Forecast Report 2026-2036: Benchmarks Software Vendors and Data Providers by Market Position, Product Coverage, Integration,...&quot;,
+      &quot;source_url&quot;: &quot;https://finance.yahoo.com/technology/articles/embodied-carbon-software-market-forecast-151300032.html&quot;,
+      &quot;publisher&quot;: &quot;GlobeNewswire&quot;,
+      &quot;published_at&quot;: &quot;2026-12-09T15:13:00+00:00&quot;,
+      &quot;source_tier&quot;: &quot;news&quot;,
+      &quot;excerpt&quot;: &quot;&quot;
+    },
+    {
+      &quot;evidence_id&quot;: &quot;E5&quot;,
+      &quot;claim_id&quot;: &quot;C2&quot;,
+      &quot;title&quot;: &quot;DLR Expands Rhine-Ruhr Presence With Data Center Campus Acquisition&quot;,
+      &quot;source_url&quot;: &quot;https://finance.yahoo.com/technology/articles/dlr-expands-rhine-ruhr-presence-143900426.html&quot;,
+      &quot;publisher&quot;: &quot;Zacks&quot;,
+      &quot;published_at&quot;: &quot;2026-12-09T14:39:00+00:00&quot;,
+      &quot;source_tier&quot;: &quot;news&quot;,
+      &quot;excerpt&quot;: &quot;&quot;
+    },
+    {
+      &quot;evidence_id&quot;: &quot;E6&quot;,
+      &quot;claim_id&quot;: &quot;C3&quot;,
+      &quot;title&quot;: &quot;Torex Resources Provides Q4 2026 Morelos Drilling &amp; Exploration Update&quot;,
+      &quot;source_url&quot;: &quot;https://finance.yahoo.com/markets/commodities/articles/torex-resources-provides-q4-2026-230000539.html&quot;,
+      &quot;publisher&quot;: &quot;TMX Newsfile&quot;,
+      &quot;published_at&quot;: &quot;2026-12-09T23:00:00+00:00&quot;,
+      &quot;source_tier&quot;: &quot;news&quot;,
+      &quot;excerpt&quot;: &quot;&quot;
+    },
+    {
+      &quot;evidence_id&quot;: &quot;E7&quot;,
+      &quot;claim_id&quot;: &quot;C4&quot;,
+      &quot;title&quot;: &quot;Global Lithium Sorbents Market Report 2026-2036: Assesses Project Pipelines, Regulations, Water Constraints and Replacement Demand&quot;,
+      &quot;source_url&quot;: &quot;https://finance.yahoo.com/markets/commodities/articles/global-lithium-sorbents-market-report-151600777.html&quot;,
+      &quot;publisher&quot;: &quot;GlobeNewswire&quot;,
+      &quot;published_at&quot;: &quot;2026-12-09T15:16:00+00:00&quot;,
+      &quot;source_tier&quot;: &quot;news&quot;,
+      &quot;excerpt&quot;: &quot;&quot;
+    },
+    {
+      &quot;evidence_id&quot;: &quot;E8&quot;,
+      &quot;claim_id&quot;: &quot;C11&quot;,
+      &quot;title&quot;: &quot;BMO picks Canadian oil winners as crude prices face tougher outlook in 2027&quot;,
+      &quot;source_url&quot;: &quot;https://finance.yahoo.com/energy/articles/bmo-picks-canadian-oil-winners-233028024.html&quot;,
+      &quot;publisher&quot;: &quot;Investing.com&quot;,
+      &quot;published_at&quot;: &quot;2026-12-09T23:30:28+00:00&quot;,
+      &quot;source_tier&quot;: &quot;news&quot;,
+      &quot;excerpt&quot;: &quot;&quot;
+    }
+  ],
+  &quot;source_policy&quot;: {
+    &quot;raw_transcript_published&quot;: false,
+    &quot;raw_transcript_in_evidence&quot;: false,
+    &quot;research_pipeline_version&quot;: 4,
+    &quot;closed_source_claims&quot;: &quot;unverified_external_source&quot;,
+    &quot;auto_caption_warning&quot;: true,
+    &quot;local_asr_warning&quot;: false
+  }
+}</pre>
+  </details>
+</article>
+</main>
+  <style>
+.reader-contents { margin: 16px 0; padding: 12px 16px; border: 1px solid var(--line, #64748b); border-radius: 12px; }
+.reader-contents > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 750; }
+.reader-contents nav { display: grid; gap: 4px; max-height: 45vh; overflow: auto; margin: 8px 0; }
+.reader-contents a { display: block; min-height: 44px; padding: 10px; border-radius: 6px; color: inherit; overflow-wrap: anywhere; }
+.reader-contents a:hover { background: #80808020; }
+.reader-contents .reader-subsection { padding-inline-start: 24px; font-size: .92em; }
+.reader-prose, .report { overflow-wrap: anywhere; line-height: 1.8; }
+.reader-prose p, .reader-prose li { max-width: 85ch; }
+.reader-prose h2, .reader-prose h3, .reader-prose h4, [data-reader-heading] { scroll-margin-top: 100px; line-height: 1.45; }
+.reader-prose h2 { margin-top: 1.8em; padding-bottom: 8px; border-bottom: 1px solid var(--line, #64748b); }
+.reader-prose h3 { margin-top: 1.5em; }
+.reader-prose li { margin: .5em 0; }
+.reader-prose pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.reader-prose blockquote { margin: 16px 0; padding: 4px 16px; border-left: 3px solid var(--accent, #64748b); }
+.reader-table { overflow: auto; max-width: 100%; margin: 16px 0; border: 1px solid var(--line, #64748b); border-radius: 10px; }
+.reader-table table { border-collapse: collapse; width: 100%; margin: 0; font-size: .92rem; }
+.reader-table th, .reader-table td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line, #64748b); min-width: 110px; max-width: 400px; overflow-wrap: anywhere; white-space: normal; }
+.reader-table th { background: #80808018; }
+.reader-table tr:nth-child(even) { background: #80808008; }
+.reader-search { display: grid; gap: 8px; margin: 16px 0; }
+.reader-search label { font-weight: 700; }
+.reader-search input { box-sizing: border-box; width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid var(--line, #64748b); border-radius: 10px; background: var(--panel, #fff); color: var(--text, #132238); font: inherit; }
+.reader-search p { margin: 0; font-size: .86rem; }
+.reader-back { position: fixed; bottom: max(14px, env(safe-area-inset-bottom)); right: 14px; z-index: 30; min-height: 44px; border: 1px solid #778899; border-radius: 99px; padding: 10px 16px; background: #18344a; color: #fff; font: 700 14px system-ui; cursor: pointer; box-shadow: 0 3px 12px #0003; }
+[data-reader-source] { margin-top: 20px; }
+[data-reader-source] > summary { min-height: 44px; cursor: pointer; }
+[data-reader-source] pre { font-size: .85rem; }
+[data-reader-source] pre, .reader-prose { min-width: 0; }
+.reader-contents :focus-visible, .reader-search :focus-visible, .reader-back:focus-visible, .reader-table:focus-visible { outline: 3px solid var(--accent, #008c95); outline-offset: 3px; }
+.reader-search + .grid > [hidden] { display: none !important; }
+@media (max-width: 600px) { .reader-prose { font-size: 1rem; } .reader-contents { padding: 8px 12px; } }
+@media print { .reader-back, .reader-search, .reader-contents, [data-reader-source] { display: none !important; } .reader-table { overflow: visible; } .reader-prose { color: #000; background: #fff; } }
+</style><script>
+(() => {
+  'use strict';
+  let serial = 0;
+  const rendered = new WeakMap();
+  const node = (tag, text) => { const el = document.createElement(tag); if (text != null) el.textContent = text; return el; };
+  function inline(parent, text) {
+    const pattern = /(`[^`]+`|\*\*[^*]+\*\*|\[[^\]]+\]\(https?:\/\/[^\s)]+\))/g;
+    let start = 0;
+    for (const match of String(text).matchAll(pattern)) {
+      parent.append(document.createTextNode(text.slice(start, match.index)));
+      const value = match[0];
+      if (value.startsWith('`')) parent.append(node('code', value.slice(1, -1)));
+      else if (value.startsWith('**')) parent.append(node('strong', value.slice(2, -2)));
+      else {
+        const link = value.match(/^\[([^\]]+)\]\((.+)\)$/);
+        const a = node('a', link[1]); a.href = link[2]; a.rel = 'noopener noreferrer'; parent.append(a);
+      }
+      start = match.index + value.length;
+    }
+    parent.append(document.createTextNode(text.slice(start)));
+  }
+  const cells = line => line.trim().replace(/^\|/, '').replace(/\|$/, '').split(/(?<!\\)\|/).map(v => v.trim().replace(/\\\|/g, '|'));
+  function markdown(source) {
+    const article = node('article'); article.className = 'reader-prose';
+    const lines = source.split(/\r?\n/); let list = null;
+    for (let i = 0; i < lines.length; i += 1) {
+      const line = lines[i], value = line.trim();
+      if (!value) { list = null; continue; }
+      if (/^```/.test(value)) {
+        const code = []; i += 1;
+        while (i < lines.length && !/^```/.test(lines[i].trim())) code.push(lines[i++]);
+        const pre = node('pre'); pre.append(node('code', code.join('\n'))); article.append(pre); list = null; continue;
+      }
+      if (i + 1 < lines.length && value.includes('|') && cells(lines[i + 1]).every(v => /^:?-{3,}:?$/.test(v))) {
+        const table = node('table'), head = node('thead'), body = node('tbody');
+        const row = (values, tag) => { const tr = node('tr'); values.forEach(v => { const cell = node(tag); if (tag === 'th') cell.scope = 'col'; inline(cell, v); tr.append(cell); }); return tr; };
+        head.append(row(cells(line), 'th')); i += 2;
+        while (i < lines.length && lines[i].trim() && lines[i].includes('|')) body.append(row(cells(lines[i++]), 'td'));
+        i -= 1; table.append(head, body); article.append(table); list = null; continue;
+      }
+      const heading = value.match(/^(#{1,6})\s+(.+)$/);
+      if (heading) { const h = node('h' + Math.min(4, heading[1].length + 1)); inline(h, heading[2]); article.append(h); list = null; continue; }
+      const bullet = value.match(/^(?:[-*+] |\d+\. )(.+)$/);
+      if (bullet) {
+        const tag = /^\d/.test(value) ? 'ol' : 'ul';
+        if (!list || list.tagName.toLowerCase() !== tag) { list = node(tag); if (tag === 'ol') list.start = parseInt(value, 10); article.append(list); }
+        const li = node('li'); inline(li, bullet[1]); list.append(li); continue;
+      }
+      list = null;
+      if (/^(---+|\*\*\*+)$/.test(value)) { article.append(node('hr')); continue; }
+      const p = node(value.startsWith('> ') ? 'blockquote' : 'p'); inline(p, value.startsWith('> ') ? value.slice(2) : line); article.append(p);
+    }
+    return article;
+  }
+  function contents(root) {
+    root.querySelectorAll(':scope > .reader-contents').forEach(el => el.remove());
+    const headings = [...root.querySelectorAll('h2,h3,h4')].filter(h => !h.closest('.card,.run-card,.reader-contents,[data-reader-source],[hidden]'));
+    if (headings.length < 2) return;
+    const details = node('details'); details.className = 'reader-contents';
+    details.append(node('summary', '이 리포트 목차 · ' + headings.length + '개 항목'));
+    const nav = node('nav'); nav.setAttribute('aria-label', '리포트 목차');
+    headings.forEach(h => {
+      if (!h.id) h.id = 'reader-section-' + (++serial);
+      h.dataset.readerHeading = ''; h.tabIndex = -1;
+      const a = node('a', h.textContent); a.href = '#' + h.id;
+      if (h.tagName !== 'H2') a.className = 'reader-subsection';
+      a.addEventListener('click', event => {
+        event.preventDefault();
+        for (let ancestor = h.parentElement; ancestor; ancestor = ancestor.parentElement) if (ancestor.tagName === 'DETAILS') ancestor.open = true;
+        h.scrollIntoView({block: 'start'}); h.focus({preventScroll: true});
+      }); nav.append(a);
+    });
+    details.append(nav); root.prepend(details);
+  }
+  function enhance(root) {
+    if (!root) return;
+    root.querySelectorAll('pre[data-report-markdown]').forEach(pre => {
+      const previous = rendered.get(pre);
+      if (previous && previous.source === pre.textContent) return;
+      const article = markdown(pre.textContent);
+      if (previous) previous.article.replaceWith(article);
+      else {
+        const details = node('details'); details.dataset.readerSource = '';
+        details.append(node('summary', 'Markdown 원문 보기'));
+        pre.before(article, details); details.append(pre);
+      }
+      rendered.set(pre, {source: pre.textContent, article});
+    });
+    root.querySelectorAll('table').forEach(table => {
+      if (table.closest('.reader-table,.account-table-wrap,.summary-scroll')) return;
+      const wrap = node('div'); wrap.className = 'reader-table'; wrap.tabIndex = 0;
+      wrap.setAttribute('role', 'region'); wrap.setAttribute('aria-label', '리포트 표 · 가로로 스크롤하여 전체 보기');
+      table.before(wrap); wrap.append(table);
+    });
+    root.querySelectorAll('.grid').forEach(grid => {
+      const cards = [...grid.querySelectorAll(':scope > a.card')];
+      if (cards.length < 2 || grid.dataset.readerSearch) return;
+      grid.dataset.readerSearch = 'true';
+      const box = node('div'); box.className = 'reader-search';
+      const input = node('input'); input.type = 'search'; input.placeholder = '제목 · 종목 · 채널 · 키워드'; input.id = 'report-search-' + (++serial);
+      const label = node('label', '리포트 찾기'); label.htmlFor = input.id;
+      const status = node('p'); status.setAttribute('role', 'status'); status.setAttribute('aria-live', 'polite');
+      const update = () => {
+        const terms = input.value.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean); let count = 0;
+        cards.forEach(card => { card.hidden = !terms.every(t => card.textContent.toLocaleLowerCase().includes(t)); if (!card.hidden) count += 1; });
+        status.textContent = cards.length + '개 중 ' + count + '개 표시' + (count ? '' : ' · 검색어를 지우거나 다른 키워드를 입력하세요.');
+      };
+      input.addEventListener('input', update); box.append(label, input, status); grid.before(box); update();
+    });
+    contents(root);
+  }
+  window.TradingAgentsReader = {enhance};
+  const main = document.querySelector('main');
+  if (main && !main.hasAttribute('data-reader-dynamic')) enhance(main);
+  if (main) {
+    const top = node('button', '↑ 맨 위'); top.type = 'button'; top.className = 'reader-back'; top.setAttribute('aria-label', '리포트 맨 위로 이동');
+    top.addEventListener('click', () => { const target = document.querySelector('h1') || main; target.tabIndex = -1; target.scrollIntoView({block: 'start'}); target.focus({preventScroll: true}); });
+    document.body.append(top);
+  }
+})();
+</script>
+</body>
+</html>

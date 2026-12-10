@@ -1,0 +1,608 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>YouTube 투자자용 검증 리포트 - 역대급 호재 뜬 &#x27;현대차&#x27;, 이제 진짜 반등할까?(+모비스)</title>
+  <style>
+:root {
+  color-scheme: light;
+  --bg: #f7f8fb;
+  --panel: #ffffff;
+  --text: #172033;
+  --muted: #667085;
+  --line: #d9dee8;
+  --accent: #0f766e;
+  --accent-2: #2563eb;
+  --warn: #b45309;
+  --bad: #b42318;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+main { width: min(1120px, calc(100% - 32px)); margin: 0 auto; padding: 32px 0 56px; }
+a { color: var(--accent-2); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.hero { padding: 28px 0 22px; border-bottom: 1px solid var(--line); margin-bottom: 28px; }
+.hero.compact { padding-top: 12px; }
+.hero h1 { margin: 0; font-size: clamp(28px, 4vw, 44px); line-height: 1.15; letter-spacing: 0; }
+.hero p { max-width: 760px; color: var(--muted); margin: 12px 0 0; }
+.eyebrow { color: var(--accent); font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0; margin: 0 0 8px; }
+section { margin: 28px 0; }
+h2, h3, h4, h5 { letter-spacing: 0; line-height: 1.25; }
+.synthesis-callout { padding: clamp(20px, 4vw, 34px); border: 1px solid #6ee7d8; border-radius: 18px; background: linear-gradient(135deg, #ecfdf9 0%, #eff6ff 100%); box-shadow: 0 18px 44px rgba(15, 118, 110, .12); }
+.synthesis-callout.unavailable { border-color: var(--line); background: var(--panel); box-shadow: none; }
+.synthesis-callout h2 { margin: 0; font-size: clamp(24px, 3.2vw, 36px); }
+.synthesis-callout .lead { max-width: 900px; font-size: 17px; color: #334155; }
+.cta-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.primary-link, .secondary-link { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 16px; border-radius: 999px; font-weight: 800; }
+.primary-link { color: white; background: var(--accent); }
+.secondary-link { color: var(--accent-2); border: 1px solid #93c5fd; background: white; }
+.primary-link:hover, .secondary-link:hover { text-decoration: none; filter: brightness(.97); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.card, .run { display: flex; flex-direction: column; gap: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; color: var(--text); min-height: 128px; }
+.run { padding: 16px; }
+.card:hover, .run:hover { border-color: var(--accent-2); text-decoration: none; }
+.thumb { display: flex; align-items: center; justify-content: center; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; background: #e9edf5; border-radius: 8px 8px 0 0; color: var(--muted); font-size: 13px; font-weight: 700; }
+.thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.thumb-empty span { padding: 0 14px; text-align: center; }
+.card-body { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px 16px; }
+.card strong { line-height: 1.35; }
+.source-line { color: #3f4a5f; font-weight: 600; }
+.runs { display: grid; gap: 10px; }
+.badge { display: inline-flex; width: fit-content; border-radius: 999px; padding: 2px 9px; background: #e6f4f1; color: var(--accent); font-size: 12px; font-weight: 700; }
+.status-contradicted, .status-llm_failed { background: #fee4e2; color: var(--bad); }
+.status-unverified, .status-stale { background: #fff4d6; color: var(--warn); }
+small, .muted { color: var(--muted); }
+.topnav { display: flex; gap: 14px; margin-bottom: 16px; font-size: 14px; }
+.stats { display: flex; flex-wrap: wrap; gap: 10px; }
+.stats span { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; }
+.report { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: min(5vw, 36px); }
+.report-head { border-bottom: 1px solid var(--line); margin-bottom: 24px; padding-bottom: 20px; }
+.report-head h1 { margin: 0; font-size: clamp(24px, 3.5vw, 38px); line-height: 1.2; }
+.meta { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
+.scope-note { padding: 12px 14px; border-left: 4px solid var(--warn); border-radius: 6px; background: #fff7ed; color: #7c2d12; }
+.synthesis-report h2 { margin-top: 34px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.synthesis-report h3 { margin: 24px 0 8px; color: #0f4c5c; }
+.synthesis-report p, .synthesis-report li { overflow-wrap: anywhere; }
+pre { overflow: auto; background: #111827; color: #f9fafb; border-radius: 8px; padding: 14px; }
+code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+details { margin-top: 28px; border-top: 1px solid var(--line); padding-top: 18px; }
+@media (max-width: 640px) {
+  main { width: min(100% - 20px, 1120px); padding-top: 18px; }
+  .report { padding: 18px; }
+  .synthesis-callout { border-radius: 14px; padding: 18px; }
+  .cta-row a { width: 100%; }
+  .mobile-report { border-radius: 12px; }
+}
+</style>
+</head>
+<body>
+  <main>
+<nav class="topnav"><a href="index.html">실행 목록</a><a href="../../index.html">YouTube 홈</a></nav>
+<article class="report">
+  <header class="report-head">
+    <p class="eyebrow">youtube_20261210_095312</p>
+    <h1>역대급 호재 뜬 &#x27;현대차&#x27;, 이제 진짜 반등할까?(+모비스)</h1>
+    <div class="meta">
+      <span class="badge status-asr_uncertain">asr_uncertain</span>
+      <a href="https://www.youtube.com/watch?v=Mlf-MBxtAic">원본 영상</a>
+    </div>
+  </header>
+  <h2>현대차·현대모비스 반등론 검증: 로봇 수주와 전기차 세제가 이익으로 이어질까</h2>
+<p><strong>2026년 12월 10일 기준</strong> · 분석 대상: <a href="https://www.youtube.com/watch?v=Mlf-MBxtAic">경제사냥꾼 영상, 2026년 12월 9일 공개</a></p>
+<p><strong>핵심 판단:</strong> 영상은 현대모비스의 로봇 부품 외부 수주와 현대차의 전기차 세제 혜택을 반등의 두 축으로 제시한다. 두 변수 모두 추적할 가치가 있지만, 제공 자료로는 영상이 말한 당일 강세와 외국인 수급부터 확인되지 않는다. 실적 관점에서 중요한 것은 로봇 손을 공개했는지가 아니라 <strong>외부 고객 주문이 납품과 매출로 이어지는지</strong>, 전기차 판매량이 늘었는지가 아니라 <strong>가격 인하 후에도 적용 가능한 세제 혜택과 판매량 증가가 이익 감소를 상쇄하는지</strong>다.</p>
+<h3>영상 주장과 확인된 사실·근거</h3>
+<p>| 항목 | 영상 주장 | 확인된 사실·근거 |</p>
+<p>|---|---|---|</p>
+<p>| 주가·수급 (C1·C2·C12) | 코스피가 하락한 날 장중 현대차는 약 2%, 현대모비스는 10% 넘게 올랐고 외국인 매수가 이어졌다. 현대차의 2026년 초 151% 상승과 78만 원 사상 최고가를 이번 반등의 비교 사례로 제시했다. | <strong>미검증.</strong> 거래일과 같은 시각의 지수·종목 시세, 외국인 순매수 자료가 없다. 151%의 시작·종료일과 수정주가 기준, 78만 원이 장중 고가인지 종가인지도 확인되지 않았다. 로봇·세제 기대가 당일 강세를 일으켰다는 설명은 영상의 해석이다. |</p>
+<p>| CES·로봇 (C3–C5) | 현대차그룹이 2026년 CES에서 로봇을 공개하고 2028년부터 미국 공장에 투입할 계획을 밝혔으며, 현대모비스는 2027년 CES에서 로봇 손을 공개하고 해외 기업과 부품 판매를 논의할 예정이라고 설명했다. CES 개막일은 미국 현지 1월 6일로 제시했다. | <strong>공식 일정·회사 발표 미확보.</strong> ‘Atlas(아틀라스)’는 자동자막의 제품명 교정 후보이며, 실제 명칭과 공장 배치 계획은 확인되지 않았다. 전시·미팅과 외부 수주·양산·매출 인식은 별개다. 계약 자료가 없다는 이유로 미수주를 단정할 수도 없다. |</p>
+<p>| 미국 아이오닉 5 (C6·C7) | 가격이 원화 기준 1,300만 원 넘게 낮아진 뒤 미국 판매량이 전년 대비 8% 넘게 늘었다고 설명했다. | <strong>두 수치 모두 미검증.</strong> 동일 조건의 트림별 달러 가격, 적용 환율, 전년 동기 판매대수가 없다. 판매 증가가 확인되더라도 인센티브·재고·계절성의 영향을 분리하지 않으면 가격 인하의 효과로 볼 수 없다. |</p>
+<p>| 전기차 세제·경영진 발언 (C8·C9·C11) | 국회가 전기차 판매 실적에 따른 세제 혜택을 가능하게 하는 조세특례제한법 개정안을 통과시켰고, 2027년 1월 시행령 개정이 예정돼 있다고 설명했다. 정의선 회장이 혜택 활용 방안을 찾겠다고 말했다고 전했다. | <strong>법률·시행령·발언 원문 미확보.</strong> 국회 통과, 법률 공포·시행, 시행령 확정은 구분해야 한다. 2026년 12월 2일과 12월 8일은 각각 통과일과 발언일의 잠정 해석일 뿐이다. 미국 판매에 한국 세제가 적용되는지, 현대차의 실효 공제액이 얼마인지 확인되지 않았다. |</p>
+<p>| 현대모비스 전동화 손익 (C10) | 삼성증권이 전기차 부품 사업 적자를 2026년 9,000억 원, 2027년 4,000억 원으로 추정했다고 전했다. | 두 숫자의 차이인 <strong>5,000억 원은 산술상 맞지만</strong>, 삼성증권이 실제로 제시한 수치인지, 어느 사업 범위와 손익 기준을 썼는지는 미검증이다. 영상이 인용한 수치는 전망치이지 회사의 확정 실적이 아니다. |</p>
+<h3>근거의 한계</h3>
+<ul>
+<li>수집된 검색 결과 9건 중 8건은 주장과 겹치는 내용이 없고, 나머지 1건도 연도만 겹치는 네오클라우드 기사다. 일부는 오류·탐색 메뉴가 섞였고 5건은 발췌문이 비어 있다. 수집 단계의 <code>verified</code> 표시는 주장 검증을 뜻하지 않는다. <strong>유효한 지지·반박 자료는 모두 0건</strong>이며, 근거 부족은 반증이 아니다. 위 영상 링크는 주장 출처이지 독립 검증 자료가 아니다.</li>
+<li>C1–C12의 기록 시각 <strong>00:00:00</strong>은 공통 청크 시작점이다. 범위는 <strong>00:00–02:22</strong>로, 영상 길이 <strong>02:21</strong>보다 1초 길다. 개별 발화의 정확한 시각이나 ‘당일’·‘어제’의 기준일을 특정할 수 없다. <code>transcript_quality</code>는 한국어 자동자막 90개 세그먼트에 대해 <code>good</code>(1.0)이지만, 수치와 고유명사의 정확성까지 보장하지 않는다.</li>
+<li>주장 검증의 <code>source_confidence</code>는 전 항목 <strong>0.0</strong>이다. <code>asr_confidence</code>는 <strong>0.45–0.90</strong>으로, 로봇 명칭·배치(C3) 0.45, 삼성증권 인용(C10) 0.75, 로봇 손·미팅(C5) 0.78, 주요 시세·가격·판매·세제 주장 0.88이다. 이는 자막 해석의 추정치이며 사실일 확률이 아니다.</li>
+<li><strong>미검증·수동 확인 필요:</strong> Bloomberg·Morningstar 원문은 제공되지 않았으며, 해당 출처에 귀속시킬 근거도 없다. 삼성증권 보고서 원문, 비공개 고객 미팅·미공시 주문·내부 양산 일정, 차량당 이익·실효 공제액·부품 계약 단가는 원문이나 당사자 확인 없이는 검증할 수 없다.</li>
+</ul>
+<h3>상승 논리와 무효화 조건</h3>
+<ul>
+<li><strong>현대모비스 — 로봇 부품의 외부 매출:</strong> 그룹 내 공장 배치 계획과 별개로 외부 고객의 확정 주문이 반복 납품과 매출로 이어지면, 기술 시연을 넘어 사업성을 평가할 근거가 생긴다. 반대로 회사가 상용화 일정을 연기·철회하거나 공개된 계약이 시험용 소량 공급에 그친다면, <strong>단기 양산·매출 기대</strong>는 약해진다. CES 직후 계약 공시가 없다는 것만으로 사업 논리가 무효가 되지는 않는다.</li>
+<li><strong>현대차 — 가격 경쟁력과 이익 방어:</strong> 같은 시장·차급에서 가격 인하가 실제 수요를 늘리고, 적용 가능한 세제 혜택과 추가 판매 이익이 차량당 이익 감소를 상쇄할 때 성립하는 논리다. 해당 판매가 공제 대상에서 제외되면 그 판매를 전제로 한 <strong>세제 방어 논리</strong>는 성립하지 않는다. 적용되더라도 실효 공제액이 작고 판매 증가가 단위 이익 감소를 메우지 못하면, 판매량 증가를 이익 개선으로 해석할 수 없다.</li>
+<li><strong>현대모비스 — 전기차 판매 증가의 파급효과:</strong> 현대차 판매가 늘더라도 현대모비스가 해당 모델에 공급하는 부품 범위, 차량당 매출과 마진에 따라 손익 효과가 달라진다. 납품량이 늘어도 같은 사업 범위에서 적자가 줄지 않으면 물량 증가를 근거로 한 수익성 개선 논리는 약해진다.</li>
+<li><strong>주가 — 당일 강세와 추세 반등은 별개:</strong> 같은 시각의 상대 강세나 외국인 순매수 연속성이 확인되지 않으면 영상의 수급 해석은 약해진다. 강세가 확인되더라도 업종 전반의 움직임, 다른 동시기 재료와 발표 시각을 대조해야 로봇·세제 기대의 영향을 판단할 수 있다. 과거 151% 수치는 검증되더라도 이번 반등 폭의 근거가 되지 않는다.</li>
+</ul>
+<h3>가까운 체크포인트</h3>
+<p>아래 링크는 이번 검증에서 확보한 증거가 아니라 <strong>후속 확인 경로</strong>다.</p>
+<p>1. <strong>거래일 확정 후 — <a href="https://data.krx.co.kr/">KRX 정보데이터시스템</a>:</strong> 12월 9일을 출발점으로 실제 거래일과 종목을 특정한다. 전일 종가 대비 동일 시각의 코스피·양사 등락률, 종목별 외국인 순매수 대금과 연속 일수, 직전 상승장 상대수익률을 대조한다. 일별 순매수만 확인되면 장중 내내 매수가 이어졌다고 해석하지 않는다.</p>
+<p>2. <strong>CES 전후 — <a href="https://www.ces.tech/">CES 주최 측</a>·<a href="https://dart.fss.or.kr/">DART 전자공시</a>:</strong> 현지 전시장 개막과 미디어 행사 일정을 구분한다. 양사와 Boston Dynamics의 공식 발표에서 제품명, 배치 계획, 현대모비스 출품 여부를 확인한다. 이후 회사·고객사 발표나 공시에서 <strong>확정 주문 → 양산 개시 → 첫 납품 → 매출 인식</strong>을 각각 추적한다.</p>
+<p>3. <strong>시행령 공개 시 — <a href="https://likms.assembly.go.kr/bill/main.do">국회 의안정보시스템</a>·<a href="https://www.law.go.kr/">국가법령정보센터</a>:</strong> 의안번호와 본회의 처리일, 공포 조문·부칙을 확인한다. 영상이 언급한 2027년 1월 일정은 잠정으로 두고, 입법예고와 확정 시행령을 구분한다. 대상 기업·차량, 생산 또는 판매 요건, 적용 지역, 공제율·한도·시행일을 확인한다. 정의선 회장 발언도 실제 발언일과 원문을 대조해 검토와 확정 방침을 구분한다.</p>
+<p>4. <strong>다음 미국 판매 발표·양사 실적 발표 때 — <a href="https://www.hyundainews.com/">현대차 미국 뉴스룸</a>·<a href="https://ecos.bok.or.kr/">한국은행 ECOS</a>:</strong> 동일 트림·구동계의 달러 MSRP와 적용일 환율로 인하폭을 재현하고, 배송료·인센티브를 별도로 본다. 전년 동기 판매대수를 대조한 뒤 판매 증가와 이익률을 함께 추적한다. 현대모비스는 공개되는 범위에서 전동화 매출·손익을 확인하고, 삼성증권 원문을 확보할 경우 보고서 발간일·사업 범위·손익 기준을 맞춰 비교한다.</p>
+  <details>
+    <summary>공개 요약 JSON</summary>
+    <pre>{
+  &quot;version&quot;: 4,
+  &quot;video_id&quot;: &quot;Mlf-MBxtAic&quot;,
+  &quot;title&quot;: &quot;역대급 호재 뜬 &#x27;현대차&#x27;, 이제 진짜 반등할까?(+모비스)&quot;,
+  &quot;url&quot;: &quot;https://www.youtube.com/watch?v=Mlf-MBxtAic&quot;,
+  &quot;channel&quot;: &quot;경제사냥꾼&quot;,
+  &quot;channel_id&quot;: &quot;UC7usMJDHmtbs_oegmzQKKMA&quot;,
+  &quot;source_url&quot;: &quot;https://www.youtube.com/@%EA%B2%BD%EC%A0%9C%EC%82%AC%EB%83%A5%EA%BE%BC/shorts&quot;,
+  &quot;thumbnail_url&quot;: &quot;https://i.ytimg.com/vi/Mlf-MBxtAic/maxresdefault.jpg&quot;,
+  &quot;published_at&quot;: &quot;2026-12-09T12:00:36+00:00&quot;,
+  &quot;status&quot;: &quot;asr_uncertain&quot;,
+  &quot;strategy_source_tier&quot;: &quot;STANDARD&quot;,
+  &quot;strategy_evidence_weight&quot;: &quot;STANDARD&quot;,
+  &quot;strategy_validation_policy&quot;: &quot;STANDARD_REVIEW&quot;,
+  &quot;transcript_status&quot;: &quot;available&quot;,
+  &quot;transcript_source&quot;: &quot;automatic&quot;,
+  &quot;transcript_chars&quot;: 1708,
+  &quot;transcript_quality&quot;: {
+    &quot;status&quot;: &quot;good&quot;,
+    &quot;score&quot;: 1.0,
+    &quot;warnings&quot;: [],
+    &quot;source&quot;: &quot;automatic&quot;,
+    &quot;language&quot;: &quot;Korean (Original)&quot;,
+    &quot;model_or_format&quot;: &quot;json3&quot;,
+    &quot;chars&quot;: 1708,
+    &quot;segments&quot;: 90,
+    &quot;duration_seconds&quot;: 141,
+    &quot;repeated_ngram_ratio&quot;: 0.0
+  },
+  &quot;generated_at&quot;: &quot;2026-12-10T09:53:12.522272+09:00&quot;,
+  &quot;llm_status&quot;: &quot;success&quot;,
+  &quot;research_status&quot;: &quot;success&quot;,
+  &quot;claim_verification_status&quot;: &quot;success&quot;,
+  &quot;research_pipeline_version&quot;: 4,
+  &quot;evidence_count&quot;: 9,
+  &quot;claim_status_summary&quot;: {
+    &quot;unverified&quot;: 11,
+    &quot;asr_uncertain&quot;: 1
+  },
+  &quot;claims&quot;: [
+    {
+      &quot;claim_id&quot;: &quot;C1&quot;,
+      &quot;claim_text&quot;: &quot;앞선 상승장에서 상대적으로 부진했던 현대차와 현대모비스가 코스피 하락일에 장중 각각 약 2%, 10% 넘게 올랐고 외국인 매수세가 이어졌다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.99,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:00:00&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.88,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;현대차 장중 약 +2%, 현대모비스 장중 +10% 초과&quot;,
+        &quot;observed&quot;: &quot;확인 불가: 해당 거래일의 시세와 수급 자료 없음&quot;
+      },
+      &quot;investor_implication&quot;: &quot;동일 시각의 지수·종목 수익률과 외국인 수급을 확인하기 전에는 시장과 차별화된 반등 신호로 보기 어렵다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C2&quot;,
+      &quot;claim_text&quot;: &quot;현대차는 2026년 초 151% 상승한 구간이 있었고 78만 원으로 사상 최고가를 기록한 뒤 하락했다. 영상은 로봇 기대 약화를 하락 원인으로 해석했다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.99,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:00:00&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.88,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;2026년 초 +151%, 사상 최고가 780,000원&quot;,
+        &quot;observed&quot;: &quot;확인 불가: 산정 기간, 상장 이후 가격 이력과 기업행동 자료 없음&quot;
+      },
+      &quot;investor_implication&quot;: &quot;과거 상승폭을 이번 반등의 잠재 수익률이나 목표가의 근거로 쓰기 어렵다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C3&quot;,
+      &quot;claim_text&quot;: &quot;2026년 1월 CES에서 자막에 ‘나틀라스’로 표기된 로봇을 공개했고 2028년부터 미국 자동차 공장에 투입할 계획이라고 밝혔다.&quot;,
+      &quot;status&quot;: &quot;asr_uncertain&quot;,
+      &quot;confidence&quot;: 0.98,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:00:00&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.45,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;2026년 1월 CES 공개, 2028년부터 미국 공장 투입 계획&quot;,
+        &quot;observed&quot;: &quot;확인 불가: 회사 발표문이나 기조연설 원문 없음&quot;
+      },
+      &quot;investor_implication&quot;: &quot;공장 배치 계획이 확인되더라도 실제 배치, 외부 수주, 매출 인식과는 구분해야 한다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C4&quot;,
+      &quot;claim_text&quot;: &quot;CES 2027이 미국 현지시간 2027년 1월 6일에 개막한다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.99,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:00:00&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.9,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;2027-01-06 미국 현지시간 개막&quot;,
+        &quot;observed&quot;: &quot;확인 불가: CES 주최 측 공식 일정 없음&quot;
+      },
+      &quot;investor_implication&quot;: &quot;공식 일정 확인 전에는 1월 6일을 행사 관련 투자 일정의 기준으로 삼기 어렵다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C5&quot;,
+      &quot;claim_text&quot;: &quot;현대모비스는 CES 2027에서 물건을 잡는 로봇 손을 공개하고 해외 기업과 부품 판매를 논의할 예정이다. 수주와 양산·판매는 확정 실적이 아니라 확인 과제다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.99,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:00:00&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.78,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;CES 2027 공개 예정, 수주액·양산 시점은 제시되지 않음&quot;,
+        &quot;observed&quot;: &quot;확인 불가: 회사 출품 자료나 고객사·계약 확인 자료 없음&quot;
+      },
+      &quot;investor_implication&quot;: &quot;수주, 양산 개시, 첫 납품, 매출 인식을 별개 단계로 확인해야 한다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C6&quot;,
+      &quot;claim_text&quot;: &quot;미국 아이오닉 5 가격을 원화로 1,300만 원 넘게 인하했다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.99,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:00:00&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.88,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;13,000,000원 초과 인하&quot;,
+        &quot;observed&quot;: &quot;확인 불가: 미국 전후 MSRP, 적용 트림과 환율 자료 없음&quot;
+      },
+      &quot;investor_implication&quot;: &quot;동일 조건의 가격표와 원화 환산 기준을 확인하기 전에는 인하폭을 차량당 이익 감소의 대용치로 쓰기 어렵다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C7&quot;,
+      &quot;claim_text&quot;: &quot;미국 아이오닉 5 판매량이 가격 인하 후 전년 대비 8% 넘게 늘었다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.99,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:00:00&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.88,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;미국 판매량 전년 대비 +8% 초과&quot;,
+        &quot;observed&quot;: &quot;확인 불가: 가격 시행일과 동일 비교 기간의 판매대수 없음&quot;
+      },
+      &quot;investor_implication&quot;: &quot;증가율을 가격 인하 효과나 수익성 개선의 근거로 사용하기에는 자료가 부족하다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C8&quot;,
+      &quot;claim_text&quot;: &quot;‘지난 2일’ 국회가 전기차 판매 실적에 따른 세제 혜택을 가능하게 하는 조세특례제한법 개정안을 통과시켰고, 2027년 1월 시행령 개정이 예정돼 있다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.99,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:00:00&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.88,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;‘지난 2일’ 통과(2026-12-02 잠정 해석), 2027년 1월 시행령 개정 예정&quot;,
+        &quot;observed&quot;: &quot;확인 불가: 의안·본회의 기록, 법률 원문과 시행령 일정 없음&quot;
+      },
+      &quot;investor_implication&quot;: &quot;대상 기업·차량·판매 지역과 공제율·한도가 확인되기 전에는 예상 이익에 혜택을 반영할 근거가 없다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C9&quot;,
+      &quot;claim_text&quot;: &quot;정의선 회장이 영상이 ‘어제’라고 부른 날 전기차 세제 혜택을 활용할 방안을 찾겠다고 말했다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.99,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:00:00&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.88,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;‘어제’ 발언(공개일 기준 2026-12-08 잠정 해석)&quot;,
+        &quot;observed&quot;: &quot;확인 불가: 실제 발언일, 행사명과 직접 인용 없음&quot;
+      },
+      &quot;investor_implication&quot;: &quot;발언 원문을 확인하기 전에는 가격이나 수익성에 관한 경영진 지침으로 볼 수 없다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C10&quot;,
+      &quot;claim_text&quot;: &quot;삼성증권은 현대모비스 전기차 부품 사업 적자가 2026년 9,000억 원에서 2027년 4,000억 원으로 5,000억 원 줄어들 것으로 추정했다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.99,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:00:00&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.75,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;2026년 적자 9,000억 원, 2027년 적자 4,000억 원, 5,000억 원 축소 전망&quot;,
+        &quot;observed&quot;: &quot;주장 내부의 산술 차이만 5,000억 원으로 확인; 원문 추정치는 확인 불가&quot;
+      },
+      &quot;investor_implication&quot;: &quot;보고서 원문에서 적자 축소의 가정과 손익 항목을 확인하기 전에는 이익 추정의 근거로 쓰기 어렵다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C11&quot;,
+      &quot;claim_text&quot;: &quot;현대차가 저가 중국산 전기차에 대응해 가격을 낮춰도 세제 혜택으로 이익 감소를 완화할 수 있고, 판매량이 늘면 부품 공급사인 현대모비스에도 유리하다는 해석이다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.98,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:00:00&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.88,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;정량적인 공제액과 양사 이익 효과는 제시되지 않음&quot;,
+        &quot;observed&quot;: &quot;확인 불가: 경쟁가격·세액·단위 수익성·공급 범위 자료 없음&quot;
+      },
+      &quot;investor_implication&quot;: &quot;같은 시장·차급의 경쟁 가격, 실효 공제액, 가격 인하 후 차량당 이익과 부품 공급 수익성을 확인할 때까지 조건부 시나리오로만 다뤄야 한다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C12&quot;,
+      &quot;claim_text&quot;: &quot;CES 로봇 부품 수주 기대와 전기차 세제 지원 가능성이 당일 강세의 배경이며, 실제 수주·양산·판매와 혜택 규모가 반등 지속을 좌우할 것이라는 해석이다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.99,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:00:00&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.88,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;당일 강세와 과거 +151% 상승 구간의 유사성; 반등 지속률은 제시되지 않음&quot;,
+        &quot;observed&quot;: &quot;확인 불가: 동일 기준의 가격·수급 및 재료 공개 시각 자료 없음&quot;
+      },
+      &quot;investor_implication&quot;: &quot;로봇 계약과 세제 적용은 추적할 변수지만, 현재 근거로 당일 상승 원인이나 반등 지속성을 확정할 수 없다.&quot;
+    }
+  ],
+  &quot;entities&quot;: [],
+  &quot;evidence&quot;: [
+    {
+      &quot;evidence_id&quot;: &quot;E1&quot;,
+      &quot;claim_id&quot;: &quot;C1&quot;,
+      &quot;title&quot;: &quot;Buy the Spike in AeroVironment (AVAV) Stock After Earnings?&quot;,
+      &quot;source_url&quot;: &quot;https://finance.yahoo.com/markets/stocks/articles/buy-spike-aerovironment-avav-stock-222600150.html&quot;,
+      &quot;publisher&quot;: &quot;Zacks&quot;,
+      &quot;published_at&quot;: &quot;2026-12-09T22:26:00+00:00&quot;,
+      &quot;source_tier&quot;: &quot;market_or_news&quot;,
+      &quot;excerpt&quot;: &quot;Buy the Spike in AeroVironment (AVAV) Stock After Earnings? Oops, something went wrong Skip to navigation Skip to main content Skip to right column Home News Finance Sports More News US Politics World Tech Science Originals 2026 Elections Weather Newsletter...&quot;
+    },
+    {
+      &quot;evidence_id&quot;: &quot;E2&quot;,
+      &quot;claim_id&quot;: &quot;C1&quot;,
+      &quot;title&quot;: &quot;Cathie Wood makes a surprising shift from Nvidia to AMD&quot;,
+      &quot;source_url&quot;: &quot;https://finance.yahoo.com/technology/articles/cathie-wood-makes-surprising-shift-204239804.html&quot;,
+      &quot;publisher&quot;: &quot;GuruFocus.com&quot;,
+      &quot;published_at&quot;: &quot;2026-12-09T20:42:39+00:00&quot;,
+      &quot;source_tier&quot;: &quot;market_or_news&quot;,
+      &quot;excerpt&quot;: &quot;Cathie Wood makes a surprising shift from Nvidia to AMD Oops, something went wrong Skip to navigation Skip to main content Skip to right column Home News Finance Sports More News US Politics World Tech Science Originals 2026 Elections Weather Newsletters Fi...&quot;
+    },
+    {
+      &quot;evidence_id&quot;: &quot;E4&quot;,
+      &quot;claim_id&quot;: &quot;C2&quot;,
+      &quot;title&quot;: &quot;3 AI Stocks With Revenue Growth Over 20%&quot;,
+      &quot;source_url&quot;: &quot;https://finance.yahoo.com/technology/ai/articles/3-ai-stocks-revenue-growth-201419788.html&quot;,
+      &quot;publisher&quot;: &quot;Simply Wall St.&quot;,
+      &quot;published_at&quot;: &quot;2026-12-09T20:14:19+00:00&quot;,
+      &quot;source_tier&quot;: &quot;market_or_news&quot;,
+      &quot;excerpt&quot;: &quot;3 AI Stocks With Revenue Growth Over 20% Oops, something went wrong Skip to navigation Skip to main content Skip to right column Home News Finance Sports More News US Politics World Tech Science Originals 2026 Elections Weather Newsletters Finance My portfo...&quot;
+    },
+    {
+      &quot;evidence_id&quot;: &quot;E5&quot;,
+      &quot;claim_id&quot;: &quot;C5&quot;,
+      &quot;title&quot;: &quot;Needham sees about 4 GW of neocloud capacity coming online in 2027, keeps ratings unchanged&quot;,
+      &quot;source_url&quot;: &quot;https://finance.yahoo.com/technology/ai/articles/needham-sees-4-gw-neocloud-185937778.html&quot;,
+      &quot;publisher&quot;: &quot;Blockspace&quot;,
+      &quot;published_at&quot;: &quot;2026-12-09T18:59:37+00:00&quot;,
+      &quot;source_tier&quot;: &quot;news&quot;,
+      &quot;excerpt&quot;: &quot;&quot;
+    },
+    {
+      &quot;evidence_id&quot;: &quot;E6&quot;,
+      &quot;claim_id&quot;: &quot;C6&quot;,
+      &quot;title&quot;: &quot;Prediction: A $5,000 Investment in Costco Will Be Worth This Much by the End of 2031&quot;,
+      &quot;source_url&quot;: &quot;https://finance.yahoo.com/markets/stocks/articles/prediction-5-000-investment-costco-002501508.html&quot;,
+      &quot;publisher&quot;: &quot;Motley Fool&quot;,
+      &quot;published_at&quot;: &quot;2026-12-10T00:25:01+00:00&quot;,
+      &quot;source_tier&quot;: &quot;news&quot;,
+      &quot;excerpt&quot;: &quot;&quot;
+    },
+    {
+      &quot;evidence_id&quot;: &quot;E7&quot;,
+      &quot;claim_id&quot;: &quot;C7&quot;,
+      &quot;title&quot;: &quot;Global Lithium Sorbents Market Report 2026-2036: Assesses Project Pipelines, Regulations, Water Constraints and Replacement Demand&quot;,
+      &quot;source_url&quot;: &quot;https://finance.yahoo.com/markets/commodities/articles/global-lithium-sorbents-market-report-151600777.html&quot;,
+      &quot;publisher&quot;: &quot;GlobeNewswire&quot;,
+      &quot;published_at&quot;: &quot;2026-12-09T15:16:00+00:00&quot;,
+      &quot;source_tier&quot;: &quot;news&quot;,
+      &quot;excerpt&quot;: &quot;&quot;
+    },
+    {
+      &quot;evidence_id&quot;: &quot;E8&quot;,
+      &quot;claim_id&quot;: &quot;C7&quot;,
+      &quot;title&quot;: &quot;Embodied Carbon Software Market Forecast Report 2026-2036: Benchmarks Software Vendors and Data Providers by Market Position, Product Coverage, Integration,...&quot;,
+      &quot;source_url&quot;: &quot;https://finance.yahoo.com/technology/articles/embodied-carbon-software-market-forecast-151300032.html&quot;,
+      &quot;publisher&quot;: &quot;GlobeNewswire&quot;,
+      &quot;published_at&quot;: &quot;2026-12-09T15:13:00+00:00&quot;,
+      &quot;source_tier&quot;: &quot;news&quot;,
+      &quot;excerpt&quot;: &quot;&quot;
+    },
+    {
+      &quot;evidence_id&quot;: &quot;E9&quot;,
+      &quot;claim_id&quot;: &quot;C8&quot;,
+      &quot;title&quot;: &quot;BMO picks Canadian oil winners as crude prices face tougher outlook in 2027&quot;,
+      &quot;source_url&quot;: &quot;https://finance.yahoo.com/energy/articles/bmo-picks-canadian-oil-winners-233028024.html&quot;,
+      &quot;publisher&quot;: &quot;Investing.com&quot;,
+      &quot;published_at&quot;: &quot;2026-12-09T23:30:28+00:00&quot;,
+      &quot;source_tier&quot;: &quot;news&quot;,
+      &quot;excerpt&quot;: &quot;&quot;
+    }
+  ],
+  &quot;source_policy&quot;: {
+    &quot;raw_transcript_published&quot;: false,
+    &quot;raw_transcript_in_evidence&quot;: false,
+    &quot;research_pipeline_version&quot;: 4,
+    &quot;closed_source_claims&quot;: &quot;unverified_external_source&quot;,
+    &quot;auto_caption_warning&quot;: true,
+    &quot;local_asr_warning&quot;: false
+  }
+}</pre>
+  </details>
+</article>
+</main>
+  <style>
+.reader-contents { margin: 16px 0; padding: 12px 16px; border: 1px solid var(--line, #64748b); border-radius: 12px; }
+.reader-contents > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 750; }
+.reader-contents nav { display: grid; gap: 4px; max-height: 45vh; overflow: auto; margin: 8px 0; }
+.reader-contents a { display: block; min-height: 44px; padding: 10px; border-radius: 6px; color: inherit; overflow-wrap: anywhere; }
+.reader-contents a:hover { background: #80808020; }
+.reader-contents .reader-subsection { padding-inline-start: 24px; font-size: .92em; }
+.reader-prose, .report { overflow-wrap: anywhere; line-height: 1.8; }
+.reader-prose p, .reader-prose li { max-width: 85ch; }
+.reader-prose h2, .reader-prose h3, .reader-prose h4, [data-reader-heading] { scroll-margin-top: 100px; line-height: 1.45; }
+.reader-prose h2 { margin-top: 1.8em; padding-bottom: 8px; border-bottom: 1px solid var(--line, #64748b); }
+.reader-prose h3 { margin-top: 1.5em; }
+.reader-prose li { margin: .5em 0; }
+.reader-prose pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.reader-prose blockquote { margin: 16px 0; padding: 4px 16px; border-left: 3px solid var(--accent, #64748b); }
+.reader-table { overflow: auto; max-width: 100%; margin: 16px 0; border: 1px solid var(--line, #64748b); border-radius: 10px; }
+.reader-table table { border-collapse: collapse; width: 100%; margin: 0; font-size: .92rem; }
+.reader-table th, .reader-table td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line, #64748b); min-width: 110px; max-width: 400px; overflow-wrap: anywhere; white-space: normal; }
+.reader-table th { background: #80808018; }
+.reader-table tr:nth-child(even) { background: #80808008; }
+.reader-search { display: grid; gap: 8px; margin: 16px 0; }
+.reader-search label { font-weight: 700; }
+.reader-search input { box-sizing: border-box; width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid var(--line, #64748b); border-radius: 10px; background: var(--panel, #fff); color: var(--text, #132238); font: inherit; }
+.reader-search p { margin: 0; font-size: .86rem; }
+.reader-back { position: fixed; bottom: max(14px, env(safe-area-inset-bottom)); right: 14px; z-index: 30; min-height: 44px; border: 1px solid #778899; border-radius: 99px; padding: 10px 16px; background: #18344a; color: #fff; font: 700 14px system-ui; cursor: pointer; box-shadow: 0 3px 12px #0003; }
+[data-reader-source] { margin-top: 20px; }
+[data-reader-source] > summary { min-height: 44px; cursor: pointer; }
+[data-reader-source] pre { font-size: .85rem; }
+[data-reader-source] pre, .reader-prose { min-width: 0; }
+.reader-contents :focus-visible, .reader-search :focus-visible, .reader-back:focus-visible, .reader-table:focus-visible { outline: 3px solid var(--accent, #008c95); outline-offset: 3px; }
+.reader-search + .grid > [hidden] { display: none !important; }
+@media (max-width: 600px) { .reader-prose { font-size: 1rem; } .reader-contents { padding: 8px 12px; } }
+@media print { .reader-back, .reader-search, .reader-contents, [data-reader-source] { display: none !important; } .reader-table { overflow: visible; } .reader-prose { color: #000; background: #fff; } }
+</style><script>
+(() => {
+  'use strict';
+  let serial = 0;
+  const rendered = new WeakMap();
+  const node = (tag, text) => { const el = document.createElement(tag); if (text != null) el.textContent = text; return el; };
+  function inline(parent, text) {
+    const pattern = /(`[^`]+`|\*\*[^*]+\*\*|\[[^\]]+\]\(https?:\/\/[^\s)]+\))/g;
+    let start = 0;
+    for (const match of String(text).matchAll(pattern)) {
+      parent.append(document.createTextNode(text.slice(start, match.index)));
+      const value = match[0];
+      if (value.startsWith('`')) parent.append(node('code', value.slice(1, -1)));
+      else if (value.startsWith('**')) parent.append(node('strong', value.slice(2, -2)));
+      else {
+        const link = value.match(/^\[([^\]]+)\]\((.+)\)$/);
+        const a = node('a', link[1]); a.href = link[2]; a.rel = 'noopener noreferrer'; parent.append(a);
+      }
+      start = match.index + value.length;
+    }
+    parent.append(document.createTextNode(text.slice(start)));
+  }
+  const cells = line => line.trim().replace(/^\|/, '').replace(/\|$/, '').split(/(?<!\\)\|/).map(v => v.trim().replace(/\\\|/g, '|'));
+  function markdown(source) {
+    const article = node('article'); article.className = 'reader-prose';
+    const lines = source.split(/\r?\n/); let list = null;
+    for (let i = 0; i < lines.length; i += 1) {
+      const line = lines[i], value = line.trim();
+      if (!value) { list = null; continue; }
+      if (/^```/.test(value)) {
+        const code = []; i += 1;
+        while (i < lines.length && !/^```/.test(lines[i].trim())) code.push(lines[i++]);
+        const pre = node('pre'); pre.append(node('code', code.join('\n'))); article.append(pre); list = null; continue;
+      }
+      if (i + 1 < lines.length && value.includes('|') && cells(lines[i + 1]).every(v => /^:?-{3,}:?$/.test(v))) {
+        const table = node('table'), head = node('thead'), body = node('tbody');
+        const row = (values, tag) => { const tr = node('tr'); values.forEach(v => { const cell = node(tag); if (tag === 'th') cell.scope = 'col'; inline(cell, v); tr.append(cell); }); return tr; };
+        head.append(row(cells(line), 'th')); i += 2;
+        while (i < lines.length && lines[i].trim() && lines[i].includes('|')) body.append(row(cells(lines[i++]), 'td'));
+        i -= 1; table.append(head, body); article.append(table); list = null; continue;
+      }
+      const heading = value.match(/^(#{1,6})\s+(.+)$/);
+      if (heading) { const h = node('h' + Math.min(4, heading[1].length + 1)); inline(h, heading[2]); article.append(h); list = null; continue; }
+      const bullet = value.match(/^(?:[-*+] |\d+\. )(.+)$/);
+      if (bullet) {
+        const tag = /^\d/.test(value) ? 'ol' : 'ul';
+        if (!list || list.tagName.toLowerCase() !== tag) { list = node(tag); if (tag === 'ol') list.start = parseInt(value, 10); article.append(list); }
+        const li = node('li'); inline(li, bullet[1]); list.append(li); continue;
+      }
+      list = null;
+      if (/^(---+|\*\*\*+)$/.test(value)) { article.append(node('hr')); continue; }
+      const p = node(value.startsWith('> ') ? 'blockquote' : 'p'); inline(p, value.startsWith('> ') ? value.slice(2) : line); article.append(p);
+    }
+    return article;
+  }
+  function contents(root) {
+    root.querySelectorAll(':scope > .reader-contents').forEach(el => el.remove());
+    const headings = [...root.querySelectorAll('h2,h3,h4')].filter(h => !h.closest('.card,.run-card,.reader-contents,[data-reader-source],[hidden]'));
+    if (headings.length < 2) return;
+    const details = node('details'); details.className = 'reader-contents';
+    details.append(node('summary', '이 리포트 목차 · ' + headings.length + '개 항목'));
+    const nav = node('nav'); nav.setAttribute('aria-label', '리포트 목차');
+    headings.forEach(h => {
+      if (!h.id) h.id = 'reader-section-' + (++serial);
+      h.dataset.readerHeading = ''; h.tabIndex = -1;
+      const a = node('a', h.textContent); a.href = '#' + h.id;
+      if (h.tagName !== 'H2') a.className = 'reader-subsection';
+      a.addEventListener('click', event => {
+        event.preventDefault();
+        for (let ancestor = h.parentElement; ancestor; ancestor = ancestor.parentElement) if (ancestor.tagName === 'DETAILS') ancestor.open = true;
+        h.scrollIntoView({block: 'start'}); h.focus({preventScroll: true});
+      }); nav.append(a);
+    });
+    details.append(nav); root.prepend(details);
+  }
+  function enhance(root) {
+    if (!root) return;
+    root.querySelectorAll('pre[data-report-markdown]').forEach(pre => {
+      const previous = rendered.get(pre);
+      if (previous && previous.source === pre.textContent) return;
+      const article = markdown(pre.textContent);
+      if (previous) previous.article.replaceWith(article);
+      else {
+        const details = node('details'); details.dataset.readerSource = '';
+        details.append(node('summary', 'Markdown 원문 보기'));
+        pre.before(article, details); details.append(pre);
+      }
+      rendered.set(pre, {source: pre.textContent, article});
+    });
+    root.querySelectorAll('table').forEach(table => {
+      if (table.closest('.reader-table,.account-table-wrap,.summary-scroll')) return;
+      const wrap = node('div'); wrap.className = 'reader-table'; wrap.tabIndex = 0;
+      wrap.setAttribute('role', 'region'); wrap.setAttribute('aria-label', '리포트 표 · 가로로 스크롤하여 전체 보기');
+      table.before(wrap); wrap.append(table);
+    });
+    root.querySelectorAll('.grid').forEach(grid => {
+      const cards = [...grid.querySelectorAll(':scope > a.card')];
+      if (cards.length < 2 || grid.dataset.readerSearch) return;
+      grid.dataset.readerSearch = 'true';
+      const box = node('div'); box.className = 'reader-search';
+      const input = node('input'); input.type = 'search'; input.placeholder = '제목 · 종목 · 채널 · 키워드'; input.id = 'report-search-' + (++serial);
+      const label = node('label', '리포트 찾기'); label.htmlFor = input.id;
+      const status = node('p'); status.setAttribute('role', 'status'); status.setAttribute('aria-live', 'polite');
+      const update = () => {
+        const terms = input.value.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean); let count = 0;
+        cards.forEach(card => { card.hidden = !terms.every(t => card.textContent.toLocaleLowerCase().includes(t)); if (!card.hidden) count += 1; });
+        status.textContent = cards.length + '개 중 ' + count + '개 표시' + (count ? '' : ' · 검색어를 지우거나 다른 키워드를 입력하세요.');
+      };
+      input.addEventListener('input', update); box.append(label, input, status); grid.before(box); update();
+    });
+    contents(root);
+  }
+  window.TradingAgentsReader = {enhance};
+  const main = document.querySelector('main');
+  if (main && !main.hasAttribute('data-reader-dynamic')) enhance(main);
+  if (main) {
+    const top = node('button', '↑ 맨 위'); top.type = 'button'; top.className = 'reader-back'; top.setAttribute('aria-label', '리포트 맨 위로 이동');
+    top.addEventListener('click', () => { const target = document.querySelector('h1') || main; target.tabIndex = -1; target.scrollIntoView({block: 'start'}); target.focus({preventScroll: true}); });
+    document.body.append(top);
+  }
+})();
+</script>
+</body>
+</html>
