@@ -13,7 +13,7 @@ from tradingagents.report_reader import READER_CSS, READER_JS
 from tradingagents.dataflows.market_policy import aware_datetime
 from tradingagents.scheduled.account_first_screen import build_account_first_screens, load_account_rules_or_none
 from tradingagents.scheduled.order_card import build_order_cards, load_order_card_settings_or_none
-from tradingagents.scheduled.trade_journal import build_trade_journal, load_archived_performance
+from tradingagents.scheduled.trade_journal import build_trade_journal, load_archived_fills, load_archived_performance
 from tradingagents.scheduled.trade_plan import build_trade_plan
 from tradingagents.portfolio.funded_rebalance import build_funded_rebalance
 from tradingagents.portfolio.capital_policy import load_policy
@@ -433,23 +433,35 @@ def _attach_account_first_screens(
 def _attach_trade_journal(market_payload: dict[str, Any], *, archive_dir: Path, market: str, now: datetime) -> None:
     """Attach the private journal and three-returns block (information only).
 
-    No network or broker access. Real fills are not archived as a file in this
-    build path, so no fills are passed and the journal shows 미확인. The archived
-    performance series of the exact run is reused only when the run manifest's
-    publish_to_site switch is exactly true (strategy.json is a published plaintext
-    file); otherwise the journal shows 미확인(비공개 설정).
+    No network or broker access. Fills come from the newest eligible private
+    fill archive (``portfolio-private/account_fills.json``, written by the account
+    performance engine from fills it already fetched); they are read only when the
+    displayed run's publish_to_site switch is exactly true, and the journal never
+    emits their quantities, prices or amounts. The archived performance series of
+    the exact run is reused under the same switch (strategy.json is a published
+    plaintext file); otherwise the journal shows 미확인(비공개 설정).
     """
 
     try:
         archived = load_archived_performance(archive_dir, market_payload, now=now)
-        market_payload["trade_journal"] = build_trade_journal(
+        allowed = archived.get("publish_to_site") is True
+        fill_source = load_archived_fills(archive_dir, market.upper(), now=now) if allowed else None
+        block = build_trade_journal(
             market=market.upper(),
             now=now,
-            fills=None,
+            fills=fill_source.get("fills") if fill_source else None,
             report_rows_for=None,
             performance=archived.get("performance"),
             publish_to_site=archived.get("publish_to_site"),
         )
+        if fill_source is not None:
+            block["fills_archive"] = {
+                "status": fill_source.get("status"),
+                "as_of": fill_source.get("as_of"),
+                # Fills before this day were not queried by that run and are absent from the journal.
+                "coverage_start": fill_source.get("coverage_start"),
+            }
+        market_payload["trade_journal"] = block
     except Exception as exc:
         market_payload["trade_journal"] = {
             "title_ko": "매매 일지와 세 수익률",

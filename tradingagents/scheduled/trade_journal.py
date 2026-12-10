@@ -41,7 +41,7 @@ from zoneinfo import ZoneInfo
 SCHEMA = "tradingagents.trade-journal/v1"
 UNKNOWN = "미확인"
 DISCLAIMER_KO = "참고용 기록이며 주문 승인이나 주문 가능 상태가 아닙니다. 일지는 보관된 체결과 그날 보고서를 대조한 결과일 뿐 투자 조언이 아닙니다."
-FILLS_UNAVAILABLE_KO = "이 빌드 경로에는 보관된 체결(fill) 원장이 없습니다. 체결은 계좌 성과 엔진이 실행 시점에 증권사에서 조회할 뿐 파일로 남기지 않아 일지를 만들지 않았습니다."
+FILLS_UNAVAILABLE_KO = "검증된 비공개 체결(fill) 보관본이 없어 일지를 만들지 않았습니다. 체결은 계좌 성과 엔진이 실행 중 이미 조회한 내역만 비공개로 보관되며, 보관본이 없거나 조회가 일부 실패한 실행은 사용하지 않습니다."
 FOLLOWED_UNAVAILABLE_KO = "보고서 권고를 그대로 따랐을 때의 일별 가격 경로와 체결 가정이 보관된 자료에 없어 산출 불가"
 WITHHELD_PUBLISH_KO = "미확인(비공개 설정)"
 WITHHELD_RECONCILIATION_KO = "미확인(대사 미검증)"
@@ -571,3 +571,100 @@ def load_archived_performance(archive_dir: Path | str, market_payload: Mapping[s
         return result
     except (OSError, ValueError):
         return result
+
+
+FILL_ARCHIVE_SCHEMA = "tradingagents.account-fills/v1"
+FILL_ARCHIVE_FILENAME = "account_fills.json"
+_FILL_ROW_KEYS = ("date", "executed_at", "market", "ticker", "side", "quantity", "price", "fill_id")
+
+
+def _fill_archive_manifest_allows(run_dir: Path, market: str) -> bool:
+    """The archive's own run must carry publish_to_site exactly True and the same market."""
+
+    manifest_path = run_dir / "run.json"
+    if not manifest_path.is_file() or manifest_path.stat().st_size > 16 * 1024 * 1024:
+        return False
+    manifest = _mapping(json.loads(manifest_path.read_text(encoding="utf-8")))
+    if manifest.get("run_id") not in (None, run_dir.name):
+        return False
+    portfolio = _mapping(manifest.get("portfolio"))
+    if _mapping(portfolio.get("account_performance")).get("publish_to_site") is not True:
+        return False
+    manifest_market = _mapping(manifest.get("settings")).get("market") or manifest.get("market")
+    return manifest_market is None or str(manifest_market).upper() == market
+
+
+def load_archived_fills(archive_dir: Path | str, market: str, *, now: datetime) -> dict[str, Any]:
+    """Newest eligible private fill archive of ``market`` (local files only, no network).
+
+    Eligible: inside ``<archive>/runs``, schema and market match, written as a
+    complete capture, ``as_of`` and ``observed_at`` not after ``now``, and the
+    archive's own run manifest records ``publish_to_site`` exactly ``True``.
+    Rows are point-in-time filtered: malformed rows, rows dated after the local
+    exchange day of ``now`` or after the archive's own as-of day, and rows with
+    ``executed_at`` after ``now`` are dropped. Quantities and prices are returned
+    only for the journal's internal adherence checks; the journal never emits them.
+    """
+
+    market = str(market).upper()
+    result: dict[str, Any] = {"fills": None, "status": "UNAVAILABLE", "as_of": None, "coverage_start": None, "rejected": {}}
+    if market not in _ZONES or now.tzinfo is None:
+        return result
+    try:
+        runs_root = (Path(archive_dir) / "runs").resolve()
+        if not runs_root.is_dir():
+            return result
+        paths = list(runs_root.glob(f"*/*/portfolio-private/{FILL_ARCHIVE_FILENAME}"))
+        paths += list(runs_root.glob(f"*/portfolio-private/{FILL_ARCHIVE_FILENAME}"))
+    except OSError:
+        return result
+    candidates = []
+    for path in paths:
+        try:
+            if path.is_symlink() or path.parent.is_symlink():
+                continue
+            resolved = path.resolve()
+            if not resolved.is_relative_to(runs_root) or not resolved.is_file() or resolved.stat().st_size > _MAX_JSON_BYTES:
+                continue
+            payload = json.loads(resolved.read_text(encoding="utf-8"))
+            if not isinstance(payload, dict) or payload.get("schema") != FILL_ARCHIVE_SCHEMA:
+                continue
+            if str(payload.get("market") or "").upper() != market or payload.get("complete") is not True:
+                continue
+            as_of, observed = _instant(payload.get("as_of")), _instant(payload.get("observed_at"))
+            if as_of is None or observed is None or as_of > now or observed > now or not isinstance(payload.get("fills"), list):
+                continue
+            candidates.append((as_of, observed, resolved, payload))
+        except (OSError, ValueError, TypeError):
+            continue
+    candidates.sort(key=lambda item: (item[0], item[1]), reverse=True)
+    for as_of, _observed, resolved, payload in candidates:
+        try:
+            if not _fill_archive_manifest_allows(resolved.parent.parent, market):
+                continue
+        except (OSError, ValueError, TypeError):
+            continue
+        last_day = min(_local_today(market, now), as_of.astimezone(_ZONES[market]).date())
+        rejected = Counter()
+        fills = []
+        for raw in payload["fills"]:
+            row = _mapping(raw)
+            day = _day(row.get("date"))
+            executed = _instant(row.get("executed_at")) if row.get("executed_at") else None
+            if (
+                not row or day is None or str(row.get("market") or "").upper() != market
+                or (row.get("executed_at") and executed is None)
+                or _pos(row.get("quantity")) is None or _pos(row.get("price")) is None
+                or not str(row.get("ticker") or "").strip()
+            ):
+                rejected["malformed"] += 1
+                continue
+            if day > last_day or (executed is not None and executed > now):
+                rejected["future"] += 1
+                continue
+            fills.append({key: row.get(key) for key in _FILL_ROW_KEYS})
+        start = _day(payload.get("query_start"))
+        result.update(fills=fills, status="OK", as_of=as_of.isoformat(),
+                      coverage_start=start.isoformat() if start else None, rejected=dict(rejected))
+        return result
+    return result
