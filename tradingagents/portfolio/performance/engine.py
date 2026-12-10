@@ -24,6 +24,7 @@ from tradingagents.portfolio.performance.broker_models import (
     BrokerPerformanceComparison,
     BrokerPerformanceSummary,
 )
+from tradingagents.portfolio.performance.fill_archive import FillCapture, write_fill_archive
 
 
 _KR_BENCHMARK_SYMBOLS = {
@@ -148,6 +149,7 @@ def build_account_performance_outputs(
     start_date = _default_start_date(snapshot_rows, lookback_days=int(getattr(settings, "lookback_days", 800)))
     if not snapshot_rows:
         start_date = end_date
+    fill_capture = FillCapture()
     ledger_events = _load_ledger_events(
         profile=profile,
         market_scope=market_scope,
@@ -155,6 +157,17 @@ def build_account_performance_outputs(
         start_date=start_date,
         end_date=end_date,
         warnings=warnings,
+        fill_capture=fill_capture,
+    )
+    # Persist the fills this run already fetched (no extra broker call); never affects the result.
+    fill_archive_status = write_fill_archive(
+        private_dir,
+        fill_capture,
+        market=market_scope.upper(),
+        as_of=snapshot.as_of,
+        end_date=end_date,
+        query_start=start_date,
+        query_end=end_date,
     )
 
     if len(snapshot_rows) < 2:
@@ -314,6 +327,8 @@ def build_account_performance_outputs(
             "warnings": list(dict.fromkeys(warnings)),
         },
         "public_sanitization": str(getattr(settings, "public_sanitization", "mask_identifiers") or "mask_identifiers"),
+        # Private diagnostic only (not in the public allow-list).
+        "fill_archive": fill_archive_status,
     }
     public_payload = _public_payload(payload)
     markdown = render_account_performance_markdown(public_payload)
@@ -847,6 +862,7 @@ def _load_ledger_events(
     start_date: date,
     end_date: date,
     warnings: list[str],
+    fill_capture: FillCapture | None = None,
 ) -> list[LedgerEvent]:
     if profile.broker != "kis" or not bool(getattr(settings, "fetch_kis_ledger", True)):
         return []
@@ -867,6 +883,7 @@ def _load_ledger_events(
                     raw_rows,
                     warnings=warnings,
                     endpoint="overseas_order_fills",
+                    capture=fill_capture,
                     fetch=lambda query_start=query_start, query_end=query_end: client.fetch_overseas_order_fills(
                         account_no=profile.account_no,
                         product_code=profile.product_code,
@@ -896,6 +913,8 @@ def _load_ledger_events(
                         end_date=query_end,
                     ),
                 )
+            if fill_capture is not None:
+                fill_capture.finished = True
             return [_normalize_ledger_event(row, market="US", source="kis_overseas") for row in raw_rows]
 
         raw_rows = []
@@ -904,6 +923,7 @@ def _load_ledger_events(
                 raw_rows,
                 warnings=warnings,
                 endpoint="domestic_order_fills",
+                capture=fill_capture,
                 fetch=lambda query_start=query_start, query_end=query_end: client.fetch_domestic_order_fills(
                     account_no=profile.account_no,
                     product_code=profile.product_code,
@@ -955,6 +975,8 @@ def _load_ledger_events(
                     end_date=query_end,
                 ),
             )
+        if fill_capture is not None:
+            fill_capture.finished = True
         return [_normalize_ledger_event(row, market="KR", source="kis_domestic") for row in raw_rows]
     except Exception as exc:
         warnings.append(f"account_performance_kis_ledger_failed:{_short_error(exc)}")
@@ -967,16 +989,22 @@ def _extend_kis_ledger_rows(
     warnings: list[str],
     endpoint: str,
     fetch: Any,
+    capture: FillCapture | None = None,
 ) -> None:
     try:
         result = fetch()
     except Exception as exc:
         warnings.append(f"account_performance_kis_ledger_endpoint_failed:{endpoint}:{_short_error(exc)}")
+        if capture is not None:
+            capture.record(endpoint, None, failed=True)
         return
     if isinstance(result, tuple):
         result = result[0]
     if isinstance(result, list):
         rows.extend(item for item in result if isinstance(item, dict))
+    if capture is not None:
+        # The same in-process rows; nothing is fetched again.
+        capture.record(endpoint, result, failed=not isinstance(result, list))
 
 
 def _kis_ledger_query_ranges(*, start_date: date, end_date: date) -> list[tuple[date, date]]:

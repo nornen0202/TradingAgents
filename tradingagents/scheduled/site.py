@@ -3338,6 +3338,7 @@ def _is_public_portfolio_download(source: Path) -> bool:
         "summary_image_metadata.json",
         "broker_performance_raw.json",
         "broker_performance_normalized.json",
+        "account_fills.json",
     }
     return source.name not in private_names
 
@@ -4602,6 +4603,7 @@ def _load_portfolio_summary(run_dir: Path) -> dict[str, Any]:
         "cashflows_audit.json",
         "etf_dca_benchmark_transactions.json",
         "etf_dca_equity_curves.json",
+        "account_fills.json",
     }
     files = sorted(path for path in private_dir.iterdir() if path.is_file() and path.name not in private_download_names)
     candidate_symbols: list[str] = []
