@@ -286,6 +286,28 @@ _REVIEWED = {
              "role": "REVIEWED_CURRENT_MASTER_IDENTITY_NOT_HISTORICAL_LISTING"},
         ],
     },
+    "452190.KQ": {
+        "symbol": "452190.KQ", "short_code": "452190", "board": "kosdaq",
+        "exchange": "KRX", "currency": "KRW", "isin": "KR7452190002",
+        "issuer": "(주)한빛레이저", "provider_name": "한빛레이저",
+        "security_class": "COMMON_STOCK", "event_kind": "SPAC_DISSOLUTION_NEW_COMMON_ISSUE",
+        "first_regular_session": "2024-01-04",
+        "predecessor_name": "디비금융스팩10호",
+        "predecessor_history_allowed": False,
+        "new_security": True,
+        "evidence_available_at": "2026-12-10T03:54:01.321769+00:00",
+        "sources": [
+            {"url": "https://kind.krx.co.kr/external/2024/01/02/000394/20240102001061/70980.htm",
+             "sha256": "8d013ce1ea1d8f680aa5ddab883705395931ad9aa864aedc942593a9946ae80c",
+             "role": "EXCHANGE_SPAC_DISSOLUTION_NEW_COMMON_DATE_AND_ISIN"},
+            {"url": "https://kind.krx.co.kr/external/2024/01/03/000638/20240103001383/70718.htm",
+             "sha256": "2ce97ae872d8a35892dd3fde4c3681f438970f2ca8b6327a6a893728b19987f5",
+             "role": "EXCHANGE_SPAC_DISSOLUTION_TRADING_REFERENCE_CORROBORATION"},
+            {"url": "https://new.real.download.dws.co.kr/common/master/kosdaq_code.mst.zip",
+             "sha256": "f36348dcb90f07f65353e1d959923840ca8d8f872566b5a05075f1a1c476ec69",
+             "role": "REVIEWED_CURRENT_MASTER_IDENTITY_NOT_HISTORICAL_LISTING"},
+        ],
+    },
 }
 _SHA = re.compile(r"[a-f0-9]{64}")
 
