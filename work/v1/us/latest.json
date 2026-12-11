@@ -1,40 +1,40 @@
 {
   "schema": "tradingagents.work-context/v1",
   "surface": "us",
-  "event_id": "us:1c1864406980ae8cc01d14e512fae667",
+  "event_id": "us:f9b0632d0010a16bc32537db745595c6",
   "prompt_contract_version": "market-work-v13-us",
   "prompt_sha256": "a577e06278002eebd491db51786019336a00da570d5c47886bad031cf01cf7fe",
   "skill_sha256": "2fef99f1af403675549a13813e0fe5597a241a964affeada56e9f64e9f398fe9",
   "task_manifest_sha256": "6fbafadc2971d1a908c1bbc1fa29e2adaf0ca6be956768f2f9eb0abf0061428e",
   "workflow_contract_sha256": "c43e03e786420c6d542d346e0a06ae138ac11850adb820262e9f349ae6ce8b9a",
-  "source_sha256": "924d71c7338f829c0019c355b1dd8179d9f01cb7198c95d3aa28737c5e7c7f19",
+  "source_sha256": "882b54d7af47e3e21b8d200e414b35a0e8d992bb4ce15e5624d80adaf6dd3a27",
   "body": {
     "kind": "market",
     "market": "US",
     "session_id": "US:2026-12-11",
     "source_health": "STALE",
     "source": {
-      "run_id": "20261212T052247_local-freshness-us-overlay",
-      "last_run_at": "2026-12-12T05:27:41.799862+09:00",
+      "run_id": "20261212T055912_local-freshness-us-overlay",
+      "last_run_at": "2026-12-12T06:00:07.558224+09:00",
       "status": "success"
     },
     "report_mode": "OUTAGE",
     "current": {
-      "run_id": "20261212T052247_local-freshness-us-overlay",
-      "started_at": "2026-12-12T05:22:47.667028+09:00",
+      "run_id": "20261212T055912_local-freshness-us-overlay",
+      "started_at": "2026-12-12T05:59:12.460814+09:00",
       "run_mode": "overlay_only",
       "freshness_receipt": {
         "schema": "tradingagents.source-freshness/v1",
-        "producer_run_id": "20261212T052247_local-freshness-us-overlay",
-        "producer_started_at": "2026-12-12T05:22:47.667028+09:00",
-        "producer_finished_at": "2026-12-12T05:27:41.799862+09:00",
+        "producer_run_id": "20261212T055912_local-freshness-us-overlay",
+        "producer_started_at": "2026-12-12T05:59:12.460814+09:00",
+        "producer_finished_at": "2026-12-12T06:00:07.558224+09:00",
         "analysis_run_id": "20261211T180208_local-scheduler-us-full",
         "analysis_lineage_status": "RESOLVED",
         "analysis_completed_at": "2026-12-11T20:19:19.897899+09:00",
         "analysis_trade_date_oldest": "2026-12-10",
         "analysis_trade_date_latest": "2026-12-10",
-        "market_data_oldest_at": "2026-12-11T15:26:00-05:00",
-        "market_data_latest_at": "2026-12-11T20:26:19+00:00",
+        "market_data_oldest_at": "2026-12-11T20:58:20+00:00",
+        "market_data_latest_at": "2026-12-11T20:59:20+00:00",
         "market_data_status": "STALE",
         "publication_does_not_refresh_inputs": true,
         "execution_max_age_seconds": 120.0,
@@ -65,14 +65,6 @@
             "market_data_asof": null
           },
           {
-            "ticker": "MPWR",
-            "research_valid": false,
-            "category": "UNVERIFIED_RESEARCH_INPUT",
-            "execution_eligible": false,
-            "basis": "ORIGINAL_RESEARCH_CONTRACT",
-            "market_data_asof": null
-          },
-          {
             "ticker": "AAPL",
             "research_valid": false,
             "category": "UNVERIFIED_RESEARCH_INPUT",
@@ -90,6 +82,14 @@
           },
           {
             "ticker": "TSM",
+            "research_valid": false,
+            "category": "UNVERIFIED_RESEARCH_INPUT",
+            "execution_eligible": false,
+            "basis": "ORIGINAL_RESEARCH_CONTRACT",
+            "market_data_asof": null
+          },
+          {
+            "ticker": "MPWR",
             "research_valid": false,
             "category": "UNVERIFIED_RESEARCH_INPUT",
             "execution_eligible": false,
@@ -258,7 +258,7 @@
           }
         ],
         "research_calendar_verified": true,
-        "latest_regular_close_at": "2026-12-10T21:00:00+00:00",
+        "latest_regular_close_at": "2026-12-11T21:00:00+00:00",
         "research_does_not_enable_execution": true
       },
       "latest_attempt": {
@@ -285,12 +285,12 @@
       "bundle": {
         "artifact_type": "decision_bundle",
         "version": 2,
-        "run_id": "20261212T052247_local-freshness-us-overlay",
+        "run_id": "20261212T055912_local-freshness-us-overlay",
         "market": "US",
-        "generated_at": "2026-12-12T05:27:40.662253+09:00",
-        "analysis_source_run_id": "20261212T052014_local-freshness-us-overlay",
-        "execution_source_run_id": "20261212T052247_local-freshness-us-overlay",
-        "checkpoint": "15:22",
+        "generated_at": "2026-12-12T06:00:07.109612+09:00",
+        "analysis_source_run_id": "20261212T055814_local-freshness-us-overlay",
+        "execution_source_run_id": "20261212T055912_local-freshness-us-overlay",
+        "checkpoint": "15:59",
         "checkpoint_timezone": "America/New_York",
         "quality": {
           "report_mode": "OUTAGE",
@@ -305,15 +305,15 @@
           {
             "ticker": "GEV",
             "display_name": "GE Vernova",
-            "last_price": 688.77,
-            "market_data_asof": "2026-12-11T15:26:00-05:00",
-            "session_vwap": 691.7304046279942,
-            "vwap_distance_pct": -0.42797086960291164,
-            "vwap_position_ko": "VWAP 아래 -0.43%",
-            "relative_volume": 0.48013111939152714,
-            "trading_value": 1118846952.0,
-            "price_change_pct": -0.43,
-            "spread_bps": 8.13090761256146,
+            "last_price": 686.17,
+            "market_data_asof": "2026-12-11T20:58:20+00:00",
+            "session_vwap": 690.9203343749535,
+            "vwap_distance_pct": -0.6875372077811304,
+            "vwap_position_ko": "VWAP 아래 -0.69%",
+            "relative_volume": 0.5489059114954259,
+            "trading_value": 1395168522.0,
+            "price_change_pct": -0.81,
+            "spread_bps": 0.14573541734966888,
             "day_high": 700.88,
             "day_low": 681.8,
             "sync_summary_ko": "섹터 비교 없음 / 지수 비동조",
@@ -332,7 +332,7 @@
               "generated_in_current_run": true,
               "freshness_class": "LIVE_CHECKPOINT",
               "execution_eligibility": "LIVE_EXECUTION_READY",
-              "row_valid_until": "2026-12-11T15:28:00-05:00",
+              "row_valid_until": "2026-12-11T21:00:20+00:00",
               "expired_at_build": true
             },
             "display_priority": 1
@@ -340,15 +340,15 @@
           {
             "ticker": "GOOGL",
             "display_name": "Alphabet",
-            "last_price": 268.06,
-            "market_data_asof": "2026-12-11T15:26:00-05:00",
-            "session_vwap": 266.7489996490566,
-            "vwap_distance_pct": 0.49147338984145694,
-            "vwap_position_ko": "VWAP 위 +0.49%",
-            "relative_volume": 0.6187978453793291,
-            "trading_value": 5591230819.0,
-            "price_change_pct": -1.44,
-            "spread_bps": 0.7461016190398347,
+            "last_price": 268.76,
+            "market_data_asof": "2026-12-11T20:58:20+00:00",
+            "session_vwap": 266.9666653922107,
+            "vwap_distance_pct": 0.6717447682671018,
+            "vwap_position_ko": "VWAP 위 +0.67%",
+            "relative_volume": 0.639187337553126,
+            "trading_value": 6312180126.0,
+            "price_change_pct": -1.18,
+            "spread_bps": 0.37205841317052946,
             "day_high": 269.72,
             "day_low": 262.07,
             "sync_summary_ko": "섹터 비교 없음 / 지수 비동조",
@@ -367,7 +367,7 @@
               "generated_in_current_run": true,
               "freshness_class": "LIVE_CHECKPOINT",
               "execution_eligibility": "LIVE_EXECUTION_READY",
-              "row_valid_until": "2026-12-11T15:28:00-05:00",
+              "row_valid_until": "2026-12-11T21:00:20+00:00",
               "expired_at_build": true
             },
             "display_priority": 2
@@ -375,15 +375,15 @@
           {
             "ticker": "LLY",
             "display_name": "Eli Lilly",
-            "last_price": 1371.96,
-            "market_data_asof": "2026-12-11T15:26:00-05:00",
-            "session_vwap": 1378.717273175128,
-            "vwap_distance_pct": -0.49011304250697885,
-            "vwap_position_ko": "VWAP 아래 -0.49%",
-            "relative_volume": 0.3463509290683794,
-            "trading_value": 1295763991.0,
-            "price_change_pct": 0.14,
-            "spread_bps": 2.697235333783734,
+            "last_price": 1373.55,
+            "market_data_asof": "2026-12-11T20:58:20+00:00",
+            "session_vwap": 1378.3007052080854,
+            "vwap_distance_pct": -0.3446784283091753,
+            "vwap_position_ko": "VWAP 아래 -0.34%",
+            "relative_volume": 0.3615354177787417,
+            "trading_value": 1476594220.0,
+            "price_change_pct": 0.26,
+            "spread_bps": 5.310616504377753,
             "day_high": 1389.3299,
             "day_low": 1361.0,
             "sync_summary_ko": "섹터 비교 없음 / 지수 동반 상승",
@@ -402,58 +402,23 @@
               "generated_in_current_run": true,
               "freshness_class": "LIVE_CHECKPOINT",
               "execution_eligibility": "LIVE_EXECUTION_READY",
-              "row_valid_until": "2026-12-11T15:28:00-05:00",
+              "row_valid_until": "2026-12-11T21:00:20+00:00",
               "expired_at_build": true
             },
             "display_priority": 3
           },
           {
-            "ticker": "MPWR",
-            "display_name": "Monolithic Power Systems",
-            "last_price": 1349.02,
-            "market_data_asof": "2026-12-11T15:26:00-05:00",
-            "session_vwap": 1345.6159561842562,
-            "vwap_distance_pct": 0.2529729080648302,
-            "vwap_position_ko": "VWAP 위 +0.25%",
-            "relative_volume": 0.3442835412126788,
-            "trading_value": 365089830.0,
-            "price_change_pct": 4.62,
-            "spread_bps": 12.372524106046946,
-            "day_high": 1370.63,
-            "day_low": 1285.0,
-            "sync_summary_ko": "섹터 비교 없음 / 지수 동반 상승",
-            "data_status_ko": "시세 유효기간 만료",
-            "reason_codes_ko": [
-              "돌파 후 안착 실패"
-            ],
-            "quality": {
-              "row_mode": "MISSING",
-              "execution_ready": false,
-              "data_ready": false,
-              "action_ready": false,
-              "action_status": "DATA_RECHECK_REQUIRED",
-              "conditional_strategy_ready": false,
-              "current_execution_promotion": "BLOCKED",
-              "generated_in_current_run": true,
-              "freshness_class": "LIVE_CHECKPOINT",
-              "execution_eligibility": "LIVE_EXECUTION_READY",
-              "row_valid_until": "2026-12-11T15:28:00-05:00",
-              "expired_at_build": true
-            },
-            "display_priority": 4
-          },
-          {
             "ticker": "AAPL",
             "display_name": "Apple",
-            "last_price": 339.6,
-            "market_data_asof": "2026-12-11T15:26:00-05:00",
-            "session_vwap": 340.42630021565776,
-            "vwap_distance_pct": -0.24272514054709537,
-            "vwap_position_ko": "VWAP 아래 -0.24%",
-            "relative_volume": 0.32752622652518876,
-            "trading_value": 4242350000.0,
-            "price_change_pct": -0.54,
-            "spread_bps": 0.5889281507667448,
+            "last_price": 338.54,
+            "market_data_asof": "2026-12-11T20:58:20+00:00",
+            "session_vwap": 340.2482486163754,
+            "vwap_distance_pct": -0.5020594884241114,
+            "vwap_position_ko": "VWAP 아래 -0.50%",
+            "relative_volume": 0.35874346993885897,
+            "trading_value": 5071910518.0,
+            "price_change_pct": -0.85,
+            "spread_bps": 0.5907546891148076,
             "day_high": 342.3525,
             "day_low": 338.22,
             "sync_summary_ko": "섹터 비교 없음 / 지수 비동조",
@@ -472,23 +437,23 @@
               "generated_in_current_run": true,
               "freshness_class": "LIVE_CHECKPOINT",
               "execution_eligibility": "LIVE_EXECUTION_READY",
-              "row_valid_until": "2026-12-11T15:28:00-05:00",
+              "row_valid_until": "2026-12-11T21:00:20+00:00",
               "expired_at_build": true
             },
-            "display_priority": 5
+            "display_priority": 4
           },
           {
             "ticker": "AVGO",
             "display_name": "Broadcom",
-            "last_price": 347.035,
-            "market_data_asof": "2026-12-11T15:26:00-05:00",
-            "session_vwap": 342.0534772012454,
-            "vwap_distance_pct": 1.4563578886887862,
-            "vwap_position_ko": "VWAP 위 +1.46%",
-            "relative_volume": 0.870267760885551,
-            "trading_value": 8589176938.0,
-            "price_change_pct": 7.55,
-            "spread_bps": 2.8815952511300438,
+            "last_price": 350.83,
+            "market_data_asof": "2026-12-11T20:58:20+00:00",
+            "session_vwap": 342.89957363139393,
+            "vwap_distance_pct": 2.312754805910311,
+            "vwap_position_ko": "VWAP 위 +2.31%",
+            "relative_volume": 0.9041383849767691,
+            "trading_value": 9769241796.0,
+            "price_change_pct": 8.73,
+            "spread_bps": 0.5699467099837182,
             "day_high": 353.22,
             "day_low": 329.5,
             "sync_summary_ko": "섹터 비교 없음 / 지수 동반 상승",
@@ -507,23 +472,23 @@
               "generated_in_current_run": true,
               "freshness_class": "LIVE_CHECKPOINT",
               "execution_eligibility": "LIVE_EXECUTION_READY",
-              "row_valid_until": "2026-12-11T15:28:00-05:00",
+              "row_valid_until": "2026-12-11T21:00:20+00:00",
               "expired_at_build": true
             },
-            "display_priority": 6
+            "display_priority": 5
           },
           {
             "ticker": "TSM",
             "display_name": "Taiwan Semiconductor Manufacturing",
-            "last_price": 330.34,
-            "market_data_asof": "2026-12-11T15:26:00-05:00",
-            "session_vwap": 328.0587061355525,
-            "vwap_distance_pct": 0.6953919593601254,
-            "vwap_position_ko": "VWAP 위 +0.70%",
-            "relative_volume": 0.2968311569411707,
-            "trading_value": 1563776790.0,
-            "price_change_pct": 1.88,
-            "spread_bps": 3.0270924776741603,
+            "last_price": 330.73,
+            "market_data_asof": "2026-12-11T20:58:20+00:00",
+            "session_vwap": 328.3207469316187,
+            "vwap_distance_pct": 0.7338107904838242,
+            "vwap_position_ko": "VWAP 위 +0.73%",
+            "relative_volume": 0.2997367637402489,
+            "trading_value": 1725850510.0,
+            "price_change_pct": 2.0,
+            "spread_bps": 5.440860865097083,
             "day_high": 332.0699,
             "day_low": 321.81,
             "sync_summary_ko": "섹터 비교 없음 / 지수 동반 상승",
@@ -542,7 +507,42 @@
               "generated_in_current_run": true,
               "freshness_class": "LIVE_CHECKPOINT",
               "execution_eligibility": "LIVE_EXECUTION_READY",
-              "row_valid_until": "2026-12-11T15:28:00-05:00",
+              "row_valid_until": "2026-12-11T21:00:20+00:00",
+              "expired_at_build": true
+            },
+            "display_priority": 6
+          },
+          {
+            "ticker": "MPWR",
+            "display_name": "Monolithic Power Systems",
+            "last_price": 1360.79,
+            "market_data_asof": "2026-12-11T20:58:20+00:00",
+            "session_vwap": 1347.668868062674,
+            "vwap_distance_pct": 0.9736169060718947,
+            "vwap_position_ko": "VWAP 위 +0.97%",
+            "relative_volume": 0.39677718119150673,
+            "trading_value": 460161535.0,
+            "price_change_pct": 5.53,
+            "spread_bps": 5.146491195824324,
+            "day_high": 1370.63,
+            "day_low": 1285.0,
+            "sync_summary_ko": "섹터 비교 없음 / 지수 동반 상승",
+            "data_status_ko": "시세 유효기간 만료",
+            "reason_codes_ko": [
+              "conditional entry confirmation unavailable"
+            ],
+            "quality": {
+              "row_mode": "MISSING",
+              "execution_ready": false,
+              "data_ready": false,
+              "action_ready": false,
+              "action_status": "DATA_RECHECK_REQUIRED",
+              "conditional_strategy_ready": false,
+              "current_execution_promotion": "BLOCKED",
+              "generated_in_current_run": true,
+              "freshness_class": "LIVE_CHECKPOINT",
+              "execution_eligibility": "LIVE_EXECUTION_READY",
+              "row_valid_until": "2026-12-11T21:00:20+00:00",
               "expired_at_build": true
             },
             "display_priority": 7
@@ -550,15 +550,15 @@
           {
             "ticker": "AMZN",
             "display_name": "Amazon",
-            "last_price": 252.21,
-            "market_data_asof": "2026-12-11T15:26:00-05:00",
-            "session_vwap": 253.0697169637006,
-            "vwap_distance_pct": -0.3397154641872513,
-            "vwap_position_ko": "VWAP 아래 -0.34%",
-            "relative_volume": 0.33806333975352637,
-            "trading_value": 3347352134.0,
-            "price_change_pct": 0.93,
-            "spread_bps": 0.792989968677302,
+            "last_price": 252.235,
+            "market_data_asof": "2026-12-11T20:58:20+00:00",
+            "session_vwap": 252.97325630218748,
+            "vwap_distance_pct": -0.2918317584154395,
+            "vwap_position_ko": "VWAP 아래 -0.29%",
+            "relative_volume": 0.35823194290952354,
+            "trading_value": 3872188019.0,
+            "price_change_pct": 0.94,
+            "spread_bps": 0.3964085386406885,
             "day_high": 255.895,
             "day_low": 250.6,
             "sync_summary_ko": "섹터 비교 없음 / 지수 동반 상승",
@@ -577,7 +577,7 @@
               "generated_in_current_run": true,
               "freshness_class": "LIVE_CHECKPOINT",
               "execution_eligibility": "LIVE_EXECUTION_READY",
-              "row_valid_until": "2026-12-11T15:28:00-05:00",
+              "row_valid_until": "2026-12-11T21:00:20+00:00",
               "expired_at_build": true
             },
             "display_priority": 8
@@ -585,17 +585,17 @@
           {
             "ticker": "KO",
             "display_name": "KO",
-            "last_price": 94.625,
-            "market_data_asof": "2026-12-11T15:26:00-05:00",
-            "session_vwap": 94.79716833538426,
-            "vwap_distance_pct": -0.18161759302254277,
-            "vwap_position_ko": "VWAP 아래 -0.18%",
-            "relative_volume": 0.24083333039563895,
-            "trading_value": 423544458.0,
-            "price_change_pct": -0.58,
-            "spread_bps": 1.05680317040855,
+            "last_price": 94.225,
+            "market_data_asof": "2026-12-11T15:59:00-05:00",
+            "session_vwap": 94.71666292338344,
+            "vwap_distance_pct": -0.5190880972877565,
+            "vwap_position_ko": "VWAP 아래 -0.52%",
+            "relative_volume": 0.27248702124558255,
+            "trading_value": 522930696.0,
+            "price_change_pct": -1.0,
+            "spread_bps": 2.1238186258904355,
             "day_high": 95.65,
-            "day_low": 94.48,
+            "day_low": 94.135,
             "sync_summary_ko": "섹터 비교 없음 / 지수 비동조",
             "data_status_ko": "시세 유효기간 만료",
             "reason_codes_ko": [
@@ -612,7 +612,7 @@
               "generated_in_current_run": true,
               "freshness_class": "LIVE_CHECKPOINT",
               "execution_eligibility": "LIVE_EXECUTION_READY",
-              "row_valid_until": "2026-12-11T15:28:00-05:00",
+              "row_valid_until": "2026-12-11T16:01:00-05:00",
               "expired_at_build": true
             },
             "display_priority": 9
@@ -620,17 +620,17 @@
           {
             "ticker": "ABBV",
             "display_name": "ABBV",
-            "last_price": 291.52,
-            "market_data_asof": "2026-12-11T15:26:00-05:00",
-            "session_vwap": 292.9088941673265,
-            "vwap_distance_pct": -0.4741727530243822,
-            "vwap_position_ko": "VWAP 아래 -0.47%",
-            "relative_volume": 0.21557865365260637,
-            "trading_value": 327400381.0,
-            "price_change_pct": -0.52,
-            "spread_bps": 3.4307671195267564,
+            "last_price": 290.74,
+            "market_data_asof": "2026-12-11T15:59:00-05:00",
+            "session_vwap": 292.64721703334715,
+            "vwap_distance_pct": -0.6517120007773047,
+            "vwap_position_ko": "VWAP 아래 -0.65%",
+            "relative_volume": 0.2450474624753455,
+            "trading_value": 406072596.0,
+            "price_change_pct": -0.78,
+            "spread_bps": 5.844033070352393,
             "day_high": 295.1099,
-            "day_low": 290.78,
+            "day_low": 290.47,
             "sync_summary_ko": "섹터 비교 없음 / 지수 비동조",
             "data_status_ko": "시세 유효기간 만료",
             "reason_codes_ko": [
@@ -647,7 +647,7 @@
               "generated_in_current_run": true,
               "freshness_class": "LIVE_CHECKPOINT",
               "execution_eligibility": "LIVE_EXECUTION_READY",
-              "row_valid_until": "2026-12-11T15:28:00-05:00",
+              "row_valid_until": "2026-12-11T16:01:00-05:00",
               "expired_at_build": true
             },
             "display_priority": 10
@@ -655,15 +655,15 @@
           {
             "ticker": "RTX",
             "display_name": "RTX",
-            "last_price": 205.655,
-            "market_data_asof": "2026-12-11T20:26:19+00:00",
-            "session_vwap": 207.53283022408635,
-            "vwap_distance_pct": -0.9048352600688481,
-            "vwap_position_ko": "VWAP 아래 -0.90%",
-            "relative_volume": 0.3349761418434379,
-            "trading_value": 252118209.0,
-            "price_change_pct": 0.46,
-            "spread_bps": 3.8901045465589146,
+            "last_price": 206.165,
+            "market_data_asof": "2026-12-11T15:59:00-05:00",
+            "session_vwap": 207.31919557118445,
+            "vwap_distance_pct": -0.556723929014169,
+            "vwap_position_ko": "VWAP 아래 -0.56%",
+            "relative_volume": 0.36481810161700867,
+            "trading_value": 299555713.0,
+            "price_change_pct": 0.71,
+            "spread_bps": 7.2760786786630085,
             "day_high": 208.44,
             "day_low": 204.89,
             "sync_summary_ko": "섹터 비교 없음 / 지수 동반 상승",
@@ -682,7 +682,7 @@
               "generated_in_current_run": true,
               "freshness_class": "LIVE_CHECKPOINT",
               "execution_eligibility": "LIVE_EXECUTION_READY",
-              "row_valid_until": "2026-12-11T20:28:19+00:00",
+              "row_valid_until": "2026-12-11T16:01:00-05:00",
               "expired_at_build": true
             },
             "display_priority": 11
@@ -690,15 +690,15 @@
           {
             "ticker": "GE",
             "display_name": "GE",
-            "last_price": 344.649,
-            "market_data_asof": "2026-12-11T15:26:00-05:00",
-            "session_vwap": 346.1231221543584,
-            "vwap_distance_pct": -0.4258953129692933,
-            "vwap_position_ko": "VWAP 아래 -0.43%",
-            "relative_volume": 0.46523413501479305,
-            "trading_value": 576158972.0,
-            "price_change_pct": 2.88,
-            "spread_bps": 3.7726540621325784,
+            "last_price": 346.27,
+            "market_data_asof": "2026-12-11T15:59:00-05:00",
+            "session_vwap": 345.9514969363541,
+            "vwap_distance_pct": 0.09206581456258078,
+            "vwap_position_ko": "VWAP 위 +0.09%",
+            "relative_volume": 0.5259045441525232,
+            "trading_value": 711010241.0,
+            "price_change_pct": 3.36,
+            "spread_bps": 3.754566852950814,
             "day_high": 349.15,
             "day_low": 340.005,
             "sync_summary_ko": "섹터 비교 없음 / 지수 동반 상승",
@@ -717,7 +717,7 @@
               "generated_in_current_run": true,
               "freshness_class": "LIVE_CHECKPOINT",
               "execution_eligibility": "LIVE_EXECUTION_READY",
-              "row_valid_until": "2026-12-11T15:28:00-05:00",
+              "row_valid_until": "2026-12-11T16:01:00-05:00",
               "expired_at_build": true
             },
             "display_priority": 12
@@ -725,18 +725,18 @@
           {
             "ticker": "WMT",
             "display_name": "WMT",
-            "last_price": 124.82,
-            "market_data_asof": "2026-12-11T20:26:19+00:00",
-            "session_vwap": 125.3402116754083,
-            "vwap_distance_pct": -0.4150397294329533,
-            "vwap_position_ko": "VWAP 아래 -0.42%",
-            "relative_volume": 0.2719441136436078,
-            "trading_value": 734838326.0,
-            "price_change_pct": 0.36,
-            "spread_bps": 0.801185754916549,
+            "last_price": 124.15,
+            "market_data_asof": "2026-12-11T15:59:00-05:00",
+            "session_vwap": 125.15136988104277,
+            "vwap_distance_pct": -0.8001269838233238,
+            "vwap_position_ko": "VWAP 아래 -0.80%",
+            "relative_volume": 0.3146349639344895,
+            "trading_value": 927136992.0,
+            "price_change_pct": -0.18,
+            "spread_bps": 0.805444806893875,
             "day_high": 126.54,
-            "day_low": 124.34,
-            "sync_summary_ko": "섹터 비교 없음 / 지수 동반 상승",
+            "day_low": 124.085,
+            "sync_summary_ko": "섹터 비교 없음 / 지수 비동조",
             "data_status_ko": "시세 유효기간 만료",
             "reason_codes_ko": [
               "conditional entry confirmation unavailable"
@@ -752,7 +752,7 @@
               "generated_in_current_run": true,
               "freshness_class": "LIVE_CHECKPOINT",
               "execution_eligibility": "LIVE_EXECUTION_READY",
-              "row_valid_until": "2026-12-11T20:28:19+00:00",
+              "row_valid_until": "2026-12-11T16:01:00-05:00",
               "expired_at_build": true
             },
             "display_priority": 13
@@ -760,15 +760,15 @@
           {
             "ticker": "MA",
             "display_name": "MA",
-            "last_price": 660.27,
-            "market_data_asof": "2026-12-11T15:26:00-05:00",
-            "session_vwap": 663.676926100629,
-            "vwap_distance_pct": -0.5133410499361557,
-            "vwap_position_ko": "VWAP 아래 -0.51%",
-            "relative_volume": 0.2552482011031234,
-            "trading_value": 422098525.0,
-            "price_change_pct": -0.46,
-            "spread_bps": 3.7856704800987306,
+            "last_price": 661.355,
+            "market_data_asof": "2026-12-11T15:59:00-05:00",
+            "session_vwap": 663.1085268033123,
+            "vwap_distance_pct": -0.2644403943598217,
+            "vwap_position_ko": "VWAP 아래 -0.26%",
+            "relative_volume": 0.28619763004584503,
+            "trading_value": 516430910.0,
+            "price_change_pct": -0.3,
+            "spread_bps": 11.946979606958944,
             "day_high": 667.16,
             "day_low": 656.5576,
             "sync_summary_ko": "섹터 비교 없음 / 지수 비동조",
@@ -787,7 +787,7 @@
               "generated_in_current_run": true,
               "freshness_class": "LIVE_CHECKPOINT",
               "execution_eligibility": "LIVE_EXECUTION_READY",
-              "row_valid_until": "2026-12-11T15:28:00-05:00",
+              "row_valid_until": "2026-12-11T16:01:00-05:00",
               "expired_at_build": true
             },
             "display_priority": 14
@@ -795,15 +795,15 @@
           {
             "ticker": "SPG",
             "display_name": "Simon Property Group",
-            "last_price": 229.355,
-            "market_data_asof": "2026-12-11T15:26:00-05:00",
-            "session_vwap": 229.5269320589303,
-            "vwap_distance_pct": -0.07490713938796967,
-            "vwap_position_ko": "VWAP 아래 -0.07%",
-            "relative_volume": 0.3101577965210706,
-            "trading_value": 84721604.0,
-            "price_change_pct": 1.41,
-            "spread_bps": 6.542647155039178,
+            "last_price": 227.95,
+            "market_data_asof": "2026-12-11T20:58:20+00:00",
+            "session_vwap": 229.30958788390757,
+            "vwap_distance_pct": -0.5929049441211753,
+            "vwap_position_ko": "VWAP 아래 -0.59%",
+            "relative_volume": 0.38255928187934835,
+            "trading_value": 114010434.0,
+            "price_change_pct": 0.79,
+            "spread_bps": 2.193896579715731,
             "day_high": 230.83,
             "day_low": 226.2,
             "sync_summary_ko": "섹터 비교 없음 / 지수 동반 상승",
@@ -822,7 +822,7 @@
               "generated_in_current_run": true,
               "freshness_class": "LIVE_CHECKPOINT",
               "execution_eligibility": "LIVE_EXECUTION_READY",
-              "row_valid_until": "2026-12-11T15:28:00-05:00",
+              "row_valid_until": "2026-12-11T21:00:20+00:00",
               "expired_at_build": true
             },
             "display_priority": 15
@@ -830,18 +830,18 @@
           {
             "ticker": "ETN",
             "display_name": "Eaton",
-            "last_price": 319.19,
-            "market_data_asof": "2026-12-11T15:26:00-05:00",
-            "session_vwap": 321.53219851789015,
-            "vwap_distance_pct": -0.7284491347014588,
-            "vwap_position_ko": "VWAP 아래 -0.73%",
-            "relative_volume": 0.37397622255477286,
-            "trading_value": 312297245.0,
-            "price_change_pct": -0.23,
-            "spread_bps": 5.326732363032977,
+            "last_price": 320.36,
+            "market_data_asof": "2026-12-11T20:58:20+00:00",
+            "session_vwap": 321.32329524428474,
+            "vwap_distance_pct": -0.29979004278304355,
+            "vwap_position_ko": "VWAP 아래 -0.30%",
+            "relative_volume": 0.4221130561740941,
+            "trading_value": 384658366.0,
+            "price_change_pct": 0.13,
+            "spread_bps": 8.116376350129478,
             "day_high": 324.42,
-            "day_low": 319.02,
-            "sync_summary_ko": "섹터 비교 없음 / 지수 비동조",
+            "day_low": 318.77,
+            "sync_summary_ko": "섹터 비교 없음 / 지수 동반 상승",
             "data_status_ko": "시세 유효기간 만료",
             "reason_codes_ko": [
               "conditional entry confirmation unavailable"
@@ -857,7 +857,7 @@
               "generated_in_current_run": true,
               "freshness_class": "LIVE_CHECKPOINT",
               "execution_eligibility": "LIVE_EXECUTION_READY",
-              "row_valid_until": "2026-12-11T15:28:00-05:00",
+              "row_valid_until": "2026-12-11T21:00:20+00:00",
               "expired_at_build": true
             },
             "display_priority": 16
@@ -865,15 +865,15 @@
           {
             "ticker": "DELL",
             "display_name": "Dell Technologies",
-            "last_price": 297.865,
-            "market_data_asof": "2026-12-11T15:26:00-05:00",
-            "session_vwap": 304.3356391372843,
-            "vwap_distance_pct": -2.1261522822719536,
-            "vwap_position_ko": "VWAP 아래 -2.13%",
-            "relative_volume": 0.7156728877198343,
-            "trading_value": 2030132661.0,
-            "price_change_pct": -9.74,
-            "spread_bps": 7.386268255832481,
+            "last_price": 300.9279,
+            "market_data_asof": "2026-12-11T20:58:20+00:00",
+            "session_vwap": 304.1224031254782,
+            "vwap_distance_pct": -1.0504004613432372,
+            "vwap_position_ko": "VWAP 아래 -1.05%",
+            "relative_volume": 0.7472770936411496,
+            "trading_value": 2313350853.0,
+            "price_change_pct": -8.81,
+            "spread_bps": 5.984440454817702,
             "day_high": 311.85,
             "day_low": 295.01,
             "sync_summary_ko": "섹터 비교 없음 / 지수 비동조",
@@ -892,7 +892,7 @@
               "generated_in_current_run": true,
               "freshness_class": "LIVE_CHECKPOINT",
               "execution_eligibility": "LIVE_EXECUTION_READY",
-              "row_valid_until": "2026-12-11T15:28:00-05:00",
+              "row_valid_until": "2026-12-11T21:00:20+00:00",
               "expired_at_build": true
             },
             "display_priority": 17
@@ -900,15 +900,15 @@
           {
             "ticker": "NVDA",
             "display_name": "NVIDIA",
-            "last_price": 127.775,
-            "market_data_asof": "2026-12-11T15:26:00-05:00",
-            "session_vwap": 126.43240646632589,
-            "vwap_distance_pct": 1.061906176745686,
-            "vwap_position_ko": "VWAP 위 +1.06%",
-            "relative_volume": 0.4437035771397438,
-            "trading_value": 18793666055.0,
-            "price_change_pct": 1.76,
-            "spread_bps": 1.5651901706065292,
+            "last_price": 127.57,
+            "market_data_asof": "2026-12-11T20:58:20+00:00",
+            "session_vwap": 126.55937154747643,
+            "vwap_distance_pct": 0.7985409852832914,
+            "vwap_position_ko": "VWAP 위 +0.80%",
+            "relative_volume": 0.4481317653160654,
+            "trading_value": 20748355485.0,
+            "price_change_pct": 1.59,
+            "spread_bps": 0.7845906398329532,
             "day_high": 128.92,
             "day_low": 123.88,
             "sync_summary_ko": "섹터 비교 없음 / 지수 동반 상승",
@@ -927,7 +927,7 @@
               "generated_in_current_run": true,
               "freshness_class": "LIVE_CHECKPOINT",
               "execution_eligibility": "LIVE_EXECUTION_READY",
-              "row_valid_until": "2026-12-11T15:28:00-05:00",
+              "row_valid_until": "2026-12-11T21:00:20+00:00",
               "expired_at_build": true
             },
             "display_priority": 18
@@ -935,17 +935,17 @@
           {
             "ticker": "SO",
             "display_name": "SO",
-            "last_price": 92.9751,
-            "market_data_asof": "2026-12-11T20:26:19+00:00",
-            "session_vwap": 93.53918842155989,
-            "vwap_distance_pct": -0.6030503696671685,
-            "vwap_position_ko": "VWAP 아래 -0.60%",
-            "relative_volume": 0.26445649764840135,
-            "trading_value": 173725190.0,
-            "price_change_pct": -1.02,
-            "spread_bps": 1.075557945684874,
+            "last_price": 92.43,
+            "market_data_asof": "2026-12-11T15:59:00-05:00",
+            "session_vwap": 93.32423085704215,
+            "vwap_distance_pct": -0.9581979394097218,
+            "vwap_position_ko": "VWAP 아래 -0.96%",
+            "relative_volume": 0.3255013056807966,
+            "trading_value": 232994208.0,
+            "price_change_pct": -1.6,
+            "spread_bps": 3.2451728054504763,
             "day_high": 94.58,
-            "day_low": 92.8865,
+            "day_low": 92.33,
             "sync_summary_ko": "섹터 비교 없음 / 지수 비동조",
             "data_status_ko": "시세 유효기간 만료",
             "reason_codes_ko": [
@@ -962,7 +962,7 @@
               "generated_in_current_run": true,
               "freshness_class": "LIVE_CHECKPOINT",
               "execution_eligibility": "LIVE_EXECUTION_READY",
-              "row_valid_until": "2026-12-11T20:28:19+00:00",
+              "row_valid_until": "2026-12-11T16:01:00-05:00",
               "expired_at_build": true
             },
             "display_priority": 19
@@ -970,15 +970,15 @@
           {
             "ticker": "SMDS",
             "display_name": "SMDS",
-            "last_price": 9.745,
-            "market_data_asof": "2026-12-11T15:26:00-05:00",
-            "session_vwap": 9.823157745888496,
-            "vwap_distance_pct": -0.7956478752589535,
-            "vwap_position_ko": "VWAP 아래 -0.80%",
-            "relative_volume": 0.16207762834826153,
-            "trading_value": 77803928.0,
-            "price_change_pct": -4.74,
-            "spread_bps": 10.261672652642162,
+            "last_price": 9.77,
+            "market_data_asof": "2026-12-11T15:59:00-05:00",
+            "session_vwap": 9.817433629685523,
+            "vwap_distance_pct": -0.4831571210432761,
+            "vwap_position_ko": "VWAP 아래 -0.48%",
+            "relative_volume": 0.17711163631462074,
+            "trading_value": 92794795.0,
+            "price_change_pct": -4.5,
+            "spread_bps": 20.44989775051081,
             "day_high": 10.135,
             "day_low": 9.485,
             "sync_summary_ko": "섹터 비교 없음 / 지수 비동조",
@@ -997,7 +997,7 @@
               "generated_in_current_run": true,
               "freshness_class": "DELAYED_CHECKPOINT",
               "execution_eligibility": "DELAYED_ANALYSIS_ONLY",
-              "row_valid_until": "2026-12-11T15:28:00-05:00",
+              "row_valid_until": "2026-12-11T16:01:00-05:00",
               "expired_at_build": true
             },
             "display_priority": 20
@@ -1005,17 +1005,17 @@
           {
             "ticker": "COST",
             "display_name": "Costco Wholesale",
-            "last_price": 1056.715,
-            "market_data_asof": "2026-12-11T20:26:19+00:00",
-            "session_vwap": 1060.8240092379906,
-            "vwap_distance_pct": -0.3873412745382998,
-            "vwap_position_ko": "VWAP 아래 -0.39%",
-            "relative_volume": 0.38000752240871943,
-            "trading_value": 934279374.0,
-            "price_change_pct": -0.9,
-            "spread_bps": 4.163670085923527,
+            "last_price": 1048.77,
+            "market_data_asof": "2026-12-11T15:59:00-05:00",
+            "session_vwap": 1059.0178131886398,
+            "vwap_distance_pct": -0.9676714651082441,
+            "vwap_position_ko": "VWAP 아래 -0.97%",
+            "relative_volume": 0.44445410685356546,
+            "trading_value": 1191345266.0,
+            "price_change_pct": -1.65,
+            "spread_bps": 3.2419856208416338,
             "day_high": 1072.9799,
-            "day_low": 1052.14,
+            "day_low": 1048.77,
             "sync_summary_ko": "섹터 비교 없음 / 지수 비동조",
             "data_status_ko": "시세 유효기간 만료",
             "reason_codes_ko": [
@@ -1032,7 +1032,7 @@
               "generated_in_current_run": true,
               "freshness_class": "LIVE_CHECKPOINT",
               "execution_eligibility": "LIVE_EXECUTION_READY",
-              "row_valid_until": "2026-12-11T20:28:19+00:00",
+              "row_valid_until": "2026-12-11T16:01:00-05:00",
               "expired_at_build": true
             },
             "display_priority": 21
@@ -1040,15 +1040,15 @@
           {
             "ticker": "V",
             "display_name": "V",
-            "last_price": 429.38,
-            "market_data_asof": "2026-12-11T20:26:19+00:00",
-            "session_vwap": 431.2687253765799,
-            "vwap_distance_pct": -0.4379462885769625,
-            "vwap_position_ko": "VWAP 아래 -0.44%",
-            "relative_volume": 0.29484305905482855,
-            "trading_value": 745026211.0,
+            "last_price": 429.4,
+            "market_data_asof": "2026-12-11T15:59:00-05:00",
+            "session_vwap": 430.95323976128685,
+            "vwap_distance_pct": -0.3604195578497671,
+            "vwap_position_ko": "VWAP 아래 -0.36%",
+            "relative_volume": 0.32293310078797155,
+            "trading_value": 890543743.0,
             "price_change_pct": -0.26,
-            "spread_bps": 1.6301626669459643,
+            "spread_bps": 4.190334295557081,
             "day_high": 434.0799,
             "day_low": 426.74,
             "sync_summary_ko": "섹터 비교 없음 / 지수 비동조",
@@ -1067,7 +1067,7 @@
               "generated_in_current_run": true,
               "freshness_class": "LIVE_CHECKPOINT",
               "execution_eligibility": "LIVE_EXECUTION_READY",
-              "row_valid_until": "2026-12-11T20:28:19+00:00",
+              "row_valid_until": "2026-12-11T16:01:00-05:00",
               "expired_at_build": true
             },
             "display_priority": 22
@@ -1075,17 +1075,17 @@
           {
             "ticker": "PG",
             "display_name": "PG",
-            "last_price": 173.67,
-            "market_data_asof": "2026-12-11T15:26:00-05:00",
-            "session_vwap": 174.51465568178173,
-            "vwap_distance_pct": -0.484002720849952,
-            "vwap_position_ko": "VWAP 아래 -0.48%",
-            "relative_volume": 0.2632057450793684,
-            "trading_value": 375394462.0,
-            "price_change_pct": -0.03,
-            "spread_bps": 1.151476768955139,
+            "last_price": 173.05,
+            "market_data_asof": "2026-12-11T15:59:00-05:00",
+            "session_vwap": 174.2738481010728,
+            "vwap_distance_pct": -0.7022557396925033,
+            "vwap_position_ko": "VWAP 아래 -0.70%",
+            "relative_volume": 0.308546661966097,
+            "trading_value": 479987298.0,
+            "price_change_pct": -0.39,
+            "spread_bps": 1.155735336608508,
             "day_high": 175.27,
-            "day_low": 173.47,
+            "day_low": 172.995,
             "sync_summary_ko": "섹터 비교 없음 / 지수 비동조",
             "data_status_ko": "시세 유효기간 만료",
             "reason_codes_ko": [
@@ -1102,7 +1102,7 @@
               "generated_in_current_run": true,
               "freshness_class": "LIVE_CHECKPOINT",
               "execution_eligibility": "LIVE_EXECUTION_READY",
-              "row_valid_until": "2026-12-11T15:28:00-05:00",
+              "row_valid_until": "2026-12-11T16:01:00-05:00",
               "expired_at_build": true
             },
             "display_priority": 23
@@ -1110,15 +1110,15 @@
           {
             "ticker": "WELL",
             "display_name": "WELL",
-            "last_price": 253.125,
-            "market_data_asof": "2026-12-11T20:26:19+00:00",
-            "session_vwap": 253.0573128754093,
-            "vwap_distance_pct": 0.02674774493633958,
-            "vwap_position_ko": "VWAP 위 +0.03%",
-            "relative_volume": 0.1994180326482535,
-            "trading_value": 135785746.0,
-            "price_change_pct": 0.94,
-            "spread_bps": 3.5555555555545673,
+            "last_price": 251.4,
+            "market_data_asof": "2026-12-11T15:59:00-05:00",
+            "session_vwap": 252.8462800409365,
+            "vwap_distance_pct": -0.5719997307068736,
+            "vwap_position_ko": "VWAP 아래 -0.57%",
+            "relative_volume": 0.24372320973061704,
+            "trading_value": 181096344.0,
+            "price_change_pct": 0.26,
+            "spread_bps": 9.151497065552164,
             "day_high": 254.46,
             "day_low": 249.95,
             "sync_summary_ko": "섹터 비교 없음 / 지수 동반 상승",
@@ -1137,7 +1137,7 @@
               "generated_in_current_run": true,
               "freshness_class": "LIVE_CHECKPOINT",
               "execution_eligibility": "LIVE_EXECUTION_READY",
-              "row_valid_until": "2026-12-11T20:28:19+00:00",
+              "row_valid_until": "2026-12-11T16:01:00-05:00",
               "expired_at_build": true
             },
             "display_priority": 24
@@ -1145,17 +1145,17 @@
           {
             "ticker": "HD",
             "display_name": "HD",
-            "last_price": 346.18,
-            "market_data_asof": "2026-12-11T20:26:19+00:00",
-            "session_vwap": 349.0071578434474,
-            "vwap_distance_pct": -0.8100572667095629,
-            "vwap_position_ko": "VWAP 아래 -0.81%",
-            "relative_volume": 0.24191114592036667,
-            "trading_value": 383925329.0,
-            "price_change_pct": 0.3,
-            "spread_bps": 5.200358246901651,
+            "last_price": 346.01,
+            "market_data_asof": "2026-12-11T15:59:00-05:00",
+            "session_vwap": 348.5848843203484,
+            "vwap_distance_pct": -0.7386678069442931,
+            "vwap_position_ko": "VWAP 아래 -0.74%",
+            "relative_volume": 0.2616933454066358,
+            "trading_value": 453059260.0,
+            "price_change_pct": 0.25,
+            "spread_bps": 6.356177048423302,
             "day_high": 351.475,
-            "day_low": 345.78,
+            "day_low": 345.725,
             "sync_summary_ko": "섹터 비교 없음 / 지수 동반 상승",
             "data_status_ko": "시세 유효기간 만료",
             "reason_codes_ko": [
@@ -1172,7 +1172,7 @@
               "generated_in_current_run": true,
               "freshness_class": "LIVE_CHECKPOINT",
               "execution_eligibility": "LIVE_EXECUTION_READY",
-              "row_valid_until": "2026-12-11T20:28:19+00:00",
+              "row_valid_until": "2026-12-11T16:01:00-05:00",
               "expired_at_build": true
             },
             "display_priority": 25
@@ -1180,17 +1180,17 @@
           {
             "ticker": "BRK-B",
             "display_name": "BRK-B",
-            "last_price": 561.3,
-            "market_data_asof": "2026-12-11T15:26:00-05:00",
-            "session_vwap": 562.4292121571566,
-            "vwap_distance_pct": -0.2007740943656966,
-            "vwap_position_ko": "VWAP 아래 -0.20%",
-            "relative_volume": 0.31895539619838914,
-            "trading_value": 745374499.0,
-            "price_change_pct": -0.4,
-            "spread_bps": 3.385572117139742,
+            "last_price": 560.88,
+            "market_data_asof": "2026-12-11T15:59:00-05:00",
+            "session_vwap": 562.1856722380555,
+            "vwap_distance_pct": -0.23224929103184966,
+            "vwap_position_ko": "VWAP 아래 -0.23%",
+            "relative_volume": 0.3541163622585639,
+            "trading_value": 903443619.0,
+            "price_change_pct": -0.47,
+            "spread_bps": 6.417913108587767,
             "day_high": 565.14,
-            "day_low": 560.66,
+            "day_low": 559.62,
             "sync_summary_ko": "섹터 비교 없음 / 지수 비동조",
             "data_status_ko": "시세 유효기간 만료",
             "reason_codes_ko": [
@@ -1207,7 +1207,7 @@
               "generated_in_current_run": true,
               "freshness_class": "LIVE_CHECKPOINT",
               "execution_eligibility": "LIVE_EXECUTION_READY",
-              "row_valid_until": "2026-12-11T15:28:00-05:00",
+              "row_valid_until": "2026-12-11T16:01:00-05:00",
               "expired_at_build": true
             },
             "display_priority": 26
@@ -1216,7 +1216,7 @@
             "ticker": "AES",
             "display_name": "AES",
             "last_price": 15.04,
-            "market_data_asof": "2026-12-11T20:26:19+00:00",
+            "market_data_asof": "2026-12-11T20:59:20+00:00",
             "vwap_position_ko": "VWAP 미확인",
             "relative_volume": 0.0,
             "trading_value": 0.0,
@@ -1240,7 +1240,7 @@
               "generated_in_current_run": true,
               "freshness_class": "DELAYED_CHECKPOINT",
               "execution_eligibility": "DELAYED_ANALYSIS_ONLY",
-              "row_valid_until": "2026-12-11T20:28:19+00:00",
+              "row_valid_until": "2026-12-11T21:01:20+00:00",
               "expired_at_build": true
             },
             "display_priority": 27
@@ -1257,7 +1257,7 @@
       "universe_coverage": {
         "status": "COMPLETE",
         "complete": true,
-        "source_run_id": "20261212T052247_local-freshness-us-overlay",
+        "source_run_id": "20261212T055912_local-freshness-us-overlay",
         "ticker_universe_mode": "config_plus_account",
         "expected_watchlist_count": 27,
         "missing_watchlist_count": 0,
@@ -1307,20 +1307,6 @@
           "missing_required_methods": []
         },
         {
-          "ticker": "MPWR",
-          "status": "COMPLETE",
-          "decision_parse": "VALIDATED",
-          "reason": "VERIFIED",
-          "analysis_sha256": "26f5b0467612f7dbfbaf0dd964d6d7f26376c69ffa76df252fe4ca1c5e9312a1",
-          "manifest_sha256": "06c02c7a16e8337300ae89f745af15201803d28ad9199490cad20cf8c85788dd",
-          "started_at": "2026-12-11T18:33:12.379264+09:00",
-          "finished_at": "2026-12-11T18:49:16.125554+09:00",
-          "decision_sha256": "3b32c65ffc154a375aa6b11a292525c9f33ac3dd9d6578c31b3529e99a7c8d4b",
-          "entry_action": "WAIT",
-          "risk_action": "HOLD",
-          "missing_required_methods": []
-        },
-        {
           "ticker": "AAPL",
           "status": "COMPLETE",
           "decision_parse": "VALIDATED",
@@ -1358,6 +1344,20 @@
           "started_at": "2026-12-11T18:49:37.210346+09:00",
           "finished_at": "2026-12-11T19:05:24.161776+09:00",
           "decision_sha256": "d1a68ac0f4e76a4d537ea428aed0875e33bc718bdaa5d256de3cc5039d5b556b",
+          "entry_action": "WAIT",
+          "risk_action": "HOLD",
+          "missing_required_methods": []
+        },
+        {
+          "ticker": "MPWR",
+          "status": "COMPLETE",
+          "decision_parse": "VALIDATED",
+          "reason": "VERIFIED",
+          "analysis_sha256": "26f5b0467612f7dbfbaf0dd964d6d7f26376c69ffa76df252fe4ca1c5e9312a1",
+          "manifest_sha256": "06c02c7a16e8337300ae89f745af15201803d28ad9199490cad20cf8c85788dd",
+          "started_at": "2026-12-11T18:33:12.379264+09:00",
+          "finished_at": "2026-12-11T18:49:16.125554+09:00",
+          "decision_sha256": "3b32c65ffc154a375aa6b11a292525c9f33ac3dd9d6578c31b3529e99a7c8d4b",
           "entry_action": "WAIT",
           "risk_action": "HOLD",
           "missing_required_methods": []
@@ -1651,8 +1651,8 @@
       ]
     },
     "last_ready": {
-      "run_id": "20261212T052247_local-freshness-us-overlay",
-      "started_at": "2026-12-12T05:22:47.667028+09:00",
+      "run_id": "20261212T055912_local-freshness-us-overlay",
+      "started_at": "2026-12-12T05:59:12.460814+09:00",
       "same_as_current": true,
       "same_session": true,
       "reference_only": false
@@ -1684,16 +1684,16 @@
         "source_health": "OK",
         "coverage": {
           "total_unique_events": 1469,
-          "window_events": 61,
+          "window_events": 60,
           "transmitted_events": 12,
           "truncated": true,
           "oldest_occurred_at": "2026-12-09T03:24:22+00:00",
           "newest_occurred_at": "2026-12-10T12:00:36+00:00",
           "available_events_before_context_cap": 60,
           "context_event_cap": 12,
-          "omitted_events": 49,
+          "omitted_events": 48,
           "omitted_due_to_context_cap": 48,
-          "omitted_before_context_selection": 1
+          "omitted_before_context_selection": 0
         },
         "events": [
           {
@@ -2993,407 +2993,21 @@
         "execution_eligible": false
       },
       "prism": {
-        "source_health": "OK",
+        "source_health": "EMPTY",
         "coverage": {
           "total_unique_events": 697,
-          "window_events": 5,
-          "transmitted_events": 5,
+          "window_events": 0,
+          "transmitted_events": 0,
           "truncated": false,
-          "oldest_occurred_at": "2026-12-10T20:51:06+00:00",
-          "newest_occurred_at": "2026-12-10T20:53:45+00:00",
-          "available_events_before_context_cap": 5,
+          "oldest_occurred_at": null,
+          "newest_occurred_at": null,
+          "available_events_before_context_cap": 0,
           "context_event_cap": 20,
           "omitted_events": 0,
           "omitted_due_to_context_cap": 0,
           "omitted_before_context_selection": 0
         },
-        "events": [
-          {
-            "event_key": "stock_ai_agent:18671",
-            "content_sha256": "4d3d19e4bd80096908be4e7f33817d65c8b5840cb505d04bd6197ac6228c4051",
-            "occurred_at": "2026-12-10T20:51:06+00:00",
-            "relevance": {
-              "tickers": [
-                "AAPL"
-              ],
-              "markets": [
-                "US"
-              ],
-              "themes": [],
-              "match_basis": "normalized_prism_signals",
-              "matched_tickers": [
-                "AAPL"
-              ],
-              "market_match": true,
-              "score": 120
-            },
-            "summary": {
-              "message_id": "18671",
-              "posted_at": "2026-12-10T20:51:06+00:00",
-              "source_url": "https://t.me/stock_ai_agent/18671",
-              "preview": "📉 매도: Apple Inc.(AAPL) 매수가: $352.67 매도가: $341.56 수익률(전략 기준): ⬇️ -3.15% (실제 투입 비중 90% 반영 시 -2.83%) 시뮬레이터 가격 기준이며 증권사 확정 실현손익이 아닙니다 보유기간: 36일 매도이유: 손실 중 50일 이동평균선($345.65) 아래로 내려가 매도했습니다 (매수가 대비 -2.98%). 비중 90% (80%→90%...",
-              "signals": [
-                {
-                  "canonical_ticker": "AAPL",
-                  "display_name": "매도: Apple Inc.",
-                  "market": "US",
-                  "source_asof": "2026-12-10T20:51:06+00:00",
-                  "signal_action": "UNKNOWN",
-                  "trigger_type": "telegram_message",
-                  "trigger_score": 0.45,
-                  "composite_score": 0.45,
-                  "confidence": 0.45,
-                  "warnings": []
-                }
-              ],
-              "simulation_only": true,
-              "actionability": "research_only"
-            }
-          },
-          {
-            "event_key": "stock_ai_agent:18674",
-            "content_sha256": "f184c329a541d5caf8d3271cb2e548d3ca7b722d401f1a8e162a8f405becd5b3",
-            "occurred_at": "2026-12-10T20:53:09+00:00",
-            "relevance": {
-              "tickers": [
-                "PANW",
-                "MMSI",
-                "COST",
-                "VRSN",
-                "INFY",
-                "JMKE"
-              ],
-              "markets": [
-                "US"
-              ],
-              "themes": [],
-              "match_basis": "normalized_prism_signals",
-              "matched_tickers": [
-                "COST"
-              ],
-              "market_match": true,
-              "score": 120
-            },
-            "summary": {
-              "message_id": "18674",
-              "posted_at": "2026-12-10T20:53:09+00:00",
-              "source_url": "https://t.me/stock_ai_agent/18674",
-              "preview": "📊 프리즘 US 시뮬레이터 | 실시간 포트폴리오 (2026-12-11 05:53) 🔸 현재 보유: 6/10개 🔸 사용 비중: 4.00/10 슬롯 (분할 매수·시험매수 반영) ✅ 최고 수익: Palo Alto Networks, Inc.(PANW) +24.38% ⚠️ 최저 수익: Merit Medical Systems, Inc.(MMSI) -5.18% 🔸 보유 종목: - Costco Who...",
-              "signals": [
-                {
-                  "canonical_ticker": "PANW",
-                  "display_name": "Palo Alto Networks, Inc.",
-                  "market": "US",
-                  "source_asof": "2026-12-10T20:53:09+00:00",
-                  "signal_action": "HOLD",
-                  "trigger_type": "telegram_portfolio_snapshot",
-                  "trigger_score": 0.45,
-                  "composite_score": 0.45,
-                  "confidence": 0.45,
-                  "warnings": []
-                },
-                {
-                  "canonical_ticker": "MMSI",
-                  "display_name": "Merit Medical Systems, Inc.",
-                  "market": "US",
-                  "source_asof": "2026-12-10T20:53:09+00:00",
-                  "signal_action": "HOLD",
-                  "trigger_type": "telegram_portfolio_snapshot",
-                  "trigger_score": 0.45,
-                  "composite_score": 0.45,
-                  "confidence": 0.45,
-                  "warnings": []
-                },
-                {
-                  "canonical_ticker": "COST",
-                  "display_name": "Costco Wholesale Corporation",
-                  "market": "US",
-                  "source_asof": "2026-12-10T20:53:09+00:00",
-                  "signal_action": "HOLD",
-                  "trigger_type": "telegram_portfolio_snapshot",
-                  "trigger_score": 0.45,
-                  "composite_score": 0.45,
-                  "stop_loss_price": 1058.85,
-                  "target_price": 1337.48,
-                  "confidence": 0.45,
-                  "warnings": [
-                    "multi_ticker_prices_scoped_to_mention_block"
-                  ]
-                },
-                {
-                  "canonical_ticker": "VRSN",
-                  "display_name": "VeriSign, Inc.",
-                  "market": "US",
-                  "source_asof": "2026-12-10T20:53:09+00:00",
-                  "signal_action": "HOLD",
-                  "trigger_type": "telegram_portfolio_snapshot",
-                  "trigger_score": 0.45,
-                  "composite_score": 0.45,
-                  "stop_loss_price": 313.91,
-                  "target_price": 370.93,
-                  "confidence": 0.45,
-                  "warnings": [
-                    "multi_ticker_prices_scoped_to_mention_block"
-                  ]
-                },
-                {
-                  "canonical_ticker": "INFY",
-                  "display_name": "Infosys Limited",
-                  "market": "US",
-                  "source_asof": "2026-12-10T20:53:09+00:00",
-                  "signal_action": "HOLD",
-                  "trigger_type": "telegram_portfolio_snapshot",
-                  "trigger_score": 0.45,
-                  "composite_score": 0.45,
-                  "stop_loss_price": 12.66,
-                  "target_price": 15.02,
-                  "confidence": 0.45,
-                  "warnings": [
-                    "multi_ticker_prices_scoped_to_mention_block"
-                  ]
-                },
-                {
-                  "canonical_ticker": "JMKE",
-                  "display_name": "Jersey Mike's Subs Inc.",
-                  "market": "US",
-                  "source_asof": "2026-12-10T20:53:09+00:00",
-                  "signal_action": "HOLD",
-                  "trigger_type": "telegram_portfolio_snapshot",
-                  "trigger_score": 0.45,
-                  "composite_score": 0.45,
-                  "stop_loss_price": 18.68,
-                  "target_price": 20.82,
-                  "confidence": 0.45,
-                  "warnings": [
-                    "multi_ticker_prices_scoped_to_mention_block"
-                  ]
-                }
-              ],
-              "simulation_only": true,
-              "actionability": "research_only"
-            }
-          },
-          {
-            "event_key": "stock_ai_agent:18672",
-            "content_sha256": "0dadf699f483ca126c60f07dfb4c51afeeb10f4c31cd9c53ef75f8f5a8f5c044",
-            "occurred_at": "2026-12-10T20:51:15+00:00",
-            "relevance": {
-              "tickers": [
-                "PANW",
-                "MMSI",
-                "COST",
-                "VRSN",
-                "INFY",
-                "AS",
-                "JMKE"
-              ],
-              "markets": [
-                "US"
-              ],
-              "themes": [],
-              "match_basis": "normalized_prism_signals",
-              "matched_tickers": [
-                "COST"
-              ],
-              "market_match": true,
-              "score": 120
-            },
-            "summary": {
-              "message_id": "18672",
-              "posted_at": "2026-12-10T20:51:15+00:00",
-              "source_url": "https://t.me/stock_ai_agent/18672",
-              "preview": "📊 프리즘 US 시뮬레이터 | 실시간 포트폴리오 (2026-12-11 05:51) 🔸 현재 보유: 7/10개 🔸 사용 비중: 4.45/10 슬롯 (분할 매수·시험매수 반영) ✅ 최고 수익: Palo Alto Networks, Inc.(PANW) +24.38% ⚠️ 최저 수익: Merit Medical Systems, Inc.(MMSI) -5.18% 🔸 보유 종목: - Costco Who...",
-              "signals": [
-                {
-                  "canonical_ticker": "PANW",
-                  "display_name": "Palo Alto Networks, Inc.",
-                  "market": "US",
-                  "source_asof": "2026-12-10T20:51:15+00:00",
-                  "signal_action": "HOLD",
-                  "trigger_type": "telegram_portfolio_snapshot",
-                  "trigger_score": 0.45,
-                  "composite_score": 0.45,
-                  "confidence": 0.45,
-                  "warnings": []
-                },
-                {
-                  "canonical_ticker": "MMSI",
-                  "display_name": "Merit Medical Systems, Inc.",
-                  "market": "US",
-                  "source_asof": "2026-12-10T20:51:15+00:00",
-                  "signal_action": "HOLD",
-                  "trigger_type": "telegram_portfolio_snapshot",
-                  "trigger_score": 0.45,
-                  "composite_score": 0.45,
-                  "confidence": 0.45,
-                  "warnings": []
-                },
-                {
-                  "canonical_ticker": "COST",
-                  "display_name": "Costco Wholesale Corporation",
-                  "market": "US",
-                  "source_asof": "2026-12-10T20:51:15+00:00",
-                  "signal_action": "HOLD",
-                  "trigger_type": "telegram_portfolio_snapshot",
-                  "trigger_score": 0.45,
-                  "composite_score": 0.45,
-                  "stop_loss_price": 1058.85,
-                  "target_price": 1337.48,
-                  "confidence": 0.45,
-                  "warnings": [
-                    "multi_ticker_prices_scoped_to_mention_block"
-                  ]
-                },
-                {
-                  "canonical_ticker": "VRSN",
-                  "display_name": "VeriSign, Inc.",
-                  "market": "US",
-                  "source_asof": "2026-12-10T20:51:15+00:00",
-                  "signal_action": "HOLD",
-                  "trigger_type": "telegram_portfolio_snapshot",
-                  "trigger_score": 0.45,
-                  "composite_score": 0.45,
-                  "stop_loss_price": 313.91,
-                  "target_price": 370.93,
-                  "confidence": 0.45,
-                  "warnings": [
-                    "multi_ticker_prices_scoped_to_mention_block"
-                  ]
-                },
-                {
-                  "canonical_ticker": "INFY",
-                  "display_name": "Infosys Limited",
-                  "market": "US",
-                  "source_asof": "2026-12-10T20:51:15+00:00",
-                  "signal_action": "HOLD",
-                  "trigger_type": "telegram_portfolio_snapshot",
-                  "trigger_score": 0.45,
-                  "composite_score": 0.45,
-                  "stop_loss_price": 12.66,
-                  "target_price": 15.02,
-                  "confidence": 0.45,
-                  "warnings": [
-                    "multi_ticker_prices_scoped_to_mention_block"
-                  ]
-                },
-                {
-                  "canonical_ticker": "AS",
-                  "display_name": "Amer Sports, Inc.",
-                  "market": "US",
-                  "source_asof": "2026-12-10T20:51:15+00:00",
-                  "signal_action": "HOLD",
-                  "trigger_type": "telegram_portfolio_snapshot",
-                  "trigger_score": 0.45,
-                  "composite_score": 0.45,
-                  "stop_loss_price": 28.98,
-                  "target_price": 36.61,
-                  "confidence": 0.45,
-                  "warnings": [
-                    "multi_ticker_prices_scoped_to_mention_block"
-                  ]
-                },
-                {
-                  "canonical_ticker": "JMKE",
-                  "display_name": "Jersey Mike's Subs Inc.",
-                  "market": "US",
-                  "source_asof": "2026-12-10T20:51:15+00:00",
-                  "signal_action": "HOLD",
-                  "trigger_type": "telegram_portfolio_snapshot",
-                  "trigger_score": 0.45,
-                  "composite_score": 0.45,
-                  "stop_loss_price": 18.68,
-                  "target_price": 20.82,
-                  "confidence": 0.45,
-                  "warnings": [
-                    "multi_ticker_prices_scoped_to_mention_block"
-                  ]
-                }
-              ],
-              "simulation_only": true,
-              "actionability": "research_only"
-            }
-          },
-          {
-            "event_key": "stock_ai_agent:18675",
-            "content_sha256": "d8318a84e37545812d11859dc49195960b38da929ab82ad43c5b9bab6af1078f",
-            "occurred_at": "2026-12-10T20:53:45+00:00",
-            "relevance": {
-              "tickers": [
-                "MMSI"
-              ],
-              "markets": [
-                "US"
-              ],
-              "themes": [],
-              "match_basis": "normalized_prism_signals",
-              "matched_tickers": [],
-              "market_match": true,
-              "score": 20
-            },
-            "summary": {
-              "message_id": "18675",
-              "posted_at": "2026-12-10T20:53:45+00:00",
-              "source_url": "https://t.me/stock_ai_agent/18675",
-              "preview": "📉 매도: Merit Medical Systems, Inc.(MMSI) 매수가: $90.59 매도가: $86.12 수익률(전략 기준): ⬇️ -4.94% (실제 투입 비중 40% 반영 시 -1.98%) 시뮬레이터 가격 기준이며 증권사 확정 실현손익이 아닙니다 보유기간: 3일 매도이유: 손실 중 50일 이동평균선($87.62) 아래로 내려가 매도했습니다 (매수가 대비 -4.94%). 📡...",
-              "signals": [
-                {
-                  "canonical_ticker": "MMSI",
-                  "display_name": "매도: Merit Medical Systems, Inc.",
-                  "market": "US",
-                  "source_asof": "2026-12-10T20:53:45+00:00",
-                  "signal_action": "UNKNOWN",
-                  "trigger_type": "telegram_message",
-                  "trigger_score": 0.45,
-                  "composite_score": 0.45,
-                  "confidence": 0.45,
-                  "warnings": []
-                }
-              ],
-              "simulation_only": true,
-              "actionability": "research_only"
-            }
-          },
-          {
-            "event_key": "stock_ai_agent:18673",
-            "content_sha256": "adf4fb9b19be33f696363c593e18ac514bef6b0d522813ca57c7c586a4fe3f31",
-            "occurred_at": "2026-12-10T20:52:48+00:00",
-            "relevance": {
-              "tickers": [
-                "AS"
-              ],
-              "markets": [
-                "US"
-              ],
-              "themes": [],
-              "match_basis": "normalized_prism_signals",
-              "matched_tickers": [],
-              "market_match": true,
-              "score": 20
-            },
-            "summary": {
-              "message_id": "18673",
-              "posted_at": "2026-12-10T20:52:48+00:00",
-              "source_url": "https://t.me/stock_ai_agent/18673",
-              "preview": "📉 매도: Amer Sports, Inc.(AS) 매수가: $30.50 매도가: $29.52 수익률(전략 기준): ⬇️ -3.21% (실제 투입 비중 45% 반영 시 -1.44%) 시뮬레이터 가격 기준이며 증권사 확정 실현손익이 아닙니다 보유기간: 15일 매도이유: 손실 중 50일 이동평균선($29.73) 아래로 내려가 매도했습니다 (매수가 대비 -3.21%). 🔁 재진입 종목 (20일...",
-              "signals": [
-                {
-                  "canonical_ticker": "AS",
-                  "display_name": "매도: Amer Sports, Inc.",
-                  "market": "US",
-                  "source_asof": "2026-12-10T20:52:48+00:00",
-                  "signal_action": "UNKNOWN",
-                  "trigger_type": "telegram_message",
-                  "trigger_score": 0.45,
-                  "composite_score": 0.45,
-                  "confidence": 0.45,
-                  "warnings": []
-                }
-              ],
-              "simulation_only": true,
-              "actionability": "research_only"
-            }
-          }
-        ],
+        "events": [],
         "execution_eligible": false
       },
       "receipt_contract": {
@@ -3417,35 +3031,29 @@
             ],
             "coverage": {
               "total_unique_events": 1469,
-              "window_events": 61,
+              "window_events": 60,
               "transmitted_events": 12,
               "truncated": true,
               "oldest_occurred_at": "2026-12-09T03:24:22+00:00",
               "newest_occurred_at": "2026-12-10T12:00:36+00:00",
               "available_events_before_context_cap": 60,
               "context_event_cap": 12,
-              "omitted_events": 49,
+              "omitted_events": 48,
               "omitted_due_to_context_cap": 48,
-              "omitted_before_context_selection": 1
+              "omitted_before_context_selection": 0
             }
           },
           "prism": {
-            "source_health": "OK",
-            "event_keys": [
-              "stock_ai_agent:18671",
-              "stock_ai_agent:18674",
-              "stock_ai_agent:18672",
-              "stock_ai_agent:18675",
-              "stock_ai_agent:18673"
-            ],
+            "source_health": "EMPTY",
+            "event_keys": [],
             "coverage": {
               "total_unique_events": 697,
-              "window_events": 5,
-              "transmitted_events": 5,
+              "window_events": 0,
+              "transmitted_events": 0,
               "truncated": false,
-              "oldest_occurred_at": "2026-12-10T20:51:06+00:00",
-              "newest_occurred_at": "2026-12-10T20:53:45+00:00",
-              "available_events_before_context_cap": 5,
+              "oldest_occurred_at": null,
+              "newest_occurred_at": null,
+              "available_events_before_context_cap": 0,
               "context_event_cap": 20,
               "omitted_events": 0,
               "omitted_due_to_context_cap": 0,
@@ -3459,8 +3067,8 @@
       "untrusted_external_context": true,
       "global_mode_cannot_promote_a_row": true,
       "immediate_requires_row_mode": "IMMEDIATE",
-      "market_data_asof": "2026-12-11T20:26:19+00:00",
-      "valid_until": "2026-12-11T15:28:00-05:00",
+      "market_data_asof": "2026-12-11T20:59:20+00:00",
+      "valid_until": "2026-12-11T21:00:20+00:00",
       "expired_at_build": true,
       "decision_ready": false,
       "conditional_strategy_ready": false,
@@ -3538,7 +3146,7 @@
         "usage_available": true
       },
       "overlay": {
-        "source_run_id": "20261212T052247_local-freshness-us-overlay",
+        "source_run_id": "20261212T055912_local-freshness-us-overlay",
         "provider": "codex",
         "requested_models": {
           "quick": "gpt-6.2-sol",
