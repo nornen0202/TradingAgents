@@ -1,0 +1,772 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>YouTube 투자자용 검증 리포트 - AI 발전할수록 커지는 보안 시장…지금 주목해야 할 곳은? | 서영재 NH투자증권 자산관리컨설팅 센터 과장 [아침N투자]</title>
+  <style>
+:root {
+  color-scheme: light;
+  --bg: #f7f8fb;
+  --panel: #ffffff;
+  --text: #172033;
+  --muted: #667085;
+  --line: #d9dee8;
+  --accent: #0f766e;
+  --accent-2: #2563eb;
+  --warn: #b45309;
+  --bad: #b42318;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+main { width: min(1120px, calc(100% - 32px)); margin: 0 auto; padding: 32px 0 56px; }
+a { color: var(--accent-2); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.hero { padding: 28px 0 22px; border-bottom: 1px solid var(--line); margin-bottom: 28px; }
+.hero.compact { padding-top: 12px; }
+.hero h1 { margin: 0; font-size: clamp(28px, 4vw, 44px); line-height: 1.15; letter-spacing: 0; }
+.hero p { max-width: 760px; color: var(--muted); margin: 12px 0 0; }
+.eyebrow { color: var(--accent); font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0; margin: 0 0 8px; }
+section { margin: 28px 0; }
+h2, h3, h4, h5 { letter-spacing: 0; line-height: 1.25; }
+.synthesis-callout { padding: clamp(20px, 4vw, 34px); border: 1px solid #6ee7d8; border-radius: 18px; background: linear-gradient(135deg, #ecfdf9 0%, #eff6ff 100%); box-shadow: 0 18px 44px rgba(15, 118, 110, .12); }
+.synthesis-callout.unavailable { border-color: var(--line); background: var(--panel); box-shadow: none; }
+.synthesis-callout h2 { margin: 0; font-size: clamp(24px, 3.2vw, 36px); }
+.synthesis-callout .lead { max-width: 900px; font-size: 17px; color: #334155; }
+.cta-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.primary-link, .secondary-link { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 16px; border-radius: 999px; font-weight: 800; }
+.primary-link { color: white; background: var(--accent); }
+.secondary-link { color: var(--accent-2); border: 1px solid #93c5fd; background: white; }
+.primary-link:hover, .secondary-link:hover { text-decoration: none; filter: brightness(.97); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.card, .run { display: flex; flex-direction: column; gap: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; color: var(--text); min-height: 128px; }
+.run { padding: 16px; }
+.card:hover, .run:hover { border-color: var(--accent-2); text-decoration: none; }
+.thumb { display: flex; align-items: center; justify-content: center; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; background: #e9edf5; border-radius: 8px 8px 0 0; color: var(--muted); font-size: 13px; font-weight: 700; }
+.thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.thumb-empty span { padding: 0 14px; text-align: center; }
+.card-body { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px 16px; }
+.card strong { line-height: 1.35; }
+.source-line { color: #3f4a5f; font-weight: 600; }
+.runs { display: grid; gap: 10px; }
+.badge { display: inline-flex; width: fit-content; border-radius: 999px; padding: 2px 9px; background: #e6f4f1; color: var(--accent); font-size: 12px; font-weight: 700; }
+.status-contradicted, .status-llm_failed { background: #fee4e2; color: var(--bad); }
+.status-unverified, .status-stale { background: #fff4d6; color: var(--warn); }
+small, .muted { color: var(--muted); }
+.topnav { display: flex; gap: 14px; margin-bottom: 16px; font-size: 14px; }
+.stats { display: flex; flex-wrap: wrap; gap: 10px; }
+.stats span { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; }
+.report { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: min(5vw, 36px); }
+.report-head { border-bottom: 1px solid var(--line); margin-bottom: 24px; padding-bottom: 20px; }
+.report-head h1 { margin: 0; font-size: clamp(24px, 3.5vw, 38px); line-height: 1.2; }
+.meta { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
+.scope-note { padding: 12px 14px; border-left: 4px solid var(--warn); border-radius: 6px; background: #fff7ed; color: #7c2d12; }
+.synthesis-report h2 { margin-top: 34px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.synthesis-report h3 { margin: 24px 0 8px; color: #0f4c5c; }
+.synthesis-report p, .synthesis-report li { overflow-wrap: anywhere; }
+pre { overflow: auto; background: #111827; color: #f9fafb; border-radius: 8px; padding: 14px; }
+code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+details { margin-top: 28px; border-top: 1px solid var(--line); padding-top: 18px; }
+@media (max-width: 640px) {
+  main { width: min(100% - 20px, 1120px); padding-top: 18px; }
+  .report { padding: 18px; }
+  .synthesis-callout { border-radius: 14px; padding: 18px; }
+  .cta-row a { width: 100%; }
+  .mobile-report { border-radius: 12px; }
+}
+</style>
+</head>
+<body>
+  <main>
+<nav class="topnav"><a href="index.html">실행 목록</a><a href="../../index.html">YouTube 홈</a></nav>
+<article class="report">
+  <header class="report-head">
+    <p class="eyebrow">youtube_20261212_070324</p>
+    <h1>AI 발전할수록 커지는 보안 시장…지금 주목해야 할 곳은? | 서영재 NH투자증권 자산관리컨설팅 센터 과장 [아침N투자]</h1>
+    <div class="meta">
+      <span class="badge status-asr_uncertain">asr_uncertain</span>
+      <a href="https://www.youtube.com/watch?v=QGpFTD1dSTw">원본 영상</a>
+    </div>
+  </header>
+  <h2>AI 보안 투자 가설: 트래픽 증가보다 유료 계약과 매출 전환이 중요하다</h2>
+<p><a href="https://www.youtube.com/watch?v=QGpFTD1dSTw">삼프로TV 3PROTV · 아침N투자 원영상</a> | 2026년 12월 11일 공개 · 59분 48초</p>
+<h3>핵심 판단</h3>
+<p>방송의 중심은 레거시 SaaS의 재평가가 아니라 <strong>크라우드스트라이크(CRWD)·팔로알토 네트웍스(PANW)의 통합 보안 수요</strong>와 <strong>클라우드플레어(NET)의 AI 에이전트 트래픽 수익화</strong>다. 전자는 고객이 보안 모듈을 추가하면서 계약 규모를 키우는지, 후자는 늘어난 요청이 유료 거래와 인식 매출로 이어지는지가 관건이다. 두 가설 모두 검토할 가치가 있지만, 제공 자료로는 방송이 제시한 성장률·수익률·밸류에이션 배수를 확인할 수 없다.</p>
+<h3>확인된 사실과 근거의 한계</h3>
+<ul>
+<li><strong>개별 주장 검증 결과:</strong> 12건 중 10건은 미검증, 2건은 자동자막 판독 불확실이다. 직접 지지하거나 반박하는 증거가 연결된 주장은 없었다. 기사 8건의 수집 상태가 <code>verified</code>라는 표시는 주장 검증을 뜻하지 않는다. 4건은 오류·탐색 화면 위주였고, 나머지 4건은 본문 발췌가 없었다. 기업 뉴스·공시 조회 실패도 공시나 거래가 없었다는 증거가 아니다.</li>
+<li><strong>시장 데이터는 단일 시점의 참고치:</strong> 제공된 yfinance 스냅샷(2026년 12월 11일 22:39~22:40 UTC)에서 선행 P/E는 CRWD 약 139.5배, PANW 약 89.3배, NET 약 165.6배였다. 해당 이익 추정치가 낮아지면 배수 부담이 커질 수 있지만, 이 수치는 방송의 선행 EV 배수와 분모가 달라 검증에 쓸 수 없다. 단일 시세로 연초 이후 수익률이나 발표 전후 수익률도 계산할 수 없다. BTC 스냅샷은 현물 거래 페어 매핑이 확인되지 않아 제외했다.</li>
+<li><strong>링크로 확인할 수 있는 범위:</strong> <a href="https://www.youtube.com/watch?v=QGpFTD1dSTw">원영상</a>은 발언과 슬라이드의 출처이지 외부 사실을 독립적으로 입증하는 자료는 아니다. 수집된 <a href="https://finance.yahoo.com/markets/crypto/articles/weekly-wrap-bitcoin-struggles-continue-221700279.html">비트코인 주간 약세 기사</a>와 <a href="https://finance.yahoo.com/markets/stocks/articles/coreweave-sinks-7-wells-fargo-221554768.html">CoreWeave 프로젝트 지연 관련 기사</a>는 제목만 확보됐다. 각각 12월 3일 이후 가격 경로·PQC와의 인과, ERCOT의 AI 프로젝트 18건 연기를 뒷받침하지 않는다.</li>
+<li><strong>자막 신뢰도와 사실 신뢰도는 별개:</strong> <code>transcript_quality</code>는 <code>good</code>(1.0)이지만 한국어 자동자막 1,812개 세그먼트에 대한 품질 평가이며, 수동자막은 없었다. 아래 시각은 정확한 발화 시점이 아니라 관련 청크의 시작점이다. <code>asr_confidence</code>는 발화 식별 가능성의 추정치다. 예컨대 NET 트래픽 0.91, PQC 0.90에 비해 모델명·가격 비교는 0.55, 미식별 광고 기업은 0.40이었다. 추출 단계의 <code>source_confidence</code>가 CRWD 0.93, NET 0.91이어도, <strong>외부 검증 단계의 <code>source_confidence</code>는 12건 모두 0.00</strong>이다. 이는 제공 자료에 직접 근거가 없다는 뜻이지 주장이 틀렸다는 뜻은 아니다.</li>
+</ul>
+<h3>영상 주장과 투자 해석</h3>
+<p>| 주제 | 영상 주장 | 확인되지 않은 부분과 반론 |</p>
+<p>|---|---|---|</p>
+<p>| <strong>CRWD·PANW: 통합 보안</strong> <a href="https://www.youtube.com/watch?v=QGpFTD1dSTw&amp;t=2121s">35:21</a> | 여러 보안 기능을 한 플랫폼에서 도입하려는 수요가 두 회사에 유리하다는 논리다. CRWD의 직전 분기 순신규 ARR은 전년 대비 약 58% 증가했고, Flex 고객 ARR은 약 40%, Re-Flex 고객 ARR은 최초 Flex 전환 전 대비 약 64% 늘었다고 소개했다. 일부 고객의 약정 소진 기간은 8개월, 선행 EV 배수는 CRWD 약 120배와 PANW 약 60배에서 상승했다고 제시했다. | 실적 발표·콜 원문이 없어 고객군과 비교 기준을 확인할 수 없다. Flex·Re-Flex 고객군의 증가율을 전체 고객 성장률로 볼 수 없고, 약정 조기 소진 사례도 전체 갱신 추세를 보여주지 않는다. 경쟁사의 통합 수준 평가는 독립적인 고객 채택 근거가 아니다. EV 분모는 EBITA·EBITDA 등 자막 판독이 불확실하며, 자막상 지스케일러 인수는 대상·발표·계약·종결 여부 모두 <strong>미검증·수동 확인 필요</strong>다. |</p>
+<p>| <strong>NET: 에이전트 트래픽</strong> <a href="https://www.youtube.com/watch?v=QGpFTD1dSTw&amp;t=2847s">47:27</a> | 분산 엣지에서 트래픽을 처리하면서 보안과 결제를 붙일 수 있다는 논리다. 초당 약 5억 건 처리와 약 1~10% 수익화 구상이 언급됐고, 패스틀리(FSLY)는 비교 경쟁사로 소개됐다. | 평균인지 최고치인지, 전체 요청인지 에이전트 요청인지 확인되지 않았다. 1~10%의 분모와 발언 주체도 불명확하며, 실현 매출이 아니다. 전체 요청량에 이 비율을 곱해 매출을 추정할 근거는 없다. |</p>
+<p>| <strong>PQC와 비트코인</strong> <a href="https://www.youtube.com/watch?v=QGpFTD1dSTw&amp;t=1398s">23:18</a> | NSA의 양자내성암호(PQC) 전환 촉구와 기업들의 지지, 구글 연구의 RSA-2048 자원 추정치 약 2,000만→100만 큐비트, 앤트로픽의 격자 암호 논문 4편을 보안 수요 확대 논리와 연결했다. 12월 3일 이후 보안주 강세와 비트코인 약세도 함께 언급했다. | 성명·논문·프로토콜 원문이 없어 대상과 일정, 물리·논리 큐비트 및 오류율·실행시간 가정을 확인할 수 없다. RSA-2048에 대한 이론 추정은 비트코인의 타원곡선 서명 체계가 실제 침해됐거나 가격 하락을 일으켰다는 증거가 아니다. |</p>
+<p>| <strong>알파벳·오픈AI·앤트로픽: 모델 경쟁</strong> <a href="https://www.youtube.com/watch?v=QGpFTD1dSTw&amp;t=684s">11:24</a> · <a href="https://www.youtube.com/watch?v=QGpFTD1dSTw&amp;t=1040s">17:20</a> | 방송 차트는 제미나이 계열 모델 62점·3위, 입력·출력 100만 토큰당 3·15달러 대 클로드 계열 4·20달러를 제시했다. 알파벳의 OpenRouter 비중이 앤트로픽에 근접했고 오픈AI가 더 큰 압박을 받을 수 있다고 해석했다. 앤트로픽에는 학습 효율을 근거로 프리미엄을 부여하며 선행 PSR 약 20배를 제시했다. | 공식 모델 ID·동일 조건의 벤치마크와 요금·과거 사용량이 없다. OpenRouter 토큰 비중은 전체 시장점유율이나 구독 매출이 아니다. 앤트로픽의 연산량 지수 표기가 혼재하고 사전학습 연기·위험 등급 변경 원문도 없다. ARR을 매출 대신 쓴 배수는 인식 매출 기준 PSR과 직접 비교할 수 없으며, 상장·지수 편입도 전제하지 않는다. |</p>
+<p>| <strong>메타·에어비앤비와 광고 사례</strong> <a href="https://www.youtube.com/watch?v=QGpFTD1dSTw&amp;t=2847s">47:27</a> · <a href="https://www.youtube.com/watch?v=QGpFTD1dSTw&amp;t=3212s">53:32</a> | 메타의 개인용 에이전트가 숙박 검색의 고객 접점을 가져갈 수 있다는 가설과, 에어비앤비보다 60% 낮은 예약가를 얻었다는 일화를 소개했다. 별도로 AI 모델 업데이트 후 광고 클릭률과 3분기 광고 매출 성장률이 반등한 사례가 언급됐다. | 메타 제품의 공식 명칭·용량 배정·예약 및 애널리스트의 거래 증빙이 없다. 동일 숙소·날짜·세금·수수료·취소 조건을 맞추기 전에는 가격 우위를 일반화할 수 없다. 광고 기업의 법인명·티커는 미확인이다. 해당 수치를 서비스나우에 귀속하지 않으며, 클릭률·전환율·매출은 별개로 본다. |</p>
+<p>방송에서 CRM·ADBE·NOW는 보안주와 비교한 레거시 SaaS 그룹이다. 이 그룹의 연초 이후 ‘30% 이상’은 방향과 개별 종목 귀속이 불명확하며, 보안주 100% 이상과 NET 약 70% 상승도 기준일과 조정 시계열이 없어 미검증이다. 미토스 공개와 협력 소식 전후의 보안주 움직임 역시 공식 발표 시각과 비교 지수 없이는 인과를 판단할 수 없다. <a href="https://www.youtube.com/watch?v=QGpFTD1dSTw">방송 초반</a>과 <a href="https://www.youtube.com/watch?v=QGpFTD1dSTw&amp;t=2479s">41:19 이후</a>의 한국·일본·대만 시황은 거래소 자료와 대조되지 않은 장중 수치로, 종가나 하루 전체 수급이 아니다. 미국 CPI·국채금리 반전·연준 발언도 미검증이며, 주거비 완화에 따른 정책 전환은 출연자 전망이다.</p>
+<p><strong>비공개 자료 — 미검증·수동 확인 필요:</strong> Bloomberg·Morningstar 원문이나 유료 컨센서스는 제공되지 않았다. 오픈AI의 연말 내부 목표 대비 약 20% 미달 및 이듬해 ARR 3배 목표, 앤트로픽의 내부 학습 일정·평가, DeepSeek 내부 문서상의 모델 격차, 메타의 내부 용량 배정 및 개인 거래·예약 증빙은 공개 원자료 없이는 확인할 수 없다. 벤딩 스푼스의 토큰 지출 약 90% 절감 사례도 원발표의 예상 기준선·업무 범위·품질을 확인하기 전에는 업계 전반의 절감률로 볼 수 없다.</p>
+<h3>가까운 확인 일정과 가설이 약해지는 조건</h3>
+<p>| 언제 확인할지 | 관찰 항목 | 가설이 약해지는 조건 |</p>
+<p>|---|---|---|</p>
+<p>| <strong>다음 CRWD·PANW 실적 및 콜</strong> | 순신규 ARR의 전년 대비와 전분기 대비 추이, 동일 고객군의 갱신·재약정과 모듈 추가, 할인 및 마진, 독립 고객의 실제 통합 도입. 배수는 같은 기준일·같은 선행 분모로 비교한다. | 모듈 채택이 늘어도 순신규 ARR·갱신이 둔화하거나, 할인으로 계약을 늘려 수익성이 악화하면 플랫폼 통합의 경제적 효과가 약해진다. AI 개발사의 보안 내재화가 외부 계약을 대체하는지도 관찰한다. |</p>
+<p>| <strong>다음 NET 실적 및 제품 공개</strong> | 전체 요청과 에이전트 요청, 평균과 최고치, 유료 고객·거래 건수·전환율·수수료율·인식 매출을 구분한다. 처리 비용과 마진도 함께 본다. | 요청량이 늘어도 유료 거래와 매출이 따라오지 않거나 추가 처리 비용이 수익을 잠식하면 트래픽 수익화 가설이 약해진다. 지표 미공개는 반증이 아니라 판단 보류 사유다. |</p>
+<p>| <strong>PQC·전력·수출통제 공식 문서가 나올 때</strong> | PQC 권고와 의무의 적용 대상·마감일, 실제 전환 예산과 계약을 확인한다. ERCOT 접속 자료에서는 연기·심사 보류·취소를 구분하고, 미국 수출통제의 51% 조건은 유효 조문·분모·예외를 확인한다. | 권고가 예산과 발주로 이어지지 않으면 단기 보안 매출 가설이 약해진다. 전력 접속이 지연돼 에이전트 서비스 배포가 늦어지면 트래픽 수익화 시점도 늦어질 수 있다. |</p>
+<p>| <strong>원영상 슬라이드와 조정 시계열 확보 후</strong> | 모델 ID·가격 구간·벤치마크 버전과 코딩 사용량을 맞춘다. 수익률은 비교 종목·기준일·기업행동을 맞추고, BTC는 현물 거래 페어·시간대를 확인한 뒤 재계산한다. | 동일 조건에서 가격 대비 성능 우위나 사용량 증가가 재현되지 않으면 모델 경쟁 구도를 재평가해야 한다. 시장 전체 움직임을 반영한 뒤 이벤트 전후 초과수익이 남지 않으면 해당 발표가 주가를 움직였다는 설명도 약해진다. |</p>
+  <details>
+    <summary>공개 요약 JSON</summary>
+    <pre>{
+  &quot;version&quot;: 4,
+  &quot;video_id&quot;: &quot;QGpFTD1dSTw&quot;,
+  &quot;title&quot;: &quot;AI 발전할수록 커지는 보안 시장…지금 주목해야 할 곳은? | 서영재 NH투자증권 자산관리컨설팅 센터 과장 [아침N투자]&quot;,
+  &quot;url&quot;: &quot;https://www.youtube.com/watch?v=QGpFTD1dSTw&quot;,
+  &quot;channel&quot;: &quot;삼프로TV 3PROTV&quot;,
+  &quot;channel_id&quot;: &quot;UChlv4GSd7OQl3js-jkLOnFA&quot;,
+  &quot;source_url&quot;: &quot;https://www.youtube.com/@3protv/videos&quot;,
+  &quot;thumbnail_url&quot;: &quot;https://i.ytimg.com/vi/QGpFTD1dSTw/maxresdefault.jpg&quot;,
+  &quot;published_at&quot;: &quot;2026-12-11T02:31:27+00:00&quot;,
+  &quot;status&quot;: &quot;asr_uncertain&quot;,
+  &quot;strategy_source_tier&quot;: &quot;STANDARD&quot;,
+  &quot;strategy_evidence_weight&quot;: &quot;STANDARD&quot;,
+  &quot;strategy_validation_policy&quot;: &quot;STANDARD_REVIEW&quot;,
+  &quot;transcript_status&quot;: &quot;available&quot;,
+  &quot;transcript_source&quot;: &quot;automatic&quot;,
+  &quot;transcript_chars&quot;: 31988,
+  &quot;transcript_quality&quot;: {
+    &quot;status&quot;: &quot;good&quot;,
+    &quot;score&quot;: 1.0,
+    &quot;warnings&quot;: [],
+    &quot;source&quot;: &quot;automatic&quot;,
+    &quot;language&quot;: &quot;Korean&quot;,
+    &quot;model_or_format&quot;: &quot;json3&quot;,
+    &quot;chars&quot;: 31988,
+    &quot;segments&quot;: 1812,
+    &quot;duration_seconds&quot;: 3588,
+    &quot;repeated_ngram_ratio&quot;: 0.003
+  },
+  &quot;generated_at&quot;: &quot;2026-12-12T07:03:24.331692+09:00&quot;,
+  &quot;llm_status&quot;: &quot;success&quot;,
+  &quot;research_status&quot;: &quot;success&quot;,
+  &quot;claim_verification_status&quot;: &quot;success&quot;,
+  &quot;research_pipeline_version&quot;: 4,
+  &quot;evidence_count&quot;: 8,
+  &quot;claim_status_summary&quot;: {
+    &quot;unverified&quot;: 10,
+    &quot;asr_uncertain&quot;: 2
+  },
+  &quot;claims&quot;: [
+    {
+      &quot;claim_id&quot;: &quot;C1&quot;,
+      &quot;claim_text&quot;: &quot;방송은 한국 증시의 장중 지수·종목 등락과 투자자 수급, 일본·대만 지수 하락을 전했다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:00:00&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.85,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;초반 코스피 5,179(-3.24%), 코스닥 719(-2%대), 삼성전자 178,700원(-4%), SK하이닉스 119만2,000원대(-6%대). 코스피 개인 1.1조원 이상 순매수·외국인 약 1조원 순매도, 코스닥 개인 약 2,400억원 순매수. 현대모비스 +3.8%, 로보티즈 +4%, 두산로보틱스 +3.5%. 이후 코스피 5,117(-4.38%) 및 -4.58%, 코스닥 711선(-3% 안팎), 삼성전자 약 -5%, SK하이닉스·SK스퀘어·삼성전기 약 -7%, 닛케이 약 -3% 출발, 대만 가권 -4% 이상.&quot;,
+        &quot;observed&quot;: &quot;대조 가능한 장중 시세·수급 기록 없음.&quot;
+      },
+      &quot;investor_implication&quot;: &quot;장중 수치를 종가나 하루 전체 수급으로 인용하지 않는다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C2&quot;,
+      &quot;claim_text&quot;: &quot;미국 헤드라인·근원 CPI 전월비가 대체로 예상에 부합했고 근원치는 전망 범위 상단에 가까웠으며, 발표 직후 오른 국채금리가 개장 뒤 하락했다는 설명이다. 연준 의장의 2% 관련 발언과 이듬해 하반기 정책 전환 가능성도 언급됐다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:00:00&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.7,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;물가 2% 아래 발언으로 해석. CPI 실측값과 예상 범위 수치는 미제시.&quot;,
+        &quot;observed&quot;: &quot;BLS 발표, 사전 컨센서스, FOMC 원문 및 동일 만기 장중 금리 기록 없음.&quot;
+      },
+      &quot;investor_implication&quot;: &quot;장중 금리 반전과 정책 전환 가능성을 확인된 거시 재료로 제시하지 않는다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C3&quot;,
+      &quot;claim_text&quot;: &quot;제미나이 4 네온이 클로드 오퍼스 5.5보다 높은 점수와 낮은 토큰 요금을 기록했고, 알파벳의 OpenRouter 토큰 비중이 앤트로픽에 근접하면서 코딩 활용이 늘었다는 설명이다. 오픈AI가 더 큰 압박을 받는다는 대목은 출연자 해석이다.&quot;,
+      &quot;status&quot;: &quot;asr_uncertain&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:11:24&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.55,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;62점·3위, 약 3점 우위. 100만 토큰당 입출력 $3/$15 대 $4/$20. 11월 말 토큰 비중 근접, 구체 비율 미제시.&quot;,
+        &quot;observed&quot;: &quot;비교 가능한 공식 요금표, 벤치마크 및 OpenRouter 스냅샷 없음.&quot;
+      },
+      &quot;investor_implication&quot;: &quot;공식 모델명과 같은 조건의 가격·성능·사용량을 확인하기 전까지 점유율 이동을 단정하지 않는다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C4&quot;,
+      &quot;claim_text&quot;: &quot;오픈AI의 연간화 매출 성장세가 11월부터 둔화하고 연말 내부 목표에 미달했으며 이듬해 ARR 목표가 제시됐다는 설명이다. 별도로 벤딩 스푼스의 오픈웨이트 모델 토큰 지출 절감 사례가 언급됐다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:11:24&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.87,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;연말 내부 목표 대비 약 20% 미달, 이듬해 ARR 3배 성장 목표, 벤딩 스푼스 토큰 지출 자체 예상보다 약 90% 적음.&quot;,
+        &quot;observed&quot;: &quot;월별 실적·내부 목표 및 절감 비교 기준 없음.&quot;
+      },
+      &quot;investor_implication&quot;: &quot;연간화 매출 실행률, 계약 ARR, 인식 매출을 구분하고 미확인 목표나 절감률을 실적 모델에 반영하지 않는다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C5&quot;,
+      &quot;claim_text&quot;: &quot;방송은 앤트로픽의 알고리즘 개선과 학습 연산량·전력 환산, 다리오 아모데이의 속도 조절 에세이, 사전학습 연기, 후속 훈련 위험 평가 변경과 올해의 인물을 언급했다. 상장·지수 편입 맥락과 ARR을 매출로 대용한 선행 PSR도 제시했다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:17:20&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.6,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;12^26과 10^26 혼재, H100 10만 장·한 달·0.15GW, 11월→1월 약 6주 연기, 위험 등급 낮음→불확실, 선행 PSR 약 20배 대 5배 이하.&quot;,
+        &quot;observed&quot;: &quot;원게시물·에세이·평가 문서·일정·배수 원자료 없음.&quot;
+      },
+      &quot;investor_implication&quot;: &quot;연산 효율 개선, 개발 지연, 안전 평가, 밸류에이션을 각각 검증한다. ARR 대용 배수를 일반 매출 PSR과 그대로 비교하지 않는다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C6&quot;,
+      &quot;claim_text&quot;: &quot;방송은 미국 AI 칩 수출통제와 해외 데이터센터 51% 조건, DeepSeek의 모델 격차 확대, 앤트로픽의 증류 방어 평가 개선, 텍사스 AI 프로젝트 연기를 전했다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:23:18&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.7,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;해외 데이터센터 관련 51%, 모델 격차 3~6개월→약 9개월, 텍사스 프로젝트 18건 연기.&quot;,
+        &quot;observed&quot;: &quot;규정의 분모·대상, 모델 비교 기준 및 프로젝트 목록 확인 불가.&quot;
+      },
+      &quot;investor_implication&quot;: &quot;수출 제한의 실제 적용 범위와 전력 접속 지연의 규모·시점을 확인하기 전에는 투자·공급 일정 추정에 반영하지 않는다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C7&quot;,
+      &quot;claim_text&quot;: &quot;방송은 NSA의 PQC 전환 촉구와 아마존·앤트로픽·애플·클라우드플레어의 지지 또는 공동 성명, 구글의 RSA-2048 양자 자원 추정, 앤트로픽의 격자 암호 논문 및 비트코인의 타원곡선 기반 서명을 언급했다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:23:18&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.9,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;12월 3일 전후 전환 촉구, 2025년 5월 RSA-2048 추정에서 약 2,000만→약 100만 큐비트, 11월 말 격자 암호 논문 4편, 비트코인 256비트 타원곡선 기반 서명.&quot;,
+        &quot;observed&quot;: &quot;발표일·서명자·연구 가정·논문 목록·프로토콜 원문 확인 불가.&quot;
+      },
+      &quot;investor_implication&quot;: &quot;PQC 전환 수요는 확인된 대상과 일정에 근거해 평가하고, 이론 연구를 보안 사고나 가격 하락 원인으로 제시하지 않는다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C8&quot;,
+      &quot;claim_text&quot;: &quot;방송은 12월 3일 이후 보안주 급등과 비트코인 급락 후 일부 반등, 미토스 공개 후 보안주 하락과 협력 소식 후 반등, 보안주·레거시 SaaS·NET의 YTD 비교 및 PANW의 CRWD 대비 우위를 언급했다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:23:18&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.7,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;보안주 YTD 100% 이상, 레거시 SaaS 30% 이상(방향·종목 미확정), NET 약 +70%, PANW의 CRWD 대비 우위.&quot;,
+        &quot;observed&quot;: &quot;직전 연말 조정가격, 이벤트 전후 시계열, 기준일 및 비교 구성종목 없음.&quot;
+      },
+      &quot;investor_implication&quot;: &quot;종목·기준일·조정가격을 맞춰 수익률을 다시 계산하고, 발표와 주가의 시간상 동행만으로 인과를 단정하지 않는다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C9&quot;,
+      &quot;claim_text&quot;: &quot;방송은 CRWD의 순신규 ARR·Flex·Re-Flex 성장과 약정 소진 사례, CRWD·PANW의 보안 플랫폼 확장, 두 회사의 선행 EV 배수 및 CRWD의 ‘지스케일러’ 인수 발표를 언급했다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:35:21&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.7,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;순신규 ARR 약 +58% YoY, Flex 약 +40%, Re-Flex 최초 Flex 전 대비 약 +64%, 일부 약정 8개월 내 소진. 12개월 선행 EV 기준 CRWD 약 120배, PANW 약 60배에서 상승.&quot;,
+        &quot;observed&quot;: &quot;동일 분기 ARR·고객군 자료 및 동일 분모의 선행 EV 배수 없음.&quot;
+      },
+      &quot;investor_implication&quot;: &quot;인수 효과나 플랫폼 프리미엄을 반영하기 전에 거래 상대와 상태, ARR 비교 집단, 동일 기준의 EV 분모를 확인한다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C10&quot;,
+      &quot;claim_text&quot;: &quot;클라우드플레어가 분산 엣지에서 초당 약 5억 건을 처리하며, 에이전트 보안·결제로 일부를 수익화할 수 있다는 논리다. 패스틀리는 비교 경쟁사로 언급됐다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:47:27&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.91,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;초당 약 5억 건, 약 1~10% 수익화 구상.&quot;,
+        &quot;observed&quot;: &quot;트래픽 집계 범위, 1~10%의 분모와 발언 주체, 실현 매출 자료 없음.&quot;
+      },
+      &quot;investor_implication&quot;: &quot;요청량에 1~10%를 곱해 매출을 추정하지 말고 유료 거래량, 전환율, 수수료율 및 인식 매출을 확인한다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C11&quot;,
+      &quot;claim_text&quot;: &quot;메타가 ‘뮤즈’에 데이터센터 용량을 적극 배정해 초기 우위를 얻었으며, 한 애널리스트가 이를 사용한 뒤 에어비앤비 주식을 전량 매도하고 더 저렴하게 숙소를 예약했다는 사례다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:47:27&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.65,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;팔로워 약 15만 명, ABNB 전량 매도, 예약가 60% 낮음.&quot;,
+        &quot;observed&quot;: &quot;공식 제품명·용량 배정 자료, 원게시물·거래 증빙·동일 조건 예약가 없음.&quot;
+      },
+      &quot;investor_implication&quot;: &quot;에이전트가 숙박 플랫폼의 고객 접점을 약화시킨다는 논리는 비교 가능한 가격·예약 전환·제휴 자료가 나오기 전까지 가설로만 다룬다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C12&quot;,
+      &quot;claim_text&quot;: &quot;‘엠비언트·엠비언’으로 들리는 광고 기업에서 연례 AI 모델 업데이트 이후 CTR과 3분기 광고 매출 성장률이 반등하고 실적 발표 뒤 주가도 반등했다는 설명이다.&quot;,
+      &quot;status&quot;: &quot;asr_uncertain&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:53:32&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.4,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;모델 업데이트 연 1회, 주가 이전의 약 3분의 1까지 하락 후 3분기 실적 발표 뒤 거의 2배 상승.&quot;,
+        &quot;observed&quot;: &quot;법인명·티커·3분기 공시·CTR 원자료·조정 시계열 없음.&quot;
+      },
+      &quot;investor_implication&quot;: &quot;회사 식별 전에는 해당 수치를 특정 종목에 귀속하지 않는다.&quot;
+    }
+  ],
+  &quot;entities&quot;: [
+    {
+      &quot;ticker&quot;: &quot;GOOGL&quot;,
+      &quot;name&quot;: &quot;알파벳&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;claims&quot;: [
+        &quot;제미나이 4 계열의 가격 경쟁력과 코딩 활용 확대에 힘입어 알파벳이 앤트로픽을 추격하고 있으며, 발표자는 점유율 압박이 앤트로픽보다 오픈AI에 더 클 것으로 봤다.&quot;
+      ],
+      &quot;numeric_claims&quot;: [
+        &quot;방송 차트에서 제미나이 4 네온은 62점으로 3위였고 클로드 오퍼스 5.5보다 약 3점 높았다.&quot;,
+        &quot;100만 토큰당 입력·출력 가격은 제미나이 4 네온 3·15달러, 클로드 오퍼스 5.5 4·20달러로 제시됐다.&quot;,
+        &quot;11월 말 오픈라우터 내 토큰 점유율은 앤트로픽에 거의 근접했다고 설명했다.&quot;
+      ],
+      &quot;verification_notes&quot;: [
+        &quot;공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다.&quot;
+      ],
+      &quot;market_snapshot&quot;: {
+        &quot;ticker&quot;: &quot;GOOGL&quot;,
+        &quot;as_of&quot;: &quot;2026-12-11T22:39:39.865518+00:00&quot;,
+        &quot;current_price&quot;: 268.8500061035156,
+        &quot;market_cap&quot;: 3305241975036.621,
+        &quot;forward_pe&quot;: 17.449646,
+        &quot;trailing_pe&quot;: 14.0391655,
+        &quot;fifty_two_week_high&quot;: 408.61,
+        &quot;fifty_two_week_low&quot;: 262.07,
+        &quot;average_target_price&quot;: 392.16037,
+        &quot;source&quot;: &quot;yfinance&quot;,
+        &quot;status&quot;: &quot;verified&quot;
+      },
+      &quot;external_context_status&quot;: &quot;verified&quot;
+    },
+    {
+      &quot;ticker&quot;: &quot;BTC&quot;,
+      &quot;name&quot;: &quot;비트코인·양자내성암호 전환&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;claims&quot;: [
+        &quot;방송은 AI가 암호 위협의 현실화 시점을 앞당길 수 있다는 우려와 미국 NSA의 양자내성암호(PQC) 전환 촉구를 보안 수요 확대 요인으로 해석했다. 비트코인의 하락은 기존 타원곡선 기반 소유권 증명에 대한 우려와 연결했다.&quot;
+      ],
+      &quot;numeric_claims&quot;: [
+        &quot;12월 3일 이후 미국 보안주는 급등하고 비트코인은 급락한 뒤 일부 반등했다고 방송은 전했다.&quot;,
+        &quot;비트코인이 256비트 타원곡선 암호를 사용한다고 설명했다.&quot;,
+        &quot;방송이 인용한 구글 퀀텀 AI 팀의 2025년 5월 논문에서는 RSA-2048 관련 양자 연산 자원 추정이 약 2,000만 큐비트에서 약 100만 큐비트로 줄었다고 설명했다.&quot;
+      ],
+      &quot;verification_notes&quot;: [
+        &quot;공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다.&quot;
+      ],
+      &quot;market_snapshot&quot;: {
+        &quot;ticker&quot;: &quot;BTC&quot;,
+        &quot;as_of&quot;: &quot;2026-12-11T22:39:56.874548+00:00&quot;,
+        &quot;current_price&quot;: 20.540000915527344,
+        &quot;market_cap&quot;: null,
+        &quot;forward_pe&quot;: null,
+        &quot;trailing_pe&quot;: null,
+        &quot;fifty_two_week_high&quot;: 43.36,
+        &quot;fifty_two_week_low&quot;: 20.16,
+        &quot;average_target_price&quot;: null,
+        &quot;source&quot;: &quot;yfinance&quot;,
+        &quot;status&quot;: &quot;verified&quot;
+      },
+      &quot;external_context_status&quot;: &quot;verified&quot;
+    },
+    {
+      &quot;ticker&quot;: &quot;CRWD&quot;,
+      &quot;name&quot;: &quot;크라우드스트라이크&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;claims&quot;: [
+        &quot;발표자는 앤트로픽의 미토스 공개 직후 경쟁 우려로 보안주가 하락했으나, 이후 보안 업체와의 협력 및 크라우드스트라이크의 고객 수요 증가가 확인되며 주가가 반등했다고 설명했다.&quot;,
+        &quot;고객이 약정액 안에서 필요한 보안 모듈을 바꾸는 Flex와 재약정인 Re-Flex가 기존 고객의 반복매출 확대를 뒷받침한다고 봤다.&quot;
+      ],
+      &quot;numeric_claims&quot;: [
+        &quot;직전 분기 순신규 ARR은 전년 대비 약 58% 증가했다고 설명했다.&quot;,
+        &quot;Flex 선택 고객의 ARR은 약 40%, Re-Flex 고객의 ARR은 최초 Flex 전환 전 대비 약 64% 늘었다고 설명했다. 일부 고객은 약정액을 8개월 만에 소진한 뒤 재계약했다고 했다.&quot;,
+        &quot;12개월 선행 기업가치 배수는 약 120배로 제시됐다. 분모의 정확한 명칭은 방송 슬라이드 확인이 필요하다.&quot;
+      ],
+      &quot;verification_notes&quot;: [
+        &quot;공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다.&quot;
+      ],
+      &quot;market_snapshot&quot;: {
+        &quot;ticker&quot;: &quot;CRWD&quot;,
+        &quot;as_of&quot;: &quot;2026-12-11T22:39:58.573630+00:00&quot;,
+        &quot;current_price&quot;: 231.39999389648438,
+        &quot;market_cap&quot;: 238480028669.13803,
+        &quot;forward_pe&quot;: 139.45724,
+        &quot;trailing_pe&quot;: 1928.3334,
+        &quot;fifty_two_week_high&quot;: 286.99,
+        &quot;fifty_two_week_low&quot;: 85.68,
+        &quot;average_target_price&quot;: 254.99374,
+        &quot;source&quot;: &quot;yfinance&quot;,
+        &quot;status&quot;: &quot;verified&quot;
+      },
+      &quot;external_context_status&quot;: &quot;verified&quot;
+    },
+    {
+      &quot;ticker&quot;: &quot;PANW&quot;,
+      &quot;name&quot;: &quot;팔로알토 네트웍스&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;claims&quot;: [
+        &quot;팔로알토는 네트워크 보안, 크라우드스트라이크는 엔드포인트 보안에서 출발해 서로의 영역으로 확장하고 있으며, 발표자는 여러 보안을 한 번에 도입하려는 고객이 대형 플랫폼을 선호한다고 봤다.&quot;
+      ],
+      &quot;numeric_claims&quot;: [
+        &quot;12개월 선행 기업가치 배수는 약 60배 수준에서 최근 올랐다고 설명했다. 같은 비교에서 크라우드스트라이크는 약 120배였다.&quot;
+      ],
+      &quot;verification_notes&quot;: [
+        &quot;공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다.&quot;
+      ],
+      &quot;market_snapshot&quot;: {
+        &quot;ticker&quot;: &quot;PANW&quot;,
+        &quot;as_of&quot;: &quot;2026-12-11T22:40:00.722407+00:00&quot;,
+        &quot;current_price&quot;: 439.82000732421875,
+        &quot;market_cap&quot;: 361092226013.1836,
+        &quot;forward_pe&quot;: 89.32296,
+        &quot;trailing_pe&quot;: 771.6141,
+        &quot;fifty_two_week_high&quot;: 481.24,
+        &quot;fifty_two_week_low&quot;: 139.57,
+        &quot;average_target_price&quot;: 418.88403,
+        &quot;source&quot;: &quot;yfinance&quot;,
+        &quot;status&quot;: &quot;verified&quot;
+      },
+      &quot;external_context_status&quot;: &quot;verified&quot;
+    },
+    {
+      &quot;ticker&quot;: &quot;NET&quot;,
+      &quot;name&quot;: &quot;클라우드플레어&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;claims&quot;: [
+        &quot;분산 데이터센터에서 AI 에이전트 트래픽을 처리하면서 보안과 결제까지 제공하면 매출을 늘릴 수 있다는 것이 방송의 투자 논리다. 패스틀리는 비교 경쟁사로 언급됐다.&quot;
+      ],
+      &quot;numeric_claims&quot;: [
+        &quot;YTD 주가가 약 70% 상승했다고 설명했다.&quot;,
+        &quot;회사가 초당 약 5억 건의 트래픽을 처리한다고 밝혔으며, 그중 약 1~10%를 결제 지원 등으로 수익화하는 구상이 방송에서 언급됐다.&quot;
+      ],
+      &quot;verification_notes&quot;: [
+        &quot;공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다.&quot;
+      ],
+      &quot;market_snapshot&quot;: {
+        &quot;ticker&quot;: &quot;NET&quot;,
+        &quot;as_of&quot;: &quot;2026-12-11T22:40:12.370388+00:00&quot;,
+        &quot;current_price&quot;: 309.42999267578125,
+        &quot;market_cap&quot;: 110897312839.70673,
+        &quot;forward_pe&quot;: 165.5538,
+        &quot;trailing_pe&quot;: null,
+        &quot;fifty_two_week_high&quot;: 389.0,
+        &quot;fifty_two_week_low&quot;: 158.83,
+        &quot;average_target_price&quot;: 352.14062,
+        &quot;source&quot;: &quot;yfinance&quot;,
+        &quot;status&quot;: &quot;verified&quot;
+      },
+      &quot;external_context_status&quot;: &quot;verified&quot;
+    },
+    {
+      &quot;ticker&quot;: &quot;META&quot;,
+      &quot;name&quot;: &quot;메타&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;claims&quot;: [
+        &quot;메타는 데이터센터 용량을 개인용 에이전트 뮤즈에 적극 배정해 초기에 앞섰다는 평가를 받았다. 방송은 뮤즈의 숙소 추천 사례를 들어 에이전트가 에어비앤비 같은 플랫폼의 고객 접점을 약화시키고 가격 경쟁을 키울 수 있다고 봤다.&quot;
+      ],
+      &quot;numeric_claims&quot;: [
+        &quot;팔로워 약 15만 명인 애널리스트가 뮤즈 이용 후 에어비앤비 주식을 전량 매도했고, 사례 속 숙소 예약가는 에어비앤비보다 60% 낮았다고 방송은 전했다.&quot;
+      ],
+      &quot;verification_notes&quot;: [
+        &quot;공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다.&quot;
+      ],
+      &quot;market_snapshot&quot;: {
+        &quot;ticker&quot;: &quot;META&quot;,
+        &quot;as_of&quot;: &quot;2026-12-11T22:40:14.586044+00:00&quot;,
+        &quot;current_price&quot;: 687.3400268554688,
+        &quot;market_cap&quot;: 1757006931486.0771,
+        &quot;forward_pe&quot;: 19.33012,
+        &quot;trailing_pe&quot;: 23.4507,
+        &quot;fifty_two_week_high&quot;: 779.82,
+        &quot;fifty_two_week_low&quot;: 520.26,
+        &quot;average_target_price&quot;: 842.9173,
+        &quot;source&quot;: &quot;yfinance&quot;,
+        &quot;status&quot;: &quot;verified&quot;
+      },
+      &quot;external_context_status&quot;: &quot;verified&quot;
+    }
+  ],
+  &quot;evidence&quot;: [
+    {
+      &quot;evidence_id&quot;: &quot;E1&quot;,
+      &quot;claim_id&quot;: &quot;C1&quot;,
+      &quot;title&quot;: &quot;Fed’s Barkin Expects Companies to Make Price Hikes Stick&quot;,
+      &quot;source_url&quot;: &quot;https://finance.yahoo.com/m/c6a6e4aa-903d-3045-9ef0-bf2b8cb48ab5/fed%E2%80%99s-barkin-expects.html&quot;,
+      &quot;publisher&quot;: &quot;The Wall Street Journal&quot;,
+      &quot;published_at&quot;: &quot;2026-12-11T18:15:01+00:00&quot;,
+      &quot;source_tier&quot;: &quot;market_or_news&quot;,
+      &quot;excerpt&quot;: &quot;Fed’s Barkin Expects Companies to Make Price Hikes Stick Oops, something went wrong Skip to navigation Skip to main content Skip to right column Home News Finance Sports More News US Politics World Tech Science Originals 2026 Elections Weather Newsletters F...&quot;
+    },
+    {
+      &quot;evidence_id&quot;: &quot;E2&quot;,
+      &quot;claim_id&quot;: &quot;C1&quot;,
+      &quot;title&quot;: &quot;BMW to pay almost $24M for tariff evasion allegations&quot;,
+      &quot;source_url&quot;: &quot;https://finance.yahoo.com/economy/policy/articles/bmw-pay-almost-24m-tariff-173000878.html&quot;,
+      &quot;publisher&quot;: &quot;Supply Chain Dive&quot;,
+      &quot;published_at&quot;: &quot;2026-12-11T17:30:00+00:00&quot;,
+      &quot;source_tier&quot;: &quot;market_or_news&quot;,
+      &quot;excerpt&quot;: &quot;BMW to pay almost $24M for tariff evasion allegations Oops, something went wrong Skip to navigation Skip to main content Skip to right column Home News Finance Sports More News US Politics World Tech Science Originals 2026 Elections Weather Newsletters Fina...&quot;
+    },
+    {
+      &quot;evidence_id&quot;: &quot;E4&quot;,
+      &quot;claim_id&quot;: &quot;C2&quot;,
+      &quot;title&quot;: &quot;Could Nvidia Stock Fall Below $100 Before the End of 2026?&quot;,
+      &quot;source_url&quot;: &quot;https://finance.yahoo.com/markets/stocks/articles/could-nvidia-stock-fall-below-222002429.html&quot;,
+      &quot;publisher&quot;: &quot;Motley Fool&quot;,
+      &quot;published_at&quot;: &quot;2026-12-11T22:20:02+00:00&quot;,
+      &quot;source_tier&quot;: &quot;market_or_news&quot;,
+      &quot;excerpt&quot;: &quot;Could Nvidia Stock Fall Below $100 Before the End of 2026? Oops, something went wrong Skip to navigation Skip to main content Skip to right column Home News Finance Sports More News US Politics World Tech Science Originals 2026 Elections Weather Newsletters...&quot;
+    },
+    {
+      &quot;evidence_id&quot;: &quot;E5&quot;,
+      &quot;claim_id&quot;: &quot;C8&quot;,
+      &quot;title&quot;: &quot;Stock Market Today, Dec. 11: Broadcom Jumps Nearly 9% as Nasdaq Bounces, but Dow Slips&quot;,
+      &quot;source_url&quot;: &quot;https://finance.yahoo.com/markets/stocks/articles/stock-market-today-dec-11-222517190.html&quot;,
+      &quot;publisher&quot;: &quot;Motley Fool&quot;,
+      &quot;published_at&quot;: &quot;2026-12-11T22:25:17+00:00&quot;,
+      &quot;source_tier&quot;: &quot;news&quot;,
+      &quot;excerpt&quot;: &quot;&quot;
+    },
+    {
+      &quot;evidence_id&quot;: &quot;E6&quot;,
+      &quot;claim_id&quot;: &quot;C8&quot;,
+      &quot;title&quot;: &quot;3 Pipeline Stocks With Dividend Yields Up To 8%&quot;,
+      &quot;source_url&quot;: &quot;https://finance.yahoo.com/energy/articles/3-pipeline-stocks-dividend-yields-221120250.html&quot;,
+      &quot;publisher&quot;: &quot;Simply Wall St.&quot;,
+      &quot;published_at&quot;: &quot;2026-12-11T22:11:20+00:00&quot;,
+      &quot;source_tier&quot;: &quot;news&quot;,
+      &quot;excerpt&quot;: &quot;&quot;
+    },
+    {
+      &quot;evidence_id&quot;: &quot;E7&quot;,
+      &quot;claim_id&quot;: &quot;GLOBAL&quot;,
+      &quot;title&quot;: &quot;Weekly Wrap: Bitcoin’s Struggles Continue As Stock Market Sinks&quot;,
+      &quot;source_url&quot;: &quot;https://finance.yahoo.com/markets/crypto/articles/weekly-wrap-bitcoin-struggles-continue-221700279.html&quot;,
+      &quot;publisher&quot;: &quot;CryptoProwl&quot;,
+      &quot;published_at&quot;: &quot;2026-12-11T22:17:00+00:00&quot;,
+      &quot;source_tier&quot;: &quot;news&quot;,
+      &quot;excerpt&quot;: &quot;&quot;
+    },
+    {
+      &quot;evidence_id&quot;: &quot;E8&quot;,
+      &quot;claim_id&quot;: &quot;GLOBAL&quot;,
+      &quot;title&quot;: &quot;CoreWeave Sinks 7% as Wells Fargo Warns Neocloud Credit Risk Is Causing “Project Delays”&quot;,
+      &quot;source_url&quot;: &quot;https://finance.yahoo.com/markets/stocks/articles/coreweave-sinks-7-wells-fargo-221554768.html&quot;,
+      &quot;publisher&quot;: &quot;TIKR&quot;,
+      &quot;published_at&quot;: &quot;2026-12-11T22:15:54+00:00&quot;,
+      &quot;source_tier&quot;: &quot;news&quot;,
+      &quot;excerpt&quot;: &quot;&quot;
+    }
+  ],
+  &quot;source_policy&quot;: {
+    &quot;raw_transcript_published&quot;: false,
+    &quot;raw_transcript_in_evidence&quot;: false,
+    &quot;research_pipeline_version&quot;: 4,
+    &quot;closed_source_claims&quot;: &quot;unverified_external_source&quot;,
+    &quot;auto_caption_warning&quot;: true,
+    &quot;local_asr_warning&quot;: false
+  }
+}</pre>
+  </details>
+</article>
+</main>
+  <style>
+.reader-contents { margin: 16px 0; padding: 12px 16px; border: 1px solid var(--line, #64748b); border-radius: 12px; }
+.reader-contents > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 750; }
+.reader-contents nav { display: grid; gap: 4px; max-height: 45vh; overflow: auto; margin: 8px 0; }
+.reader-contents a { display: block; min-height: 44px; padding: 10px; border-radius: 6px; color: inherit; overflow-wrap: anywhere; }
+.reader-contents a:hover { background: #80808020; }
+.reader-contents .reader-subsection { padding-inline-start: 24px; font-size: .92em; }
+.reader-prose, .report { overflow-wrap: anywhere; line-height: 1.8; }
+.reader-prose p, .reader-prose li { max-width: 85ch; }
+.reader-prose h2, .reader-prose h3, .reader-prose h4, [data-reader-heading] { scroll-margin-top: 100px; line-height: 1.45; }
+.reader-prose h2 { margin-top: 1.8em; padding-bottom: 8px; border-bottom: 1px solid var(--line, #64748b); }
+.reader-prose h3 { margin-top: 1.5em; }
+.reader-prose li { margin: .5em 0; }
+.reader-prose pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.reader-prose blockquote { margin: 16px 0; padding: 4px 16px; border-left: 3px solid var(--accent, #64748b); }
+.reader-table { overflow: auto; max-width: 100%; margin: 16px 0; border: 1px solid var(--line, #64748b); border-radius: 10px; }
+.reader-table table { border-collapse: collapse; width: 100%; margin: 0; font-size: .92rem; }
+.reader-table th, .reader-table td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line, #64748b); min-width: 110px; max-width: 400px; overflow-wrap: anywhere; white-space: normal; }
+.reader-table th { background: #80808018; }
+.reader-table tr:nth-child(even) { background: #80808008; }
+.reader-search { display: grid; gap: 8px; margin: 16px 0; }
+.reader-search label { font-weight: 700; }
+.reader-search input { box-sizing: border-box; width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid var(--line, #64748b); border-radius: 10px; background: var(--panel, #fff); color: var(--text, #132238); font: inherit; }
+.reader-search p { margin: 0; font-size: .86rem; }
+.reader-back { position: fixed; bottom: max(14px, env(safe-area-inset-bottom)); right: 14px; z-index: 30; min-height: 44px; border: 1px solid #778899; border-radius: 99px; padding: 10px 16px; background: #18344a; color: #fff; font: 700 14px system-ui; cursor: pointer; box-shadow: 0 3px 12px #0003; }
+[data-reader-source] { margin-top: 20px; }
+[data-reader-source] > summary { min-height: 44px; cursor: pointer; }
+[data-reader-source] pre { font-size: .85rem; }
+[data-reader-source] pre, .reader-prose { min-width: 0; }
+.reader-contents :focus-visible, .reader-search :focus-visible, .reader-back:focus-visible, .reader-table:focus-visible { outline: 3px solid var(--accent, #008c95); outline-offset: 3px; }
+.reader-search + .grid > [hidden] { display: none !important; }
+@media (max-width: 600px) { .reader-prose { font-size: 1rem; } .reader-contents { padding: 8px 12px; } }
+@media print { .reader-back, .reader-search, .reader-contents, [data-reader-source] { display: none !important; } .reader-table { overflow: visible; } .reader-prose { color: #000; background: #fff; } }
+</style><script>
+(() => {
+  'use strict';
+  let serial = 0;
+  const rendered = new WeakMap();
+  const node = (tag, text) => { const el = document.createElement(tag); if (text != null) el.textContent = text; return el; };
+  function inline(parent, text) {
+    const pattern = /(`[^`]+`|\*\*[^*]+\*\*|\[[^\]]+\]\(https?:\/\/[^\s)]+\))/g;
+    let start = 0;
+    for (const match of String(text).matchAll(pattern)) {
+      parent.append(document.createTextNode(text.slice(start, match.index)));
+      const value = match[0];
+      if (value.startsWith('`')) parent.append(node('code', value.slice(1, -1)));
+      else if (value.startsWith('**')) parent.append(node('strong', value.slice(2, -2)));
+      else {
+        const link = value.match(/^\[([^\]]+)\]\((.+)\)$/);
+        const a = node('a', link[1]); a.href = link[2]; a.rel = 'noopener noreferrer'; parent.append(a);
+      }
+      start = match.index + value.length;
+    }
+    parent.append(document.createTextNode(text.slice(start)));
+  }
+  const cells = line => line.trim().replace(/^\|/, '').replace(/\|$/, '').split(/(?<!\\)\|/).map(v => v.trim().replace(/\\\|/g, '|'));
+  function markdown(source) {
+    const article = node('article'); article.className = 'reader-prose';
+    const lines = source.split(/\r?\n/); let list = null;
+    for (let i = 0; i < lines.length; i += 1) {
+      const line = lines[i], value = line.trim();
+      if (!value) { list = null; continue; }
+      if (/^```/.test(value)) {
+        const code = []; i += 1;
+        while (i < lines.length && !/^```/.test(lines[i].trim())) code.push(lines[i++]);
+        const pre = node('pre'); pre.append(node('code', code.join('\n'))); article.append(pre); list = null; continue;
+      }
+      if (i + 1 < lines.length && value.includes('|') && cells(lines[i + 1]).every(v => /^:?-{3,}:?$/.test(v))) {
+        const table = node('table'), head = node('thead'), body = node('tbody');
+        const row = (values, tag) => { const tr = node('tr'); values.forEach(v => { const cell = node(tag); if (tag === 'th') cell.scope = 'col'; inline(cell, v); tr.append(cell); }); return tr; };
+        head.append(row(cells(line), 'th')); i += 2;
+        while (i < lines.length && lines[i].trim() && lines[i].includes('|')) body.append(row(cells(lines[i++]), 'td'));
+        i -= 1; table.append(head, body); article.append(table); list = null; continue;
+      }
+      const heading = value.match(/^(#{1,6})\s+(.+)$/);
+      if (heading) { const h = node('h' + Math.min(4, heading[1].length + 1)); inline(h, heading[2]); article.append(h); list = null; continue; }
+      const bullet = value.match(/^(?:[-*+] |\d+\. )(.+)$/);
+      if (bullet) {
+        const tag = /^\d/.test(value) ? 'ol' : 'ul';
+        if (!list || list.tagName.toLowerCase() !== tag) { list = node(tag); if (tag === 'ol') list.start = parseInt(value, 10); article.append(list); }
+        const li = node('li'); inline(li, bullet[1]); list.append(li); continue;
+      }
+      list = null;
+      if (/^(---+|\*\*\*+)$/.test(value)) { article.append(node('hr')); continue; }
+      const p = node(value.startsWith('> ') ? 'blockquote' : 'p'); inline(p, value.startsWith('> ') ? value.slice(2) : line); article.append(p);
+    }
+    return article;
+  }
+  function contents(root) {
+    root.querySelectorAll(':scope > .reader-contents').forEach(el => el.remove());
+    const headings = [...root.querySelectorAll('h2,h3,h4')].filter(h => !h.closest('.card,.run-card,.reader-contents,[data-reader-source],[hidden]'));
+    if (headings.length < 2) return;
+    const details = node('details'); details.className = 'reader-contents';
+    details.append(node('summary', '이 리포트 목차 · ' + headings.length + '개 항목'));
+    const nav = node('nav'); nav.setAttribute('aria-label', '리포트 목차');
+    headings.forEach(h => {
+      if (!h.id) h.id = 'reader-section-' + (++serial);
+      h.dataset.readerHeading = ''; h.tabIndex = -1;
+      const a = node('a', h.textContent); a.href = '#' + h.id;
+      if (h.tagName !== 'H2') a.className = 'reader-subsection';
+      a.addEventListener('click', event => {
+        event.preventDefault();
+        for (let ancestor = h.parentElement; ancestor; ancestor = ancestor.parentElement) if (ancestor.tagName === 'DETAILS') ancestor.open = true;
+        h.scrollIntoView({block: 'start'}); h.focus({preventScroll: true});
+      }); nav.append(a);
+    });
+    details.append(nav); root.prepend(details);
+  }
+  function enhance(root) {
+    if (!root) return;
+    root.querySelectorAll('pre[data-report-markdown]').forEach(pre => {
+      const previous = rendered.get(pre);
+      if (previous && previous.source === pre.textContent) return;
+      const article = markdown(pre.textContent);
+      if (previous) previous.article.replaceWith(article);
+      else {
+        const details = node('details'); details.dataset.readerSource = '';
+        details.append(node('summary', 'Markdown 원문 보기'));
+        pre.before(article, details); details.append(pre);
+      }
+      rendered.set(pre, {source: pre.textContent, article});
+    });
+    root.querySelectorAll('table').forEach(table => {
+      if (table.closest('.reader-table,.account-table-wrap,.summary-scroll')) return;
+      const wrap = node('div'); wrap.className = 'reader-table'; wrap.tabIndex = 0;
+      wrap.setAttribute('role', 'region'); wrap.setAttribute('aria-label', '리포트 표 · 가로로 스크롤하여 전체 보기');
+      table.before(wrap); wrap.append(table);
+    });
+    root.querySelectorAll('.grid').forEach(grid => {
+      const cards = [...grid.querySelectorAll(':scope > a.card')];
+      if (cards.length < 2 || grid.dataset.readerSearch) return;
+      grid.dataset.readerSearch = 'true';
+      const box = node('div'); box.className = 'reader-search';
+      const input = node('input'); input.type = 'search'; input.placeholder = '제목 · 종목 · 채널 · 키워드'; input.id = 'report-search-' + (++serial);
+      const label = node('label', '리포트 찾기'); label.htmlFor = input.id;
+      const status = node('p'); status.setAttribute('role', 'status'); status.setAttribute('aria-live', 'polite');
+      const update = () => {
+        const terms = input.value.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean); let count = 0;
+        cards.forEach(card => { card.hidden = !terms.every(t => card.textContent.toLocaleLowerCase().includes(t)); if (!card.hidden) count += 1; });
+        status.textContent = cards.length + '개 중 ' + count + '개 표시' + (count ? '' : ' · 검색어를 지우거나 다른 키워드를 입력하세요.');
+      };
+      input.addEventListener('input', update); box.append(label, input, status); grid.before(box); update();
+    });
+    contents(root);
+  }
+  window.TradingAgentsReader = {enhance};
+  const main = document.querySelector('main');
+  if (main && !main.hasAttribute('data-reader-dynamic')) enhance(main);
+  if (main) {
+    const top = node('button', '↑ 맨 위'); top.type = 'button'; top.className = 'reader-back'; top.setAttribute('aria-label', '리포트 맨 위로 이동');
+    top.addEventListener('click', () => { const target = document.querySelector('h1') || main; target.tabIndex = -1; target.scrollIntoView({block: 'start'}); target.focus({preventScroll: true}); });
+    document.body.append(top);
+  }
+})();
+</script>
+</body>
+</html>

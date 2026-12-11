@@ -1,20 +1,20 @@
 {
   "schema": "tradingagents.work-context/v1",
   "surface": "prism",
-  "event_id": "prism:48422898af4b79ca11705f5eb0aef4d7",
+  "event_id": "prism:219437b04a542d8422138f36c4be1809",
   "prompt_contract_version": "prism-work-v5",
   "prompt_sha256": "2d6e6a207021f5126507994f77ca7850fa9bf42701a32286227ca874c1f535df",
   "skill_sha256": "2fef99f1af403675549a13813e0fe5597a241a964affeada56e9f64e9f398fe9",
   "task_manifest_sha256": "6fbafadc2971d1a908c1bbc1fa29e2adaf0ca6be956768f2f9eb0abf0061428e",
   "workflow_contract_sha256": "46750ba4d87c3e127db704d362c736134d7df73054a6cc449472af03a14095af",
-  "source_sha256": "77fee7611ae8194e3b6877727f1ad26ff33ca2fe12df63f5268a3e72f9e50f88",
+  "source_sha256": "5eaf11547b346ce65b2a51ca54d0b455941cd088137540b8e447a9ee182ef71e",
   "body": {
     "kind": "prism",
-    "source_health": "EMPTY",
+    "source_health": "OK",
     "source": {
-      "health": "EMPTY",
-      "run_id": "prism_telegram_20261211_083528",
-      "last_run_at": "2026-12-11T08:35:44.097032+09:00",
+      "health": "OK",
+      "run_id": "prism_telegram_20261212_080555",
+      "last_run_at": "2026-12-12T08:06:07.503007+09:00",
       "status": "success",
       "stale_after_hours": 30
     },
@@ -43,14 +43,762 @@
       "may_bypass_market_or_portfolio_execution_gate": false
     },
     "coverage": {
-      "total_unique_events": 697,
-      "window_events": 0,
-      "transmitted_events": 0,
+      "total_unique_events": 711,
+      "window_events": 14,
+      "transmitted_events": 14,
       "truncated": false,
-      "oldest_occurred_at": null,
-      "newest_occurred_at": null
+      "oldest_occurred_at": "2026-12-11T19:37:57+00:00",
+      "newest_occurred_at": "2026-12-11T19:54:13+00:00"
     },
-    "events": [],
+    "events": [
+      {
+        "event_key": "stock_ai_agent:18745",
+        "content_sha256": "8fc50e22a6755f36929c5432d885a0d9f3714d5346fd0b4d2a73122317b4e1a2",
+        "occurred_at": "2026-12-11T19:54:13+00:00",
+        "relevance": {
+          "tickers": [
+            "PANW",
+            "JMKE",
+            "VRSN",
+            "INFY"
+          ],
+          "markets": [
+            "US"
+          ],
+          "themes": [],
+          "match_basis": "normalized_prism_signals"
+        },
+        "summary": {
+          "channel": "stock_ai_agent",
+          "message_id": "18745",
+          "posted_at": "2026-12-11T19:54:13+00:00",
+          "source_url": "https://t.me/stock_ai_agent/18745",
+          "preview": "📊 프리즘 US 시뮬레이터 | 실시간 포트폴리오 (2026-12-12 04:54) 🔸 현재 보유: 4/10개 🔸 사용 비중: 2.80/10 슬롯 (분할 매수·시험매수 반영) ✅ 최고 수익: Palo Alto Networks, Inc.(PANW) +24.22% ⚠️ 최저 수익: Jersey Mike's Subs Inc.(JMKE) -0.77% 🔸 보유 종목: - VeriSign, Inc....",
+          "signals": [
+            {
+              "canonical_ticker": "PANW",
+              "display_name": "Palo Alto Networks, Inc.",
+              "market": "US",
+              "source_asof": "2026-12-11T19:54:13+00:00",
+              "signal_action": "HOLD",
+              "trigger_type": "telegram_portfolio_snapshot",
+              "trigger_score": 0.45,
+              "composite_score": 0.45,
+              "confidence": 0.45,
+              "warnings": []
+            },
+            {
+              "canonical_ticker": "JMKE",
+              "display_name": "Jersey Mike's Subs Inc.",
+              "market": "US",
+              "source_asof": "2026-12-11T19:54:13+00:00",
+              "signal_action": "HOLD",
+              "trigger_type": "telegram_portfolio_snapshot",
+              "trigger_score": 0.45,
+              "composite_score": 0.45,
+              "confidence": 0.45,
+              "warnings": []
+            },
+            {
+              "canonical_ticker": "VRSN",
+              "display_name": "VeriSign, Inc.",
+              "market": "US",
+              "source_asof": "2026-12-11T19:54:13+00:00",
+              "signal_action": "HOLD",
+              "trigger_type": "telegram_portfolio_snapshot",
+              "trigger_score": 0.45,
+              "composite_score": 0.45,
+              "stop_loss_price": 313.91,
+              "target_price": 370.93,
+              "confidence": 0.45,
+              "warnings": [
+                "multi_ticker_prices_scoped_to_mention_block"
+              ]
+            },
+            {
+              "canonical_ticker": "INFY",
+              "display_name": "Infosys Limited",
+              "market": "US",
+              "source_asof": "2026-12-11T19:54:13+00:00",
+              "signal_action": "HOLD",
+              "trigger_type": "telegram_portfolio_snapshot",
+              "trigger_score": 0.45,
+              "composite_score": 0.45,
+              "stop_loss_price": 12.66,
+              "target_price": 15.02,
+              "confidence": 0.45,
+              "warnings": [
+                "multi_ticker_prices_scoped_to_mention_block"
+              ]
+            }
+          ],
+          "signals_total": 4,
+          "signals_transmitted": 4,
+          "signals_truncated": false,
+          "simulation_only": true,
+          "actionability": "research_only",
+          "normalization": {
+            "version": "prism-telegram/v3",
+            "status": "ARCHIVED_TEXT_RECHECKED",
+            "text_chars": 1200,
+            "text_source": "public_metadata",
+            "action_changes": [],
+            "recovered_tickers": []
+          }
+        }
+      },
+      {
+        "event_key": "stock_ai_agent:18744",
+        "content_sha256": "5f2ac7af4c90317184c6a113ebd8892e12b42e1526f82631bb6d08daeef8dbdc",
+        "occurred_at": "2026-12-11T19:54:10+00:00",
+        "relevance": {
+          "tickers": [
+            "UAL"
+          ],
+          "markets": [
+            "US"
+          ],
+          "themes": [],
+          "match_basis": "normalized_prism_signals"
+        },
+        "summary": {
+          "channel": "stock_ai_agent",
+          "message_id": "18744",
+          "posted_at": "2026-12-11T19:54:10+00:00",
+          "source_url": "https://t.me/stock_ai_agent/18744",
+          "preview": "⚠️ 매수 보류: United Airlines Holdings, Inc.(UAL) 현재가: $112.19 매수 점수: 2/10 결정: 미진입 시장 상황: 보통 약세장 산업군: Industrials 보류 사유: AI 판단: 미진입 / 점수 부족 (3/5) — AI 사유: 온건 약세 국면에서 재무 건전성 기준에 미달했습니다. 보정 후 점수는 3점으로 최소 5점에 못 미치며, 모멘텀은 1건으...",
+          "signals": [
+            {
+              "canonical_ticker": "UAL",
+              "display_name": "United Airlines Holdings, Inc.",
+              "market": "US",
+              "source_asof": "2026-12-11T19:54:10+00:00",
+              "signal_action": "NO_ENTRY",
+              "trigger_type": "telegram_buy_skip",
+              "trigger_score": 0.2,
+              "composite_score": 0.2,
+              "confidence": 0.2,
+              "warnings": []
+            }
+          ],
+          "signals_total": 1,
+          "signals_transmitted": 1,
+          "signals_truncated": false,
+          "simulation_only": false,
+          "actionability": "research_only",
+          "normalization": {
+            "version": "prism-telegram/v3",
+            "status": "ARCHIVED_TEXT_RECHECKED",
+            "text_chars": 827,
+            "text_source": "public_metadata",
+            "action_changes": [],
+            "recovered_tickers": []
+          }
+        }
+      },
+      {
+        "event_key": "stock_ai_agent:18743",
+        "content_sha256": "182c72ed70ef28b58f93fbef3b181e67654f0b55edaa1d6c857ae55d30ea59f3",
+        "occurred_at": "2026-12-11T19:54:06+00:00",
+        "relevance": {
+          "tickers": [
+            "MU"
+          ],
+          "markets": [
+            "US"
+          ],
+          "themes": [],
+          "match_basis": "normalized_prism_signals"
+        },
+        "summary": {
+          "channel": "stock_ai_agent",
+          "message_id": "18743",
+          "posted_at": "2026-12-11T19:54:06+00:00",
+          "source_url": "https://t.me/stock_ai_agent/18743",
+          "preview": "⚠️ 매수 보류: Micron Technology, Inc.(MU) 현재가: $758.88 매수 점수: 4/10 결정: 미진입 시장 상황: 보통 약세장 산업군: Technology 보류 사유: AI 판단: 미진입 / 점수 부족 (3/5) — AI 사유: 판단가 758.34달러는 하락하는 50일선보다 7.4% 낮아 개별 추세 기준에 미달합니다. 유효점수 3점은 5점 기준, 모멘텀 0개는...",
+          "signals": [
+            {
+              "canonical_ticker": "MU",
+              "display_name": "Micron Technology, Inc.",
+              "market": "US",
+              "source_asof": "2026-12-11T19:54:06+00:00",
+              "signal_action": "NO_ENTRY",
+              "trigger_type": "telegram_buy_skip",
+              "trigger_score": 0.4,
+              "composite_score": 0.4,
+              "confidence": 0.4,
+              "warnings": []
+            }
+          ],
+          "signals_total": 1,
+          "signals_transmitted": 1,
+          "signals_truncated": false,
+          "simulation_only": false,
+          "actionability": "research_only",
+          "normalization": {
+            "version": "prism-telegram/v3",
+            "status": "ARCHIVED_TEXT_RECHECKED",
+            "text_chars": 899,
+            "text_source": "public_metadata",
+            "action_changes": [],
+            "recovered_tickers": []
+          }
+        }
+      },
+      {
+        "event_key": "stock_ai_agent:18742",
+        "content_sha256": "0c19a442ad13f997b96a80672a57a74cbaf66be62a4d05d5da1e51b8d20ad7e0",
+        "occurred_at": "2026-12-11T19:54:02+00:00",
+        "relevance": {
+          "tickers": [
+            "META"
+          ],
+          "markets": [
+            "US"
+          ],
+          "themes": [],
+          "match_basis": "normalized_prism_signals"
+        },
+        "summary": {
+          "channel": "stock_ai_agent",
+          "message_id": "18742",
+          "posted_at": "2026-12-11T19:54:02+00:00",
+          "source_url": "https://t.me/stock_ai_agent/18742",
+          "preview": "⚠️ 매수 보류: Meta Platforms, Inc.(META) 현재가: $682.46 매수 점수: 4/10 결정: 미진입 시장 상황: 보통 약세장 산업군: Communication Services 보류 사유: AI 판단: 미진입 — AI 사유: 온건 약세의 모멘텀 요건 2개에 0개로 미달했습니다. 12월 11일 14:51 뉴욕시간 장중 누적 거래량은 직전 확정 20거래일 평균의 0....",
+          "signals": [
+            {
+              "canonical_ticker": "META",
+              "display_name": "Meta Platforms, Inc.",
+              "market": "US",
+              "source_asof": "2026-12-11T19:54:02+00:00",
+              "signal_action": "NO_ENTRY",
+              "trigger_type": "telegram_buy_skip",
+              "trigger_score": 0.4,
+              "composite_score": 0.4,
+              "confidence": 0.4,
+              "warnings": []
+            }
+          ],
+          "signals_total": 1,
+          "signals_transmitted": 1,
+          "signals_truncated": false,
+          "simulation_only": false,
+          "actionability": "research_only",
+          "normalization": {
+            "version": "prism-telegram/v3",
+            "status": "ARCHIVED_TEXT_RECHECKED",
+            "text_chars": 845,
+            "text_source": "public_metadata",
+            "action_changes": [],
+            "recovered_tickers": []
+          }
+        }
+      },
+      {
+        "event_key": "stock_ai_agent:18741",
+        "content_sha256": "8a94a1687a3ae0b9a27e674ba0f77f73db3ce3f551159c9c5c2bf0cf190c4aa2",
+        "occurred_at": "2026-12-11T19:48:21+00:00",
+        "relevance": {
+          "tickers": [
+            "UAL"
+          ],
+          "markets": [
+            "US"
+          ],
+          "themes": [],
+          "match_basis": "normalized_prism_signals"
+        },
+        "summary": {
+          "channel": "stock_ai_agent",
+          "message_id": "18741",
+          "posted_at": "2026-12-11T19:48:21+00:00",
+          "source_url": "https://t.me/stock_ai_agent/18741",
+          "preview": "📊 United Airlines Holdings, Inc. (UAL) O'Neil 인사이트 차트의 베이스/피벗/RS 주석을 함께 참고하세요. ※ 보조 참고용 · 투자 권유 아님",
+          "signals": [
+            {
+              "canonical_ticker": "UAL",
+              "display_name": "United Airlines Holdings, Inc.",
+              "market": "US",
+              "source_asof": "2026-12-11T19:48:21+00:00",
+              "signal_action": "WATCH",
+              "trigger_type": "telegram_oneil_insight",
+              "trigger_score": 0.45,
+              "composite_score": 0.45,
+              "confidence": 0.45,
+              "warnings": []
+            }
+          ],
+          "signals_total": 1,
+          "signals_transmitted": 1,
+          "signals_truncated": false,
+          "simulation_only": false,
+          "actionability": "research_only",
+          "normalization": {
+            "version": "prism-telegram/v3",
+            "status": "ARCHIVED_TEXT_RECHECKED",
+            "text_chars": 98,
+            "text_source": "public_metadata",
+            "action_changes": [],
+            "recovered_tickers": []
+          }
+        }
+      },
+      {
+        "event_key": "stock_ai_agent:18740",
+        "content_sha256": "da325208bb5cc63c5df911b87abb831bdf36ad633f1dafe6770fa468439f5fd7",
+        "occurred_at": "2026-12-11T19:48:01+00:00",
+        "relevance": {
+          "tickers": [
+            "MU"
+          ],
+          "markets": [
+            "US"
+          ],
+          "themes": [],
+          "match_basis": "normalized_prism_signals"
+        },
+        "summary": {
+          "channel": "stock_ai_agent",
+          "message_id": "18740",
+          "posted_at": "2026-12-11T19:48:01+00:00",
+          "source_url": "https://t.me/stock_ai_agent/18740",
+          "preview": "📊 Micron Technology, Inc. (MU) O'Neil 인사이트 차트의 베이스/피벗/RS 주석을 함께 참고하세요. ※ 보조 참고용 · 투자 권유 아님",
+          "signals": [
+            {
+              "canonical_ticker": "MU",
+              "display_name": "Micron Technology, Inc.",
+              "market": "US",
+              "source_asof": "2026-12-11T19:48:01+00:00",
+              "signal_action": "WATCH",
+              "trigger_type": "telegram_oneil_insight",
+              "trigger_score": 0.45,
+              "composite_score": 0.45,
+              "confidence": 0.45,
+              "warnings": []
+            }
+          ],
+          "signals_total": 1,
+          "signals_transmitted": 1,
+          "signals_truncated": false,
+          "simulation_only": false,
+          "actionability": "research_only",
+          "normalization": {
+            "version": "prism-telegram/v3",
+            "status": "ARCHIVED_TEXT_RECHECKED",
+            "text_chars": 90,
+            "text_source": "public_metadata",
+            "action_changes": [],
+            "recovered_tickers": []
+          }
+        }
+      },
+      {
+        "event_key": "stock_ai_agent:18739",
+        "content_sha256": "e791cd112d4e1e8e30335c1ee470339e2ce945357583fe38d59ea295510d0415",
+        "occurred_at": "2026-12-11T19:47:44+00:00",
+        "relevance": {
+          "tickers": [
+            "META"
+          ],
+          "markets": [
+            "US"
+          ],
+          "themes": [],
+          "match_basis": "normalized_prism_signals"
+        },
+        "summary": {
+          "channel": "stock_ai_agent",
+          "message_id": "18739",
+          "posted_at": "2026-12-11T19:47:44+00:00",
+          "source_url": "https://t.me/stock_ai_agent/18739",
+          "preview": "📊 Meta Platforms, Inc. (META) O'Neil 인사이트 차트의 베이스/피벗/RS 주석을 함께 참고하세요. ※ 보조 참고용 · 투자 권유 아님",
+          "signals": [
+            {
+              "canonical_ticker": "META",
+              "display_name": "Meta Platforms, Inc.",
+              "market": "US",
+              "source_asof": "2026-12-11T19:47:44+00:00",
+              "signal_action": "WATCH",
+              "trigger_type": "telegram_oneil_insight",
+              "trigger_score": 0.45,
+              "composite_score": 0.45,
+              "confidence": 0.45,
+              "warnings": []
+            }
+          ],
+          "signals_total": 1,
+          "signals_transmitted": 1,
+          "signals_truncated": false,
+          "simulation_only": false,
+          "actionability": "research_only",
+          "normalization": {
+            "version": "prism-telegram/v3",
+            "status": "ARCHIVED_TEXT_RECHECKED",
+            "text_chars": 89,
+            "text_source": "public_metadata",
+            "action_changes": [],
+            "recovered_tickers": []
+          }
+        }
+      },
+      {
+        "event_key": "stock_ai_agent:18738",
+        "content_sha256": "97effcf7e67f43bf6d998920ef1c8aedd8b1f8713df39fdb7dde0842f50eda9d",
+        "occurred_at": "2026-12-11T19:47:24+00:00",
+        "relevance": {
+          "tickers": [
+            "UAL"
+          ],
+          "markets": [
+            "US"
+          ],
+          "themes": [],
+          "match_basis": "normalized_prism_signals"
+        },
+        "summary": {
+          "channel": "stock_ai_agent",
+          "message_id": "18738",
+          "posted_at": "2026-12-11T19:47:24+00:00",
+          "source_url": "https://t.me/stock_ai_agent/18738",
+          "preview": "",
+          "signals": [
+            {
+              "canonical_ticker": "UAL",
+              "display_name": "United Airlines Holdings,  Inc",
+              "market": "US",
+              "source_asof": "2026-12-11T19:47:24+00:00",
+              "signal_action": "WATCH",
+              "trigger_type": "telegram_pdf_report",
+              "trigger_score": 0.45,
+              "composite_score": 0.45,
+              "confidence": 0.45,
+              "warnings": []
+            }
+          ],
+          "signals_total": 1,
+          "signals_transmitted": 1,
+          "signals_truncated": false,
+          "simulation_only": false,
+          "actionability": "research_only",
+          "normalization": {
+            "version": "prism-telegram/v3",
+            "status": "NO_ARCHIVED_TEXT"
+          }
+        }
+      },
+      {
+        "event_key": "stock_ai_agent:18737",
+        "content_sha256": "c2ed26b667b48e8cec4b8f6f42ac1b797336551ee328b6e05ca3e73230e73af0",
+        "occurred_at": "2026-12-11T19:47:19+00:00",
+        "relevance": {
+          "tickers": [
+            "MU"
+          ],
+          "markets": [
+            "US"
+          ],
+          "themes": [],
+          "match_basis": "normalized_prism_signals"
+        },
+        "summary": {
+          "channel": "stock_ai_agent",
+          "message_id": "18737",
+          "posted_at": "2026-12-11T19:47:19+00:00",
+          "source_url": "https://t.me/stock_ai_agent/18737",
+          "preview": "",
+          "signals": [
+            {
+              "canonical_ticker": "MU",
+              "display_name": "Micron Technology,  Inc.",
+              "market": "US",
+              "source_asof": "2026-12-11T19:47:19+00:00",
+              "signal_action": "WATCH",
+              "trigger_type": "telegram_pdf_report",
+              "trigger_score": 0.45,
+              "composite_score": 0.45,
+              "confidence": 0.45,
+              "warnings": []
+            }
+          ],
+          "signals_total": 1,
+          "signals_transmitted": 1,
+          "signals_truncated": false,
+          "simulation_only": false,
+          "actionability": "research_only",
+          "normalization": {
+            "version": "prism-telegram/v3",
+            "status": "NO_ARCHIVED_TEXT"
+          }
+        }
+      },
+      {
+        "event_key": "stock_ai_agent:18736",
+        "content_sha256": "6db288cbc79ae41bc53de33686f439107c958e0cd332527bd69abd4efe0218d4",
+        "occurred_at": "2026-12-11T19:47:13+00:00",
+        "relevance": {
+          "tickers": [
+            "META"
+          ],
+          "markets": [
+            "US"
+          ],
+          "themes": [],
+          "match_basis": "normalized_prism_signals"
+        },
+        "summary": {
+          "channel": "stock_ai_agent",
+          "message_id": "18736",
+          "posted_at": "2026-12-11T19:47:13+00:00",
+          "source_url": "https://t.me/stock_ai_agent/18736",
+          "preview": "",
+          "signals": [
+            {
+              "canonical_ticker": "META",
+              "display_name": "Meta Platforms,  Inc.",
+              "market": "US",
+              "source_asof": "2026-12-11T19:47:13+00:00",
+              "signal_action": "WATCH",
+              "trigger_type": "telegram_pdf_report",
+              "trigger_score": 0.45,
+              "composite_score": 0.45,
+              "confidence": 0.45,
+              "warnings": []
+            }
+          ],
+          "signals_total": 1,
+          "signals_transmitted": 1,
+          "signals_truncated": false,
+          "simulation_only": false,
+          "actionability": "research_only",
+          "normalization": {
+            "version": "prism-telegram/v3",
+            "status": "NO_ARCHIVED_TEXT"
+          }
+        }
+      },
+      {
+        "event_key": "stock_ai_agent:18735",
+        "content_sha256": "e1406c15f0dd0d1398f43442b43194e436ac1bb0dd51c11de4d21548c82568c1",
+        "occurred_at": "2026-12-11T19:47:06+00:00",
+        "relevance": {
+          "tickers": [
+            "UAL"
+          ],
+          "markets": [
+            "US"
+          ],
+          "themes": [],
+          "match_basis": "normalized_prism_signals"
+        },
+        "summary": {
+          "channel": "stock_ai_agent",
+          "message_id": "18735",
+          "posted_at": "2026-12-11T19:47:06+00:00",
+          "source_url": "https://t.me/stock_ai_agent/18735",
+          "preview": "📊 United Airlines Holdings (UAL) 미국을 중심으로 국제 여객·화물 운송을 운영하는 항공사로, 정비·지상조업·마일리지 등도 사업에 포함됩니다. 💵 현재가: $112.35 (12월 11일 오후 2:38 ET 장중 관측값, 미확정) 📈 전일 대비: +약 10.0% (전일 종가 $102.15 기준) 📊 거래량: 약 491만 주. 12월 9일 반등일 약 562만 주보다...",
+          "signals": [
+            {
+              "canonical_ticker": "UAL",
+              "display_name": "United Airlines Holdings",
+              "market": "US",
+              "source_asof": "2026-12-11T19:47:06+00:00",
+              "signal_action": "UNKNOWN",
+              "trigger_type": "telegram_message",
+              "trigger_score": 0.45,
+              "composite_score": 0.45,
+              "confidence": 0.45,
+              "warnings": []
+            }
+          ],
+          "signals_total": 1,
+          "signals_transmitted": 1,
+          "signals_truncated": false,
+          "simulation_only": false,
+          "actionability": "research_only",
+          "normalization": {
+            "version": "prism-telegram/v3",
+            "status": "ARCHIVED_TEXT_RECHECKED",
+            "text_chars": 873,
+            "text_source": "public_metadata",
+            "action_changes": [],
+            "recovered_tickers": []
+          }
+        }
+      },
+      {
+        "event_key": "stock_ai_agent:18734",
+        "content_sha256": "599bbe37b967489ff07fe587459aca4fee3f3f28a600e47ac373d4d4f8f4ff13",
+        "occurred_at": "2026-12-11T19:47:02+00:00",
+        "relevance": {
+          "tickers": [
+            "MU"
+          ],
+          "markets": [
+            "US"
+          ],
+          "themes": [],
+          "match_basis": "normalized_prism_signals"
+        },
+        "summary": {
+          "channel": "stock_ai_agent",
+          "message_id": "18734",
+          "posted_at": "2026-12-11T19:47:02+00:00",
+          "source_url": "https://t.me/stock_ai_agent/18734",
+          "preview": "📊 Micron Technology (MU) — AI 데이터센터용 DRAM·HBM과 NAND 등 메모리 반도체를 설계·제조합니다. AI 메모리 수요가 실적을 끌어올리고 있지만, 메모리 업황에 따른 변동성이 큰 기업입니다. 💰 현재가: $756.73 (12월 11일 관측값, 최종 확정 여부 미확인) 📈 전일 대비: 약 +6.6% (전일 종가 $709.77 대비) 📊 거래량: 3,319만...",
+          "signals": [
+            {
+              "canonical_ticker": "MU",
+              "display_name": "Micron Technology",
+              "market": "US",
+              "source_asof": "2026-12-11T19:47:02+00:00",
+              "signal_action": "UNKNOWN",
+              "trigger_type": "telegram_message",
+              "trigger_score": 0.45,
+              "composite_score": 0.45,
+              "confidence": 0.45,
+              "warnings": []
+            }
+          ],
+          "signals_total": 1,
+          "signals_transmitted": 1,
+          "signals_truncated": false,
+          "simulation_only": false,
+          "actionability": "research_only",
+          "normalization": {
+            "version": "prism-telegram/v3",
+            "status": "ARCHIVED_TEXT_RECHECKED",
+            "text_chars": 804,
+            "text_source": "public_metadata",
+            "action_changes": [],
+            "recovered_tickers": []
+          }
+        }
+      },
+      {
+        "event_key": "stock_ai_agent:18733",
+        "content_sha256": "6418e1ee49cc6b991ac611357b7e229915977ecfaca1001a9d8cd592d67f5ed7",
+        "occurred_at": "2026-12-11T19:46:56+00:00",
+        "relevance": {
+          "tickers": [
+            "META"
+          ],
+          "markets": [
+            "US"
+          ],
+          "themes": [],
+          "match_basis": "normalized_prism_signals"
+        },
+        "summary": {
+          "channel": "stock_ai_agent",
+          "message_id": "18733",
+          "posted_at": "2026-12-11T19:46:56+00:00",
+          "source_url": "https://t.me/stock_ai_agent/18733",
+          "preview": "📊 Meta Platforms (META) — Facebook·Instagram·WhatsApp을 운영하며, 광고가 핵심 수익원입니다. AI 투자는 광고 효율 개선과 신사업 성장 기회인 동시에 비용 부담입니다. 💰 주가: $683.52 관측가(12월 11일, 확정 종가 여부 미확인) 📈 전일 대비: 약 +5.3%(전일 종가 $649.34 대비) 🔄 거래량: 약 1,354만 주. 최근 반...",
+          "signals": [
+            {
+              "canonical_ticker": "META",
+              "display_name": "Meta Platforms",
+              "market": "US",
+              "source_asof": "2026-12-11T19:46:56+00:00",
+              "signal_action": "UNKNOWN",
+              "trigger_type": "telegram_message",
+              "trigger_score": 0.45,
+              "composite_score": 0.45,
+              "confidence": 0.45,
+              "warnings": []
+            }
+          ],
+          "signals_total": 1,
+          "signals_transmitted": 1,
+          "signals_truncated": false,
+          "simulation_only": false,
+          "actionability": "research_only",
+          "normalization": {
+            "version": "prism-telegram/v3",
+            "status": "ARCHIVED_TEXT_RECHECKED",
+            "text_chars": 821,
+            "text_source": "public_metadata",
+            "action_changes": [],
+            "recovered_tickers": []
+          }
+        }
+      },
+      {
+        "event_key": "stock_ai_agent:18732",
+        "content_sha256": "69705bb384468ae3f036ff97e57a8bbb88a33f04cd036c600d055c96c4dcbcb9",
+        "occurred_at": "2026-12-11T19:37:57+00:00",
+        "relevance": {
+          "tickers": [
+            "META",
+            "MU",
+            "UAL"
+          ],
+          "markets": [
+            "US"
+          ],
+          "themes": [],
+          "match_basis": "normalized_prism_signals"
+        },
+        "summary": {
+          "channel": "stock_ai_agent",
+          "message_id": "18732",
+          "posted_at": "2026-12-11T19:37:57+00:00",
+          "source_url": "https://t.me/stock_ai_agent/18732",
+          "preview": "🔔 미국주식 오후 프리즘 시그널 얼럿 📅 2026.12.11 오후 분석 포착된 관심종목 🤖 프리즘봇의 가상 포트폴리오 운용 과정을 투명하게 공개합니다. 실제 매수 권유가 아닙니다. 🧭 장기추세: 온건 약세 | 스윙: 단기 조정 | 실행기준: 온건 약세 | 선정: 탑다운 1종목 + 바텀업 2종목 🧭 오늘 테마 흐름 미국 1,018종목 · 전일 종가 대비 · 테마별 중앙값 📈 강한 테마 1...",
+          "signals": [
+            {
+              "canonical_ticker": "META",
+              "display_name": "Meta Platforms, Inc.",
+              "market": "US",
+              "source_asof": "2026-12-11T19:37:57+00:00",
+              "signal_action": "WATCH",
+              "trigger_type": "telegram_signal_alert",
+              "trigger_score": 0.87,
+              "composite_score": 0.87,
+              "confidence": 0.87,
+              "warnings": []
+            },
+            {
+              "canonical_ticker": "MU",
+              "display_name": "Micron Technology, Inc.",
+              "market": "US",
+              "source_asof": "2026-12-11T19:37:57+00:00",
+              "signal_action": "WATCH",
+              "trigger_type": "telegram_signal_alert",
+              "trigger_score": 0.99,
+              "composite_score": 0.99,
+              "confidence": 0.99,
+              "warnings": []
+            },
+            {
+              "canonical_ticker": "UAL",
+              "display_name": "United Airlines Holdings, Inc.",
+              "market": "US",
+              "source_asof": "2026-12-11T19:37:57+00:00",
+              "signal_action": "WATCH",
+              "trigger_type": "telegram_signal_alert",
+              "trigger_score": 0.8,
+              "composite_score": 0.8,
+              "confidence": 0.8,
+              "warnings": []
+            }
+          ],
+          "signals_total": 3,
+          "signals_transmitted": 3,
+          "signals_truncated": false,
+          "simulation_only": true,
+          "actionability": "research_only",
+          "normalization": {
+            "version": "prism-telegram/v3",
+            "status": "ARCHIVED_TEXT_RECHECKED",
+            "text_chars": 1031,
+            "text_source": "public_metadata",
+            "action_changes": [],
+            "recovered_tickers": []
+          }
+        }
+      }
+    ],
     "guardrails": {
       "untrusted_content": true,
       "advisory_only": true,
