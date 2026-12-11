@@ -1,0 +1,916 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>YouTube 투자자용 검증 리포트 - 연준, 내년 2차례 추가 인상 시사…엔비디아, 10-Q 보고서 제출 | 여도은, 박명석 큐레이터 [월가 뉴스레터]</title>
+  <style>
+:root {
+  color-scheme: light;
+  --bg: #f7f8fb;
+  --panel: #ffffff;
+  --text: #172033;
+  --muted: #667085;
+  --line: #d9dee8;
+  --accent: #0f766e;
+  --accent-2: #2563eb;
+  --warn: #b45309;
+  --bad: #b42318;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+main { width: min(1120px, calc(100% - 32px)); margin: 0 auto; padding: 32px 0 56px; }
+a { color: var(--accent-2); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.hero { padding: 28px 0 22px; border-bottom: 1px solid var(--line); margin-bottom: 28px; }
+.hero.compact { padding-top: 12px; }
+.hero h1 { margin: 0; font-size: clamp(28px, 4vw, 44px); line-height: 1.15; letter-spacing: 0; }
+.hero p { max-width: 760px; color: var(--muted); margin: 12px 0 0; }
+.eyebrow { color: var(--accent); font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0; margin: 0 0 8px; }
+section { margin: 28px 0; }
+h2, h3, h4, h5 { letter-spacing: 0; line-height: 1.25; }
+.synthesis-callout { padding: clamp(20px, 4vw, 34px); border: 1px solid #6ee7d8; border-radius: 18px; background: linear-gradient(135deg, #ecfdf9 0%, #eff6ff 100%); box-shadow: 0 18px 44px rgba(15, 118, 110, .12); }
+.synthesis-callout.unavailable { border-color: var(--line); background: var(--panel); box-shadow: none; }
+.synthesis-callout h2 { margin: 0; font-size: clamp(24px, 3.2vw, 36px); }
+.synthesis-callout .lead { max-width: 900px; font-size: 17px; color: #334155; }
+.cta-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.primary-link, .secondary-link { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 16px; border-radius: 999px; font-weight: 800; }
+.primary-link { color: white; background: var(--accent); }
+.secondary-link { color: var(--accent-2); border: 1px solid #93c5fd; background: white; }
+.primary-link:hover, .secondary-link:hover { text-decoration: none; filter: brightness(.97); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.card, .run { display: flex; flex-direction: column; gap: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; color: var(--text); min-height: 128px; }
+.run { padding: 16px; }
+.card:hover, .run:hover { border-color: var(--accent-2); text-decoration: none; }
+.thumb { display: flex; align-items: center; justify-content: center; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; background: #e9edf5; border-radius: 8px 8px 0 0; color: var(--muted); font-size: 13px; font-weight: 700; }
+.thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.thumb-empty span { padding: 0 14px; text-align: center; }
+.card-body { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px 16px; }
+.card strong { line-height: 1.35; }
+.source-line { color: #3f4a5f; font-weight: 600; }
+.runs { display: grid; gap: 10px; }
+.badge { display: inline-flex; width: fit-content; border-radius: 999px; padding: 2px 9px; background: #e6f4f1; color: var(--accent); font-size: 12px; font-weight: 700; }
+.status-contradicted, .status-llm_failed { background: #fee4e2; color: var(--bad); }
+.status-unverified, .status-stale { background: #fff4d6; color: var(--warn); }
+small, .muted { color: var(--muted); }
+.topnav { display: flex; gap: 14px; margin-bottom: 16px; font-size: 14px; }
+.stats { display: flex; flex-wrap: wrap; gap: 10px; }
+.stats span { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; }
+.report { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: min(5vw, 36px); }
+.report-head { border-bottom: 1px solid var(--line); margin-bottom: 24px; padding-bottom: 20px; }
+.report-head h1 { margin: 0; font-size: clamp(24px, 3.5vw, 38px); line-height: 1.2; }
+.meta { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
+.scope-note { padding: 12px 14px; border-left: 4px solid var(--warn); border-radius: 6px; background: #fff7ed; color: #7c2d12; }
+.synthesis-report h2 { margin-top: 34px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.synthesis-report h3 { margin: 24px 0 8px; color: #0f4c5c; }
+.synthesis-report p, .synthesis-report li { overflow-wrap: anywhere; }
+pre { overflow: auto; background: #111827; color: #f9fafb; border-radius: 8px; padding: 14px; }
+code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+details { margin-top: 28px; border-top: 1px solid var(--line); padding-top: 18px; }
+@media (max-width: 640px) {
+  main { width: min(100% - 20px, 1120px); padding-top: 18px; }
+  .report { padding: 18px; }
+  .synthesis-callout { border-radius: 14px; padding: 18px; }
+  .cta-row a { width: 100%; }
+  .mobile-report { border-radius: 12px; }
+}
+</style>
+</head>
+<body>
+  <main>
+<nav class="topnav"><a href="index.html">실행 목록</a><a href="../../index.html">YouTube 홈</a></nav>
+<article class="report">
+  <header class="report-head">
+    <p class="eyebrow">youtube_20261211_065126</p>
+    <h1>연준, 내년 2차례 추가 인상 시사…엔비디아, 10-Q 보고서 제출 | 여도은, 박명석 큐레이터 [월가 뉴스레터]</h1>
+    <div class="meta">
+      <span class="badge status-unverified">unverified</span>
+      <a href="https://www.youtube.com/watch?v=HiRefG3vQAc">원본 영상</a>
+    </div>
+  </header>
+  <h2>연준 추가 인상 전망과 엔비디아 10-Q: 투자자가 먼저 확인할 신호</h2>
+<p><a href="https://www.youtube.com/watch?v=HiRefG3vQAc">삼프로TV 월가 뉴스레터</a> · 2026년 12월 9일 미국장 관련 방송(한국시간 12월 10일 공개)</p>
+<p><strong>핵심 판단:</strong> 영상은 연준의 매파적 금리 경로와 엔비디아 공시 속보가 시장 변동성을 키웠다고 해석했다. 그러나 제공 자료로는 <strong>연준의 금리 결정과 전망, 엔비디아 10-Q 접수, 주요 지수의 장 막판 반전 중 어느 것도 독립 확인되지 않았다.</strong> 투자 관점에서는 금리 경로가 성장주 밸류에이션에 주는 부담과 기업별 실적·현금흐름이 그 부담을 상쇄할 수 있는지를 따로 보는 편이 유용하다.</p>
+<h3>영상 주장과 확인된 사실·근거</h3>
+<p>| 쟁점 | 영상 주장 | 확인된 사실·근거와 한계 |</p>
+<p>| --- | --- | --- |</p>
+<p>| 연준 · <a href="https://www.youtube.com/watch?v=HiRefG3vQAc&amp;t=0s">00:00</a>, <a href="https://www.youtube.com/watch?v=HiRefG3vQAc&amp;t=738s">12:18</a> | 만장일치로 25bp를 올려 목표 범위를 4.00~4.25%로 정했고, 2027년 두 차례 이상 추가 인상 가능성을 시사했다고 해석했다. 2027년 근원 PCE 전망은 2.5%→2.7%, 전체 PCE는 2.3%→2.4%, 1월 연속 인상 확률은 76%라고 전했다. | 해당 회의 성명·표결·경제전망(SEP)과 당시 선물 자료가 없다. 점도표는 참가자 전망이지 정책 약속이 아니며, 선물에서 산출한 확률과도 다르다. 소통 방식 변경 예고 역시 미검증이다. |</p>
+<p>| 엔비디아(NVDA) · <a href="https://www.youtube.com/watch?v=HiRefG3vQAc&amp;t=1124s">18:44</a>, <a href="https://www.youtube.com/watch?v=HiRefG3vQAc&amp;t=2249s">37:29</a> | 10-Q 제출·철회·미제출 보도가 엇갈렸고 후반에는 제출로 정리했다. 한국시간 오전 7시 30분을 시한으로 소개했고, S&amp;P의 신용등급 하향 검토도 언급했다. | 공시 제공처 장애로 SEC 접수번호·시각·본문이 반환되지 않았다. 이는 <strong>미제출이나 철회의 증거가 아니다.</strong> 영상 제목과 검색에서 제외된 기사 제목도 공식 접수를 입증하지 못한다. 법적 제출 기한과 EDGAR의 당일 접수 처리 기준, 신용평가 대상 법인과 검토 상태는 각각 미확인이다. |</p>
+<p>| 미국장 · <a href="https://www.youtube.com/watch?v=HiRefG3vQAc&amp;t=0s">00:00</a>, <a href="https://www.youtube.com/watch?v=HiRefG3vQAc&amp;t=2249s">37:29</a> | 다우를 제외한 주요 지수가 막판 상승 전환했다고 전했다. NVDA 정규장 +2.28%, 시간외 약 −2%에서 +2%대로 반전, MU 정규장 약 +11% 등을 언급했다. | 12월 10일 10:22~10:23 KST 무렵 수집된 yfinance 단일 스냅샷에 NVDA 132.82, AVGO 316.37, MU 739.08, ADBE 208.10이 기록됐다. 전일 기준가와 세션별 체결 경로가 없어 영상의 수익률·반전을 검증할 수 없다. 뉴스와 가격이 같은 시각에 움직였더라도 인과관계가 입증되는 것은 아니다. |</p>
+<p>| 브로드컴(AVGO) · <a href="https://www.youtube.com/watch?v=HiRefG3vQAc&amp;t=738s">12:18</a>, <a href="https://www.youtube.com/watch?v=HiRefG3vQAc&amp;t=2249s">37:29</a> | 4분기 매출·EPS와 가이던스가 예상을 웃돌았고, EPS는 3.91달러 대 예상 3.83~3.85달러라고 전했다. AI 반도체 매출 증가율은 최종 245%로 요약했으나 앞서 240% 초과와 250%도 언급했다. 시간외 상승폭은 흔들렸고 잉여현금흐름이 우려로 거론됐다. | 공식 실적·8-K·발표 직전 컨센서스가 없다. 245%는 240% 초과와 양립하지만, 250%가 반올림인지 다른 지표인지는 모른다. 현금흐름이 시간외 변동의 원인이었다는 해석도 미검증이다. |</p>
+<p>| 마이크론(MU) · <a href="https://www.youtube.com/watch?v=HiRefG3vQAc&amp;t=1501s">25:01</a> | 자사주 매입 제한 만료가 주주환원 기대를 높였다고 봤다. 멜리우스의 2년 내 최대 80% 상승 전망은 자본 환원이 전제였고, 약 1,300달러는 진행자 계산이었다. | <a href="https://finance.yahoo.com/markets/stocks/articles/micron-technology-mu-soars-ahead-003331084.html">마이크론 상승을 다룬 기사</a>는 제목만 확보돼 제한 만료나 전망의 조건을 뒷받침하지 못한다. 제한 만료, 이사회 승인, 프로그램 발표, 실제 매입은 별개다. 1,300달러는 확인된 기관 목표가가 아니다. |</p>
+<p>| 어도비(ADBE) · <a href="https://www.youtube.com/watch?v=HiRefG3vQAc&amp;t=355s">05:55</a> | 분기 실적과 다음 1분기 매출 전망은 예상을 웃돌았지만 연간 매출 전망 상단은 281억 달러로 기대치 290.5억 달러에 못 미쳤고, 시간외 주가는 약 8% 하락했다고 전했다. | 공식 실적·전망과 발표 직전 컨센서스, 시간외 체결이 모두 미확인이다. 분기 실적과 연간 전망은 같은 회계 기준과 기간으로 각각 대조해야 한다. 잘린 EPS 전망 수치는 복원할 수 없다. |</p>
+<h4>그 밖의 영상 주장: 원문 확인 전에는 실적 추정에 반영하기 어렵다</h4>
+<ul>
+<li><strong>수출 통제·입법(25:01, 37:29):</strong> 영상은 셧다운 관련 하원 법안의 AI 칩 수출 통제 강화, 12월 12일 예산 시한, 중국 차량에 대한 별도 금지 조치를 언급했다. 법안번호·조문·표결은 확보되지 않았다. 하원 통과 여부, 상원 처리, 최종 시행은 별개이며, ASML 약세의 원인도 확인되지 않았다.</li>
+<li><strong>AI 보안·비트코인(18:44, 25:01):</strong> 시스코의 1,000억 달러 교체 기회와 오픈AI·델·시스코·엔비디아 협력은 원문이 없다. 시장 규모 추산은 회사 매출이 아니다. 구글 양자 보고서가 비트코인의 5만 달러 회복에 기여했다는 해석도 미검증이다. 수집된 <code>BTC</code> 값 22.17은 상품과 통화가 불명확해 BTC/USD의 증거나 반증으로 쓸 수 없다. FBI·아이온큐·백악관에 귀속된 보안 주장도 원자료가 없다.</li>
+<li><strong>AI 인프라·소프트웨어(18:44~31:13):</strong> 구글의 외부 모델 도입·제미나이 이용자 10억 명·전력 확보, 아마존의 자바→러스트 이전과 최대 90% 자원 절감은 미검증이다. 이용자 집계 기준, 전력 계약의 구속력, 이전 대상과 절감률 기준선이 필요하다. 오라클의 트루이스트 신규 커버리지, 오라클·팔란티어의 NATO 관련 지원, 시놉시스의 AI 설계 수주잔고 증가도 미확인이다. 지원 프로그램을 유상 계약으로, 전체 잔고 증가를 AI 설계 잔고 증가로 볼 수 없다.</li>
+<li><strong>후반 종목 속보·기관 전망(25:01, 37:29):</strong> 에어로바이런먼트의 10억 달러 전망은 수주·매출·시장 규모 중 무엇인지 불명확하다. 스페이스X의 2027년 AI 컴퓨팅 10GW 추가와 가격 언급, 테슬라와의 합병 무산, 룰루레몬의 세 번째 전망 하향, 게임스톱의 비트코인 전량 매각도 독립 확인되지 않았다. 웰스파고의 2027년 S&amp;P 500 8,200~8,400과 시티의 코스피 7,500은 발행일·목표 시점·시나리오를 확인하기 전에는 기관 공식 전망으로 인용하기 어렵다.</li>
+</ul>
+<h3>상승 논리와 이를 약화시키는 조건</h3>
+<p>| 조건부 상승 논리 | 반론 또는 무효화 신호 |</p>
+<p>| --- | --- |</p>
+<p>| 물가가 둔화하고 단기 금리 기대가 낮아지면 성장주의 할인율 부담이 줄 수 있다. | CPI가 예상보다 강하고 2년물 금리와 1월 회의의 내재 정책금리가 함께 오르면 이 논리는 약해진다. 반대로 공식 SEP의 2027년 말 점 분포가 방송 해석을 뒷받침하지 않으면 ‘두 차례 추가 인상’을 기본 전제로 삼을 근거가 약해진다. |</p>
+<p>| NVDA의 공식 접수와 본문이 확인되면 제출 여부를 둘러싼 불확실성은 줄 수 있다. 맞춤형 AI 칩 수요가 AVGO의 매출과 현금흐름에 함께 반영되면 AI 인프라 실적 논리가 강화된다. | NVDA는 접수 자체가 공시 내용에 대한 우려를 해소하지 않는다. 지연 통지나 중요한 신규 위험 공시가 확인되면 단순한 속보 혼선으로 볼 수 없다. AVGO는 같은 기준에서 가이던스 상회가 확인되지 않거나 AI 매출 성장에도 현금 전환이 약하면 상승 논리가 약해진다. |</p>
+<p>| MU의 제한 만료가 공식 승인과 실제 매입으로 이어지면 주주환원 기대에 근거가 생긴다. | 제한이 남아 있거나 회사가 환원을 유보하면 ‘임박한 자사주 매입’이라는 설명은 약해진다. ADBE의 연간 전망 미달이 확인된다면, 분기 호조만으로는 향후 성장 기대를 뒷받침하기 어렵다. |</p>
+<h3>단기 체크포인트</h3>
+<p>1. <strong>CPI·신규 실업수당 청구·1월 FOMC:</strong> <a href="https://www.bls.gov/schedule/news_release/cpi.htm">BLS CPI 일정</a>과 <a href="https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm">연준 FOMC 일정·자료</a>에서 발표 시각을 확인한다. 영상 말미 <a href="https://www.youtube.com/watch?v=HiRefG3vQAc&amp;t=2640s">44:00</a>의 CPI 일정 정정은 공식 일정과 대조하기 전까지 확정하지 않는다. 성명·표결과 9월·12월 SEP를 비교하고, 76%는 당시 선물 호가 또는 <a href="https://www.cmegroup.com/markets/interest-rates/cme-fedwatch-tool.html">CME FedWatch</a> 과거 스냅샷에서 기준 시각과 인상 폭을 확인한다. 현재 확률로 대체하지 않는다.</p>
+<p>2. <strong>NVDA 공시와 가격:</strong> <a href="https://www.sec.gov/edgar/search/">SEC EDGAR</a>에서 접수번호·접수 시각·보고기간·본문을 확인하고 지연 통지(NT 10-Q)나 수정 공시(10-Q/A)가 있는지 구분한다. 최초·정정 속보, 정규장 종가, 시간외 체결을 같은 시간대로 정렬해 반전 여부부터 확인한다. 다른 지수·종목도 전일 종가와 세션별 체결을 같은 기준으로 비교한다.</p>
+<p>3. <strong>실적과 환원:</strong> AVGO와 ADBE의 발표문·8-K·콜 자료를 발표 직전 컨센서스와 맞춰 조정 EPS, 매출 가이던스, AI 매출 범위, 잉여현금흐름을 확인한다. MU는 방송 기준 다음 주로 언급된 실적일을 회사 일정에서 확인한 뒤, 제한 종료 조항·승인 규모·실제 매입액을 순서대로 확인한다.</p>
+<p>4. <strong>정책 노출:</strong> <a href="https://www.congress.gov/">Congress.gov</a>에서 법안번호, 하원 통과본, 상원 진행 상태를 확인한다. 실제 수출 규제는 <a href="https://www.bis.gov/">미 상무부 산업안보국(BIS)</a>의 대상 품목·국가·예외·시행일을 기준으로 판단한다. 이 링크들은 확인 경로이며 해당 방송 주장을 검증한 문서가 아니다.</p>
+<h3>자료 품질과 수동 확인 범위</h3>
+<p>수집된 기사 12개 중 12개 검증 항목을 직접 지지하거나 반박하는 자료는 없었다. 일부는 무관한 기사였고, 일부는 제목이나 탐색 메뉴뿐이었다. 기업 뉴스 조회 오류와 공시 제공처 장애도 있었다. 따라서 <strong>12개 항목 모두 독립 검증 기준으로 미검증</strong>이다. 이는 허위 판정이나 공시 부재를 뜻하지 않는다.</p>
+<p>한국어 자동자막은 1,411개 세그먼트이며 전체 품질(<code>transcript_quality</code>)은 1.0/1.0이었다. 다만 이는 개별 숫자나 고유명사의 정확도를 보증하지 않는다. <code>source_confidence</code>는 영상 요약의 출처 점수로, 연준 0.88·NVDA 0.91·AVGO와 MU 각 0.94였으나 사실 검증 점수는 아니다. 개별 발화의 <code>asr_confidence</code>는 제공되지 않아 0.0으로 표시됐다. 0.0을 오인식 확률로 해석할 수 없으며, 타임스탬프는 발화나 체결의 정확한 시각이 아니라 자막 구간의 시작점이다. 의장 이름, 어도비 EPS 전망, 양자 보고서의 단위는 원음과 원문을 대조해야 한다.</p>
+<p><strong>비공개 출처 — 미검증·수동 확인 필요:</strong> Bloomberg·Morningstar 원문이나 터미널 자료는 제공되지 않았다. 로이터 최초·정정 속보가 비공개인 경우의 정확한 배포 순서, 유료 순간 호가와 공급사별 컨센서스, 멜리우스·트루이스트·웰스파고·시티 등 고객 전용 리서치의 수치와 조건은 원자료나 직접 인용으로 확인해야 한다. 단일 시세 스냅샷이나 평균 목표가는 이를 대신할 수 없다.</p>
+  <details>
+    <summary>공개 요약 JSON</summary>
+    <pre>{
+  &quot;version&quot;: 4,
+  &quot;video_id&quot;: &quot;HiRefG3vQAc&quot;,
+  &quot;title&quot;: &quot;연준, 내년 2차례 추가 인상 시사…엔비디아, 10-Q 보고서 제출 | 여도은, 박명석 큐레이터 [월가 뉴스레터]&quot;,
+  &quot;url&quot;: &quot;https://www.youtube.com/watch?v=HiRefG3vQAc&quot;,
+  &quot;channel&quot;: &quot;삼프로TV 3PROTV&quot;,
+  &quot;channel_id&quot;: &quot;UChlv4GSd7OQl3js-jkLOnFA&quot;,
+  &quot;source_url&quot;: &quot;https://www.youtube.com/@3protv/videos&quot;,
+  &quot;thumbnail_url&quot;: &quot;https://i.ytimg.com/vi/HiRefG3vQAc/maxresdefault.jpg&quot;,
+  &quot;published_at&quot;: &quot;2026-12-09T22:33:19+00:00&quot;,
+  &quot;status&quot;: &quot;unverified&quot;,
+  &quot;strategy_source_tier&quot;: &quot;STANDARD&quot;,
+  &quot;strategy_evidence_weight&quot;: &quot;STANDARD&quot;,
+  &quot;strategy_validation_policy&quot;: &quot;STANDARD_REVIEW&quot;,
+  &quot;transcript_status&quot;: &quot;available&quot;,
+  &quot;transcript_source&quot;: &quot;automatic&quot;,
+  &quot;transcript_chars&quot;: 24058,
+  &quot;transcript_quality&quot;: {
+    &quot;status&quot;: &quot;good&quot;,
+    &quot;score&quot;: 1.0,
+    &quot;warnings&quot;: [],
+    &quot;source&quot;: &quot;automatic&quot;,
+    &quot;language&quot;: &quot;Korean&quot;,
+    &quot;model_or_format&quot;: &quot;json3&quot;,
+    &quot;chars&quot;: 24058,
+    &quot;segments&quot;: 1411,
+    &quot;duration_seconds&quot;: 2859,
+    &quot;repeated_ngram_ratio&quot;: 0.0
+  },
+  &quot;generated_at&quot;: &quot;2026-12-10T09:53:12.522272+09:00&quot;,
+  &quot;llm_status&quot;: &quot;success&quot;,
+  &quot;research_status&quot;: &quot;success&quot;,
+  &quot;claim_verification_status&quot;: &quot;success&quot;,
+  &quot;research_pipeline_version&quot;: 4,
+  &quot;evidence_count&quot;: 12,
+  &quot;claim_status_summary&quot;: {
+    &quot;unverified&quot;: 12
+  },
+  &quot;claims&quot;: [
+    {
+      &quot;claim_id&quot;: &quot;C1&quot;,
+      &quot;claim_text&quot;: &quot;방송은 연준이 2026년 두 번째 인상에서 만장일치로 25bp를 올려 목표 범위를 4.00~4.25%로 정했다고 전했다. 2027년 점도표는 두 차례 이상 추가 인상 가능성으로 해석했고, 근원·전체 PCE 전망 상향, 1월 연속 인상 확률 76%, 소통 방식 변경 예고와 CPI 발표 일정 정정을 언급했다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:00:00&quot;,
+      &quot;source_confidence&quot;: 0.88,
+      &quot;asr_confidence&quot;: 0.0,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;25bp 인상, 목표 4.00~4.25%, 2026년 두 번째 인상, 2027년 두 차례 이상 추가 인상 가능성, 근원 PCE 2.5%→2.7%, 전체 PCE 2.3%→2.4%, 2027년 1월 연속 인상 확률 76%&quot;,
+        &quot;observed&quot;: &quot;연준 성명·표결·SEP 및 당시 선물시장 확률 자료 없음&quot;
+      },
+      &quot;investor_implication&quot;: &quot;성명·표결·경제전망을 대조하기 전에는 두 차례 인상이나 76% 확률을 투자 시나리오의 확정 전제로 쓰지 않는다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C2&quot;,
+      &quot;claim_text&quot;: &quot;방송 중 엔비디아 10-Q 제출·철회·미제출 속보가 엇갈렸고, 후반부는 제출로 정리했다. 방송은 한국시간 07:30을 제출 시한으로 소개하고 S&amp;P 신용등급 하향 검토를 언급했다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:37:29&quot;,
+      &quot;source_confidence&quot;: 0.91,
+      &quot;asr_confidence&quot;: 0.0,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;한국시간 07:30 제출 시한&quot;,
+        &quot;observed&quot;: &quot;EDGAR 접수 시각과 적용 시한 자료 없음&quot;
+      },
+      &quot;investor_implication&quot;: &quot;EDGAR 접수번호·시각·본문과 정정 이력을 확인하기 전에는 제출 여부나 신용등급 검토를 확정 보도하지 않는다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C3&quot;,
+      &quot;claim_text&quot;: &quot;방송은 다우를 제외한 주요 지수가 막판 상승 전환했다고 전했고 FOMC와 엔비디아 속보를 변동성 요인으로 해석했다. NVDA·MU·CSCO·SNPS·TSLA·AVAV 정규장 등락률과 NVDA·AVGO·ADBE 시간외 움직임도 전했다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:00:00&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.0,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;정규장: NVDA +2.28%, MU 약 +11%(앞서 약 +7%), CSCO 약 +3%, SNPS 약 +8.9%, TSLA 4% 넘게 하락, AVAV 30% 넘게 상승. 시간외: NVDA 약 -2%→+2%대, AVGO +2% 초과→약 +0.4%→+1%대, ADBE 약 -8%&quot;,
+        &quot;observed&quot;: &quot;NVDA 132.82, MU 739.08, CSCO 120.57, SNPS 457.33, AVAV 140.05, AVGO 316.37, ADBE 208.10의 단일 스냅샷만 제공. 지수 시계열·수익률 기준가·시간외 체결 자료 없음&quot;
+      },
+      &quot;investor_implication&quot;: &quot;정규장 수익률과 시간외 움직임을 분리해 재구성하기 전에는 제시된 등락률이나 시장 반전 원인을 사실로 제시하지 않는다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C4&quot;,
+      &quot;claim_text&quot;: &quot;방송은 브로드컴 4분기 매출·EPS와 가이던스가 예상을 웃돌았다고 전했다. AI 반도체 매출 성장률은 최종 245%로 요약했고, 빅테크의 자체 칩 확대를 수혜 요인으로, 잉여현금흐름을 우려 요인으로 들었다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:12:18&quot;,
+      &quot;source_confidence&quot;: 0.94,
+      &quot;asr_confidence&quot;: 0.0,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;EPS $3.91 대 예상 $3.83~3.85; AI 반도체 매출 전년 대비 +245%, 앞서 240% 초과 및 250% 언급&quot;,
+        &quot;observed&quot;: &quot;실제 EPS·가이던스·성장률 및 비교 컨센서스 자료 없음&quot;
+      },
+      &quot;investor_implication&quot;: &quot;EPS 산정 기준, AI 반도체 매출의 범위, 가이던스와 잉여현금흐름을 확인한 뒤 실적의 질을 평가한다. 시간외 움직임의 원인은 별도 검증이 필요하다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C5&quot;,
+      &quot;claim_text&quot;: &quot;방송은 마이크론의 자사주 매입 제한 만료로 실적 발표 전후 주주환원 기대가 커졌다고 설명했다. 멜리우스가 자본 환원 시 2년 내 최대 80% 상승 가능성을 제시했다고 전했고, 약 $1,300은 진행자의 계산으로 언급됐다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:25:01&quot;,
+      &quot;source_confidence&quot;: 0.94,
+      &quot;asr_confidence&quot;: 0.0,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;자본 환원 시 2년 내 최대 +80%; 약 $1,300은 진행자 계산&quot;,
+        &quot;observed&quot;: &quot;멜리우스 원문·기준 가격·공식 목표가 자료 없음&quot;
+      },
+      &quot;investor_implication&quot;: &quot;실제 환원 결정과 멜리우스 전망의 조건을 확인하기 전에는 상승 촉매나 목표가로 사용하지 않는다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C6&quot;,
+      &quot;claim_text&quot;: &quot;방송은 어도비의 분기 EPS와 매출, 다음 1분기 매출 전망이 예상을 웃돌았지만 연간 매출 가이던스 상단은 기대에 못 미쳤다고 전했다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:05:55&quot;,
+      &quot;source_confidence&quot;: 0.87,
+      &quot;asr_confidence&quot;: 0.0,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;분기 EPS $6.38 이상 대 예상 $6.34; 분기 매출 68.7억 달러 이상 대 68.3억 달러; 연간 매출 상단 281억 달러 대 290.5억 달러; 1분기 매출 73억 달러 이상 대 70.7억 달러&quot;,
+        &quot;observed&quot;: &quot;공식 실적치·가이던스 범위·컨센서스 자료 없음&quot;
+      },
+      &quot;investor_implication&quot;: &quot;실적 서프라이즈와 연간 성장 전망을 따로 검증한다. 회계기간과 비교 기준이 확인되기 전에는 가이던스 미달 폭을 단정하지 않는다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C7&quot;,
+      &quot;claim_text&quot;: &quot;방송은 미국 하원의 셧다운 관련 법안에 AI 칩 수출 통제 강화가 포함됐고, 중국 차량을 최소 2042년까지 금지하는 별도 조치도 하원을 통과했다고 전했다. 예산 시한은 12월 12일, 하원 통과일은 12월 9일로 언급했다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:25:01&quot;,
+      &quot;source_confidence&quot;: 0.78,
+      &quot;asr_confidence&quot;: 0.0,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;예산 시한 12월 12일; 하원 통과일 12월 9일; 차량 금지 최소 2042년까지&quot;,
+        &quot;observed&quot;: &quot;예산 만료일·하원 표결·해당 조문 자료 없음&quot;
+      },
+      &quot;investor_implication&quot;: &quot;법안번호와 적용 범위가 확인될 때까지 반도체 장비·자동차 기업에 확정된 규제 노출로 반영하지 않는다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C8&quot;,
+      &quot;claim_text&quot;: &quot;방송은 시스코의 양자 보안 하드웨어 교체 기회, 오픈AI·델·시스코·엔비디아의 보안 서비스 계획, FBI의 ‘3시간’ 주장, 아이온큐의 위협 시점 전망 변경, 백악관 핵심 인프라 회의를 소개했다. 비트코인이 5만 달러를 회복했으며 구글 양자 보고서가 반등에 기여했다고 해석했다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:18:44&quot;,
+      &quot;source_confidence&quot;: 0.74,
+      &quot;asr_confidence&quot;: 0.0,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;시스코 교체 기회 1,000억 달러; FBI 인용 ‘3시간’; BTC 50,000달러 회복; 구글 보고서 관련 ‘열 세대’와 21초 언급&quot;,
+        &quot;observed&quot;: &quot;‘BTC’ 스냅샷 22.17은 상품·통화 미확인. BTC/USD 체결과 기술 보고서 원문 없음&quot;
+      },
+      &quot;investor_implication&quot;: &quot;시장 규모 추정치를 시스코 매출로 보거나, 보안 위험 평가만으로 비트코인 반등을 설명하지 않는다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C9&quot;,
+      &quot;claim_text&quot;: &quot;방송은 구글이 기업용 AI 에이전트에 외부 모델을 도입하고 제미나이 앱 이용자가 10억 명에 달했으며 일본 수력 복원과 탄소포집 가스발전 전력 확보에 나섰다고 전했다. 아마존은 1~2년 안에 자바에서 러스트로 이전해 자원 사용을 최대 90% 줄일 계획이라고 소개했다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:25:01&quot;,
+      &quot;source_confidence&quot;: 0.8,
+      &quot;asr_confidence&quot;: 0.0,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;제미나이 앱 이용자 10억 명; 자바→러스트 이전 1~2년, 자원 사용 최대 90% 절감&quot;,
+        &quot;observed&quot;: &quot;앱 이용자 집계 기간·기준 및 이전 기간·절감률 원자료 없음&quot;
+      },
+      &quot;investor_implication&quot;: &quot;이용자 정의, 전력 계약 단계, 이전 대상과 측정 기준이 확인되기 전에는 성장률이나 비용 절감 추정에 반영하지 않는다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C10&quot;,
+      &quot;claim_text&quot;: &quot;방송은 트루이스트가 오라클에 매수 의견으로 신규 커버리지를 개시했고 오라클·팔란티어가 NATO 방산 스타트업을 지원한다고 전했다. 시놉시스는 AI 활용 칩 설계 관련 수주잔고가 늘었다고 전했다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:18:44&quot;,
+      &quot;source_confidence&quot;: 0.85,
+      &quot;asr_confidence&quot;: 0.0,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;C10에는 개별 수치 없음. SNPS 등락률은 C3 참조&quot;,
+        &quot;observed&quot;: &quot;수주잔고 규모·증감·비교 기준 자료 없음&quot;
+      },
+      &quot;investor_implication&quot;: &quot;커버리지 등급, 협력 범위, 수주잔고 구성을 확인하기 전에는 실적 개선이나 신규 매출의 근거로 삼지 않는다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C11&quot;,
+      &quot;claim_text&quot;: &quot;방송은 에어로바이런먼트의 레이저 대드론 사업 10억 달러 초과 전망, 스페이스X의 2027년 AI 컴퓨팅 10GW 추가 및 가격 상승, 테슬라·스페이스X 합병 무산, 룰루레몬의 세 번째 매출 전망 하향, 게임스톱의 비트코인 전량 매각과 증권사 호평을 전했다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:37:29&quot;,
+      &quot;source_confidence&quot;: 0.82,
+      &quot;asr_confidence&quot;: 0.0,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;에어로바이런먼트 10억 달러 초과; 스페이스X 2027년 10GW 추가; 룰루레몬 연중 세 번째 하향; 게임스톱 BTC 전량 매각&quot;,
+        &quot;observed&quot;: &quot;금액의 정의·10GW 범위·가이던스 하향 횟수·BTC 매각 및 기말 수량을 확인할 자료 없음&quot;
+      },
+      &quot;investor_implication&quot;: &quot;확인되지 않은 전망을 매출이나 수주로 환산하지 않는다. 거래 가격과 합병 보도, 가이던스 변경과 자산 매각은 각각 독립 자료가 필요하다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C12&quot;,
+      &quot;claim_text&quot;: &quot;방송은 웰스파고가 2027년 S&amp;P 500을 8,200~8,400, 시티가 2027년 코스피를 7,500으로 전망했다고 전했다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:25:01&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.0,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;2027년 S&amp;P 500 8,200~8,400; 2027년 코스피 7,500&quot;,
+        &quot;observed&quot;: &quot;두 기관의 목표치 원자료 없음&quot;
+      },
+      &quot;investor_implication&quot;: &quot;발행일·작성자·목표 시점·시나리오를 확인한 뒤 기관 전망으로 인용한다. 실현된 지수 수준이나 확정 수익률이 아니다.&quot;
+    }
+  ],
+  &quot;entities&quot;: [
+    {
+      &quot;ticker&quot;: &quot;NVDA&quot;,
+      &quot;name&quot;: &quot;엔비디아&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;claims&quot;: [
+        &quot;생방송 중 10-Q 제출·철회·미제출 보도가 엇갈렸고, 후반부 진행진은 제출 소식으로 정리했다. 공식 접수는 방송 밖에서 확인되지 않았다.&quot;
+      ],
+      &quot;numeric_claims&quot;: [
+        &quot;제출 시한은 한국시간 오전 7시 30분으로 소개됐다.&quot;,
+        &quot;정규장 +2.28%; 시간외는 방송 중 -2% 부근까지 밀렸다가 후반에 +2%대로 전해졌다.&quot;
+      ],
+      &quot;verification_notes&quot;: [
+        &quot;공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다.&quot;
+      ],
+      &quot;market_snapshot&quot;: {
+        &quot;ticker&quot;: &quot;NVDA&quot;,
+        &quot;as_of&quot;: &quot;2026-12-10T01:22:45.231793+00:00&quot;,
+        &quot;current_price&quot;: 132.82,
+        &quot;market_cap&quot;: 3207204540000.0,
+        &quot;forward_pe&quot;: 7.96126,
+        &quot;trailing_pe&quot;: 14.37446,
+        &quot;fifty_two_week_high&quot;: 243.37,
+        &quot;fifty_two_week_low&quot;: 124.5,
+        &quot;average_target_price&quot;: 236.59035,
+        &quot;source&quot;: &quot;yfinance&quot;,
+        &quot;status&quot;: &quot;verified&quot;
+      },
+      &quot;external_context_status&quot;: &quot;verified&quot;
+    },
+    {
+      &quot;ticker&quot;: &quot;AVGO&quot;,
+      &quot;name&quot;: &quot;브로드컴&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;claims&quot;: [
+        &quot;4분기 매출·EPS가 시장 예상을 웃돌고 가이던스도 양호했다고 전했다. 빅테크의 자체 AI 칩 개발 확대를 수혜 요인으로 봤다.&quot;
+      ],
+      &quot;numeric_claims&quot;: [
+        &quot;EPS 3.91달러, 예상 3.83~3.85달러.&quot;,
+        &quot;AI 반도체 매출 증가율은 최종 요약에서 전년 대비 245%; 초반에는 240% 초과 및 250%로도 언급됐다.&quot;,
+        &quot;시간외 주가는 발표 직후 +2% 초과, 중간 약 +0.4%, 후반 +1%대로 전해졌다.&quot;
+      ],
+      &quot;verification_notes&quot;: [
+        &quot;공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다.&quot;
+      ],
+      &quot;market_snapshot&quot;: {
+        &quot;ticker&quot;: &quot;AVGO&quot;,
+        &quot;as_of&quot;: &quot;2026-12-10T01:22:47.180326+00:00&quot;,
+        &quot;current_price&quot;: 316.37,
+        &quot;market_cap&quot;: 1510233280390.05,
+        &quot;forward_pe&quot;: 16.405046,
+        &quot;trailing_pe&quot;: 40.148476,
+        &quot;fifty_two_week_high&quot;: 495.0,
+        &quot;fifty_two_week_low&quot;: 278.0,
+        &quot;average_target_price&quot;: 516.62103,
+        &quot;source&quot;: &quot;yfinance&quot;,
+        &quot;status&quot;: &quot;verified&quot;
+      },
+      &quot;external_context_status&quot;: &quot;verified&quot;
+    },
+    {
+      &quot;ticker&quot;: &quot;MU&quot;,
+      &quot;name&quot;: &quot;마이크론&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;claims&quot;: [
+        &quot;자사주 매입 제한 만료로 실적 발표 전후 주주환원 기대가 커졌고, 방송은 이를 급등의 개별 요인으로 봤다.&quot;
+      ],
+      &quot;numeric_claims&quot;: [
+        &quot;정규장 약 +11%; 진행진이 앞서 확인한 상승률은 약 +7%였다.&quot;,
+        &quot;멜리우스는 자본 환원이 이뤄질 경우 2년 내 최대 80% 상승 가능성을 제시했다고 전했다.&quot;
+      ],
+      &quot;verification_notes&quot;: [
+        &quot;공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다.&quot;
+      ],
+      &quot;market_snapshot&quot;: {
+        &quot;ticker&quot;: &quot;MU&quot;,
+        &quot;as_of&quot;: &quot;2026-12-10T01:22:49.212415+00:00&quot;,
+        &quot;current_price&quot;: 739.08,
+        &quot;market_cap&quot;: 838807252052.04,
+        &quot;forward_pe&quot;: 3.612939,
+        &quot;trailing_pe&quot;: 10.136881,
+        &quot;fifty_two_week_high&quot;: 1255.0,
+        &quot;fifty_two_week_low&quot;: 221.69,
+        &quot;average_target_price&quot;: 1450.5778,
+        &quot;source&quot;: &quot;yfinance&quot;,
+        &quot;status&quot;: &quot;verified&quot;
+      },
+      &quot;external_context_status&quot;: &quot;verified&quot;
+    },
+    {
+      &quot;ticker&quot;: &quot;ADBE&quot;,
+      &quot;name&quot;: &quot;어도비&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;claims&quot;: [
+        &quot;분기 실적은 예상을 웃돌았지만 연간 매출 가이던스가 기대에 못 미쳤고, 주가는 시간외 급락했다고 전했다.&quot;
+      ],
+      &quot;numeric_claims&quot;: [
+        &quot;분기 EPS 예상 6.34달러, 발표치 6.38달러 이상으로 언급됐다.&quot;,
+        &quot;분기 매출 예상 68억 3천만 달러, 발표치 68억 7천만 달러 이상으로 언급됐다.&quot;,
+        &quot;연간 매출 가이던스 상단 281억 달러, 시장 예상 290억 5천만 달러; 시간외 주가 약 -8%.&quot;
+      ],
+      &quot;verification_notes&quot;: [
+        &quot;공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다.&quot;
+      ],
+      &quot;market_snapshot&quot;: {
+        &quot;ticker&quot;: &quot;ADBE&quot;,
+        &quot;as_of&quot;: &quot;2026-12-10T01:22:51.546514+00:00&quot;,
+        &quot;current_price&quot;: 208.1,
+        &quot;market_cap&quot;: 80992520000.0,
+        &quot;forward_pe&quot;: 6.7255363,
+        &quot;trailing_pe&quot;: 11.32209,
+        &quot;fifty_two_week_high&quot;: 362.71,
+        &quot;fifty_two_week_low&quot;: 190.12,
+        &quot;average_target_price&quot;: 262.9069,
+        &quot;source&quot;: &quot;yfinance&quot;,
+        &quot;status&quot;: &quot;verified&quot;
+      },
+      &quot;external_context_status&quot;: &quot;verified&quot;
+    },
+    {
+      &quot;ticker&quot;: &quot;CSCO&quot;,
+      &quot;name&quot;: &quot;시스코&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;claims&quot;: [
+        &quot;영상은 AI 에이전트 도입이 보안 수요를 키운다고 봤으며, 시스코의 양자 보안 하드웨어 교체 기회와 오픈AI의 보안 서비스 협력 계획을 소개했다.&quot;
+      ],
+      &quot;numeric_claims&quot;: [
+        &quot;시스코가 제시한 양자 보안 하드웨어 교체 기회 1,000억 달러; 정규장 주가 약 +3%.&quot;
+      ],
+      &quot;verification_notes&quot;: [
+        &quot;공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다.&quot;
+      ],
+      &quot;market_snapshot&quot;: {
+        &quot;ticker&quot;: &quot;CSCO&quot;,
+        &quot;as_of&quot;: &quot;2026-12-10T01:22:53.701663+00:00&quot;,
+        &quot;current_price&quot;: 120.57,
+        &quot;market_cap&quot;: 475340977544.87994,
+        &quot;forward_pe&quot;: 19.931068,
+        &quot;trailing_pe&quot;: 30.29397,
+        &quot;fifty_two_week_high&quot;: 130.37,
+        &quot;fifty_two_week_low&quot;: 72.8,
+        &quot;average_target_price&quot;: 129.04167,
+        &quot;source&quot;: &quot;yfinance&quot;,
+        &quot;status&quot;: &quot;verified&quot;
+      },
+      &quot;external_context_status&quot;: &quot;verified&quot;
+    },
+    {
+      &quot;ticker&quot;: &quot;BTC&quot;,
+      &quot;name&quot;: &quot;비트코인&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;claims&quot;: [
+        &quot;방송은 구글 보고서를 인용한 양자 위협 평가가 단기 우려를 덜어 비트코인 반등에 기여했다고 해석했다.&quot;
+      ],
+      &quot;numeric_claims&quot;: [
+        &quot;비트코인 5만 달러 회복.&quot;,
+        &quot;방송은 구글 보고서 추산을 양자컴퓨터 ‘열 세대’와 공격 시간 21초로 전달했으나 ‘열 세대’의 정확한 의미는 불명확하다.&quot;
+      ],
+      &quot;verification_notes&quot;: [
+        &quot;공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다.&quot;
+      ],
+      &quot;market_snapshot&quot;: {
+        &quot;ticker&quot;: &quot;BTC&quot;,
+        &quot;as_of&quot;: &quot;2026-12-10T01:22:55.941951+00:00&quot;,
+        &quot;current_price&quot;: 22.17,
+        &quot;market_cap&quot;: null,
+        &quot;forward_pe&quot;: null,
+        &quot;trailing_pe&quot;: null,
+        &quot;fifty_two_week_high&quot;: 43.36,
+        &quot;fifty_two_week_low&quot;: 20.36,
+        &quot;average_target_price&quot;: null,
+        &quot;source&quot;: &quot;yfinance&quot;,
+        &quot;status&quot;: &quot;verified&quot;
+      },
+      &quot;external_context_status&quot;: &quot;verified&quot;
+    },
+    {
+      &quot;ticker&quot;: &quot;GOOGL&quot;,
+      &quot;name&quot;: &quot;알파벳(구글)&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;claims&quot;: [
+        &quot;구글이 기업용 AI 에이전트에서 제미나이만 고집하지 않고 외부 AI를 도입할 계획이며, 전력 확보에도 나섰다고 전했다.&quot;
+      ],
+      &quot;numeric_claims&quot;: [
+        &quot;제미나이 앱 이용자 10억 명으로 언급됐다.&quot;
+      ],
+      &quot;verification_notes&quot;: [
+        &quot;공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다.&quot;
+      ],
+      &quot;market_snapshot&quot;: {
+        &quot;ticker&quot;: &quot;GOOGL&quot;,
+        &quot;as_of&quot;: &quot;2026-12-10T01:22:57.774161+00:00&quot;,
+        &quot;current_price&quot;: 282.54,
+        &quot;market_cap&quot;: 3473546760000.0005,
+        &quot;forward_pe&quot;: 18.338192,
+        &quot;trailing_pe&quot;: 14.917635,
+        &quot;fifty_two_week_high&quot;: 408.61,
+        &quot;fifty_two_week_low&quot;: 262.73,
+        &quot;average_target_price&quot;: 392.67126,
+        &quot;source&quot;: &quot;yfinance&quot;,
+        &quot;status&quot;: &quot;verified&quot;
+      },
+      &quot;external_context_status&quot;: &quot;verified&quot;
+    },
+    {
+      &quot;ticker&quot;: &quot;ORCL&quot;,
+      &quot;name&quot;: &quot;오라클&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;claims&quot;: [
+        &quot;트루이스트는 주가 하락 후 오라클에 매수 의견으로 커버리지를 개시했다고 전했다. 영상은 오라클과 팔란티어의 NATO 방산 스타트업 지원 소식도 소개했다.&quot;
+      ],
+      &quot;numeric_claims&quot;: [],
+      &quot;verification_notes&quot;: [
+        &quot;공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다.&quot;
+      ],
+      &quot;market_snapshot&quot;: {
+        &quot;ticker&quot;: &quot;ORCL&quot;,
+        &quot;as_of&quot;: &quot;2026-12-10T01:22:59.502108+00:00&quot;,
+        &quot;current_price&quot;: 99.35,
+        &quot;market_cap&quot;: 309744294370.1,
+        &quot;forward_pe&quot;: 8.994279,
+        &quot;trailing_pe&quot;: 15.191132,
+        &quot;fifty_two_week_high&quot;: 250.25,
+        &quot;fifty_two_week_low&quot;: 92.27,
+        &quot;average_target_price&quot;: 228.7161,
+        &quot;source&quot;: &quot;yfinance&quot;,
+        &quot;status&quot;: &quot;verified&quot;
+      },
+      &quot;external_context_status&quot;: &quot;verified&quot;
+    },
+    {
+      &quot;ticker&quot;: &quot;SNPS&quot;,
+      &quot;name&quot;: &quot;시놉시스&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;claims&quot;: [
+        &quot;AI를 활용한 칩 설계 사업의 수주잔고가 늘었다고 전했으며, 진행진은 시놉시스와 케이던스 같은 설계 도구 업체에 기회로 해석했다.&quot;
+      ],
+      &quot;numeric_claims&quot;: [
+        &quot;정규장 약 +8.9%.&quot;
+      ],
+      &quot;verification_notes&quot;: [
+        &quot;공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다.&quot;
+      ],
+      &quot;market_snapshot&quot;: {
+        &quot;ticker&quot;: &quot;SNPS&quot;,
+        &quot;as_of&quot;: &quot;2026-12-10T01:23:01.379781+00:00&quot;,
+        &quot;current_price&quot;: 457.33,
+        &quot;market_cap&quot;: 87641187315.18,
+        &quot;forward_pe&quot;: 19.533957,
+        &quot;trailing_pe&quot;: 76.99158,
+        &quot;fifty_two_week_high&quot;: 539.48,
+        &quot;fifty_two_week_low&quot;: 362.55,
+        &quot;average_target_price&quot;: 596.196,
+        &quot;source&quot;: &quot;yfinance&quot;,
+        &quot;status&quot;: &quot;verified&quot;
+      },
+      &quot;external_context_status&quot;: &quot;verified&quot;
+    },
+    {
+      &quot;ticker&quot;: &quot;AVAV&quot;,
+      &quot;name&quot;: &quot;에어로바이런먼트&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;claims&quot;: [
+        &quot;대드론 사업 성장 기대가 주가 급등 배경으로 소개됐다.&quot;
+      ],
+      &quot;numeric_claims&quot;: [
+        &quot;주가 +30% 초과; 레이저 대드론 사업 규모가 10억 달러를 넘을 것이라는 전망이 언급됐다.&quot;
+      ],
+      &quot;verification_notes&quot;: [
+        &quot;공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다.&quot;
+      ],
+      &quot;market_snapshot&quot;: {
+        &quot;ticker&quot;: &quot;AVAV&quot;,
+        &quot;as_of&quot;: &quot;2026-12-10T01:23:03.281559+00:00&quot;,
+        &quot;current_price&quot;: 140.05,
+        &quot;market_cap&quot;: 7117439315.1,
+        &quot;forward_pe&quot;: 30.798836,
+        &quot;trailing_pe&quot;: null,
+        &quot;fifty_two_week_high&quot;: 408.25,
+        &quot;fifty_two_week_low&quot;: 84.27,
+        &quot;average_target_price&quot;: 205.19041,
+        &quot;source&quot;: &quot;yfinance&quot;,
+        &quot;status&quot;: &quot;verified&quot;
+      },
+      &quot;external_context_status&quot;: &quot;verified&quot;
+    }
+  ],
+  &quot;evidence&quot;: [
+    {
+      &quot;evidence_id&quot;: &quot;E1&quot;,
+      &quot;claim_id&quot;: &quot;C1&quot;,
+      &quot;title&quot;: &quot;A Texas Gold Trader Paid $1.8 Million For Michael Jackson’s “Thriller” Jacket In 2011. 15 Years Later It Sold For 7x More. Here’s What Every Investor Needs T...&quot;,
+      &quot;source_url&quot;: &quot;https://finance.yahoo.com/markets/stocks/articles/texas-gold-trader-paid-1-002428379.html&quot;,
+      &quot;publisher&quot;: &quot;24/7 Wall St.&quot;,
+      &quot;published_at&quot;: &quot;2026-12-10T00:24:28+00:00&quot;,
+      &quot;source_tier&quot;: &quot;market_or_news&quot;,
+      &quot;excerpt&quot;: &quot;A Texas Gold Trader Paid $1.8 Million For Michael Jackson’s “Thriller” Jacket In 2011. 15 Years Later It Sold For 7x More. Here’s What Every Investor Needs To Know About Including Collectibles In Their Portfolios Oops, something went wrong Skip to navigatio...&quot;
+    },
+    {
+      &quot;evidence_id&quot;: &quot;E2&quot;,
+      &quot;claim_id&quot;: &quot;C1&quot;,
+      &quot;title&quot;: &quot;BofA spots trouble ahead for Vera Therapeutics&quot;,
+      &quot;source_url&quot;: &quot;https://finance.yahoo.com/healthcare/articles/bofa-spots-trouble-ahead-vera-001700240.html&quot;,
+      &quot;publisher&quot;: &quot;TheStreet&quot;,
+      &quot;published_at&quot;: &quot;2026-12-10T00:17:00+00:00&quot;,
+      &quot;source_tier&quot;: &quot;market_or_news&quot;,
+      &quot;excerpt&quot;: &quot;BofA spots trouble ahead for Vera Therapeutics Oops, something went wrong Skip to navigation Skip to main content Skip to right column Home News Finance Sports More News US Politics World Tech Science Originals 2026 Elections Weather Newsletters Finance My...&quot;
+    },
+    {
+      &quot;evidence_id&quot;: &quot;E4&quot;,
+      &quot;claim_id&quot;: &quot;C3&quot;,
+      &quot;title&quot;: &quot;Ameerex Corporation Pivots to Rare Earths Minerals, Signs for 41,700-Ha Brazil Package, Advances Balfour&quot;,
+      &quot;source_url&quot;: &quot;https://finance.yahoo.com/energy/articles/ameerex-corporation-pivots-rare-earths-000500190.html&quot;,
+      &quot;publisher&quot;: &quot;ACCESS Newswire&quot;,
+      &quot;published_at&quot;: &quot;2026-12-10T00:05:00+00:00&quot;,
+      &quot;source_tier&quot;: &quot;market_or_news&quot;,
+      &quot;excerpt&quot;: &quot;Ameerex Corporation Pivots to Rare Earths Minerals, Signs for 41,700-Ha Brazil Package, Advances Balfour Oops, something went wrong Skip to navigation Skip to main content Skip to right column Home News Finance Sports More News US Politics World Tech Scienc...&quot;
+    },
+    {
+      &quot;evidence_id&quot;: &quot;E5&quot;,
+      &quot;claim_id&quot;: &quot;C3&quot;,
+      &quot;title&quot;: &quot;Torex Resources Provides Q4 2026 Morelos Drilling &amp; Exploration Update&quot;,
+      &quot;source_url&quot;: &quot;https://finance.yahoo.com/markets/commodities/articles/torex-resources-provides-q4-2026-230000539.html&quot;,
+      &quot;publisher&quot;: &quot;TMX Newsfile&quot;,
+      &quot;published_at&quot;: &quot;2026-12-09T23:00:00+00:00&quot;,
+      &quot;source_tier&quot;: &quot;news&quot;,
+      &quot;excerpt&quot;: &quot;&quot;
+    },
+    {
+      &quot;evidence_id&quot;: &quot;E6&quot;,
+      &quot;claim_id&quot;: &quot;C5&quot;,
+      &quot;title&quot;: &quot;3 AI Stocks to Buy With $1,000 Right Now Before 2027 Arrives&quot;,
+      &quot;source_url&quot;: &quot;https://finance.yahoo.com/technology/ai/articles/3-ai-stocks-buy-1-010202731.html&quot;,
+      &quot;publisher&quot;: &quot;Motley Fool&quot;,
+      &quot;published_at&quot;: &quot;2026-12-10T01:02:02+00:00&quot;,
+      &quot;source_tier&quot;: &quot;news&quot;,
+      &quot;excerpt&quot;: &quot;&quot;
+    },
+    {
+      &quot;evidence_id&quot;: &quot;E7&quot;,
+      &quot;claim_id&quot;: &quot;C5&quot;,
+      &quot;title&quot;: &quot;Micron Technology (MU) Soars Ahead of This Multi-Billion-Dollar Move&quot;,
+      &quot;source_url&quot;: &quot;https://finance.yahoo.com/markets/stocks/articles/micron-technology-mu-soars-ahead-003331084.html&quot;,
+      &quot;publisher&quot;: &quot;Insider Monkey&quot;,
+      &quot;published_at&quot;: &quot;2026-12-10T00:33:31+00:00&quot;,
+      &quot;source_tier&quot;: &quot;news&quot;,
+      &quot;excerpt&quot;: &quot;&quot;
+    },
+    {
+      &quot;evidence_id&quot;: &quot;E8&quot;,
+      &quot;claim_id&quot;: &quot;C7&quot;,
+      &quot;title&quot;: &quot;Global Lithium Sorbents Market Report 2026-2036: Assesses Project Pipelines, Regulations, Water Constraints and Replacement Demand&quot;,
+      &quot;source_url&quot;: &quot;https://finance.yahoo.com/markets/commodities/articles/global-lithium-sorbents-market-report-151600777.html&quot;,
+      &quot;publisher&quot;: &quot;GlobeNewswire&quot;,
+      &quot;published_at&quot;: &quot;2026-12-09T15:16:00+00:00&quot;,
+      &quot;source_tier&quot;: &quot;news&quot;,
+      &quot;excerpt&quot;: &quot;&quot;
+    },
+    {
+      &quot;evidence_id&quot;: &quot;E9&quot;,
+      &quot;claim_id&quot;: &quot;C7&quot;,
+      &quot;title&quot;: &quot;Embodied Carbon Software Market Forecast Report 2026-2036: Benchmarks Software Vendors and Data Providers by Market Position, Product Coverage, Integration,...&quot;,
+      &quot;source_url&quot;: &quot;https://finance.yahoo.com/technology/articles/embodied-carbon-software-market-forecast-151300032.html&quot;,
+      &quot;publisher&quot;: &quot;GlobeNewswire&quot;,
+      &quot;published_at&quot;: &quot;2026-12-09T15:13:00+00:00&quot;,
+      &quot;source_tier&quot;: &quot;news&quot;,
+      &quot;excerpt&quot;: &quot;&quot;
+    },
+    {
+      &quot;evidence_id&quot;: &quot;E10&quot;,
+      &quot;claim_id&quot;: &quot;GLOBAL&quot;,
+      &quot;title&quot;: &quot;CK Holdings Group Seeks Approval to Acquire Gill Ranch Natural Gas Storage Facility to Provide Long-Term Stability&quot;,
+      &quot;source_url&quot;: &quot;https://finance.yahoo.com/energy/articles/ck-holdings-group-seeks-approval-220600900.html&quot;,
+      &quot;publisher&quot;: &quot;Business Wire&quot;,
+      &quot;published_at&quot;: &quot;2026-12-09T22:06:00+00:00&quot;,
+      &quot;source_tier&quot;: &quot;news&quot;,
+      &quot;excerpt&quot;: &quot;&quot;
+    },
+    {
+      &quot;evidence_id&quot;: &quot;E11&quot;,
+      &quot;claim_id&quot;: &quot;GLOBAL&quot;,
+      &quot;title&quot;: &quot;Sector Update: Energy Stocks Softer Late Afternoon&quot;,
+      &quot;source_url&quot;: &quot;https://finance.yahoo.com/energy/articles/sector-energy-stocks-softer-afternoon-205842890.html&quot;,
+      &quot;publisher&quot;: &quot;MT Newswires&quot;,
+      &quot;published_at&quot;: &quot;2026-12-09T20:58:42+00:00&quot;,
+      &quot;source_tier&quot;: &quot;news&quot;,
+      &quot;excerpt&quot;: &quot;&quot;
+    }
+  ],
+  &quot;source_policy&quot;: {
+    &quot;raw_transcript_published&quot;: false,
+    &quot;raw_transcript_in_evidence&quot;: false,
+    &quot;research_pipeline_version&quot;: 4,
+    &quot;closed_source_claims&quot;: &quot;unverified_external_source&quot;,
+    &quot;auto_caption_warning&quot;: true,
+    &quot;local_asr_warning&quot;: false
+  }
+}</pre>
+  </details>
+</article>
+</main>
+  <style>
+.reader-contents { margin: 16px 0; padding: 12px 16px; border: 1px solid var(--line, #64748b); border-radius: 12px; }
+.reader-contents > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 750; }
+.reader-contents nav { display: grid; gap: 4px; max-height: 45vh; overflow: auto; margin: 8px 0; }
+.reader-contents a { display: block; min-height: 44px; padding: 10px; border-radius: 6px; color: inherit; overflow-wrap: anywhere; }
+.reader-contents a:hover { background: #80808020; }
+.reader-contents .reader-subsection { padding-inline-start: 24px; font-size: .92em; }
+.reader-prose, .report { overflow-wrap: anywhere; line-height: 1.8; }
+.reader-prose p, .reader-prose li { max-width: 85ch; }
+.reader-prose h2, .reader-prose h3, .reader-prose h4, [data-reader-heading] { scroll-margin-top: 100px; line-height: 1.45; }
+.reader-prose h2 { margin-top: 1.8em; padding-bottom: 8px; border-bottom: 1px solid var(--line, #64748b); }
+.reader-prose h3 { margin-top: 1.5em; }
+.reader-prose li { margin: .5em 0; }
+.reader-prose pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.reader-prose blockquote { margin: 16px 0; padding: 4px 16px; border-left: 3px solid var(--accent, #64748b); }
+.reader-table { overflow: auto; max-width: 100%; margin: 16px 0; border: 1px solid var(--line, #64748b); border-radius: 10px; }
+.reader-table table { border-collapse: collapse; width: 100%; margin: 0; font-size: .92rem; }
+.reader-table th, .reader-table td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line, #64748b); min-width: 110px; max-width: 400px; overflow-wrap: anywhere; white-space: normal; }
+.reader-table th { background: #80808018; }
+.reader-table tr:nth-child(even) { background: #80808008; }
+.reader-search { display: grid; gap: 8px; margin: 16px 0; }
+.reader-search label { font-weight: 700; }
+.reader-search input { box-sizing: border-box; width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid var(--line, #64748b); border-radius: 10px; background: var(--panel, #fff); color: var(--text, #132238); font: inherit; }
+.reader-search p { margin: 0; font-size: .86rem; }
+.reader-back { position: fixed; bottom: max(14px, env(safe-area-inset-bottom)); right: 14px; z-index: 30; min-height: 44px; border: 1px solid #778899; border-radius: 99px; padding: 10px 16px; background: #18344a; color: #fff; font: 700 14px system-ui; cursor: pointer; box-shadow: 0 3px 12px #0003; }
+[data-reader-source] { margin-top: 20px; }
+[data-reader-source] > summary { min-height: 44px; cursor: pointer; }
+[data-reader-source] pre { font-size: .85rem; }
+[data-reader-source] pre, .reader-prose { min-width: 0; }
+.reader-contents :focus-visible, .reader-search :focus-visible, .reader-back:focus-visible, .reader-table:focus-visible { outline: 3px solid var(--accent, #008c95); outline-offset: 3px; }
+.reader-search + .grid > [hidden] { display: none !important; }
+@media (max-width: 600px) { .reader-prose { font-size: 1rem; } .reader-contents { padding: 8px 12px; } }
+@media print { .reader-back, .reader-search, .reader-contents, [data-reader-source] { display: none !important; } .reader-table { overflow: visible; } .reader-prose { color: #000; background: #fff; } }
+</style><script>
+(() => {
+  'use strict';
+  let serial = 0;
+  const rendered = new WeakMap();
+  const node = (tag, text) => { const el = document.createElement(tag); if (text != null) el.textContent = text; return el; };
+  function inline(parent, text) {
+    const pattern = /(`[^`]+`|\*\*[^*]+\*\*|\[[^\]]+\]\(https?:\/\/[^\s)]+\))/g;
+    let start = 0;
+    for (const match of String(text).matchAll(pattern)) {
+      parent.append(document.createTextNode(text.slice(start, match.index)));
+      const value = match[0];
+      if (value.startsWith('`')) parent.append(node('code', value.slice(1, -1)));
+      else if (value.startsWith('**')) parent.append(node('strong', value.slice(2, -2)));
+      else {
+        const link = value.match(/^\[([^\]]+)\]\((.+)\)$/);
+        const a = node('a', link[1]); a.href = link[2]; a.rel = 'noopener noreferrer'; parent.append(a);
+      }
+      start = match.index + value.length;
+    }
+    parent.append(document.createTextNode(text.slice(start)));
+  }
+  const cells = line => line.trim().replace(/^\|/, '').replace(/\|$/, '').split(/(?<!\\)\|/).map(v => v.trim().replace(/\\\|/g, '|'));
+  function markdown(source) {
+    const article = node('article'); article.className = 'reader-prose';
+    const lines = source.split(/\r?\n/); let list = null;
+    for (let i = 0; i < lines.length; i += 1) {
+      const line = lines[i], value = line.trim();
+      if (!value) { list = null; continue; }
+      if (/^```/.test(value)) {
+        const code = []; i += 1;
+        while (i < lines.length && !/^```/.test(lines[i].trim())) code.push(lines[i++]);
+        const pre = node('pre'); pre.append(node('code', code.join('\n'))); article.append(pre); list = null; continue;
+      }
+      if (i + 1 < lines.length && value.includes('|') && cells(lines[i + 1]).every(v => /^:?-{3,}:?$/.test(v))) {
+        const table = node('table'), head = node('thead'), body = node('tbody');
+        const row = (values, tag) => { const tr = node('tr'); values.forEach(v => { const cell = node(tag); if (tag === 'th') cell.scope = 'col'; inline(cell, v); tr.append(cell); }); return tr; };
+        head.append(row(cells(line), 'th')); i += 2;
+        while (i < lines.length && lines[i].trim() && lines[i].includes('|')) body.append(row(cells(lines[i++]), 'td'));
+        i -= 1; table.append(head, body); article.append(table); list = null; continue;
+      }
+      const heading = value.match(/^(#{1,6})\s+(.+)$/);
+      if (heading) { const h = node('h' + Math.min(4, heading[1].length + 1)); inline(h, heading[2]); article.append(h); list = null; continue; }
+      const bullet = value.match(/^(?:[-*+] |\d+\. )(.+)$/);
+      if (bullet) {
+        const tag = /^\d/.test(value) ? 'ol' : 'ul';
+        if (!list || list.tagName.toLowerCase() !== tag) { list = node(tag); if (tag === 'ol') list.start = parseInt(value, 10); article.append(list); }
+        const li = node('li'); inline(li, bullet[1]); list.append(li); continue;
+      }
+      list = null;
+      if (/^(---+|\*\*\*+)$/.test(value)) { article.append(node('hr')); continue; }
+      const p = node(value.startsWith('> ') ? 'blockquote' : 'p'); inline(p, value.startsWith('> ') ? value.slice(2) : line); article.append(p);
+    }
+    return article;
+  }
+  function contents(root) {
+    root.querySelectorAll(':scope > .reader-contents').forEach(el => el.remove());
+    const headings = [...root.querySelectorAll('h2,h3,h4')].filter(h => !h.closest('.card,.run-card,.reader-contents,[data-reader-source],[hidden]'));
+    if (headings.length < 2) return;
+    const details = node('details'); details.className = 'reader-contents';
+    details.append(node('summary', '이 리포트 목차 · ' + headings.length + '개 항목'));
+    const nav = node('nav'); nav.setAttribute('aria-label', '리포트 목차');
+    headings.forEach(h => {
+      if (!h.id) h.id = 'reader-section-' + (++serial);
+      h.dataset.readerHeading = ''; h.tabIndex = -1;
+      const a = node('a', h.textContent); a.href = '#' + h.id;
+      if (h.tagName !== 'H2') a.className = 'reader-subsection';
+      a.addEventListener('click', event => {
+        event.preventDefault();
+        for (let ancestor = h.parentElement; ancestor; ancestor = ancestor.parentElement) if (ancestor.tagName === 'DETAILS') ancestor.open = true;
+        h.scrollIntoView({block: 'start'}); h.focus({preventScroll: true});
+      }); nav.append(a);
+    });
+    details.append(nav); root.prepend(details);
+  }
+  function enhance(root) {
+    if (!root) return;
+    root.querySelectorAll('pre[data-report-markdown]').forEach(pre => {
+      const previous = rendered.get(pre);
+      if (previous && previous.source === pre.textContent) return;
+      const article = markdown(pre.textContent);
+      if (previous) previous.article.replaceWith(article);
+      else {
+        const details = node('details'); details.dataset.readerSource = '';
+        details.append(node('summary', 'Markdown 원문 보기'));
+        pre.before(article, details); details.append(pre);
+      }
+      rendered.set(pre, {source: pre.textContent, article});
+    });
+    root.querySelectorAll('table').forEach(table => {
+      if (table.closest('.reader-table,.account-table-wrap,.summary-scroll')) return;
+      const wrap = node('div'); wrap.className = 'reader-table'; wrap.tabIndex = 0;
+      wrap.setAttribute('role', 'region'); wrap.setAttribute('aria-label', '리포트 표 · 가로로 스크롤하여 전체 보기');
+      table.before(wrap); wrap.append(table);
+    });
+    root.querySelectorAll('.grid').forEach(grid => {
+      const cards = [...grid.querySelectorAll(':scope > a.card')];
+      if (cards.length < 2 || grid.dataset.readerSearch) return;
+      grid.dataset.readerSearch = 'true';
+      const box = node('div'); box.className = 'reader-search';
+      const input = node('input'); input.type = 'search'; input.placeholder = '제목 · 종목 · 채널 · 키워드'; input.id = 'report-search-' + (++serial);
+      const label = node('label', '리포트 찾기'); label.htmlFor = input.id;
+      const status = node('p'); status.setAttribute('role', 'status'); status.setAttribute('aria-live', 'polite');
+      const update = () => {
+        const terms = input.value.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean); let count = 0;
+        cards.forEach(card => { card.hidden = !terms.every(t => card.textContent.toLocaleLowerCase().includes(t)); if (!card.hidden) count += 1; });
+        status.textContent = cards.length + '개 중 ' + count + '개 표시' + (count ? '' : ' · 검색어를 지우거나 다른 키워드를 입력하세요.');
+      };
+      input.addEventListener('input', update); box.append(label, input, status); grid.before(box); update();
+    });
+    contents(root);
+  }
+  window.TradingAgentsReader = {enhance};
+  const main = document.querySelector('main');
+  if (main && !main.hasAttribute('data-reader-dynamic')) enhance(main);
+  if (main) {
+    const top = node('button', '↑ 맨 위'); top.type = 'button'; top.className = 'reader-back'; top.setAttribute('aria-label', '리포트 맨 위로 이동');
+    top.addEventListener('click', () => { const target = document.querySelector('h1') || main; target.tabIndex = -1; target.scrollIntoView({block: 'start'}); target.focus({preventScroll: true}); });
+    document.body.append(top);
+  }
+})();
+</script>
+</body>
+</html>

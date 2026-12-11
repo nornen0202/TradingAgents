@@ -1,0 +1,590 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>YouTube 투자자용 검증 리포트 - FOMC 점도표 충격 속 엇갈린 기업들…‘양자내성’ 대응 나선 알트코인, 왜 더 빠른가 | 서동주, 김동환, 박현영 뉴스1 기자 [크립토 PLUS]</title>
+  <style>
+:root {
+  color-scheme: light;
+  --bg: #f7f8fb;
+  --panel: #ffffff;
+  --text: #172033;
+  --muted: #667085;
+  --line: #d9dee8;
+  --accent: #0f766e;
+  --accent-2: #2563eb;
+  --warn: #b45309;
+  --bad: #b42318;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+main { width: min(1120px, calc(100% - 32px)); margin: 0 auto; padding: 32px 0 56px; }
+a { color: var(--accent-2); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.hero { padding: 28px 0 22px; border-bottom: 1px solid var(--line); margin-bottom: 28px; }
+.hero.compact { padding-top: 12px; }
+.hero h1 { margin: 0; font-size: clamp(28px, 4vw, 44px); line-height: 1.15; letter-spacing: 0; }
+.hero p { max-width: 760px; color: var(--muted); margin: 12px 0 0; }
+.eyebrow { color: var(--accent); font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0; margin: 0 0 8px; }
+section { margin: 28px 0; }
+h2, h3, h4, h5 { letter-spacing: 0; line-height: 1.25; }
+.synthesis-callout { padding: clamp(20px, 4vw, 34px); border: 1px solid #6ee7d8; border-radius: 18px; background: linear-gradient(135deg, #ecfdf9 0%, #eff6ff 100%); box-shadow: 0 18px 44px rgba(15, 118, 110, .12); }
+.synthesis-callout.unavailable { border-color: var(--line); background: var(--panel); box-shadow: none; }
+.synthesis-callout h2 { margin: 0; font-size: clamp(24px, 3.2vw, 36px); }
+.synthesis-callout .lead { max-width: 900px; font-size: 17px; color: #334155; }
+.cta-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.primary-link, .secondary-link { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 16px; border-radius: 999px; font-weight: 800; }
+.primary-link { color: white; background: var(--accent); }
+.secondary-link { color: var(--accent-2); border: 1px solid #93c5fd; background: white; }
+.primary-link:hover, .secondary-link:hover { text-decoration: none; filter: brightness(.97); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.card, .run { display: flex; flex-direction: column; gap: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; color: var(--text); min-height: 128px; }
+.run { padding: 16px; }
+.card:hover, .run:hover { border-color: var(--accent-2); text-decoration: none; }
+.thumb { display: flex; align-items: center; justify-content: center; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; background: #e9edf5; border-radius: 8px 8px 0 0; color: var(--muted); font-size: 13px; font-weight: 700; }
+.thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.thumb-empty span { padding: 0 14px; text-align: center; }
+.card-body { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px 16px; }
+.card strong { line-height: 1.35; }
+.source-line { color: #3f4a5f; font-weight: 600; }
+.runs { display: grid; gap: 10px; }
+.badge { display: inline-flex; width: fit-content; border-radius: 999px; padding: 2px 9px; background: #e6f4f1; color: var(--accent); font-size: 12px; font-weight: 700; }
+.status-contradicted, .status-llm_failed { background: #fee4e2; color: var(--bad); }
+.status-unverified, .status-stale { background: #fff4d6; color: var(--warn); }
+small, .muted { color: var(--muted); }
+.topnav { display: flex; gap: 14px; margin-bottom: 16px; font-size: 14px; }
+.stats { display: flex; flex-wrap: wrap; gap: 10px; }
+.stats span { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; }
+.report { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: min(5vw, 36px); }
+.report-head { border-bottom: 1px solid var(--line); margin-bottom: 24px; padding-bottom: 20px; }
+.report-head h1 { margin: 0; font-size: clamp(24px, 3.5vw, 38px); line-height: 1.2; }
+.meta { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
+.scope-note { padding: 12px 14px; border-left: 4px solid var(--warn); border-radius: 6px; background: #fff7ed; color: #7c2d12; }
+.synthesis-report h2 { margin-top: 34px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.synthesis-report h3 { margin: 24px 0 8px; color: #0f4c5c; }
+.synthesis-report p, .synthesis-report li { overflow-wrap: anywhere; }
+pre { overflow: auto; background: #111827; color: #f9fafb; border-radius: 8px; padding: 14px; }
+code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+details { margin-top: 28px; border-top: 1px solid var(--line); padding-top: 18px; }
+@media (max-width: 640px) {
+  main { width: min(100% - 20px, 1120px); padding-top: 18px; }
+  .report { padding: 18px; }
+  .synthesis-callout { border-radius: 14px; padding: 18px; }
+  .cta-row a { width: 100%; }
+  .mobile-report { border-radius: 12px; }
+}
+</style>
+</head>
+<body>
+  <main>
+<nav class="topnav"><a href="index.html">실행 목록</a><a href="../../index.html">YouTube 홈</a></nav>
+<article class="report">
+  <header class="report-head">
+    <p class="eyebrow">youtube_20261211_065126</p>
+    <h1>FOMC 점도표 충격 속 엇갈린 기업들…‘양자내성’ 대응 나선 알트코인, 왜 더 빠른가 | 서동주, 김동환, 박현영 뉴스1 기자 [크립토 PLUS]</h1>
+    <div class="meta">
+      <span class="badge status-asr_uncertain">asr_uncertain</span>
+      <a href="https://www.youtube.com/watch?v=T50Fi4r_zNo">원본 영상</a>
+    </div>
+  </header>
+  <h2>FOMC·비트코인 수급·알트코인 양자내성: 투자자 검증 리포트</h2>
+<p><strong>기준: 2026년 12월 11일(KST) · 영상: <a href="https://www.youtube.com/watch?v=T50Fi4r_zNo">삼프로TV 크립토 PLUS, 2026년 12월 10일 공개</a></strong></p>
+<p><strong>핵심 판단:</strong> 영상은 매파적 금리 경로, 비트코인 현물 ETF 수급 개선 가능성, 기업별 재무 여력과 체인별 양자내성 대응 속도의 차이를 제시한다. 그러나 이 자료에서 핵심 주장 12건을 독립적으로 뒷받침하는 근거는 확보되지 않았다. ETF 이틀 순유입은 확인되더라도 저점의 충분조건이 아니며, 양자내성 기능 발표는 네트워크 전체의 전환이나 토큰 수요 증가를 뜻하지 않는다.</p>
+<h3>확인된 사실·근거와 검증 한계</h3>
+<ul>
+<li><strong>시장 자료:</strong> 제공된 yfinance 스냅샷에는 FBTC가 <strong>2026년 12월 10일 22:30:43 UTC 기준 41.13달러</strong>로 기록돼 있다. 이는 단일 가격 관측값이며, 순유입액·BTC 현물 매수·현재 가격을 확인하는 자료가 아니다. 스냅샷 원문 링크는 제공되지 않았다.</li>
+<li><strong>독립 검증:</strong> 수집된 기사 4건은 금속·기업 관련 기사로 대상 주장과 무관하다. 핵심 주장 12건 중 10건은 미검증, 2건은 자동자막 판독 불확실로 분류됐다. 검색 단계의 ‘verified’는 주장 검증을 뜻하지 않으며, 독립 근거 신뢰도 0은 주장이 틀렸다는 뜻이 아니다. 공시 공급자 이용 불가와 뉴스 조회 실패 역시 공시나 보도가 없다는 증거가 아니다.</li>
+<li><strong>자막 품질:</strong> <code>transcript_quality</code>는 <strong>good(1.00)</strong>이지만 한국어 자동자막 1,132개 세그먼트만 있고 수동자막은 없다. 아래 <code>source_confidence / asr_confidence</code>는 각각 발언 식별과 자동자막 판독에 대한 신뢰도이지 사실일 확률이 아니다. 링크 시각은 개별 발화가 아닌 해당 구간 시작점이다.</li>
+<li><strong>폐쇄형 자료:</strong> 블룸버그·모닝스타 및 기타 비공개 자료에 의존하는 주장은 <strong>미검증·수동 확인 필요</strong>다. 방송 당시 옵션 호가와 산식, ETF 잠정 집계와 장외 집행 내역, 유료 리서치의 표본·방법은 공개 자료로 대체 확인되지 않는 한 확정할 수 없다.</li>
+</ul>
+<h3>1. FOMC와 비트코인: 금리 충격과 급락 원인은 별개다</h3>
+<p><strong>영상 주장 — <a href="https://www.youtube.com/watch?v=T50Fi4r_zNo&amp;t=10s">00:00:10</a>, <a href="https://www.youtube.com/watch?v=T50Fi4r_zNo&amp;t=355s">00:05:55</a>, <a href="https://www.youtube.com/watch?v=T50Fi4r_zNo&amp;t=682s">00:11:22</a>.</strong> 예상된 25bp 인상보다 매파적으로 바뀐 점도표가 충격이었다는 설명이다. 영상은 9월 전망이 이듬해 동결을, 12월 전망이 두 차례 추가 인상과 4.6% 중간값을 시사했다고 전했다. 18명 중 9명은 두 차례, 8명은 세 차례 인상을 전망했고, 1월 추가 인상 확률은 67%에서 약 76%로 뛰었다고 했다. BTC는 약 4만 달러에서 5만 달러를 회복한 뒤 4만8천~4만9천 달러로 밀렸고, 나스닥은 보합권에서 −2%대로 내려갔다고 설명했다. 인용 리서치는 11월 유동성 약화를 배경으로, AI·양자 보안 우려를 촉매로 해석했다.</p>
+<p><strong>확인된 사실·근거:</strong> 연준 결정문·경제전망(SEP)·기자회견, 당시 금리선물 스냅샷, BTC·나스닥 분봉, 인용 리서치 원문이 제공되지 않았다. 따라서 정책 수치와 가격 경로는 물론 의장 발언이 반등을 일으켰다는 해석도 미검증이다. 점도표는 정책 표결이 아니며 개인의 점을 특정 위원에게 귀속할 근거도 없다. 신뢰도는 FOMC <strong>0.91 / 0.85</strong>, BTC·나스닥 가격 <strong>0.90 / 0.90</strong>, 급락 원인 리서치 <strong>0.90 / 0.80</strong>이다.</p>
+<p><strong>투자자 관찰:</strong> 금리선물이 긴축 경로를 덜 반영하고 BTC 호가 깊이가 회복된다면 반등이 지속될 여건은 좋아진다. 반대로 동일 전망 연도의 SEP와 발표 전후 금리선물이 매파적 변화를 뒷받침하지 않으면 영상의 ‘점도표 충격’ 설명은 약해진다. 연준 발표·기자회견 시각에 BTC와 나스닥 분봉을 맞추고, CPI 발표 일정은 공식 달력으로 별도 확인할 필요가 있다. ETF 순유출, 호가 깊이 악화, 보안 뉴스의 동시 발생만으로 급락 원인을 하나로 좁힐 수는 없다.</p>
+<h3>2. ETF·옵션: 순유입 재개와 저점 확인은 다르다</h3>
+<p><strong>영상 주장 — <a href="https://www.youtube.com/watch?v=T50Fi4r_zNo&amp;t=682s">00:11:22</a>, <a href="https://www.youtube.com/watch?v=T50Fi4r_zNo&amp;t=1032s">00:17:12</a>.</strong> 11월 순유출 이후 12월 7~8일 미국 현물 BTC ETF가 이틀 연속 순유입됐고, FBTC에 약 1억3천만 달러가 들어왔다는 설명이다. 블랙록 집계가 빠진 상태라 3거래일 연속 여부는 방송에서도 미확정이었다. 영상은 또 바이낸스 BTC 입금량이 2년 내 최대였다고 했고, 과거 하락장 분석과 12월 25일 만기 옵션을 근거로 추가 하락 가능성을 소개했다. 과거 분석의 ‘9건 중 7건에서 약 10% 추가 하락’과 ‘약 44일 뒤 재저점’은 서로 다른 분석이며, 4만1천 달러 도달 가능성 약 20%는 패널의 추정이다.</p>
+<p><strong>확인된 사실·근거:</strong> FBTC 가격 외에 펀드별 최종 순유입, 바이낸스 입금 시계열, 과거 분석 원문, 당시 옵션 호가와 산식은 없다. ETF 수급의 자막 신뢰도가 <strong>0.91 / 0.91</strong>이어도 자금 흐름은 미검증이다. 과거 패턴은 <strong>0.90 / 0.70</strong>으로 200주선과 200일선의 구분 및 표본 정의부터 확인해야 한다. 옵션은 <strong>0.90 / 0.83</strong>으로, 만기 전 해당 가격에 닿을 확률과 만기 시 그 가격 아래로 끝날 확률은 다르다. 옵션 가격에서 추정한 위험중립 확률이나 과거 표본 빈도를 실제 하락 확률로 읽을 수 없다.</p>
+<p><strong>강세 논리와 무효화 조건:</strong> 블랙록을 포함한 전체 ETF 최종 순유입이 여러 거래일 이어지고, 현물 매수세와 호가 깊이도 개선된다면 수요 회복 해석에 힘이 실린다. 영상의 지적처럼 ETF와 디지털자산 보유 기업이 있는 시장에 과거 하락장 패턴을 그대로 대입하기도 어렵다. 반대로 최종 집계가 다시 순유출로 돌아서거나, 순유입에도 현물 매도 압력과 가격 약세가 이어지면 저점 가설은 약해진다. <strong>펀드별·전체 순유입, 현물 거래량과 스프레드, 실제 체결, 12월 25일 만기 전 옵션 내재변동성과 하방 스큐</strong>를 함께 볼 필요가 있다. 거래소 입금은 매도가 아니며 ETF 순유입도 당일 공개시장 매수와 동일하지 않다.</p>
+<h3>3. 비트코인 보유 기업: 보유량보다 현금·담보 조건</h3>
+<p><strong>영상 주장 — <a href="https://www.youtube.com/watch?v=T50Fi4r_zNo&amp;t=1379s">00:22:59</a>.</strong> 스트래티지와 스트라이브가 급락기에 BTC를 추가 매입했고 스트라이브가 더 많이 샀다고 전했다(<strong>0.86 / 0.86</strong>). 사명이 확인되지 않은 영국 상장사는 코인베이스 담보대출 상환을 위해 800 BTC 넘게 손실 매도했다고 소개됐다. 개당 약 4만 달러와 잔여 보유량은 방송 추정이며, 회사명 판독도 불확실하다(<strong>0.69 / 0.45</strong>). 메타플래닛이 연말 10만 BTC 목표를 철회했다는 설명도 나왔다(<strong>0.85 / 0.85</strong>).</p>
+<p><strong>확인된 사실·근거:</strong> 기업 공시와 경영진 발언 원문이 없어 매입량 순위, 영국 상장사의 거래·손실 여부, 메타플래닛 목표 변경을 확인할 수 없다. 자발적 매도·상환은 강제청산과 다르고, 스트라이브 경영진의 현금 여력 설명은 재무 검증을 대신하지 않는다. 메타플래닛의 경우 기준 연도, 보유 잔고 목표인지 매입량 목표인지, 철회인지 수정·연기인지를 구분해야 한다.</p>
+<p><strong>강세 논리와 무효화 조건:</strong> 하락기에도 현금 여력이 충분하고 단기 상환·추가 담보 부담이 작다면 급매 없이 보유량을 늘릴 여지가 있다. 반대로 만기가 임박하거나 담보 유지 조건이 빡빡하면 추가 매입 자체는 재무 건전성의 증거가 아니다. 다음 공시에서는 <strong>동일 거래 기간의 BTC 순증감, 사용 가능한 현금, 채무 만기, 담보인정비율과 추가 담보 조건, 매도대금과 상환 후 잔고</strong>를 비교하는 편이 유용하다.</p>
+<h3>4. 알트코인 양자내성: 지원·활성화·전면 전환을 구분</h3>
+<p><strong>영상 주장 — <a href="https://www.youtube.com/watch?v=T50Fi4r_zNo&amp;t=682s">00:11:22</a>, <a href="https://www.youtube.com/watch?v=T50Fi4r_zNo&amp;t=1726s">00:28:46</a>.</strong> 영상은 미국 블록체인협회가 코인베이스·리플 등 회원사와 NIST의 격자·해시 기반 표준을 바탕으로 협력을 추진한다고 전했다. 2027년 1월 초안의 주체는 불명확하다(<strong>0.86 / 0.86</strong>). 체인별 주장(<strong>0.88 / 0.88</strong>)은 다음과 같다.</p>
+<p>| 체인 | 영상 주장 — 모두 미검증 | 확인할 항목 |</p>
+<p>|---|---|---|</p>
+<p>| 알고랜드 | 8월부터 Falcon 지원, 양자 테마로 가격 상승 | 활성화 연도·버전, 상태 증명과 일반 거래의 적용 범위, 발표 전후 시장 대비 수익률 |</p>
+<p>| 니어 | ML-DSA 도입 | 메인넷 활성화 기록과 적용 계층 |</p>
+<p>| 스텔라 | 특수 계정 우선 적용, 2027년 1분기 일반 계정 확대 | 계정별 지원 범위와 실제 활성화일 |</p>
+<p>| 수이 | 격자 기반 방식과 고액 계정용 해시 기반 방식을 병행, 후자는 2027년 1분기 목표 | 두 방식의 적용 범위와 관련 보안 공지 |</p>
+<p>| 솔라나 | 2027년 말 해시 기반 서명 전면 전환 목표 | 공식 제안, 전환 대상과 활성화 일정 |</p>
+<p><strong>확인된 사실·근거:</strong> 협회 성명, 방송 당시 NIST 표준화 상태를 보여주는 원문, 체인별 릴리스·활성화 기록은 제공되지 않았다. 특정 기능 지원, 테스트넷, 선택적 메인넷 적용, 전체 거래 전환은 다른 단계다. 비트코인 저장공간이 최악의 경우 200GB에서 2TB로 늘어난다는 수치는 벤치마크가 아닌 방송 예시다. 관련 취약점과 서명 제안은 명칭 판독이 불확실해(<strong>0.88 / 0.55</strong>) ML-DSA에 대한 영향도 판단할 수 없다.</p>
+<p><strong>강세 논리와 무효화 조건:</strong> 검증된 메인넷 배포가 실제 계정·거래로 확산되고 수수료·처리량·노드 운영 부담이 관리된다면, 조기 대응은 보안 준비도의 차별점이 될 수 있다. 다만 의사결정이 집중돼 변경이 빠르다는 것은 패널의 해석이며, 배포 속도만으로 탈중앙화나 보안 수준을 판단할 수 없다. <strong>2027년 1분기 예정 구간</strong>에는 지갑·거래소 지원, 적용 계정 비중, 실제 서명 사용량, 거래 크기와 수수료를 확인할 필요가 있다. 일정이 밀리거나 제한된 테스트에 머물고, 이용자 채택이나 운영 지표가 따라오지 않으면 기술적 차별화 가설은 약해진다. 기술 전환에 성공하더라도 그 자체로 토큰 수요 증가가 확인되는 것은 아니다.</p>
+  <details>
+    <summary>공개 요약 JSON</summary>
+    <pre>{
+  &quot;version&quot;: 4,
+  &quot;video_id&quot;: &quot;T50Fi4r_zNo&quot;,
+  &quot;title&quot;: &quot;FOMC 점도표 충격 속 엇갈린 기업들…‘양자내성’ 대응 나선 알트코인, 왜 더 빠른가 | 서동주, 김동환, 박현영 뉴스1 기자 [크립토 PLUS]&quot;,
+  &quot;url&quot;: &quot;https://www.youtube.com/watch?v=T50Fi4r_zNo&quot;,
+  &quot;channel&quot;: &quot;삼프로TV 3PROTV&quot;,
+  &quot;channel_id&quot;: &quot;UChlv4GSd7OQl3js-jkLOnFA&quot;,
+  &quot;source_url&quot;: &quot;https://www.youtube.com/@3protv/videos&quot;,
+  &quot;thumbnail_url&quot;: &quot;https://i.ytimg.com/vi/T50Fi4r_zNo/maxresdefault.jpg&quot;,
+  &quot;published_at&quot;: &quot;2026-12-10T03:46:58+00:00&quot;,
+  &quot;status&quot;: &quot;asr_uncertain&quot;,
+  &quot;strategy_source_tier&quot;: &quot;STANDARD&quot;,
+  &quot;strategy_evidence_weight&quot;: &quot;STANDARD&quot;,
+  &quot;strategy_validation_policy&quot;: &quot;STANDARD_REVIEW&quot;,
+  &quot;transcript_status&quot;: &quot;available&quot;,
+  &quot;transcript_source&quot;: &quot;automatic&quot;,
+  &quot;transcript_chars&quot;: 18832,
+  &quot;transcript_quality&quot;: {
+    &quot;status&quot;: &quot;good&quot;,
+    &quot;score&quot;: 1.0,
+    &quot;warnings&quot;: [],
+    &quot;source&quot;: &quot;automatic&quot;,
+    &quot;language&quot;: &quot;Korean&quot;,
+    &quot;model_or_format&quot;: &quot;json3&quot;,
+    &quot;chars&quot;: 18832,
+    &quot;segments&quot;: 1132,
+    &quot;duration_seconds&quot;: 2042,
+    &quot;repeated_ngram_ratio&quot;: 0.0
+  },
+  &quot;generated_at&quot;: &quot;2026-12-11T06:51:26.292028+09:00&quot;,
+  &quot;llm_status&quot;: &quot;success&quot;,
+  &quot;research_status&quot;: &quot;success&quot;,
+  &quot;claim_verification_status&quot;: &quot;success&quot;,
+  &quot;research_pipeline_version&quot;: 4,
+  &quot;evidence_count&quot;: 4,
+  &quot;claim_status_summary&quot;: {
+    &quot;unverified&quot;: 10,
+    &quot;asr_uncertain&quot;: 2
+  },
+  &quot;claims&quot;: [
+    {
+      &quot;claim_id&quot;: &quot;C1&quot;,
+      &quot;claim_text&quot;: &quot;예상된 25bp 인상보다 매파적인 FOMC 점도표가 충격이었다. 9월에는 이듬해 동결을, 12월에는 두 차례 추가 인상과 중간값 4.6%를 시사했다. 18명 중 9명은 두 차례, 8명은 세 차례를 전망했고, 1월 인상 확률은 67%에서 약 76%로 올랐다. 의장 발언과 반등·재하락을 연결한 것은 패널 해석이다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:00:10&quot;,
+      &quot;source_confidence&quot;: 0.91,
+      &quot;asr_confidence&quot;: 0.85,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;+25bp; 추가 2회; 4.6%; 18명 중 9명은 2회·8명은 3회; 67%→약 76%&quot;,
+        &quot;observed&quot;: &quot;독립 관측값 없음&quot;
+      },
+      &quot;investor_implication&quot;: &quot;금리 경로의 변화를 전제로 판단하기 전에 같은 전망 연도의 SEP와 발표 전후 금리선물 기록을 확인해야 한다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C2&quot;,
+      &quot;claim_text&quot;: &quot;비트코인은 약 4만 달러까지 내려갔다가 5만 달러를 회복한 뒤 4만8천~4만9천 달러로 밀렸고, 나스닥은 보합권에서 -2%대로 내려갔다. 바이낸스 BTC 입금량은 2년 내 최대였고, 알고랜드는 양자 테마로 상승했다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:00:10&quot;,
+      &quot;source_confidence&quot;: 0.9,
+      &quot;asr_confidence&quot;: 0.9,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;BTC 약 $40,000→$50,000→$48,000~$49,000; 나스닥 보합권→-2%대; 바이낸스 입금량 2년 내 최대&quot;,
+        &quot;observed&quot;: &quot;해당 분봉·입금 시계열 없음&quot;
+      },
+      &quot;investor_implication&quot;: &quot;시장 충격의 크기와 매도 압력을 판단하려면 동일 시간대의 분봉과 동일 집계 기준의 온체인 시계열이 필요하다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C3&quot;,
+      &quot;claim_text&quot;: &quot;영상은 11월 유동성 약화와 ETF 순유출을 급락의 배경으로, AI·양자 보안 우려를 촉매로 본 국내외 리서치를 인용했다. 패널은 2024년 1월 미국 현물 ETF 도입과 디지털자산 보유 기업 증가로 2018·2020·2022년과 수급 구조가 달라졌다고 해석했다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:11:22&quot;,
+      &quot;source_confidence&quot;: 0.9,
+      &quot;asr_confidence&quot;: 0.8,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;11월 유동성 약화·순유출; 2024년 1월 ETF 도입; 2018·2020·2022년 비교&quot;,
+        &quot;observed&quot;: &quot;보고서·공식 기록·비교 시계열 없음&quot;
+      },
+      &quot;investor_implication&quot;: &quot;급락 원인과 과거 대비 수급 구조 변화는 별도로 검증해야 하며, 어느 쪽도 저점 판단의 근거로 확인되지 않았다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C4&quot;,
+      &quot;claim_text&quot;: &quot;영상은 렉트 캐피털의 200주 이동평균선 하회 사례, 성명 미확인 분석가의 9건 중 7건에서 약 10% 추가 하락했다는 분석, 언폴디드의 급락 약 44일 뒤 재저점 분석을 소개했다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:17:12&quot;,
+      &quot;source_confidence&quot;: 0.9,
+      &quot;asr_confidence&quot;: 0.7,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;200주선 하회; 고점 대비 50% 이상 하락 및 200일선 20% 이상 하회한 9건 중 7건에서 약 10% 추가 하락; 약 44일&quot;,
+        &quot;observed&quot;: &quot;원문·재현 시계열 없음&quot;
+      },
+      &quot;investor_implication&quot;: &quot;표본 선정과 재저점 정의가 확인되기 전에는 추가 하락폭이나 저점 도달 시점을 예측하는 데 쓰기 어렵다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C5&quot;,
+      &quot;claim_text&quot;: &quot;패널은 데리비트로 해석되는 거래소의 12월 25일 만기 옵션을 바탕으로 BTC 약 4만1천 달러 도달 가능성을 약 20%, 4만9천 달러 기준 하락 쪽 가능성을 상승 쪽보다 약 15~20% 높게 추정했다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:17:12&quot;,
+      &quot;source_confidence&quot;: 0.9,
+      &quot;asr_confidence&quot;: 0.83,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;2026-12-25 만기; $41,000 약 20%; $49,000 기준 하락 쪽이 약 15~20% 높음&quot;,
+        &quot;observed&quot;: &quot;옵션 스냅샷·산식 없음&quot;
+      },
+      &quot;investor_implication&quot;: &quot;당시 호가·내재변동성과 산식 없이 방송 수치를 손실 확률이나 포지션 규모 산정에 적용하기 어렵다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C6&quot;,
+      &quot;claim_text&quot;: &quot;미국 현물 BTC ETF는 11월 대규모 순유출과 연속 순유입 부재 이후 12월 7~8일 순유입을 기록했다. FBTC에는 약 1억3천만 달러가 들어왔으며, 블랙록 집계 전에는 3거래일 연속 순유입이 미확정이었다. 패널은 ETF가 주로 공개시장에서 BTC를 매수한다고 설명했다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:11:22&quot;,
+      &quot;source_confidence&quot;: 0.91,
+      &quot;asr_confidence&quot;: 0.91,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;12월 7~8일 2거래일 순유입; FBTC 약 $130,000,000; 3일째 미확정&quot;,
+        &quot;observed&quot;: &quot;FBTC 가격 $41.13만 제공; 일별 순유입 관측값 없음&quot;
+      },
+      &quot;investor_implication&quot;: &quot;블랙록을 포함한 전 펀드 최종 집계로 흐름의 지속성을 확인하기 전에는 저점이나 추세 전환을 단정하지 않는다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C7&quot;,
+      &quot;claim_text&quot;: &quot;코인베이스와 리플이 회원사인 미국 블록체인협회가 NIST 격자·해시 기반 서명 표준을 바탕으로 공개 연구·기술 협력 공동성명을 냈다. 1월 초안 주체는 불명확하며 블랙록 관련 컨소시엄과는 별개라고 했다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:11:22&quot;,
+      &quot;source_confidence&quot;: 0.86,
+      &quot;asr_confidence&quot;: 0.86,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;2027년 1월 초안 목표 언급&quot;,
+        &quot;observed&quot;: &quot;초안·일정 원문 없음&quot;
+      },
+      &quot;investor_implication&quot;: &quot;공동성명과 초안 주체가 확인되기 전에는 협력 논의를 개별 기업의 채택 일정으로 해석하기 어렵다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C8&quot;,
+      &quot;claim_text&quot;: &quot;급락기 스트래티지와 스트라이브가 BTC를 추가 매입했고 스트라이브가 더 많이 샀다. 스트라이브 CEO는 현금 여력과 낮은 강제청산 위험을, 세일러는 양자 위협이 아직 실제 보안 위기로 이어지지 않았다는 견해를 밝혔다고 소개됐다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:22:59&quot;,
+      &quot;source_confidence&quot;: 0.86,
+      &quot;asr_confidence&quot;: 0.86,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;스트라이브 매입량이 스트래티지보다 많음; 절대 수량 미제시&quot;,
+        &quot;observed&quot;: &quot;동일 기간 매입량 확인 불가&quot;
+      },
+      &quot;investor_implication&quot;: &quot;추가 매입 규모와 재무 내구성은 구분하고, 보유량 순증과 현금·담보·채무 조건을 함께 비교해야 한다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C9&quot;,
+      &quot;claim_text&quot;: &quot;사명 미확인 영국 상장사가 코인베이스의 BTC 담보대출을 갚기 위해 급락기에 800 BTC 넘게 손실 매도했다고 전했다. 약 4만 달러 매도가와 잔여 보유량은 방송 추정이다.&quot;,
+      &quot;status&quot;: &quot;asr_uncertain&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:22:59&quot;,
+      &quot;source_confidence&quot;: 0.69,
+      &quot;asr_confidence&quot;: 0.45,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;800 BTC 초과; 개당 약 $40,000 추정; 잔여량 미확정&quot;,
+        &quot;observed&quot;: &quot;법인명·매도·상환 공시 없음&quot;
+      },
+      &quot;investor_implication&quot;: &quot;발행사 식별과 공시 확인 전에는 이 사례를 특정 상장사의 손실이나 강제청산 사례로 인용하지 않는다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C10&quot;,
+      &quot;claim_text&quot;: &quot;메타플래닛이 연말 BTC 10만 개 보유·매입 목표를 철회했다고 전했다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:22:59&quot;,
+      &quot;source_confidence&quot;: 0.85,
+      &quot;asr_confidence&quot;: 0.85,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;연말 100,000 BTC 목표 철회&quot;,
+        &quot;observed&quot;: &quot;기존·변경 목표 공시 없음&quot;
+      },
+      &quot;investor_implication&quot;: &quot;기존 목표의 기준 연도와 변경 성격이 확인되기 전에는 BTC 매입 수요 전망에서 해당 물량을 제외했다고 단정할 수 없다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C11&quot;,
+      &quot;claim_text&quot;: &quot;알고랜드는 8월부터 Falcon을 지원하고 니어는 ML-DSA를 도입했다. 스텔라는 특수 계정부터 적용해 2027년 1분기 일반 계정으로 확대하고, 수이는 격자 기반과 고액 계정용 해시 기반을 병행해 후자를 같은 분기에 적용하며, 솔라나는 2027년 말 해시 기반 전면 전환을 목표로 한다고 전했다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:28:46&quot;,
+      &quot;source_confidence&quot;: 0.88,
+      &quot;asr_confidence&quot;: 0.88,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;알고랜드 8월; 스텔라 일반 계정·수이 고액 계정 2027년 1분기; 솔라나 2027년 말&quot;,
+        &quot;observed&quot;: &quot;체인별 공식 로드맵·메인넷 활성화 기록 없음&quot;
+      },
+      &quot;investor_implication&quot;: &quot;체인별 보안 준비도를 비교하려면 활성화 버전과 적용 계정·거래 범위를 같은 기준으로 확인해야 한다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C12&quot;,
+      &quot;claim_text&quot;: &quot;패널은 언급된 격자 기반 취약점이 NIST ML-DSA에 직접 해당하지 않는다고 소개했다. 비트코인 양자내성 서명이 블록당 거래 수·비용·속도·대역폭·저장공간에 부담을 줄 수 있다며 최악 10배를 예시로 들었고, 덜 탈중앙화된 체인이 변경에 유리하다고 해석했다.&quot;,
+      &quot;status&quot;: &quot;asr_uncertain&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:28:46&quot;,
+      &quot;source_confidence&quot;: 0.88,
+      &quot;asr_confidence&quot;: 0.55,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;최악 약 10배; 200GB→2TB 예시&quot;,
+        &quot;observed&quot;: &quot;벤치마크·산식 없음&quot;
+      },
+      &quot;investor_implication&quot;: &quot;10배를 노드 운영비 전망으로 사용하거나, 배포 속도를 체인 보안 또는 거버넌스 품질의 대리 지표로 쓰기 어렵다.&quot;
+    }
+  ],
+  &quot;entities&quot;: [
+    {
+      &quot;ticker&quot;: &quot;FBTC&quot;,
+      &quot;name&quot;: &quot;피델리티 FBTC·미국 현물 비트코인 ETF 수급&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;claims&quot;: [
+        &quot;11월 대규모 순유출 뒤 연속 순유입이 관측됐지만, 방송 시점에 블랙록 집계가 나오지 않아 3거래일 연속 순유입은 확정되지 않았다.&quot;
+      ],
+      &quot;numeric_claims&quot;: [
+        &quot;12월 7~8일 2거래일 연속 순유입. 방송은 11월에는 이틀 연속 순유입이 없었다고 설명했다.&quot;,
+        &quot;피델리티 FBTC에 약 1억3천만 달러가 유입됐다고 언급.&quot;
+      ],
+      &quot;verification_notes&quot;: [
+        &quot;공개 시장 스냅샷은 조회됐지만 영상 주장을 직접 대조할 수 있는 검증 규칙이 없어 미검증으로 분류했습니다.&quot;
+      ],
+      &quot;market_snapshot&quot;: {
+        &quot;ticker&quot;: &quot;FBTC&quot;,
+        &quot;as_of&quot;: &quot;2026-12-10T22:30:43.616405+00:00&quot;,
+        &quot;current_price&quot;: 41.130001068115234,
+        &quot;market_cap&quot;: null,
+        &quot;forward_pe&quot;: null,
+        &quot;trailing_pe&quot;: null,
+        &quot;fifty_two_week_high&quot;: 85.389,
+        &quot;fifty_two_week_low&quot;: 40.05,
+        &quot;average_target_price&quot;: null,
+        &quot;source&quot;: &quot;yfinance&quot;,
+        &quot;status&quot;: &quot;verified&quot;
+      },
+      &quot;external_context_status&quot;: &quot;verified&quot;
+    }
+  ],
+  &quot;evidence&quot;: [
+    {
+      &quot;evidence_id&quot;: &quot;E1&quot;,
+      &quot;claim_id&quot;: &quot;C1&quot;,
+      &quot;title&quot;: &quot;The ‘Precious’ Metals That Trade More Like Factory Stocks Than Safe Havens&quot;,
+      &quot;source_url&quot;: &quot;https://finance.yahoo.com/markets/commodities/articles/precious-metals-trade-more-factory-201300150.html&quot;,
+      &quot;publisher&quot;: &quot;24/7 Wall St.&quot;,
+      &quot;published_at&quot;: &quot;2026-12-10T20:13:00+00:00&quot;,
+      &quot;source_tier&quot;: &quot;market_or_news&quot;,
+      &quot;excerpt&quot;: &quot;The ‘Precious’ Metals That Trade More Like Factory Stocks Than Safe Havens Oops, something went wrong Skip to navigation Skip to main content Skip to right column Home News Finance Sports More News US Politics World Tech Science Originals 2026 Elections Wea...&quot;
+    },
+    {
+      &quot;evidence_id&quot;: &quot;E2&quot;,
+      &quot;claim_id&quot;: &quot;C1&quot;,
+      &quot;title&quot;: &quot;Factory reshoring push draws $64M to metals supplier Nox&quot;,
+      &quot;source_url&quot;: &quot;https://finance.yahoo.com/small-business/articles/factory-reshoring-push-draws-64m-190832121.html&quot;,
+      &quot;publisher&quot;: &quot;FreightWaves&quot;,
+      &quot;published_at&quot;: &quot;2026-12-10T19:08:32+00:00&quot;,
+      &quot;source_tier&quot;: &quot;market_or_news&quot;,
+      &quot;excerpt&quot;: &quot;Factory reshoring push draws $64M to metals supplier Nox Oops, something went wrong Skip to navigation Skip to main content Skip to right column Home News Finance Sports More News US Politics World Tech Science Originals 2026 Elections Weather Newsletters F...&quot;
+    },
+    {
+      &quot;evidence_id&quot;: &quot;E4&quot;,
+      &quot;claim_id&quot;: &quot;C2&quot;,
+      &quot;title&quot;: &quot;Novelis Aluminum Helps Tackle Floating Waste in Venice Lagoon&quot;,
+      &quot;source_url&quot;: &quot;https://finance.yahoo.com/energy/articles/novelis-aluminum-helps-tackle-floating-140000967.html&quot;,
+      &quot;publisher&quot;: &quot;PR Newswire&quot;,
+      &quot;published_at&quot;: &quot;2026-12-10T14:00:00+00:00&quot;,
+      &quot;source_tier&quot;: &quot;market_or_news&quot;,
+      &quot;excerpt&quot;: &quot;Novelis Aluminum Helps Tackle Floating Waste in Venice Lagoon Oops, something went wrong Skip to navigation Skip to main content Skip to right column Home News Finance Sports More News US Politics World Tech Science Originals 2026 Elections Weather Newslett...&quot;
+    }
+  ],
+  &quot;source_policy&quot;: {
+    &quot;raw_transcript_published&quot;: false,
+    &quot;raw_transcript_in_evidence&quot;: false,
+    &quot;research_pipeline_version&quot;: 4,
+    &quot;closed_source_claims&quot;: &quot;unverified_external_source&quot;,
+    &quot;auto_caption_warning&quot;: true,
+    &quot;local_asr_warning&quot;: false
+  }
+}</pre>
+  </details>
+</article>
+</main>
+  <style>
+.reader-contents { margin: 16px 0; padding: 12px 16px; border: 1px solid var(--line, #64748b); border-radius: 12px; }
+.reader-contents > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 750; }
+.reader-contents nav { display: grid; gap: 4px; max-height: 45vh; overflow: auto; margin: 8px 0; }
+.reader-contents a { display: block; min-height: 44px; padding: 10px; border-radius: 6px; color: inherit; overflow-wrap: anywhere; }
+.reader-contents a:hover { background: #80808020; }
+.reader-contents .reader-subsection { padding-inline-start: 24px; font-size: .92em; }
+.reader-prose, .report { overflow-wrap: anywhere; line-height: 1.8; }
+.reader-prose p, .reader-prose li { max-width: 85ch; }
+.reader-prose h2, .reader-prose h3, .reader-prose h4, [data-reader-heading] { scroll-margin-top: 100px; line-height: 1.45; }
+.reader-prose h2 { margin-top: 1.8em; padding-bottom: 8px; border-bottom: 1px solid var(--line, #64748b); }
+.reader-prose h3 { margin-top: 1.5em; }
+.reader-prose li { margin: .5em 0; }
+.reader-prose pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.reader-prose blockquote { margin: 16px 0; padding: 4px 16px; border-left: 3px solid var(--accent, #64748b); }
+.reader-table { overflow: auto; max-width: 100%; margin: 16px 0; border: 1px solid var(--line, #64748b); border-radius: 10px; }
+.reader-table table { border-collapse: collapse; width: 100%; margin: 0; font-size: .92rem; }
+.reader-table th, .reader-table td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line, #64748b); min-width: 110px; max-width: 400px; overflow-wrap: anywhere; white-space: normal; }
+.reader-table th { background: #80808018; }
+.reader-table tr:nth-child(even) { background: #80808008; }
+.reader-search { display: grid; gap: 8px; margin: 16px 0; }
+.reader-search label { font-weight: 700; }
+.reader-search input { box-sizing: border-box; width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid var(--line, #64748b); border-radius: 10px; background: var(--panel, #fff); color: var(--text, #132238); font: inherit; }
+.reader-search p { margin: 0; font-size: .86rem; }
+.reader-back { position: fixed; bottom: max(14px, env(safe-area-inset-bottom)); right: 14px; z-index: 30; min-height: 44px; border: 1px solid #778899; border-radius: 99px; padding: 10px 16px; background: #18344a; color: #fff; font: 700 14px system-ui; cursor: pointer; box-shadow: 0 3px 12px #0003; }
+[data-reader-source] { margin-top: 20px; }
+[data-reader-source] > summary { min-height: 44px; cursor: pointer; }
+[data-reader-source] pre { font-size: .85rem; }
+[data-reader-source] pre, .reader-prose { min-width: 0; }
+.reader-contents :focus-visible, .reader-search :focus-visible, .reader-back:focus-visible, .reader-table:focus-visible { outline: 3px solid var(--accent, #008c95); outline-offset: 3px; }
+.reader-search + .grid > [hidden] { display: none !important; }
+@media (max-width: 600px) { .reader-prose { font-size: 1rem; } .reader-contents { padding: 8px 12px; } }
+@media print { .reader-back, .reader-search, .reader-contents, [data-reader-source] { display: none !important; } .reader-table { overflow: visible; } .reader-prose { color: #000; background: #fff; } }
+</style><script>
+(() => {
+  'use strict';
+  let serial = 0;
+  const rendered = new WeakMap();
+  const node = (tag, text) => { const el = document.createElement(tag); if (text != null) el.textContent = text; return el; };
+  function inline(parent, text) {
+    const pattern = /(`[^`]+`|\*\*[^*]+\*\*|\[[^\]]+\]\(https?:\/\/[^\s)]+\))/g;
+    let start = 0;
+    for (const match of String(text).matchAll(pattern)) {
+      parent.append(document.createTextNode(text.slice(start, match.index)));
+      const value = match[0];
+      if (value.startsWith('`')) parent.append(node('code', value.slice(1, -1)));
+      else if (value.startsWith('**')) parent.append(node('strong', value.slice(2, -2)));
+      else {
+        const link = value.match(/^\[([^\]]+)\]\((.+)\)$/);
+        const a = node('a', link[1]); a.href = link[2]; a.rel = 'noopener noreferrer'; parent.append(a);
+      }
+      start = match.index + value.length;
+    }
+    parent.append(document.createTextNode(text.slice(start)));
+  }
+  const cells = line => line.trim().replace(/^\|/, '').replace(/\|$/, '').split(/(?<!\\)\|/).map(v => v.trim().replace(/\\\|/g, '|'));
+  function markdown(source) {
+    const article = node('article'); article.className = 'reader-prose';
+    const lines = source.split(/\r?\n/); let list = null;
+    for (let i = 0; i < lines.length; i += 1) {
+      const line = lines[i], value = line.trim();
+      if (!value) { list = null; continue; }
+      if (/^```/.test(value)) {
+        const code = []; i += 1;
+        while (i < lines.length && !/^```/.test(lines[i].trim())) code.push(lines[i++]);
+        const pre = node('pre'); pre.append(node('code', code.join('\n'))); article.append(pre); list = null; continue;
+      }
+      if (i + 1 < lines.length && value.includes('|') && cells(lines[i + 1]).every(v => /^:?-{3,}:?$/.test(v))) {
+        const table = node('table'), head = node('thead'), body = node('tbody');
+        const row = (values, tag) => { const tr = node('tr'); values.forEach(v => { const cell = node(tag); if (tag === 'th') cell.scope = 'col'; inline(cell, v); tr.append(cell); }); return tr; };
+        head.append(row(cells(line), 'th')); i += 2;
+        while (i < lines.length && lines[i].trim() && lines[i].includes('|')) body.append(row(cells(lines[i++]), 'td'));
+        i -= 1; table.append(head, body); article.append(table); list = null; continue;
+      }
+      const heading = value.match(/^(#{1,6})\s+(.+)$/);
+      if (heading) { const h = node('h' + Math.min(4, heading[1].length + 1)); inline(h, heading[2]); article.append(h); list = null; continue; }
+      const bullet = value.match(/^(?:[-*+] |\d+\. )(.+)$/);
+      if (bullet) {
+        const tag = /^\d/.test(value) ? 'ol' : 'ul';
+        if (!list || list.tagName.toLowerCase() !== tag) { list = node(tag); if (tag === 'ol') list.start = parseInt(value, 10); article.append(list); }
+        const li = node('li'); inline(li, bullet[1]); list.append(li); continue;
+      }
+      list = null;
+      if (/^(---+|\*\*\*+)$/.test(value)) { article.append(node('hr')); continue; }
+      const p = node(value.startsWith('> ') ? 'blockquote' : 'p'); inline(p, value.startsWith('> ') ? value.slice(2) : line); article.append(p);
+    }
+    return article;
+  }
+  function contents(root) {
+    root.querySelectorAll(':scope > .reader-contents').forEach(el => el.remove());
+    const headings = [...root.querySelectorAll('h2,h3,h4')].filter(h => !h.closest('.card,.run-card,.reader-contents,[data-reader-source],[hidden]'));
+    if (headings.length < 2) return;
+    const details = node('details'); details.className = 'reader-contents';
+    details.append(node('summary', '이 리포트 목차 · ' + headings.length + '개 항목'));
+    const nav = node('nav'); nav.setAttribute('aria-label', '리포트 목차');
+    headings.forEach(h => {
+      if (!h.id) h.id = 'reader-section-' + (++serial);
+      h.dataset.readerHeading = ''; h.tabIndex = -1;
+      const a = node('a', h.textContent); a.href = '#' + h.id;
+      if (h.tagName !== 'H2') a.className = 'reader-subsection';
+      a.addEventListener('click', event => {
+        event.preventDefault();
+        for (let ancestor = h.parentElement; ancestor; ancestor = ancestor.parentElement) if (ancestor.tagName === 'DETAILS') ancestor.open = true;
+        h.scrollIntoView({block: 'start'}); h.focus({preventScroll: true});
+      }); nav.append(a);
+    });
+    details.append(nav); root.prepend(details);
+  }
+  function enhance(root) {
+    if (!root) return;
+    root.querySelectorAll('pre[data-report-markdown]').forEach(pre => {
+      const previous = rendered.get(pre);
+      if (previous && previous.source === pre.textContent) return;
+      const article = markdown(pre.textContent);
+      if (previous) previous.article.replaceWith(article);
+      else {
+        const details = node('details'); details.dataset.readerSource = '';
+        details.append(node('summary', 'Markdown 원문 보기'));
+        pre.before(article, details); details.append(pre);
+      }
+      rendered.set(pre, {source: pre.textContent, article});
+    });
+    root.querySelectorAll('table').forEach(table => {
+      if (table.closest('.reader-table,.account-table-wrap,.summary-scroll')) return;
+      const wrap = node('div'); wrap.className = 'reader-table'; wrap.tabIndex = 0;
+      wrap.setAttribute('role', 'region'); wrap.setAttribute('aria-label', '리포트 표 · 가로로 스크롤하여 전체 보기');
+      table.before(wrap); wrap.append(table);
+    });
+    root.querySelectorAll('.grid').forEach(grid => {
+      const cards = [...grid.querySelectorAll(':scope > a.card')];
+      if (cards.length < 2 || grid.dataset.readerSearch) return;
+      grid.dataset.readerSearch = 'true';
+      const box = node('div'); box.className = 'reader-search';
+      const input = node('input'); input.type = 'search'; input.placeholder = '제목 · 종목 · 채널 · 키워드'; input.id = 'report-search-' + (++serial);
+      const label = node('label', '리포트 찾기'); label.htmlFor = input.id;
+      const status = node('p'); status.setAttribute('role', 'status'); status.setAttribute('aria-live', 'polite');
+      const update = () => {
+        const terms = input.value.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean); let count = 0;
+        cards.forEach(card => { card.hidden = !terms.every(t => card.textContent.toLocaleLowerCase().includes(t)); if (!card.hidden) count += 1; });
+        status.textContent = cards.length + '개 중 ' + count + '개 표시' + (count ? '' : ' · 검색어를 지우거나 다른 키워드를 입력하세요.');
+      };
+      input.addEventListener('input', update); box.append(label, input, status); grid.before(box); update();
+    });
+    contents(root);
+  }
+  window.TradingAgentsReader = {enhance};
+  const main = document.querySelector('main');
+  if (main && !main.hasAttribute('data-reader-dynamic')) enhance(main);
+  if (main) {
+    const top = node('button', '↑ 맨 위'); top.type = 'button'; top.className = 'reader-back'; top.setAttribute('aria-label', '리포트 맨 위로 이동');
+    top.addEventListener('click', () => { const target = document.querySelector('h1') || main; target.tabIndex = -1; target.scrollIntoView({block: 'start'}); target.focus({preventScroll: true}); });
+    document.body.append(top);
+  }
+})();
+</script>
+</body>
+</html>

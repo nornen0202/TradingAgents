@@ -1,0 +1,585 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>YouTube 투자자용 검증 리포트 - CES 2027에서 터질 &#x27;돈 되는 기술&#x27; 5가지, 미리 알려드립니다</title>
+  <style>
+:root {
+  color-scheme: light;
+  --bg: #f7f8fb;
+  --panel: #ffffff;
+  --text: #172033;
+  --muted: #667085;
+  --line: #d9dee8;
+  --accent: #0f766e;
+  --accent-2: #2563eb;
+  --warn: #b45309;
+  --bad: #b42318;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+main { width: min(1120px, calc(100% - 32px)); margin: 0 auto; padding: 32px 0 56px; }
+a { color: var(--accent-2); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.hero { padding: 28px 0 22px; border-bottom: 1px solid var(--line); margin-bottom: 28px; }
+.hero.compact { padding-top: 12px; }
+.hero h1 { margin: 0; font-size: clamp(28px, 4vw, 44px); line-height: 1.15; letter-spacing: 0; }
+.hero p { max-width: 760px; color: var(--muted); margin: 12px 0 0; }
+.eyebrow { color: var(--accent); font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0; margin: 0 0 8px; }
+section { margin: 28px 0; }
+h2, h3, h4, h5 { letter-spacing: 0; line-height: 1.25; }
+.synthesis-callout { padding: clamp(20px, 4vw, 34px); border: 1px solid #6ee7d8; border-radius: 18px; background: linear-gradient(135deg, #ecfdf9 0%, #eff6ff 100%); box-shadow: 0 18px 44px rgba(15, 118, 110, .12); }
+.synthesis-callout.unavailable { border-color: var(--line); background: var(--panel); box-shadow: none; }
+.synthesis-callout h2 { margin: 0; font-size: clamp(24px, 3.2vw, 36px); }
+.synthesis-callout .lead { max-width: 900px; font-size: 17px; color: #334155; }
+.cta-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.primary-link, .secondary-link { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 16px; border-radius: 999px; font-weight: 800; }
+.primary-link { color: white; background: var(--accent); }
+.secondary-link { color: var(--accent-2); border: 1px solid #93c5fd; background: white; }
+.primary-link:hover, .secondary-link:hover { text-decoration: none; filter: brightness(.97); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.card, .run { display: flex; flex-direction: column; gap: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; color: var(--text); min-height: 128px; }
+.run { padding: 16px; }
+.card:hover, .run:hover { border-color: var(--accent-2); text-decoration: none; }
+.thumb { display: flex; align-items: center; justify-content: center; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; background: #e9edf5; border-radius: 8px 8px 0 0; color: var(--muted); font-size: 13px; font-weight: 700; }
+.thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.thumb-empty span { padding: 0 14px; text-align: center; }
+.card-body { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px 16px; }
+.card strong { line-height: 1.35; }
+.source-line { color: #3f4a5f; font-weight: 600; }
+.runs { display: grid; gap: 10px; }
+.badge { display: inline-flex; width: fit-content; border-radius: 999px; padding: 2px 9px; background: #e6f4f1; color: var(--accent); font-size: 12px; font-weight: 700; }
+.status-contradicted, .status-llm_failed { background: #fee4e2; color: var(--bad); }
+.status-unverified, .status-stale { background: #fff4d6; color: var(--warn); }
+small, .muted { color: var(--muted); }
+.topnav { display: flex; gap: 14px; margin-bottom: 16px; font-size: 14px; }
+.stats { display: flex; flex-wrap: wrap; gap: 10px; }
+.stats span { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; }
+.report { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: min(5vw, 36px); }
+.report-head { border-bottom: 1px solid var(--line); margin-bottom: 24px; padding-bottom: 20px; }
+.report-head h1 { margin: 0; font-size: clamp(24px, 3.5vw, 38px); line-height: 1.2; }
+.meta { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
+.scope-note { padding: 12px 14px; border-left: 4px solid var(--warn); border-radius: 6px; background: #fff7ed; color: #7c2d12; }
+.synthesis-report h2 { margin-top: 34px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.synthesis-report h3 { margin: 24px 0 8px; color: #0f4c5c; }
+.synthesis-report p, .synthesis-report li { overflow-wrap: anywhere; }
+pre { overflow: auto; background: #111827; color: #f9fafb; border-radius: 8px; padding: 14px; }
+code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+details { margin-top: 28px; border-top: 1px solid var(--line); padding-top: 18px; }
+@media (max-width: 640px) {
+  main { width: min(100% - 20px, 1120px); padding-top: 18px; }
+  .report { padding: 18px; }
+  .synthesis-callout { border-radius: 14px; padding: 18px; }
+  .cta-row a { width: 100%; }
+  .mobile-report { border-radius: 12px; }
+}
+</style>
+</head>
+<body>
+  <main>
+<nav class="topnav"><a href="index.html">실행 목록</a><a href="../../index.html">YouTube 홈</a></nav>
+<article class="report">
+  <header class="report-head">
+    <p class="eyebrow">youtube_20261211_065126</p>
+    <h1>CES 2027에서 터질 &#x27;돈 되는 기술&#x27; 5가지, 미리 알려드립니다</h1>
+    <div class="meta">
+      <span class="badge status-unverified">unverified</span>
+      <a href="https://www.youtube.com/watch?v=JPz-ZMcwBhs">원본 영상</a>
+    </div>
+  </header>
+  <h2>CES 2027 투자 분석: 수상·시연보다 주문과 매출을 확인할 때</h2>
+<p><strong>분석 기준: 2026년 12월 11일(KST)</strong> · <a href="https://www.youtube.com/watch?v=JPz-ZMcwBhs">경제사냥꾼 분석 대상 영상</a></p>
+<p>영상이 선정한 다섯 테마는 온디바이스 AI, AI 데이터센터, 디지털 헬스, 자율주행, 휴머노이드다. 영상에서 금액을 제시한 사례 중 전력설비가 가장 컸지만, 효성중공업 수치는 <strong>두 건의 합계</strong>이며 특정 AI 데이터센터에 공급한다는 근거는 확인되지 않았다. 라이다는 개발, 로봇 구동기는 초도 공급으로 소개됐다. 계약 금액의 크기뿐 아니라 <strong>확정 주문인지, 납품·검수를 마쳤는지, 어느 분기에 매출로 인식되는지</strong>가 투자 논리를 가른다.</p>
+<h3>확인된 사실·근거: 한국 로봇 수상작의 구성만 부분 확인</h3>
+<ul>
+<li>삼일PwC 분석을 인용한 <a href="https://biz.heraldcorp.com/article/10961612?ref=naver">헤럴드경제</a>와 <a href="https://www.newsis.com/view/NISX20261207_0003899048">뉴시스</a>는 지능형 제조 로보틱스 수상작 <strong>61개 중 한국 수상작 33개</strong>를 보도했다. 뉴시스는 그중 <strong>17개가 시스템 통합·현장 솔루션 등</strong>에 해당한다고 전했다.</li>
+<li><a href="https://www.fnnews.com/news/202612070905227943">파이낸셜뉴스</a> 발췌에는 사전 공개 최고혁신상 <strong>38개</strong>가 명시돼 있다. 다만 영상이 말한 <strong>한국 제품 24개</strong>, 로봇 AI 모델·운영체제와 범용 로봇 본체 부문의 <strong>한국 수상작 각각 0개</strong>는 제공된 발췌만으로 확인되지 않는다.</li>
+</ul>
+<p>세 기사 모두 같은 보고서를 인용해 독립 집계가 아니다. 확인 범위는 <strong>사전 수상작 표본의 구성에 대한 보도</strong>까지다. 이를 최종 한국 수상 비중, 원천기술 경쟁력 전반, 또는 상용 주문의 증거로 확대할 수 없다.</p>
+<h3>영상 주장과 테마별 투자 가설</h3>
+<p>아래 수치·일정·계약은 별도로 명시하지 않는 한 <strong>영상 주장으로, 외부 근거 미확인</strong>이다. 시각은 개별 문장이 아닌 자막 구간의 시작점이다.</p>
+<h4>1. 온디바이스 AI — 제품 채택과 기기 출하를 함께 확인 (00:00:00)</h4>
+<p><strong>영상 주장:</strong> 삼성전자 UFS 5.0과 AI 서버 메모리 모듈이 혁신상을 받았고, UFS 5.0은 2026년 4분기 양산 계획이었다. 칩스앤미디어는 북미 빅테크와 영상 압축 IP 계약을, 오픈엣지테크놀로지는 차세대 모바일 메모리 지원 IP의 첫 라이선스를 발표했다고 한다. 고객 실명·금액·적용 기기가 공개되지 않았다는 설명도 원문 미확인이다.</p>
+<p><strong>상승 논리와 반론:</strong> 기기 채택과 출하가 확인되면 메모리 판매나 IP 로열티 확대 가설이 강해진다. 반대로 메모리 원가 상승이 완제품 출하를 압박하면 기기당 탑재 가치가 늘어도 부품 수요가 기대에 못 미칠 수 있다. 영상이 인용한 가트너의 D램 비용 약 5배·세계 PC 출하 22.4% 감소, 삼성전자 완제품 부문 영업손실 0.8조 원은 원표·손익표가 없어 수치와 인과 모두 미검증이다. <strong>실제 양산·출하, 적용 기기, 라이선스 매출과 로열티</strong>를 따로 확인한다. 양산 일정이 밀리거나 라이선스가 기기 채택으로 이어지지 않으면 단기 실적 가설을 낮춰야 한다.</p>
+<h4>2. AI 데이터센터 — 전력설비 수주와 데이터센터 귀속은 별개 (00:05:17)</h4>
+<p><strong>영상 주장:</strong> 효성중공업의 9월 15일 미국 초고압 변압기 계약은 두 건 합계 <strong>3,800억 원 초과</strong>이며, 한 건은 765kV 전력망용이라고 한다. 미국 빅테크 두 곳이라는 설명은 영상이 인용한 회사 설명이지 공시에서 확인된 최종 고객명이 아니다. LS일렉트릭은 11월 16일 익명 빅테크에 고·저압 배전반을 순차 공급하는 <strong>약 1,300억 원</strong> 계약을 발표했다고 한다. 거래소 공시가 없었다는 주장도 미확인이다. 엔비디아 Vera CPU와 삼성SDI UPS 배터리의 수상 등급, 삼성SDI의 화재시험 인증 및 ‘세계 최초’ 주장 역시 미확인이다.</p>
+<p><strong>상승 논리와 반론:</strong> 계약 원문과 납기가 확인되면 전력설비 매출을 추적할 출발점이 된다. 다만 일반 전력망 투자와 특정 AI 데이터센터 투자는 구분해야 한다. <strong>건별 금액·계약 상대·최종 프로젝트·납품 일정·정정 여부</strong>를 대조한다. 데이터센터 용도가 확인되지 않거나 다른 용도로 밝혀지면 AI 데이터센터 수혜액으로 계산하지 않는다. 계약이 감액·취소되거나 납기가 밀리면 해당 기간의 매출 가설도 약해진다.</p>
+<h4>3. 디지털 헬스 — 보급 지표보다 설치 완료와 매출 인식 (00:05:17)</h4>
+<p><strong>영상 주장:</strong> 씨어스(영상 표기)는 7월 기준 220개 기관·2만 병상 초과, 2026년 1~9월 매출 706억 원, 3분기 매출 97억 원·영업손실 19억 원으로 소개됐다. 회사가 서버 수급 차질로 설치가 밀렸고 10월 말 서버가 입고됐다고 설명했다는 내용도 미확인이다. 뷰노는 같은 기간 누적 매출 178억 원 중 단일 제품 비중이 87%, 3분기 영업손실이 20억 원이었다고 한다.</p>
+<p><strong>상승 논리와 반론:</strong> 씨어스의 지연분이 후속 분기에 설치·검수되고 매출로 반영되면 일시적 병목이었다는 설명이 힘을 얻는다. 계약 병상은 설치 병상과 다를 수 있고 서버 입고도 설치 완료가 아니다. 뷰노는 주력 제품 채택 확대가 성장으로 이어질 수 있지만, 높은 제품 집중도가 확인되면 해당 제품에 대한 의존도도 함께 봐야 한다. <strong>설치 완료 병상, 지연분의 매출 반영, 제품별 매출 비중, 분기 손익</strong>을 확인한다. 설치가 계속 밀리거나 매출이 회복되지 않으면 단기 반등 가설을 낮춘다.</p>
+<h4>4. 자율주행 — 허가 상한과 실제 유상 운행을 구분 (00:05:17)</h4>
+<p><strong>영상 주장:</strong> 모셔널이 라스베이거스에서 3월 안전 운전자 동승 서비스를 거쳐 현지 12월 2일 운전석을 비운 아이오닉 5 서비스를 시작했고, 웨이모에도 라스베이거스가 미국 15번째 시장이라고 한다. 네바다 당국의 3개 사업자 합산 첫 12개월 최대 7,000대 허가, 허가 대상 법인과 우버의 관계, 우버 앱의 모셔널·죽스 제공 범위는 모두 미확인이다. 에스오에스랩은 익명 북미 고객과 <strong>약 87억 원</strong> 라이다 개발·공급 계약을 공시했다고 한다. 영상이 제시한 두 단계 각각의 지급 조건은 착수 30%·출하 준비 40%·검수 완료 30%다.</p>
+<p><strong>상승 논리와 반론:</strong> 일반 승객이 이용할 수 있는 무인 유상 운행이 확대되면 상용화 가설이 강해진다. 하지만 운행 확대가 특정 라이다 공급사의 수주를 뜻하지는 않는다. <strong>실제 가동 차량·운행 구역·예약 자격·요금·안전요원 여부</strong>와 <strong>라이다 단계별 검수·별도 양산 발주</strong>를 따로 확인한다. 서비스가 제한 실증에 머물거나 개발 검수 후에도 양산 발주가 없으면 각각의 매출 확대 가설은 약해진다. 지급 비율을 분기 매출 비율로 환산할 수는 없다.</p>
+<h4>5. 휴머노이드 — 초도 납품 이후 반복 주문이 관건 (00:10:24)</h4>
+<p><strong>영상 주장:</strong> LG전자는 현지 1월 5일 걷는 클로이 공개를 예고했고 엔비디아 Jetson Thor와 학습 소프트웨어를 쓴다고 소개됐다. 삼성전자 휴머노이드 공개는 영상에서도 보도 단계이며, 레인보우로보틱스와의 지분 관계는 납품 근거가 아니다. 부품에서는 로보티즈의 프랑스 업체 대상 <strong>약 40억 원 초도 공급</strong>과 <strong>2027년 4월 18일 계약 종료일</strong>, SBB테크의 <strong>정정 후 약 22억 원과 추가 약 19억 원</strong>, 현대모비스의 보스턴 다이내믹스 아틀라스용 구동기 공급 사례가 제시됐다. SBB테크의 약 41억 원은 영상 수치의 산술 합계일 뿐이며, 정정 전 12억 원을 다시 더하지 않는다. 현대모비스의 계약액과 대수는 확인할 자료가 없다.</p>
+<p><strong>상승 논리와 반론:</strong> 검수 완료 후 같은 고객의 2차 발주가 나오거나 적용 고객이 늘면 시연보다 강한 상용화 신호다. 반면 고객·수량·납기 없는 공개나 초도 공급만으로 반복 매출을 추정할 수 없다. <strong>로보티즈의 종료일 전후 납품·검수·후속 계약, SBB테크의 정정 이후 이행 및 추가 발주, 현대모비스의 공급 수량</strong>을 확인한다. 첫 납품이 지연되거나 후속 발주가 확인되지 않으면 반복 매출 가설을 낮춘다.</p>
+<h3>가까운 체크포인트</h3>
+<p>1. <strong>CES 개막 전후:</strong> 영상 기준 라스베이거스 현지 1월 4~5일 미디어 데이, 1월 6~9일 본 전시다. 일정, 1월 4일 추가 수상작, 1월 5일 부스 기자회견, 레노버·웨이모 기조연설, CTA·애보트 헬스 허브는 CTA 원문으로 수동 확인이 필요하다. 영상의 출품 약 4,000건 및 일부 부문 74% 증가도 미확인이다. 출품, 수상, 전시 참가, 주문은 서로 다른 지표이며 개막 후 명단은 사전 집계와 분리한다.</p>
+<p>2. <strong>개막 전후 DART·KIND와 회사 IR:</strong> 원공시와 정정본을 짝지어 상대방·수량·납기·검수 조건을 확인한다. 신규 발주인지 기존 발표의 재공개인지 구분하고, 비공개 고객과 금액은 추정하지 않는다.</p>
+<p>3. <strong>다음 실적 발표:</strong> UFS 출하, 전력설비 납품, 병원 설치, 라이다 검수 및 로봇 부품 후속 주문이 실제 매출로 이어졌는지 확인한다. 계약 총액·현금 수취·납품·매출 인식은 각각 별도로 추적한다.</p>
+<h3>검증 범위와 데이터 한계</h3>
+<p>수집 자료 6건 중 관련 있는 것은 삼일PwC 보고서를 인용한 기사 3건뿐이다. 나머지 유가·캐나다 주가지수·단백질 커피 자료는 근거에서 제외했다. 수집 단계의 완료 표시는 사실 확인을 뜻하지 않는다. 주장별 검증에서는 한국 수상 집계(C2)만 부분 지지됐고, 나머지 11건은 <strong>미검증</strong>이다. 미검증은 반증을 의미하지 않는다. CTA 원문, 공시·IR, 시장 가격·밸류에이션 자료 및 확인된 티커는 제공되지 않았다.</p>
+<p>한국어 자동자막 484개에 대한 <code>transcript_quality</code>는 양호(1.0)였지만 수동 자막과 원음은 제공되지 않았다. 영상 추출 단계의 <code>source_confidence</code>(0.90~0.98)는 자막에서 내용을 식별한 확신도다. 이와 별개로 주장 검증 단계의 <code>source_confidence</code>는 외부 근거를 평가하며 C2는 0.70, 나머지는 0.00이었다. 예를 들어 라이다의 <code>asr_confidence</code>는 0.98이지만 공시 근거 점수는 0.00이다. C12의 <code>asr_confidence</code> 0.00은 종합 주장에 별도 자막 점수가 없다는 뜻이다. 로봇 모델명·프랑스 계약 상대 법인명·네바다 허가 대상은 특히 원음과 원문 대조가 필요하다.</p>
+<p><strong>폐쇄형 출처 — 미검증, 수동 확인 필요:</strong> Bloomberg·Morningstar 원문은 제공되지 않았으며 근거로 사용하지 않았다. 가트너 고객 전용 원표, 삼일PwC 세부 분류 원표, 모건스탠리의 2025년 5월 보고서에 귀속된 ‘2030년대 후반 휴머노이드 채택 가속’ 전망은 원문과 비교 기준·전제를 확인하기 전까지 사실이나 기본 시나리오로 채택하지 않는다.</p>
+  <details>
+    <summary>공개 요약 JSON</summary>
+    <pre>{
+  &quot;version&quot;: 4,
+  &quot;video_id&quot;: &quot;JPz-ZMcwBhs&quot;,
+  &quot;title&quot;: &quot;CES 2027에서 터질 &#x27;돈 되는 기술&#x27; 5가지, 미리 알려드립니다&quot;,
+  &quot;url&quot;: &quot;https://www.youtube.com/watch?v=JPz-ZMcwBhs&quot;,
+  &quot;channel&quot;: &quot;경제사냥꾼&quot;,
+  &quot;channel_id&quot;: &quot;UC7usMJDHmtbs_oegmzQKKMA&quot;,
+  &quot;source_url&quot;: &quot;https://www.youtube.com/@%EA%B2%BD%EC%A0%9C%EC%82%AC%EB%83%A5%EA%BE%BC/videos&quot;,
+  &quot;thumbnail_url&quot;: &quot;https://i.ytimg.com/vi/JPz-ZMcwBhs/maxresdefault.jpg&quot;,
+  &quot;published_at&quot;: &quot;2026-12-10T12:00:18+00:00&quot;,
+  &quot;status&quot;: &quot;unverified&quot;,
+  &quot;strategy_source_tier&quot;: &quot;STANDARD&quot;,
+  &quot;strategy_evidence_weight&quot;: &quot;STANDARD&quot;,
+  &quot;strategy_validation_policy&quot;: &quot;STANDARD_REVIEW&quot;,
+  &quot;transcript_status&quot;: &quot;available&quot;,
+  &quot;transcript_source&quot;: &quot;automatic&quot;,
+  &quot;transcript_chars&quot;: 9379,
+  &quot;transcript_quality&quot;: {
+    &quot;status&quot;: &quot;good&quot;,
+    &quot;score&quot;: 1.0,
+    &quot;warnings&quot;: [],
+    &quot;source&quot;: &quot;automatic&quot;,
+    &quot;language&quot;: &quot;Korean (Original)&quot;,
+    &quot;model_or_format&quot;: &quot;json3&quot;,
+    &quot;chars&quot;: 9379,
+    &quot;segments&quot;: 484,
+    &quot;duration_seconds&quot;: 916,
+    &quot;repeated_ngram_ratio&quot;: 0.0
+  },
+  &quot;generated_at&quot;: &quot;2026-12-11T06:51:26.292028+09:00&quot;,
+  &quot;llm_status&quot;: &quot;success&quot;,
+  &quot;research_status&quot;: &quot;success&quot;,
+  &quot;claim_verification_status&quot;: &quot;success&quot;,
+  &quot;research_pipeline_version&quot;: 4,
+  &quot;evidence_count&quot;: 6,
+  &quot;claim_status_summary&quot;: {
+    &quot;unverified&quot;: 11,
+    &quot;partially_supported&quot;: 1
+  },
+  &quot;claims&quot;: [
+    {
+      &quot;claim_id&quot;: &quot;C1&quot;,
+      &quot;claim_text&quot;: &quot;CTA는 CES 2027의 본 전시·미디어 데이 일정과 추가 수상작 공개·부스 기자회견을 예고했다. 영상은 혁신상 출품·증가율과 에너지·헬스 전시 규모도 CTA에 귀속한다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:00:00&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.94,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;현지 1월 6~9일 본 전시, 4~5일 미디어 데이, 4일 추가 수상작 공개, 5일 첫 부스 기자회견. 출품 약 4,000건, AI·디지털 헬스·로보틱스 합계 약 25%, 로보틱스·엔터프라이즈 테크 각각 전년 대비 74% 증가. 노스홀 에너지 약 40곳, 헬스 115곳 초과·6만 ft² 초과, 디지털 헬스 수상작 33개.&quot;,
+        &quot;observed&quot;: &quot;관련 CTA 원문 또는 수치 없음&quot;
+      },
+      &quot;investor_implication&quot;: &quot;행사 일정과 전시 규모는 관람·발표 확인에 활용하되, 수요나 수주를 판단하는 근거로 쓰지 않는다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C2&quot;,
+      &quot;claim_text&quot;: &quot;삼일PwC 사전 집계에서 최고혁신상 38개 중 한국 제품이 24개였고, 지능형 제조 로보틱스 수상작 61개 중 한국은 33개, 그중 시스템 통합·현장 솔루션 등은 17개였다. 로봇 AI 모델·운영체제와 범용 로봇 본체에는 한국 수상작이 없었다고 영상은 전한다.&quot;,
+      &quot;status&quot;: &quot;partially_supported&quot;,
+      &quot;confidence&quot;: 0.7,
+      &quot;supporting_evidence_ids&quot;: [
+        &quot;E2&quot;,
+        &quot;E3&quot;,
+        &quot;E4&quot;
+      ],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:00:00&quot;,
+      &quot;source_confidence&quot;: 0.7,
+      &quot;asr_confidence&quot;: 0.94,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;최고혁신상 38개 중 한국 24개, 제조 로보틱스 61개 중 한국 33개·다운스트림 17개, 두 세부 부문 한국 0건&quot;,
+        &quot;observed&quot;: &quot;2차 보도에서 38·61·33·17 확인. 한국 24개 및 세부 부문별 0건은 미확인.&quot;
+      },
+      &quot;investor_implication&quot;: &quot;사전 집계에서 확인되는 것은 일부 수상작의 현장 적용 분야 집중이다. 이를 최종 수상 비중이나 상용 수요로 확대 해석하지 않는다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C3&quot;,
+      &quot;claim_text&quot;: &quot;삼성전자 UFS 5.0과 AI 서버 메모리 모듈이 CES 혁신상을 받았고 UFS 5.0은 2026년 4분기 양산 계획이었다. 엔비디아 Vera CPU는 컴퓨터 하드웨어 최고혁신상, 삼성SDI UPS 배터리는 엔터프라이즈 테크 혁신상을 받았으며 삼성SDI는 대형 화재시험 인증을 받은 세계 첫 UPS용 배터리라고 설명했다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:00:00&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.92,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;UFS 5.0, 2026년 6월 양산 계획 발표·4분기 양산 예정, 11월 15일 수상 발표&quot;,
+        &quot;observed&quot;: &quot;관련 공식 자료 없음&quot;
+      },
+      &quot;investor_implication&quot;: &quot;수상 등급, 양산·출하 실적, 인증 및 최초 주장의 범위를 따로 확인한다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C4&quot;,
+      &quot;claim_text&quot;: &quot;가트너 인용으로 2026년 2분기 PC 제조사의 D램 비용은 전년 동기 약 5배, 3분기 세계 PC 출하는 전년 대비 22.4% 감소했다. 영상은 메모리 가격 상승이 삼성전자 반도체에는 유리했지만 완제품에는 부담이었고 완제품 부문이 3분기에 0.8조 원 영업손실을 냈다고 설명한다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:00:00&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.92,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;2026년 2분기 D램 비용 전년 동기 약 5배, 3분기 세계 PC 출하 전년 대비 −22.4%, 삼성전자 완제품 부문 3분기 영업손실 0.8조 원&quot;,
+        &quot;observed&quot;: &quot;가트너 원표, 시장 자료 및 삼성전자 부문 손익표 없음&quot;
+      },
+      &quot;investor_implication&quot;: &quot;D램 비용 지표의 분모와 삼성전자 손익의 부문 범위를 확인하기 전에는 카메라 모듈·기판 공급사 실적에 미친 영향을 가설로 남긴다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C5&quot;,
+      &quot;claim_text&quot;: &quot;칩스앤미디어는 북미 빅테크와 영상 압축 IP 라이선스를, 오픈엣지테크놀로지는 차세대 모바일 메모리 지원 IP의 첫 라이선스를 발표했다. 영상은 두 계약의 고객 실명·계약액·적용 기기가 공개되지 않았다고 전한다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:00:00&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.96,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;칩스앤미디어 2026년 7월 2일, 오픈엣지테크놀로지 4월 9일 발표, 계약액 미공개&quot;,
+        &quot;observed&quot;: &quot;관련 회사 발표 또는 공시 없음&quot;
+      },
+      &quot;investor_implication&quot;: &quot;라이선스 체결, 기기 채택, 라이선스 매출과 로열티를 구분하고 사업부 총매출을 개별 계약 매출로 보지 않는다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C6&quot;,
+      &quot;claim_text&quot;: &quot;효성중공업은 미국 초고압 변압기 계약 두 건을 공시했고 한 건은 765kV 전력망용이며, 미국 빅테크 두 곳이라는 설명은 회사 발표에 나온다고 한다. LS일렉트릭은 익명 빅테크에 고·저압 배전반을 순차 공급하는 계약을 발표했고 영상 시점 거래소 공시는 없었다고 한다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:05:17&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.97,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;효성중공업 2026년 9월 15일 2건 합계 3,800억 원 초과, 1건 765kV. LS일렉트릭 11월 16일 약 1,300억 원.&quot;,
+        &quot;observed&quot;: &quot;원공시·정정공시·회사 발표 미제공으로 건별 금액과 합계 미확인&quot;
+      },
+      &quot;investor_implication&quot;: &quot;계약별 금액·납기 및 공시상 계약 상대를 확인하고, 최종 고객과 데이터센터 용도는 별도 근거가 있을 때만 반영한다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C7&quot;,
+      &quot;claim_text&quot;: &quot;씨어스의 모니터링 보급과 누적 매출은 늘었으나 서버 수급 차질로 설치·매출 인식이 늦어졌고 서버는 10월 말 입고됐다고 한다. 뷰노는 누적 매출이 한 제품에 집중됐으며 3분기에 영업손실을 기록했다고 한다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:05:17&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.95,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;씨어스 7월 220개 기관·2만 병상 초과, 1~9월 매출 706억 원·전년 동기 2.5배 초과, 3분기 매출 97억 원·영업손실 19억 원, 서버 10월 말 입고. 뷰노 1~9월 매출 178억 원·단일 제품 87%, 3분기 영업손실 20억 원.&quot;,
+        &quot;observed&quot;: &quot;관련 분기보고서 및 IR 자료 없음&quot;
+      },
+      &quot;investor_implication&quot;: &quot;씨어스는 설치 지연분이 후속 분기 매출로 이어졌는지, 뷰노는 단일 제품 의존도와 분기 손익이 어떻게 변했는지 확인한다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C8&quot;,
+      &quot;claim_text&quot;: &quot;현대차그룹이 과반 지분을 보유한 모셔널은 라스베이거스에서 3월 안전 운전자 동승 우버 서비스를, 12월 2일에는 운전석을 비운 아이오닉 5 서비스를 시작했다고 한다. 영상은 라스베이거스가 웨이모의 미국 15번째 시장이며 네바다 당국이 세 사업자에 첫 12개월 합산 최대 7,000대를 허가했다고 전한다. 우버 앱에서 모셔널과 죽스를 이용할 수 있다는 주장도 확인 대상이다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:05:17&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.9,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;2026년 3월 동승 서비스, 현지 12월 2일 운전석을 비운 서비스, 웨이모 미국 15번째 시장, 8월 3개 사업자 첫 12개월 합산 최대 7,000대&quot;,
+        &quot;observed&quot;: &quot;관련 허가·운행·지분 자료 없음&quot;
+      },
+      &quot;investor_implication&quot;: &quot;허가 대수로 매출을 추정하지 않는다. 실제 운행 대수와 구역, 승객 자격, 안전요원, 요금 및 배차 방식이 확인돼야 상업화 수준을 판단할 수 있다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C9&quot;,
+      &quot;claim_text&quot;: &quot;에스오에스랩은 익명의 북미 빅테크와 자율주행·피지컬 AI용 라이다 개발·공급 계약을 공시했다. 단계별 지급 조건이 있고 양산품 공급은 향후 계획이라고 한다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:05:17&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.98,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;2026년 11월 18일, 약 87억 원·최근 1년 매출의 1.4배 초과, 두 단계 각각 착수 30%·출하 준비 40%·검수 완료 30%&quot;,
+        &quot;observed&quot;: &quot;관련 공시 없음&quot;
+      },
+      &quot;investor_implication&quot;: &quot;단계별 검수와 후속 양산 발주를 별개로 확인하고, 지급 조건을 분기 매출로 바로 환산하지 않는다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C10&quot;,
+      &quot;claim_text&quot;: &quot;LG전자는 현지 1월 5일 걷는 클로이 공개를 예고했고, 영상은 Jetson Thor·엔비디아 학습 소프트웨어 채택과 전년도 바퀴형 모델의 테네시 시험을 회사 설명에 귀속한다. 삼성전자 첫 휴머노이드 공개는 보도 단계이며 레인보우로보틱스의 지분 관계는 납품 증거가 아니다. 애질리티 로봇 수상과 페기 존슨 기조연설도 확인 대상이다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:10:24&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.92,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;LG 월드 프리미어 현지 2027년 1월 5일, 비교 모델은 CES 2026&quot;,
+        &quot;observed&quot;: &quot;공식 초청장·행사 안내 없음&quot;
+      },
+      &quot;investor_implication&quot;: &quot;시연 또는 공개가 이뤄져도 고객 실명·주문 대수·납품 일정이 나오기 전까지 수주와 구분한다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C11&quot;,
+      &quot;claim_text&quot;: &quot;로보티즈는 프랑스 휴머노이드 업체에 관절 구동기를 초도 공급하기로 공시했고, SBB테크는 감속기 계약을 증액한 뒤 추가 계약을 맺었다고 한다. 현대모비스는 CES 2026에서 첫 로봇 고객인 보스턴 다이내믹스의 아틀라스에 관절 구동기를 공급하기로 했다고 한다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:10:24&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.94,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;로보티즈 2026년 11월 20일 약 40억 원·전년 매출 약 10%, 2027년 4월 18일 종료. SBB테크 5월 약 12억 원→7월 약 22억 원, 8월 약 19억 원 추가, 전년 매출 절반 초과. 현대모비스 금액·대수 비공개.&quot;,
+        &quot;observed&quot;: &quot;공시·회사 발표 없음. 영상 수치의 산술 합계만 약 41억 원.&quot;
+      },
+      &quot;investor_implication&quot;: &quot;초도 공급과 반복 발주를 구분하고, 정정 전 계약액을 중복 합산하지 않는다. 현대모비스의 계약액·대수는 별도 공개가 확인되기 전까지 추정하지 않는다.&quot;
+    },
+    {
+      &quot;claim_id&quot;: &quot;C12&quot;,
+      &quot;claim_text&quot;: &quot;온디바이스 AI·AI 데이터센터·디지털 헬스·자율주행·휴머노이드는 영상이 선정한 테마다. 영상은 금액을 소개한 계약 중 전력설비가 가장 크고 라이다와 로보티즈 구동기는 각각 개발·초도 공급 단계라고 비교한다. 모건스탠리는 2025년 5월 보고서에서 휴머노이드 채택이 2030년대 후반 가속할 것으로 봤다고 인용한다.&quot;,
+      &quot;status&quot;: &quot;unverified&quot;,
+      &quot;confidence&quot;: 0.0,
+      &quot;supporting_evidence_ids&quot;: [],
+      &quot;manual_check_required&quot;: true,
+      &quot;timestamp&quot;: &quot;00:10:24&quot;,
+      &quot;source_confidence&quot;: 0.0,
+      &quot;asr_confidence&quot;: 0.0,
+      &quot;numeric_parse&quot;: {
+        &quot;claimed&quot;: &quot;5대 테마, 영상 제시액 기준 전력설비가 최대, 2025년 5월 보고서의 2030년대 후반 채택 가속 전망&quot;,
+        &quot;observed&quot;: &quot;입력 요약에 테마 5개가 명시됨. 계약 비교 및 전망 인용을 검증할 외부 자료 없음.&quot;
+      },
+      &quot;investor_implication&quot;: &quot;수상·시연, 개발·초도 공급, 확정 주문, 납품·검수, 재무제표상 매출 인식을 구분한다. 계약은 건별로 비교하고 금액 비공개 건은 순위에서 제외한다.&quot;
+    }
+  ],
+  &quot;entities&quot;: [],
+  &quot;evidence&quot;: [
+    {
+      &quot;evidence_id&quot;: &quot;E1&quot;,
+      &quot;claim_id&quot;: &quot;C1&quot;,
+      &quot;title&quot;: &quot;Oil settles $1 lower on hefty US crude stock build&quot;,
+      &quot;source_url&quot;: &quot;https://finance.yahoo.com/energy/articles/oil-edges-lower-us-crude-013458232.html&quot;,
+      &quot;publisher&quot;: &quot;Reuters&quot;,
+      &quot;published_at&quot;: &quot;2026-12-09T20:29:28+00:00&quot;,
+      &quot;source_tier&quot;: &quot;market_or_news&quot;,
+      &quot;excerpt&quot;: &quot;Oil settles $1 lower on hefty US crude stock build Oops, something went wrong Skip to navigation Skip to main content Skip to right column Home News Finance Sports More News US Politics World Tech Science Originals 2026 Elections Weather Newsletters Finance...&quot;
+    },
+    {
+      &quot;evidence_id&quot;: &quot;E2&quot;,
+      &quot;claim_id&quot;: &quot;C2&quot;,
+      &quot;title&quot;: &quot;“CES 2027는 ‘AI 이코노미’의 서막”…삼일PwC, 보고서 발간&quot;,
+      &quot;source_url&quot;: &quot;https://biz.heraldcorp.com/article/10961612?ref=naver&quot;,
+      &quot;publisher&quot;: &quot;Naver News&quot;,
+      &quot;published_at&quot;: &quot;2026-12-07T16:33:00+09:00&quot;,
+      &quot;source_tier&quot;: &quot;market_or_news&quot;,
+      &quot;excerpt&quot;: &quot;보고서는 국내 기업이 AI 모델과 범용 로봇 본체 등 원천·업스트림 영역의 경쟁력을 보완해야 한다고 지적했다. CES 2027의 지능형 제조 로보틱스 관련 최고혁신상 및 혁신상 수상작 61개를 분석한 결과, 한국은 33개... “CES 2027는 ‘AI 이코노미’의 서막”…삼일PwC, 보고서 발간 - 헤럴드경제 뉴스 경제 금융 증권 부동산 산업 정치 사회 국제 중기·바이오 IT·과학 컨슈머 생활·문화 오피니언 연예 스포츠 호남취재본부 대구&amp;경북 부산·울산·...&quot;
+    },
+    {
+      &quot;evidence_id&quot;: &quot;E3&quot;,
+      &quot;claim_id&quot;: &quot;C2&quot;,
+      &quot;title&quot;: &quot;삼일PwC \&quot;CES 2027, AI 경제 시대 서막…기술 넘어 수익 창출 경쟁\&quot;&quot;,
+      &quot;source_url&quot;: &quot;https://www.newsis.com/view/NISX20261207_0003899048&quot;,
+      &quot;publisher&quot;: &quot;Naver News&quot;,
+      &quot;published_at&quot;: &quot;2026-12-07T16:23:00+09:00&quot;,
+      &quot;source_tier&quot;: &quot;news&quot;,
+      &quot;excerpt&quot;: &quot;분야 최고혁신상 및 혁신상 수상작 61개 중 한국 기업 수상작은 33개에 달했지만 이 중 17개가 시스템 통합과 현장 솔루션 등 다운스트림 영역에 집중됐다. 로봇의 두뇌에 해당하는 AI 모델·운영체제와 범용 로봇...&quot;
+    },
+    {
+      &quot;evidence_id&quot;: &quot;E5&quot;,
+      &quot;claim_id&quot;: &quot;C5&quot;,
+      &quot;title&quot;: &quot;TSX Closer: the Index Tumbles 2.3% as Base Metals, Healthcare and Technology Stocks Lead Declines&quot;,
+      &quot;source_url&quot;: &quot;https://finance.yahoo.com/markets/world-indices/articles/tsx-closer-index-tumbles-2-212556906.html&quot;,
+      &quot;publisher&quot;: &quot;MT Newswires&quot;,
+      &quot;published_at&quot;: &quot;2026-12-10T21:25:56+00:00&quot;,
+      &quot;source_tier&quot;: &quot;news&quot;,
+      &quot;excerpt&quot;: &quot;&quot;
+    },
+    {
+      &quot;evidence_id&quot;: &quot;E6&quot;,
+      &quot;claim_id&quot;: &quot;C8&quot;,
+      &quot;title&quot;: &quot;Protein Coffee Market - Global Size, Share, Trends, and Forecast 2026-2036 | Benchmarks Leading Coffee Chains, Beverage Companies, Nutrition Brands, and Ingr...&quot;,
+      &quot;source_url&quot;: &quot;https://finance.yahoo.com/markets/stocks/articles/protein-coffee-market-global-size-155500108.html&quot;,
+      &quot;publisher&quot;: &quot;GlobeNewswire&quot;,
+      &quot;published_at&quot;: &quot;2026-12-10T15:55:00+00:00&quot;,
+      &quot;source_tier&quot;: &quot;news&quot;,
+      &quot;excerpt&quot;: &quot;&quot;
+    }
+  ],
+  &quot;source_policy&quot;: {
+    &quot;raw_transcript_published&quot;: false,
+    &quot;raw_transcript_in_evidence&quot;: false,
+    &quot;research_pipeline_version&quot;: 4,
+    &quot;closed_source_claims&quot;: &quot;unverified_external_source&quot;,
+    &quot;auto_caption_warning&quot;: true,
+    &quot;local_asr_warning&quot;: false
+  }
+}</pre>
+  </details>
+</article>
+</main>
+  <style>
+.reader-contents { margin: 16px 0; padding: 12px 16px; border: 1px solid var(--line, #64748b); border-radius: 12px; }
+.reader-contents > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 750; }
+.reader-contents nav { display: grid; gap: 4px; max-height: 45vh; overflow: auto; margin: 8px 0; }
+.reader-contents a { display: block; min-height: 44px; padding: 10px; border-radius: 6px; color: inherit; overflow-wrap: anywhere; }
+.reader-contents a:hover { background: #80808020; }
+.reader-contents .reader-subsection { padding-inline-start: 24px; font-size: .92em; }
+.reader-prose, .report { overflow-wrap: anywhere; line-height: 1.8; }
+.reader-prose p, .reader-prose li { max-width: 85ch; }
+.reader-prose h2, .reader-prose h3, .reader-prose h4, [data-reader-heading] { scroll-margin-top: 100px; line-height: 1.45; }
+.reader-prose h2 { margin-top: 1.8em; padding-bottom: 8px; border-bottom: 1px solid var(--line, #64748b); }
+.reader-prose h3 { margin-top: 1.5em; }
+.reader-prose li { margin: .5em 0; }
+.reader-prose pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.reader-prose blockquote { margin: 16px 0; padding: 4px 16px; border-left: 3px solid var(--accent, #64748b); }
+.reader-table { overflow: auto; max-width: 100%; margin: 16px 0; border: 1px solid var(--line, #64748b); border-radius: 10px; }
+.reader-table table { border-collapse: collapse; width: 100%; margin: 0; font-size: .92rem; }
+.reader-table th, .reader-table td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line, #64748b); min-width: 110px; max-width: 400px; overflow-wrap: anywhere; white-space: normal; }
+.reader-table th { background: #80808018; }
+.reader-table tr:nth-child(even) { background: #80808008; }
+.reader-search { display: grid; gap: 8px; margin: 16px 0; }
+.reader-search label { font-weight: 700; }
+.reader-search input { box-sizing: border-box; width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid var(--line, #64748b); border-radius: 10px; background: var(--panel, #fff); color: var(--text, #132238); font: inherit; }
+.reader-search p { margin: 0; font-size: .86rem; }
+.reader-back { position: fixed; bottom: max(14px, env(safe-area-inset-bottom)); right: 14px; z-index: 30; min-height: 44px; border: 1px solid #778899; border-radius: 99px; padding: 10px 16px; background: #18344a; color: #fff; font: 700 14px system-ui; cursor: pointer; box-shadow: 0 3px 12px #0003; }
+[data-reader-source] { margin-top: 20px; }
+[data-reader-source] > summary { min-height: 44px; cursor: pointer; }
+[data-reader-source] pre { font-size: .85rem; }
+[data-reader-source] pre, .reader-prose { min-width: 0; }
+.reader-contents :focus-visible, .reader-search :focus-visible, .reader-back:focus-visible, .reader-table:focus-visible { outline: 3px solid var(--accent, #008c95); outline-offset: 3px; }
+.reader-search + .grid > [hidden] { display: none !important; }
+@media (max-width: 600px) { .reader-prose { font-size: 1rem; } .reader-contents { padding: 8px 12px; } }
+@media print { .reader-back, .reader-search, .reader-contents, [data-reader-source] { display: none !important; } .reader-table { overflow: visible; } .reader-prose { color: #000; background: #fff; } }
+</style><script>
+(() => {
+  'use strict';
+  let serial = 0;
+  const rendered = new WeakMap();
+  const node = (tag, text) => { const el = document.createElement(tag); if (text != null) el.textContent = text; return el; };
+  function inline(parent, text) {
+    const pattern = /(`[^`]+`|\*\*[^*]+\*\*|\[[^\]]+\]\(https?:\/\/[^\s)]+\))/g;
+    let start = 0;
+    for (const match of String(text).matchAll(pattern)) {
+      parent.append(document.createTextNode(text.slice(start, match.index)));
+      const value = match[0];
+      if (value.startsWith('`')) parent.append(node('code', value.slice(1, -1)));
+      else if (value.startsWith('**')) parent.append(node('strong', value.slice(2, -2)));
+      else {
+        const link = value.match(/^\[([^\]]+)\]\((.+)\)$/);
+        const a = node('a', link[1]); a.href = link[2]; a.rel = 'noopener noreferrer'; parent.append(a);
+      }
+      start = match.index + value.length;
+    }
+    parent.append(document.createTextNode(text.slice(start)));
+  }
+  const cells = line => line.trim().replace(/^\|/, '').replace(/\|$/, '').split(/(?<!\\)\|/).map(v => v.trim().replace(/\\\|/g, '|'));
+  function markdown(source) {
+    const article = node('article'); article.className = 'reader-prose';
+    const lines = source.split(/\r?\n/); let list = null;
+    for (let i = 0; i < lines.length; i += 1) {
+      const line = lines[i], value = line.trim();
+      if (!value) { list = null; continue; }
+      if (/^```/.test(value)) {
+        const code = []; i += 1;
+        while (i < lines.length && !/^```/.test(lines[i].trim())) code.push(lines[i++]);
+        const pre = node('pre'); pre.append(node('code', code.join('\n'))); article.append(pre); list = null; continue;
+      }
+      if (i + 1 < lines.length && value.includes('|') && cells(lines[i + 1]).every(v => /^:?-{3,}:?$/.test(v))) {
+        const table = node('table'), head = node('thead'), body = node('tbody');
+        const row = (values, tag) => { const tr = node('tr'); values.forEach(v => { const cell = node(tag); if (tag === 'th') cell.scope = 'col'; inline(cell, v); tr.append(cell); }); return tr; };
+        head.append(row(cells(line), 'th')); i += 2;
+        while (i < lines.length && lines[i].trim() && lines[i].includes('|')) body.append(row(cells(lines[i++]), 'td'));
+        i -= 1; table.append(head, body); article.append(table); list = null; continue;
+      }
+      const heading = value.match(/^(#{1,6})\s+(.+)$/);
+      if (heading) { const h = node('h' + Math.min(4, heading[1].length + 1)); inline(h, heading[2]); article.append(h); list = null; continue; }
+      const bullet = value.match(/^(?:[-*+] |\d+\. )(.+)$/);
+      if (bullet) {
+        const tag = /^\d/.test(value) ? 'ol' : 'ul';
+        if (!list || list.tagName.toLowerCase() !== tag) { list = node(tag); if (tag === 'ol') list.start = parseInt(value, 10); article.append(list); }
+        const li = node('li'); inline(li, bullet[1]); list.append(li); continue;
+      }
+      list = null;
+      if (/^(---+|\*\*\*+)$/.test(value)) { article.append(node('hr')); continue; }
+      const p = node(value.startsWith('> ') ? 'blockquote' : 'p'); inline(p, value.startsWith('> ') ? value.slice(2) : line); article.append(p);
+    }
+    return article;
+  }
+  function contents(root) {
+    root.querySelectorAll(':scope > .reader-contents').forEach(el => el.remove());
+    const headings = [...root.querySelectorAll('h2,h3,h4')].filter(h => !h.closest('.card,.run-card,.reader-contents,[data-reader-source],[hidden]'));
+    if (headings.length < 2) return;
+    const details = node('details'); details.className = 'reader-contents';
+    details.append(node('summary', '이 리포트 목차 · ' + headings.length + '개 항목'));
+    const nav = node('nav'); nav.setAttribute('aria-label', '리포트 목차');
+    headings.forEach(h => {
+      if (!h.id) h.id = 'reader-section-' + (++serial);
+      h.dataset.readerHeading = ''; h.tabIndex = -1;
+      const a = node('a', h.textContent); a.href = '#' + h.id;
+      if (h.tagName !== 'H2') a.className = 'reader-subsection';
+      a.addEventListener('click', event => {
+        event.preventDefault();
+        for (let ancestor = h.parentElement; ancestor; ancestor = ancestor.parentElement) if (ancestor.tagName === 'DETAILS') ancestor.open = true;
+        h.scrollIntoView({block: 'start'}); h.focus({preventScroll: true});
+      }); nav.append(a);
+    });
+    details.append(nav); root.prepend(details);
+  }
+  function enhance(root) {
+    if (!root) return;
+    root.querySelectorAll('pre[data-report-markdown]').forEach(pre => {
+      const previous = rendered.get(pre);
+      if (previous && previous.source === pre.textContent) return;
+      const article = markdown(pre.textContent);
+      if (previous) previous.article.replaceWith(article);
+      else {
+        const details = node('details'); details.dataset.readerSource = '';
+        details.append(node('summary', 'Markdown 원문 보기'));
+        pre.before(article, details); details.append(pre);
+      }
+      rendered.set(pre, {source: pre.textContent, article});
+    });
+    root.querySelectorAll('table').forEach(table => {
+      if (table.closest('.reader-table,.account-table-wrap,.summary-scroll')) return;
+      const wrap = node('div'); wrap.className = 'reader-table'; wrap.tabIndex = 0;
+      wrap.setAttribute('role', 'region'); wrap.setAttribute('aria-label', '리포트 표 · 가로로 스크롤하여 전체 보기');
+      table.before(wrap); wrap.append(table);
+    });
+    root.querySelectorAll('.grid').forEach(grid => {
+      const cards = [...grid.querySelectorAll(':scope > a.card')];
+      if (cards.length < 2 || grid.dataset.readerSearch) return;
+      grid.dataset.readerSearch = 'true';
+      const box = node('div'); box.className = 'reader-search';
+      const input = node('input'); input.type = 'search'; input.placeholder = '제목 · 종목 · 채널 · 키워드'; input.id = 'report-search-' + (++serial);
+      const label = node('label', '리포트 찾기'); label.htmlFor = input.id;
+      const status = node('p'); status.setAttribute('role', 'status'); status.setAttribute('aria-live', 'polite');
+      const update = () => {
+        const terms = input.value.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean); let count = 0;
+        cards.forEach(card => { card.hidden = !terms.every(t => card.textContent.toLocaleLowerCase().includes(t)); if (!card.hidden) count += 1; });
+        status.textContent = cards.length + '개 중 ' + count + '개 표시' + (count ? '' : ' · 검색어를 지우거나 다른 키워드를 입력하세요.');
+      };
+      input.addEventListener('input', update); box.append(label, input, status); grid.before(box); update();
+    });
+    contents(root);
+  }
+  window.TradingAgentsReader = {enhance};
+  const main = document.querySelector('main');
+  if (main && !main.hasAttribute('data-reader-dynamic')) enhance(main);
+  if (main) {
+    const top = node('button', '↑ 맨 위'); top.type = 'button'; top.className = 'reader-back'; top.setAttribute('aria-label', '리포트 맨 위로 이동');
+    top.addEventListener('click', () => { const target = document.querySelector('h1') || main; target.tabIndex = -1; target.scrollIntoView({block: 'start'}); target.focus({preventScroll: true}); });
+    document.body.append(top);
+  }
+})();
+</script>
+</body>
+</html>
