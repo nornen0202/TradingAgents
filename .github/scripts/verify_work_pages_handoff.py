@@ -10,6 +10,7 @@ from tradingagents.work.runtime import WorkRuntimeError, validate_work_report
 
 
 _MARKET_SURFACES = {"kr", "us"}
+_ADVISORY_SURFACES = {"youtube", "prism"}
 _SHA256_RE = re.compile(r"[0-9a-f]{64}")
 
 
@@ -54,6 +55,11 @@ def verify_built_site(
 ) -> dict[str, Any]:
     key, event, report_sha = _validated_binding(surface, event_id, report_sha256)
     site_root = Path(site_dir)
+    public_report_path = site_root / "work" / "v1" / key / "report" / "latest.json"
+    if key in _ADVISORY_SURFACES:
+        _verify_public_report(public_report_path, key=key, event=event, report_sha=report_sha)
+        return {"status": "SITE_VERIFIED", "surface": key, "event_id": event,
+                "report_sha256": report_sha, "public_report_path": str(public_report_path.resolve())}
     strategy_path = site_root / "mobile" / "strategy.json"
     payload = _load_object(strategy_path, label="mobile strategy payload")
     markets = payload.get("markets") if isinstance(payload.get("markets"), dict) else {}
@@ -79,7 +85,21 @@ def verify_built_site(
     else:
         _verify_safe_analysis_reference(report, lineage=lineage)
 
-    public_report_path = site_root / "work" / "v1" / key / "report" / "latest.json"
+    _verify_public_report(public_report_path, key=key, event=event, report_sha=report_sha)
+    return {
+        "status": "SITE_VERIFIED",
+        "surface": key,
+        "event_id": event,
+        "report_sha256": report_sha,
+        "lineage_status": lineage["status"],
+        "publication_mode": publication_mode,
+        "current_action_cards_enriched": lineage.get("current_action_cards_enriched") is True,
+        "strategy_path": str(strategy_path.resolve()),
+        "public_report_path": str(public_report_path.resolve()),
+    }
+
+
+def _verify_public_report(public_report_path: Path, *, key: str, event: str, report_sha: str) -> None:
     public_report = _load_object(public_report_path, label="public Work report")
     try:
         validate_work_report(public_report)
@@ -94,17 +114,6 @@ def verify_built_site(
     public_event_path = public_report_path.parent / "events" / f"{report_sha}.json"
     if not public_event_path.is_file() or public_event_path.read_bytes() != public_report_path.read_bytes():
         raise ValueError("Public Work report is not backed by the exact content-addressed event")
-    return {
-        "status": "SITE_VERIFIED",
-        "surface": key,
-        "event_id": event,
-        "report_sha256": report_sha,
-        "lineage_status": lineage["status"],
-        "publication_mode": publication_mode,
-        "current_action_cards_enriched": lineage.get("current_action_cards_enriched") is True,
-        "strategy_path": str(strategy_path.resolve()),
-        "public_report_path": str(public_report_path.resolve()),
-    }
 
 
 def _verify_safe_analysis_reference(report: dict[str, Any], *, lineage: dict[str, Any]) -> None:
@@ -126,8 +135,8 @@ def _validated_binding(surface: str, event_id: str, report_sha256: str) -> tuple
     key = str(surface or "").strip().lower()
     event = str(event_id or "").strip()
     report_sha = str(report_sha256 or "").strip().lower()
-    if key not in _MARKET_SURFACES:
-        raise ValueError("Work Pages handoff supports only KR/US market reports")
+    if key not in _MARKET_SURFACES | _ADVISORY_SURFACES:
+        raise ValueError("Unsupported Work Pages handoff surface")
     if not event.startswith(f"{key}:"):
         raise ValueError("Work Pages handoff event does not match its surface")
     if not _SHA256_RE.fullmatch(report_sha):

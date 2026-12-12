@@ -653,7 +653,7 @@ def test_history_only_publication_does_not_accept_new_research(monkeypatch, dela
     (state/'site/ai/manifest.json').write_text('{}')
     history = []
     monkeypatch.setattr(local, 'archive_fingerprint', lambda _: 'new-research')
-    monkeypatch.setattr(local, 'refresh_report_history', lambda *args: history.append(args))
+    monkeypatch.setattr(local, 'refresh_report_history', lambda *args, **kwargs: history.append(args))
     monkeypatch.setattr(local, 'verify_live', lambda _: True)
     result = local.publish(archive, state, runtime, publication_locked=True, reports_only=True)
     assert result['fingerprint'] == 'old-research'

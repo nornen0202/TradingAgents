@@ -734,10 +734,16 @@ def verify_live(site):
     if not isinstance(snapshot, dict) or snapshot != read_json(site / "pages-snapshot.json"):
         return False
     # Check exact report and strategy bytes; a successful push is not delivery.
-    relatives = ["mobile/strategy.json", "work/v1/kr/report/latest.json", "work/v1/us/report/latest.json",
-                 "reports/history.json", "reports/index.html"]
-    relatives.extend(f"work/v1/{surface}/report/{name}" for surface in ("kr", "us", "youtube", "prism")
-                     for name in ("history.json", "index.html"))
+    relatives = ["mobile/strategy.json", "reports/history.json", "reports/index.html"]
+    for surface in ("kr", "us", "youtube", "prism"):
+        report_root = f"work/v1/{surface}/report"
+        relatives.extend(f"{report_root}/{name}" for name in ("latest.json", "history.json", "index.html"))
+        latest = read_json(site / report_root / "latest.json", {})
+        if latest.get("report_sha256"):
+            event = f"{report_root}/events/{latest['report_sha256']}.json"
+            if not (site / event).is_file():
+                return False
+            relatives.append(event)
     for relative in relatives:
         path = site / relative
         if path.is_file():
@@ -802,7 +808,7 @@ def ensure_branch_pages(state):
 
 def _work_report_bindings(archive, *surfaces):
     bindings = []
-    for market in surfaces or ("kr", "us"):
+    for market in surfaces or ("kr", "us", "youtube", "prism"):
         report = read_json(Path(archive) / "work-reports" / market / "latest.json")
         if report:
             bindings.append({"surface": market, "event_id": report["event_id"], "report_sha256": report["report_sha256"]})
@@ -830,6 +836,12 @@ def publish(archive, state, runtime_dir, *, rebuild=False, publication_locked=Fa
     receipt_path = state / "publication.json"
     receipt = read_json(receipt_path, {})
     site = state / "site"
+    bindings = _work_report_bindings(archive)
+    missing_advisory = any(
+        binding["surface"] in {"youtube", "prism"}
+        and not (site / "work" / "v1" / binding["surface"] / "report" / "latest.json").is_file()
+        for binding in bindings
+    )
     # Finish the exact pushed generation before replacing it with newer inputs.
     # A slow Pages deployment can outlast the bounded propagation wait. The
     # committed snapshot also guards against a partially overwritten local build.
@@ -841,11 +853,11 @@ def publish(archive, state, runtime_dir, *, rebuild=False, publication_locked=Fa
             resume_pending = all(json.loads(git_run([
                 f"--git-dir={state / 'pages.git'}", "show", f"{receipt['commit']}:{relative}"]))
                 == read_json(site / relative) for relative in relatives)
-    if receipt.get("fingerprint") == fingerprint and receipt.get("status") == "DELIVERY_VERIFIED" and not rebuild and not reports_only:
+    if receipt.get("fingerprint") == fingerprint and receipt.get("status") == "DELIVERY_VERIFIED" and not rebuild and not reports_only and not missing_advisory:
         complete_handoffs(site, runtime_dir, receipt)
         return receipt
     if not resume_pending and (receipt.get("fingerprint") != fingerprint or not receipt.get("commit")
-                               or receipt.get("status") in {"BUILDING", "BUILD_FAILED"} or rebuild or reports_only):
+                               or receipt.get("status") in {"BUILDING", "BUILD_FAILED"} or rebuild or reports_only or missing_advisory):
         from tradingagents.scheduled.config import load_scheduled_config
         from tradingagents.scheduled.site import build_site
 
@@ -859,14 +871,14 @@ def publish(archive, state, runtime_dir, *, rebuild=False, publication_locked=Fa
         # long build runs must not fail verification of the site built from the
         # previous one; the changed outbox fingerprint rebuilds it next run.
         try:
-            bindings = _work_report_bindings(archive)
+            pinned_reports = {item["surface"]: item["report_sha256"] for item in bindings}
             if reports_only:
-                refresh_report_history(archive, state, receipt)
+                refresh_report_history(archive, state, receipt, pinned_reports=pinned_reports)
             else:
                 # Every Work and mobile page reads the generation bound above, never
                 # a later ``latest.json``.
                 build_site(archive, site, config.site,
-                           pinned_work_reports={item["surface"]: item["report_sha256"] for item in bindings})
+                           pinned_work_reports=pinned_reports)
                 from tradingagents.execution.prism_autotrader import load_autotrader_policy
                 from tradingagents.execution.public_autotrader_dashboard import build_public_autotrader_dashboard
 
@@ -927,7 +939,7 @@ def publish(archive, state, runtime_dir, *, rebuild=False, publication_locked=Fa
     return receipt
 
 
-def refresh_report_history(archive, state, receipt):
+def refresh_report_history(archive, state, receipt, *, pinned_reports=None):
     """Extend an exactly committed site under the existing publication lock."""
     if receipt.get("status") != "DELIVERY_VERIFIED" or not receipt.get("commit"):
         raise ValueError("History publication requires a verified base publication")
@@ -948,7 +960,7 @@ def refresh_report_history(archive, state, receipt):
     from tradingagents.work.site import _publish_latest_report
     for surface in ("kr", "us", "youtube", "prism"):
         _publish_latest_report(root=site / "work" / "v1", archive_dir=archive,
-                               surface=surface, url_prefix=f"{PUBLIC_BASE}/work/v1")
+                               surface=surface, url_prefix=f"{PUBLIC_BASE}/work/v1", pinned_work_reports=pinned_reports)
     from tradingagents.scheduled.config import load_scheduled_config
     from tradingagents.scheduled.site import publish_daily_report_history
     publish_daily_report_history(archive, site, load_scheduled_config(ROOT / "config" / "scheduled_analysis.toml").site)
