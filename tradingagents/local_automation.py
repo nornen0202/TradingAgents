@@ -627,6 +627,7 @@ def archive_fingerprint(archive, state=None):
     seen: dict = {}
     now_ns = time.time_ns()
     digest = hashlib.sha256()
+    digest.update(b"work-advisory-pins-v1\0")
     digest.update(json.dumps(price_epoch(datetime.now(timezone.utc))).encode())
     # Finished manifests and final Work publications are the durable outbox.
     # Incomplete ticker output never makes an unchanged report look delivered.
@@ -738,6 +739,14 @@ def verify_live(site):
                  "reports/history.json", "reports/index.html"]
     relatives.extend(f"work/v1/{surface}/report/{name}" for surface in ("kr", "us", "youtube", "prism")
                      for name in ("history.json", "index.html"))
+    for surface in ("youtube", "prism"):
+        folder = f"work/v1/{surface}/report"
+        report = read_json(site / folder / "latest.json", {})
+        if report:
+            event = f"{folder}/events/{report['report_sha256']}.json"
+            if not (site / event).is_file():
+                return False
+            relatives.extend((f"{folder}/latest.json", event))
     for relative in relatives:
         path = site / relative
         if path.is_file():
@@ -865,8 +874,10 @@ def publish(archive, state, runtime_dir, *, rebuild=False, publication_locked=Fa
             else:
                 # Every Work and mobile page reads the generation bound above, never
                 # a later ``latest.json``.
-                build_site(archive, site, config.site,
-                           pinned_work_reports={item["surface"]: item["report_sha256"] for item in bindings})
+                advisory_bindings = _work_report_bindings(archive, "youtube", "prism")
+                build_site(archive, site, config.site, pinned_work_reports={
+                    item["surface"]: item["report_sha256"] for item in bindings + advisory_bindings
+                })
                 from tradingagents.execution.prism_autotrader import load_autotrader_policy
                 from tradingagents.execution.public_autotrader_dashboard import build_public_autotrader_dashboard
 
