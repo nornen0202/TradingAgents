@@ -814,6 +814,11 @@ def test_report_published_during_a_long_build_does_not_fail_the_built_generation
         return {"surface": "kr", "event_id": f"kr:{name}", "report_sha256": sha}
 
     old = publish_report("a")
+    for surface, digest in (("youtube", "c" * 64), ("prism", "d" * 64)):
+        advisory = archive / "work-reports" / surface / "latest.json"
+        advisory.parent.mkdir(parents=True)
+        advisory.write_text(json.dumps({"event_id": f"{surface}:report", "report_sha256": digest}),
+                            encoding="utf-8")
     built_with = []
     pinned = []
 
@@ -838,6 +843,6 @@ def test_report_published_during_a_long_build_does_not_fail_the_built_generation
 
     assert built_with == ["kr:a"]
     # The builders are told which generation to read instead of re-resolving latest.json.
-    assert pinned == [{"kr": old["report_sha256"]}]
+    assert pinned == [{"kr": old["report_sha256"], "youtube": "c" * 64, "prism": "d" * 64}]
     assert checked == {"latest": [], "site": [old]}
     assert receipt["status"] == "DELIVERY_VERIFIED" and receipt["fingerprint"] == "before-new-report"
