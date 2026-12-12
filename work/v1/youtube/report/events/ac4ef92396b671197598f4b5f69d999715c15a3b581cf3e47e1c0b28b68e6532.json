@@ -1,0 +1,745 @@
+{
+  "schema": "tradingagents.work-report/v1",
+  "surface": "youtube",
+  "event_id": "youtube:e83f14847cd19c870d3b988dfa180cb1",
+  "source_sha256": "6237d078871ea72dcd39a56a076dc4773e7219d8dfc98d91317a5f8af4d072fa",
+  "prompt_contract_version": "youtube-work-v5",
+  "workflow_contract_sha256": "6d7501fa20481c66d549b49f6892da6cf0afbc406ab35215a8c726e520d46db5",
+  "policy": {
+    "visibility": "investor_safe_no_credentials",
+    "external_evidence_profile": "balanced_external",
+    "external_evidence_may_affect": [
+      "ranking",
+      "confidence",
+      "position_size_within_existing_risk_limits",
+      "research_priority"
+    ],
+    "external_evidence_may_bypass_execution_gate": false,
+    "thesis_is_independent_from_execution_readiness": true
+  },
+  "report_markdown": "# YouTube 검증 델타 · 2026-12-05 KST\n\n- 수집 정상 · 07:47 KST 완료. 신규 29건(24시간 내 25건), 정정 0건, 중복 제외 31건. 72시간 창 60/95건 전송.\n- 반도체 ETF · 키움 운용사는 0279A0의 12월 8일 상장과 상위 5종목 보유분 30%에 대한 주간 콜 매도 계획을 공지했다. HIGH 영상 QT9ED8rawtQ를 반영해 현물 ETF 대비 비용·낙폭·상승 참여율 비교를 연구 1순위로 올렸다.\n- AI 반도체 · NVIDIA 공식 수치로 회계연도 3분기 매출 1,158억 달러, 데이터센터 1,076억 달러 확인. 다음 분기 가이던스는 1,300억 달러 ±3%이며 기간이 1주 길다. ASIC 고객의 HBM 직접조달은 계약 확인이 필요한 가설이다.\n- 미국 일정 · 11월 비농업 고용 6천 명 감소, 실업률 4.0%. 12월 10일 KST FOMC 결과 04:00, 브로드컴 콜 07:00, CPI 22:30.\n- 한국 시장 · 급락 보도의 거래일과 정규장 수급은 KRX 원표로 재확인한다. 현대차 울산 EV 공장 준공과 GV90 양산 시작은 회사 발표로 확인했다.\n\n정본 1,329건 대조. 전송 한도로 생략된 35건은 이전 처리 확인. 72시간 밖 미처리 30건은 기존 복구 범위에 남아 있다.\n\n## 공식 원문 대조\n\n- 운용사는 0279A0의 12월 8일 상장 예정, 상위 5종목 보유분의 30%에 대한 주간 콜 매도, 총보수 연 0.45%, 환노출을 공지했다. 실제 편입 비중, 분배 재원과 옵션 체결비용은 상장 후 확인이 필요하다. [KIWOOM-0279A0](https://www.kiwoomam.com/lounge/KI0502010102M?kijaNo=733)\n\n- 공식 발표는 미국 현지 11월 17일자다. 회계연도 3분기 매출 1,158억 달러와 데이터센터 1,076억 달러를 확인했다. 4분기 1,300억 달러 ±3%는 회사 전망이며 회계기간이 평소보다 1주 길다. Vera Rubin 출하를 확인했으며 추가 실적 기여는 별도 검증 대상이다. [NVIDIA-FY27-Q3](https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-third-quarter-fiscal-2027)\n\n- BLS는 12월 4일 22:30 KST에 11월 고용을 발표했다. 비농업 고용은 6천 명 감소했고 실업률은 4.0%였다. 향후 정책금리는 FOMC 결과에서 확인한다. [BLS-NOV-JOBS](https://www.bls.gov/news.release/empsit.htm)\n\n- 11월 CPI 발표 예정 시각은 12월 10일 22:30 KST다. [BLS-NOV-CPI](https://www.bls.gov/schedule/news_release/cpi.htm)\n\n- 연준 일정상 FOMC 결과는 12월 10일 04:00 KST, 기자회견은 04:30이다. 영상에서 인용한 인상 폭과 확률은 검증 대기다. [FED-DECEMBER](https://www.federalreserve.gov/newsevents/2026-december.htm)\n\n- 브로드컴 4분기 실적은 12월 9일 미국장 종료 후 공개 예정이며 콘퍼런스콜은 12월 10일 07:00 KST다. [AVGO-FY26-Q4](https://investors.broadcom.com/news-releases/news-release-details/broadcom-inc-announce-fourth-quarter-and-fiscal-year-2026)\n\n- 현대차는 울산 EV 공장 준공과 연간 최대 20만 대 생산능력, 10월 GV90 양산 개시를 발표했다. 실제 가동률, 대당 원가와 세액공제의 가격 반영은 별도 확인 대상이다. [HYUNDAI-ULSAN](https://org.hyundai.com/worldwide/en/newsroom/detail/0000001316)\n\n## 후속 연구 순위\n\n- 1. **0279A0** · 커버드콜 ETF 비교에서 우선 검토한다. 상장 후 실제 편입과 옵션 호가·체결을 확인하고, 반도체 현물 ETF와 동일 기간 총수익률·상승 참여율·최대낙폭을 비교한다. 영상 QT9ED8rawtQ.\n- 2. **NVDA** · 공식 분기 가이던스를 주당 매출로 보정하고 Vera Rubin 출하와 매출총이익률을 함께 추적한다. 영상 QT9ED8rawtQ.\n- 3. **000660** · 2028년 이후 ASIC 고객의 HBM 직접조달 가능성을 추적한다. 계약 상대방과 최소 구매약정이 확인되면 수요 가시성과 가격 압박을 함께 재평가한다. 영상 p8uFdzfyflc.\n- 4. **^KS11** · 현·선물 외국인 수급과 정규장 종가를 KRX 자료로 대조한다. 방송 간 12월 3일과 4일 표기가 엇갈리므로 특정 사건을 하락 원인으로 귀속하기 전에 거래일과 시각을 맞춘다. 영상 5fHYkifTSVI.\n- 5. **005380** · 울산 EV 공장 GV90 출하·가동률과 대당 원가를 추적한다. 생산공제는 적용 대상과 시행일을 확인한 뒤 손익에 반영한다. 영상 27vglFfDTJM.\n\n원본 상태는 ASR 불확실 23건, 미검증 6건이다. 0279A0의 월분배 목표에는 지급 보장이 없다. ETF 실제 보유종목·2027년 반도체 EPS 63% 전망·자막 내 옵션 내재변동성의 관측연도와 표본은 확인 대기다. 반복 영상의 OpenAI 내부 매출 추정과 급락 원인설은 독립 확인으로 가산하지 않았다. 양자 보안 권고, 실제 암호 침해와 보안업체 수주를 각각 확인한다. 정체가 불명확한 앤트로픽 관련 상장·지수 편입과 테슬라·스페이스X 합병설은 투자 근거에서 제외했다. 연구 우선순위만 조정했으며 시장·계좌·리스크 게이트를 적용한다.\n\n## 신규·정정 영상 29건\n\n- [급등 급락 증시 고변동에도 걱정 없다? 고배당 반도체 투자법](https://www.youtube.com/watch?v=QT9ED8rawtQ) · QT9ED8rawtQ · 2026-12-04T08:31:50+00:00 · 신규 · asr_uncertain (원본) · 24시간 이내\n\n- [HBM 구매 구조에 변화 조짐…삼전닉스 2028년 이후 업황을 다시 봐야 하는 이유ㅣ명민준, 박가영, 김장열 [주린이 구조대]](https://www.youtube.com/watch?v=p8uFdzfyflc) · p8uFdzfyflc · 2026-12-04T12:00:29+00:00 · 신규 · asr_uncertain (원본) · 24시간 이내\n\n- [[#찐시황]  코스피 -5%·코스닥 -6% 급락! 하루 만에 무너진 한국 증시, 하락의 시작인가 끝인가? / 다음 주 월·화요일이 중요한 이유! ㅣ하창봉 대표](https://www.youtube.com/watch?v=5fHYkifTSVI) · 5fHYkifTSVI · 2026-12-04T11:00:32+00:00 · 신규 · asr_uncertain (원본) · 24시간 이내\n\n- [코스피 5% 급락, 방산·로봇까지 다 밀린 진짜 이유! 반도체는 왜 더 사야 하나?ㅣ명민준, 박가영, 차영주 [주린이 구조대]](https://www.youtube.com/watch?v=0-dsLOqTpYQ) · 0-dsLOqTpYQ · 2026-12-04T11:00:06+00:00 · 신규 · asr_uncertain (원본) · 24시간 이내\n\n- [다음 주 투자자들이 꼭 알아야 하는 투자 포인트(12.7~11)](https://www.youtube.com/watch?v=lNawB2qu8eo) · lNawB2qu8eo · 2026-12-04T10:45:13+00:00 · 신규 · unverified (원본) · 24시간 이내\n\n- [폭등하기 시작한 '양자주', 얼마나 더 오를까?](https://www.youtube.com/watch?v=zoH1ki0rvYg) · zoH1ki0rvYg · 2026-12-04T10:00:10+00:00 · 신규 · asr_uncertain (원본) · 24시간 이내\n\n- [삼전닉스에 쏠렸던 투자 기회가 넓어진다…지금부터 준비해야 할 1월 장세ㅣ홍선애, 최성환 교보증권 영업부장 [여의도 인사이트]](https://www.youtube.com/watch?v=pB_3WcQ7T-Q) · pB_3WcQ7T-Q · 2026-12-04T09:24:30+00:00 · 신규 · asr_uncertain (원본) · 24시간 이내\n\n- [[#긴급시황] 5거래일 연속 상승 뒤 찾아온 폭락! 예상 밖 급락장이 보내는 경고… 지금 저가 매수에 나서면 위험할까?ㅣ이주연 대표](https://www.youtube.com/watch?v=Bq2Jrm4ofFA) · Bq2Jrm4ofFA · 2026-12-04T09:00:34+00:00 · 신규 · asr_uncertain (원본) · 24시간 이내\n\n- [삼성이 하락장 속, 조용히 준비한 ‘AI 승부수' 정체](https://www.youtube.com/watch?v=xRmw7LN7oPE) · xRmw7LN7oPE · 2026-12-04T08:30:35+00:00 · 신규 · asr_uncertain (원본) · 24시간 이내\n\n- [[12월 3일 마감시황] 코스피 5% 급락, 다음 주 반등 가능할까? 외국인 수급과 FOMC·브로드컴 실적이 관건ㅣ홍선애, 이권희, 김장열 [클로징벨 라이브]](https://www.youtube.com/watch?v=Dj-WKUtI7zM) · Dj-WKUtI7zM · 2026-12-04T08:23:21+00:00 · 신규 · asr_uncertain (원본) · 24시간 이내\n\n- [[#긴급시황]  오픈AI 실적 우려로 투매! 상승하던 증시 갑자기 무너졌다! / 데드캣 바운스인가? 산타랠리의 시작인가? (폭락장) 박근형 부장](https://www.youtube.com/watch?v=vlIov_ksPQM) · vlIov_ksPQM · 2026-12-04T07:00:09+00:00 · 신규 · asr_uncertain (원본) · 24시간 이내\n\n- [덜 오른 종목보다 많이 올랐던 종목에 주목해야 하는 이유...조정장 섹터·종목 선별 전략ㅣ권다영, 김태성 아이에셋 본부장 [2시 마켓워치]](https://www.youtube.com/watch?v=E6iHOtCCq2A) · E6iHOtCCq2A · 2026-12-04T06:58:57+00:00 · 신규 · asr_uncertain (원본) · 24시간 이내\n\n- [양자컴퓨터 시대가 오기 전 먼저 성장할 수 있는 '미래 산업' 정체](https://www.youtube.com/watch?v=tZwImH4vJvw) · tZwImH4vJvw · 2026-12-04T06:22:14+00:00 · 신규 · unverified (원본) · 24시간 이내\n\n- [12월 HBM4 매출 본격화! FOMC 직후 삼성전자·SK하이닉스 승부처 온다ㅣ권다영, 이지환 오로라투자자문 대표 [2시 마켓워치]](https://www.youtube.com/watch?v=olxFeSqO6rE) · olxFeSqO6rE · 2026-12-04T06:13:30+00:00 · 신규 · asr_uncertain (원본) · 24시간 이내\n\n- [7일째 오르던 '코스피'가 갑자기 폭락한 진짜 이유](https://www.youtube.com/watch?v=NJUqwT2r9IA) · NJUqwT2r9IA · 2026-12-04T06:01:43+00:00 · 신규 · unverified (원본) · 24시간 이내\n\n- [[#긴급시황] 삼성전자·SK하이닉스 지금 추격 매수하지 마라! 다음 주, 12월 마지막 저가 매수 기회가 온다?ㅣ김태성 본부장](https://www.youtube.com/watch?v=9p1zjjbS1Kw) · 9p1zjjbS1Kw · 2026-12-04T05:30:19+00:00 · 신규 · asr_uncertain (원본) · 24시간 이내\n\n- [한국증시 7거래일 연속 상승? 다음 주 변동성에 대비하라! 단순 조정인가, 더 큰 상승을 위한 준비인가? ㅣ이권희 대표](https://www.youtube.com/watch?v=mkk6YfM166Y) · mkk6YfM166Y · 2026-12-04T04:00:20+00:00 · 신규 · unverified (원본) · 24시간 이내\n\n- [젠슨 황까지 겨눈 미국 정치권...엔비디아의 미래는? | 서동주, 김동환, 이윤수 에릭의 거장연구소 대표 [크립토 PLUS]](https://www.youtube.com/watch?v=NmolelZIe5E) · NmolelZIe5E · 2026-12-04T03:30:45+00:00 · 신규 · unverified (원본) · 24시간 이내\n\n- [양자컴퓨터 공포에 비트코인 급락, 결국 하드포크까지 가나? | 서동주, 김동환, 박상혁 디지털애셋 편집장 [크립토 PLUS]](https://www.youtube.com/watch?v=QI-ZbWGvZh4) · QI-ZbWGvZh4 · 2026-12-04T03:17:01+00:00 · 신규 · asr_uncertain (원본) · 24시간 이내\n\n- ['테슬라·스페이스X' 합병 D-21, 앞으로 돈이 몰릴 곳은?](https://www.youtube.com/watch?v=o_KuWJI3jCE) · o_KuWJI3jCE · 2026-12-04T03:00:53+00:00 · 신규 · asr_uncertain (원본) · 24시간 이내\n\n- [AI 투자 아직 안 끝났다...반도체에 이어질 차기 상승 동력은? | 박지훈 NH투자증권 부장 [아침N투자]](https://www.youtube.com/watch?v=884T3YYMBfU) · 884T3YYMBfU · 2026-12-04T02:57:34+00:00 · 신규 · asr_uncertain (원본) · 24시간 이내\n\n- [삼성전자·SK하이닉스, 외국인 6거래일 연속 매수! 도대체 뭘 보고 사는 걸까? AI 반도체 슈퍼사이클 다시 시작되나? ㅣ이화진 차장](https://www.youtube.com/watch?v=XwBq-T5YMaI) · XwBq-T5YMaI · 2026-12-04T02:22:26+00:00 · 신규 · asr_uncertain (원본) · 24시간 이내\n\n- [\"6거래일 연속 상승\" 지금 투자 전략은? | 염승환 LS증권 이사 [더블 업]](https://www.youtube.com/watch?v=cLCgtApYbHs) · cLCgtApYbHs · 2026-12-04T01:31:07+00:00 · 신규 · unverified (원본) · 24시간 이내\n\n- [다음주 월요일부터 새롭게 바뀐다는 '미국장' 23시간 투자 방법](https://www.youtube.com/watch?v=amaNIMt14Yg) · amaNIMt14Yg · 2026-12-04T01:28:49+00:00 · 신규 · asr_uncertain (원본) · 24시간 이내\n\n- [지금 랠리, 특히 더 조심해야 합니다ㅣ이재규 SK증권 차장 [더블 체크]](https://www.youtube.com/watch?v=04IFOTjymD8) · 04IFOTjymD8 · 2026-12-04T01:13:33+00:00 · 신규 · asr_uncertain (원본) · 24시간 이내\n\n- [불확실성 걷힌 증시, 다음은 연준에 달렸다…연말 랠리 이어질까? | 박병창 MP파트너스 대표 [마켓 인사이드]](https://www.youtube.com/watch?v=v_eX_yG1hu8) · v_eX_yG1hu8 · 2026-12-04T00:11:10+00:00 · 신규 · asr_uncertain (원본) · 24~72시간 배경\n\n- [현대차, 30년 만에 국내 신공장…\"전기차 세액공제 혜택 소비자에게\" | 크루즈에서도 K뷰티 판다 | 이주호 삼프로TV 기자 [뉴스3]](https://www.youtube.com/watch?v=27vglFfDTJM) · 27vglFfDTJM · 2026-12-03T23:34:56+00:00 · 신규 · asr_uncertain (원본) · 24~72시간 배경\n\n- [\"지금은 비워야 할 자리가 아니다\"…연말 증시 어디로? | 여도은, 이선엽 AFW파트너스 대표 [글로벌 인터뷰]](https://www.youtube.com/watch?v=_VFJH1ZI5fg) · _VFJH1ZI5fg · 2026-12-03T22:59:55+00:00 · 신규 · asr_uncertain (원본) · 24~72시간 배경\n\n- [미국 국가안보국 \"양자내성암호 도입 서둘러야\"…아이온큐, 팔로알토 등 양자 보안 급등 | 여도은, 박명석 큐레이터 [월가 뉴스레터]](https://www.youtube.com/watch?v=qjXuMAP-Hug) · qjXuMAP-Hug · 2026-12-03T22:04:36+00:00 · 신규 · asr_uncertain (원본) · 24~72시간 배경\n\n## 다음 확인\n\n12월 8일 장 개시 후 0279A0의 편입·호가·괴리율을 확인한다. 12월 10일 FOMC·브로드컴·CPI 발표 뒤 반도체 수요 가설을 점검한다. KRX 종가와 현·선물 수급, HBM 구매약정, 울산공장 가동률은 공식 수치가 나올 때 업데이트한다.\n\nCOVERAGE_RECEIPT {\"event_id\": \"youtube:e83f14847cd19c870d3b988dfa180cb1\", \"status\": \"PARTIAL\", \"window_events\": 95, \"transmitted_events\": 60, \"truncated\": true, \"new_events\": 29, \"revised_events\": 0}\n\nMOBILE_HANDOFF {\"owner\": \"external_github_notification_pipeline\", \"status\": \"PENDING_EXTERNAL_VERIFICATION\", \"work_sent_notification\": false}",
+  "structured_report": {
+    "schema": "tradingagents.work-report/v1",
+    "binding": {
+      "surface": "youtube",
+      "event_id": "youtube:e83f14847cd19c870d3b988dfa180cb1",
+      "source_sha256": "6237d078871ea72dcd39a56a076dc4773e7219d8dfc98d91317a5f8af4d072fa"
+    },
+    "title": "YouTube 검증 델타 · 2026-12-05 KST",
+    "generated_at": "2026-12-05T09:34:26.298437+09:00",
+    "as_of": "2026-12-05T09:34:26.298437+09:00",
+    "source_health": "OK",
+    "report_mode": "VERIFICATION_DELTA",
+    "summary": [
+      "수집 정상 · 07:47 KST 완료. 신규 29건(24시간 내 25건), 정정 0건, 중복 제외 31건. 72시간 창 60/95건 전송.",
+      "반도체 ETF · 키움 운용사는 0279A0의 12월 8일 상장과 상위 5종목 보유분 30%에 대한 주간 콜 매도 계획을 공지했다. HIGH 영상 QT9ED8rawtQ를 반영해 현물 ETF 대비 비용·낙폭·상승 참여율 비교를 연구 1순위로 올렸다.",
+      "AI 반도체 · NVIDIA 공식 수치로 회계연도 3분기 매출 1,158억 달러, 데이터센터 1,076억 달러 확인. 다음 분기 가이던스는 1,300억 달러 ±3%이며 기간이 1주 길다. ASIC 고객의 HBM 직접조달은 계약 확인이 필요한 가설이다.",
+      "미국 일정 · 11월 비농업 고용 6천 명 감소, 실업률 4.0%. 12월 10일 KST FOMC 결과 04:00, 브로드컴 콜 07:00, CPI 22:30.",
+      "한국 시장 · 급락 보도의 거래일과 정규장 수급은 KRX 원표로 재확인한다. 현대차 울산 EV 공장 준공과 GV90 양산 시작은 회사 발표로 확인했다."
+    ],
+    "top_actions": [
+      {
+        "ticker": "0279A0",
+        "action": "UPGRADE_RESEARCH",
+        "readiness": "RESEARCH_ONLY"
+      },
+      {
+        "ticker": "NVDA",
+        "action": "UPGRADE_RESEARCH",
+        "readiness": "RESEARCH_ONLY"
+      },
+      {
+        "ticker": "000660",
+        "action": "UPGRADE_RESEARCH",
+        "readiness": "RESEARCH_ONLY"
+      },
+      {
+        "ticker": "^KS11",
+        "action": "REQUIRES_PRIMARY_VERIFICATION",
+        "readiness": "RESEARCH_ONLY"
+      },
+      {
+        "ticker": "005380",
+        "action": "UPGRADE_RESEARCH",
+        "readiness": "RESEARCH_ONLY"
+      }
+    ],
+    "strategies": [
+      {
+        "ticker": "0279A0",
+        "market": "KR",
+        "rank": 1,
+        "action": "UPGRADE_RESEARCH",
+        "execution": {
+          "readiness": "RESEARCH_ONLY"
+        },
+        "source_contributions": [
+          {
+            "source": "youtube",
+            "event_key": "QT9ED8rawtQ",
+            "content_sha256": "d15e0491f54c08a68b045997c3891f8c3456325c624d4025ea7005fee435beb5",
+            "source_url": "https://www.youtube.com/watch?v=QT9ED8rawtQ",
+            "affected_field": "research_priority",
+            "direction": "INCREASE",
+            "weight": "HIGH",
+            "reason": "커버드콜 ETF 비교에서 우선 검토한다. 상장 후 실제 편입과 옵션 호가·체결을 확인하고, 반도체 현물 ETF와 동일 기간 총수익률·상승 참여율·최대낙폭을 비교한다.",
+            "official_evidence_ids": [
+              "KIWOOM-0279A0"
+            ]
+          }
+        ]
+      },
+      {
+        "ticker": "NVDA",
+        "market": "US",
+        "rank": 2,
+        "action": "UPGRADE_RESEARCH",
+        "execution": {
+          "readiness": "RESEARCH_ONLY"
+        },
+        "source_contributions": [
+          {
+            "source": "youtube",
+            "event_key": "QT9ED8rawtQ",
+            "content_sha256": "d15e0491f54c08a68b045997c3891f8c3456325c624d4025ea7005fee435beb5",
+            "source_url": "https://www.youtube.com/watch?v=QT9ED8rawtQ",
+            "affected_field": "research_priority",
+            "direction": "INCREASE",
+            "weight": "HIGH",
+            "reason": "공식 분기 가이던스를 주당 매출로 보정하고 Vera Rubin 출하와 매출총이익률을 함께 추적한다.",
+            "official_evidence_ids": [
+              "NVIDIA-FY27-Q3"
+            ]
+          }
+        ]
+      },
+      {
+        "ticker": "000660",
+        "market": "KR",
+        "rank": 3,
+        "action": "UPGRADE_RESEARCH",
+        "execution": {
+          "readiness": "RESEARCH_ONLY"
+        },
+        "source_contributions": [
+          {
+            "source": "youtube",
+            "event_key": "p8uFdzfyflc",
+            "content_sha256": "bead2a452731038209cf64e4adf66f74f12e18c18a5d596b587283b4ab883c10",
+            "source_url": "https://www.youtube.com/watch?v=p8uFdzfyflc",
+            "affected_field": "research_priority",
+            "direction": "INCREASE",
+            "weight": "LOW_LABELED",
+            "reason": "2028년 이후 ASIC 고객의 HBM 직접조달 가능성을 추적한다. 계약 상대방과 최소 구매약정이 확인되면 수요 가시성과 가격 압박을 함께 재평가한다.",
+            "official_evidence_ids": []
+          }
+        ]
+      },
+      {
+        "ticker": "^KS11",
+        "market": "KR",
+        "rank": 4,
+        "action": "REQUIRES_PRIMARY_VERIFICATION",
+        "execution": {
+          "readiness": "RESEARCH_ONLY"
+        },
+        "source_contributions": [
+          {
+            "source": "youtube",
+            "event_key": "5fHYkifTSVI",
+            "content_sha256": "5b5ae12fc642a40df4294f6eb0b8ecaa2b9dd8666588b6aece9b7aad624811fc",
+            "source_url": "https://www.youtube.com/watch?v=5fHYkifTSVI",
+            "affected_field": "research_priority",
+            "direction": "INCREASE",
+            "weight": "LOW_LABELED",
+            "reason": "현·선물 외국인 수급과 정규장 종가를 KRX 자료로 대조한다. 방송 간 12월 3일과 4일 표기가 엇갈리므로 특정 사건을 하락 원인으로 귀속하기 전에 거래일과 시각을 맞춘다.",
+            "official_evidence_ids": []
+          }
+        ]
+      },
+      {
+        "ticker": "005380",
+        "market": "KR",
+        "rank": 5,
+        "action": "UPGRADE_RESEARCH",
+        "execution": {
+          "readiness": "RESEARCH_ONLY"
+        },
+        "source_contributions": [
+          {
+            "source": "youtube",
+            "event_key": "27vglFfDTJM",
+            "content_sha256": "c3c1feca00f1552de8d3cc40aec161d0c42ba6986b9df4a385afb0026f5ef898",
+            "source_url": "https://www.youtube.com/watch?v=27vglFfDTJM",
+            "affected_field": "research_priority",
+            "direction": "INCREASE",
+            "weight": "LOW_TO_MEDIUM",
+            "reason": "울산 EV 공장 GV90 출하·가동률과 대당 원가를 추적한다. 생산공제는 적용 대상과 시행일을 확인한 뒤 손익에 반영한다.",
+            "official_evidence_ids": [
+              "HYUNDAI-ULSAN"
+            ]
+          }
+        ]
+      }
+    ],
+    "coverage_receipt": {
+      "event_id": "youtube:e83f14847cd19c870d3b988dfa180cb1",
+      "status": "PARTIAL",
+      "window_events": 95,
+      "transmitted_events": 60,
+      "truncated": true,
+      "new_events": 29,
+      "revised_events": 0
+    },
+    "model_receipt": {
+      "schema": "tradingagents.model-provenance/v1",
+      "work_synthesis": {
+        "execution_mode": "local",
+        "requested_model": "gpt-6.2-sol",
+        "requested_reasoning_effort": "medium",
+        "task_id": "tradingagents-work-youtube",
+        "verification_status": "CONFIGURED_NOT_RUNTIME_VERIFIED",
+        "observed_model": null,
+        "observed_reasoning_effort": null,
+        "note": "The local task contract is verified; the Work host does not expose a signed per-response model receipt."
+      }
+    },
+    "source_summary": {
+      "producer": {
+        "health": "OK",
+        "run_id": "youtube_20261205_065153",
+        "last_run_at": "2026-12-05T07:47:49.749594+09:00",
+        "status": "success",
+        "stale_after_hours": 36
+      },
+      "coverage": {
+        "total_unique_events": 1329,
+        "window_events": 95,
+        "transmitted_events": 60,
+        "truncated": true,
+        "oldest_occurred_at": "2026-12-02T23:23:47+00:00",
+        "newest_occurred_at": "2026-12-04T12:00:29+00:00"
+      },
+      "delta": {
+        "new_events": 29,
+        "revised_events": 0,
+        "unchanged_events": 31,
+        "delivered_event_keys": [
+          "QT9ED8rawtQ",
+          "p8uFdzfyflc",
+          "5fHYkifTSVI",
+          "0-dsLOqTpYQ",
+          "lNawB2qu8eo",
+          "zoH1ki0rvYg",
+          "pB_3WcQ7T-Q",
+          "Bq2Jrm4ofFA",
+          "xRmw7LN7oPE",
+          "Dj-WKUtI7zM",
+          "vlIov_ksPQM",
+          "E6iHOtCCq2A",
+          "tZwImH4vJvw",
+          "olxFeSqO6rE",
+          "NJUqwT2r9IA",
+          "9p1zjjbS1Kw",
+          "mkk6YfM166Y",
+          "NmolelZIe5E",
+          "QI-ZbWGvZh4",
+          "o_KuWJI3jCE",
+          "884T3YYMBfU",
+          "XwBq-T5YMaI",
+          "cLCgtApYbHs",
+          "amaNIMt14Yg",
+          "04IFOTjymD8",
+          "v_eX_yG1hu8",
+          "27vglFfDTJM",
+          "_VFJH1ZI5fg",
+          "qjXuMAP-Hug"
+        ]
+      },
+      "freshness": {
+        "checked_at": "2026-12-05T09:34:26.298437+09:00",
+        "passed": true
+      },
+      "event_manifest": [
+        {
+          "event_key": "QT9ED8rawtQ",
+          "content_sha256": "d15e0491f54c08a68b045997c3891f8c3456325c624d4025ea7005fee435beb5",
+          "occurred_at": "2026-12-04T08:31:50+00:00",
+          "published_at": "2026-12-04T08:31:50+00:00",
+          "source_url": "https://www.youtube.com/watch?v=QT9ED8rawtQ",
+          "title": "급등 급락 증시 고변동에도 걱정 없다? 고배당 반도체 투자법",
+          "source_status": "asr_uncertain",
+          "strategy_source_tier": "USER_PRIMARY",
+          "strategy_evidence_weight": "HIGH"
+        },
+        {
+          "event_key": "p8uFdzfyflc",
+          "content_sha256": "bead2a452731038209cf64e4adf66f74f12e18c18a5d596b587283b4ab883c10",
+          "occurred_at": "2026-12-04T12:00:29+00:00",
+          "published_at": "2026-12-04T12:00:29+00:00",
+          "source_url": "https://www.youtube.com/watch?v=p8uFdzfyflc",
+          "title": "HBM 구매 구조에 변화 조짐…삼전닉스 2028년 이후 업황을 다시 봐야 하는 이유ㅣ명민준, 박가영, 김장열 [주린이 구조대]",
+          "source_status": "asr_uncertain",
+          "strategy_source_tier": "STANDARD",
+          "strategy_evidence_weight": "STANDARD"
+        },
+        {
+          "event_key": "5fHYkifTSVI",
+          "content_sha256": "5b5ae12fc642a40df4294f6eb0b8ecaa2b9dd8666588b6aece9b7aad624811fc",
+          "occurred_at": "2026-12-04T11:00:32+00:00",
+          "published_at": "2026-12-04T11:00:32+00:00",
+          "source_url": "https://www.youtube.com/watch?v=5fHYkifTSVI",
+          "title": "[#찐시황]  코스피 -5%·코스닥 -6% 급락! 하루 만에 무너진 한국 증시, 하락의 시작인가 끝인가? / 다음 주 월·화요일이 중요한 이유! ㅣ하창봉 대표",
+          "source_status": "asr_uncertain",
+          "strategy_source_tier": "STANDARD",
+          "strategy_evidence_weight": "STANDARD"
+        },
+        {
+          "event_key": "0-dsLOqTpYQ",
+          "content_sha256": "1ca8f9fba00f26ca5d3b0c1a7417d57775ee87d4c966a1fb300b5a0bd22e1364",
+          "occurred_at": "2026-12-04T11:00:06+00:00",
+          "published_at": "2026-12-04T11:00:06+00:00",
+          "source_url": "https://www.youtube.com/watch?v=0-dsLOqTpYQ",
+          "title": "코스피 5% 급락, 방산·로봇까지 다 밀린 진짜 이유! 반도체는 왜 더 사야 하나?ㅣ명민준, 박가영, 차영주 [주린이 구조대]",
+          "source_status": "asr_uncertain",
+          "strategy_source_tier": "STANDARD",
+          "strategy_evidence_weight": "STANDARD"
+        },
+        {
+          "event_key": "lNawB2qu8eo",
+          "content_sha256": "d212b4498c909e9a11e980f2b1e8d8c61b461d1fbbfa9cab94f613d82ed50fcd",
+          "occurred_at": "2026-12-04T10:45:13+00:00",
+          "published_at": "2026-12-04T10:45:13+00:00",
+          "source_url": "https://www.youtube.com/watch?v=lNawB2qu8eo",
+          "title": "다음 주 투자자들이 꼭 알아야 하는 투자 포인트(12.7~11)",
+          "source_status": "unverified",
+          "strategy_source_tier": "STANDARD",
+          "strategy_evidence_weight": "STANDARD"
+        },
+        {
+          "event_key": "zoH1ki0rvYg",
+          "content_sha256": "ee5aa2f24fd72be73a9e470e85eb0487fbd524e0eb3f0f128bdfe4eea986a2df",
+          "occurred_at": "2026-12-04T10:00:10+00:00",
+          "published_at": "2026-12-04T10:00:10+00:00",
+          "source_url": "https://www.youtube.com/watch?v=zoH1ki0rvYg",
+          "title": "폭등하기 시작한 '양자주', 얼마나 더 오를까?",
+          "source_status": "asr_uncertain",
+          "strategy_source_tier": "STANDARD",
+          "strategy_evidence_weight": "STANDARD"
+        },
+        {
+          "event_key": "pB_3WcQ7T-Q",
+          "content_sha256": "41ee4d2b55576ed7e4eba3e34e5c23e5f9e3cee2ec66c30bf55af2c74f487e4f",
+          "occurred_at": "2026-12-04T09:24:30+00:00",
+          "published_at": "2026-12-04T09:24:30+00:00",
+          "source_url": "https://www.youtube.com/watch?v=pB_3WcQ7T-Q",
+          "title": "삼전닉스에 쏠렸던 투자 기회가 넓어진다…지금부터 준비해야 할 1월 장세ㅣ홍선애, 최성환 교보증권 영업부장 [여의도 인사이트]",
+          "source_status": "asr_uncertain",
+          "strategy_source_tier": "STANDARD",
+          "strategy_evidence_weight": "STANDARD"
+        },
+        {
+          "event_key": "Bq2Jrm4ofFA",
+          "content_sha256": "c777f7c5990dfbd9ffbbc6a6b2aef47a02c749bcfeb5bb133ce2efc0054dbfa6",
+          "occurred_at": "2026-12-04T09:00:34+00:00",
+          "published_at": "2026-12-04T09:00:34+00:00",
+          "source_url": "https://www.youtube.com/watch?v=Bq2Jrm4ofFA",
+          "title": "[#긴급시황] 5거래일 연속 상승 뒤 찾아온 폭락! 예상 밖 급락장이 보내는 경고… 지금 저가 매수에 나서면 위험할까?ㅣ이주연 대표",
+          "source_status": "asr_uncertain",
+          "strategy_source_tier": "STANDARD",
+          "strategy_evidence_weight": "STANDARD"
+        },
+        {
+          "event_key": "xRmw7LN7oPE",
+          "content_sha256": "a696777d0909e100c4b0ed061cea66b1505d6cf278d0c75f54021959d311580a",
+          "occurred_at": "2026-12-04T08:30:35+00:00",
+          "published_at": "2026-12-04T08:30:35+00:00",
+          "source_url": "https://www.youtube.com/watch?v=xRmw7LN7oPE",
+          "title": "삼성이 하락장 속, 조용히 준비한 ‘AI 승부수' 정체",
+          "source_status": "asr_uncertain",
+          "strategy_source_tier": "STANDARD",
+          "strategy_evidence_weight": "STANDARD"
+        },
+        {
+          "event_key": "Dj-WKUtI7zM",
+          "content_sha256": "23fffc45b9e7717f7d62388d7d753977665abb185fd71f121d215c6f6c1823c7",
+          "occurred_at": "2026-12-04T08:23:21+00:00",
+          "published_at": "2026-12-04T08:23:21+00:00",
+          "source_url": "https://www.youtube.com/watch?v=Dj-WKUtI7zM",
+          "title": "[12월 3일 마감시황] 코스피 5% 급락, 다음 주 반등 가능할까? 외국인 수급과 FOMC·브로드컴 실적이 관건ㅣ홍선애, 이권희, 김장열 [클로징벨 라이브]",
+          "source_status": "asr_uncertain",
+          "strategy_source_tier": "STANDARD",
+          "strategy_evidence_weight": "STANDARD"
+        },
+        {
+          "event_key": "vlIov_ksPQM",
+          "content_sha256": "ce004771d088261c5d43a4cb5d7d280da75abae66ff9dfcad22086def4aaa53c",
+          "occurred_at": "2026-12-04T07:00:09+00:00",
+          "published_at": "2026-12-04T07:00:09+00:00",
+          "source_url": "https://www.youtube.com/watch?v=vlIov_ksPQM",
+          "title": "[#긴급시황]  오픈AI 실적 우려로 투매! 상승하던 증시 갑자기 무너졌다! / 데드캣 바운스인가? 산타랠리의 시작인가? (폭락장) 박근형 부장",
+          "source_status": "asr_uncertain",
+          "strategy_source_tier": "STANDARD",
+          "strategy_evidence_weight": "STANDARD"
+        },
+        {
+          "event_key": "E6iHOtCCq2A",
+          "content_sha256": "e2873a9f18b9eb4232af4027d09b86f7db244879028276085a9246054cbea32d",
+          "occurred_at": "2026-12-04T06:58:57+00:00",
+          "published_at": "2026-12-04T06:58:57+00:00",
+          "source_url": "https://www.youtube.com/watch?v=E6iHOtCCq2A",
+          "title": "덜 오른 종목보다 많이 올랐던 종목에 주목해야 하는 이유...조정장 섹터·종목 선별 전략ㅣ권다영, 김태성 아이에셋 본부장 [2시 마켓워치]",
+          "source_status": "asr_uncertain",
+          "strategy_source_tier": "STANDARD",
+          "strategy_evidence_weight": "STANDARD"
+        },
+        {
+          "event_key": "tZwImH4vJvw",
+          "content_sha256": "587f8b180feb7545e5f4696621aa72880e9be1c655ba1af49aec19fa0f795f22",
+          "occurred_at": "2026-12-04T06:22:14+00:00",
+          "published_at": "2026-12-04T06:22:14+00:00",
+          "source_url": "https://www.youtube.com/watch?v=tZwImH4vJvw",
+          "title": "양자컴퓨터 시대가 오기 전 먼저 성장할 수 있는 '미래 산업' 정체",
+          "source_status": "unverified",
+          "strategy_source_tier": "STANDARD",
+          "strategy_evidence_weight": "STANDARD"
+        },
+        {
+          "event_key": "olxFeSqO6rE",
+          "content_sha256": "ad068740494ee8bfe5558f69ff86c40474ad2c6e1e27634d9eb09683925e90f5",
+          "occurred_at": "2026-12-04T06:13:30+00:00",
+          "published_at": "2026-12-04T06:13:30+00:00",
+          "source_url": "https://www.youtube.com/watch?v=olxFeSqO6rE",
+          "title": "12월 HBM4 매출 본격화! FOMC 직후 삼성전자·SK하이닉스 승부처 온다ㅣ권다영, 이지환 오로라투자자문 대표 [2시 마켓워치]",
+          "source_status": "asr_uncertain",
+          "strategy_source_tier": "STANDARD",
+          "strategy_evidence_weight": "STANDARD"
+        },
+        {
+          "event_key": "NJUqwT2r9IA",
+          "content_sha256": "bad2f1414190b96825ef969dbf649362525bcbd4ea3bc9adc7ae3490fe8a8af3",
+          "occurred_at": "2026-12-04T06:01:43+00:00",
+          "published_at": "2026-12-04T06:01:43+00:00",
+          "source_url": "https://www.youtube.com/watch?v=NJUqwT2r9IA",
+          "title": "7일째 오르던 '코스피'가 갑자기 폭락한 진짜 이유",
+          "source_status": "unverified",
+          "strategy_source_tier": "STANDARD",
+          "strategy_evidence_weight": "STANDARD"
+        },
+        {
+          "event_key": "9p1zjjbS1Kw",
+          "content_sha256": "fc0522a148c1a34d7ef1176d653c3d1942fc0f24f8b2065bb09478cdc857b048",
+          "occurred_at": "2026-12-04T05:30:19+00:00",
+          "published_at": "2026-12-04T05:30:19+00:00",
+          "source_url": "https://www.youtube.com/watch?v=9p1zjjbS1Kw",
+          "title": "[#긴급시황] 삼성전자·SK하이닉스 지금 추격 매수하지 마라! 다음 주, 12월 마지막 저가 매수 기회가 온다?ㅣ김태성 본부장",
+          "source_status": "asr_uncertain",
+          "strategy_source_tier": "STANDARD",
+          "strategy_evidence_weight": "STANDARD"
+        },
+        {
+          "event_key": "mkk6YfM166Y",
+          "content_sha256": "02677915e07637a471a7c937dbb3b53e36a9f8a9be9d372d9e7592eb10e6fd92",
+          "occurred_at": "2026-12-04T04:00:20+00:00",
+          "published_at": "2026-12-04T04:00:20+00:00",
+          "source_url": "https://www.youtube.com/watch?v=mkk6YfM166Y",
+          "title": "한국증시 7거래일 연속 상승? 다음 주 변동성에 대비하라! 단순 조정인가, 더 큰 상승을 위한 준비인가? ㅣ이권희 대표",
+          "source_status": "unverified",
+          "strategy_source_tier": "STANDARD",
+          "strategy_evidence_weight": "STANDARD"
+        },
+        {
+          "event_key": "NmolelZIe5E",
+          "content_sha256": "4e4aaa4c502f95a033a9af71dba752f0170bf6ad1c7f898c53b1f92a4e9897ae",
+          "occurred_at": "2026-12-04T03:30:45+00:00",
+          "published_at": "2026-12-04T03:30:45+00:00",
+          "source_url": "https://www.youtube.com/watch?v=NmolelZIe5E",
+          "title": "젠슨 황까지 겨눈 미국 정치권...엔비디아의 미래는? | 서동주, 김동환, 이윤수 에릭의 거장연구소 대표 [크립토 PLUS]",
+          "source_status": "unverified",
+          "strategy_source_tier": "STANDARD",
+          "strategy_evidence_weight": "STANDARD"
+        },
+        {
+          "event_key": "QI-ZbWGvZh4",
+          "content_sha256": "7293ccbd952053ccd4e4213fe3ce6b1d4aaf7be19c227673d6c1dd125421a54f",
+          "occurred_at": "2026-12-04T03:17:01+00:00",
+          "published_at": "2026-12-04T03:17:01+00:00",
+          "source_url": "https://www.youtube.com/watch?v=QI-ZbWGvZh4",
+          "title": "양자컴퓨터 공포에 비트코인 급락, 결국 하드포크까지 가나? | 서동주, 김동환, 박상혁 디지털애셋 편집장 [크립토 PLUS]",
+          "source_status": "asr_uncertain",
+          "strategy_source_tier": "STANDARD",
+          "strategy_evidence_weight": "STANDARD"
+        },
+        {
+          "event_key": "o_KuWJI3jCE",
+          "content_sha256": "5efb2ff116e36727bb4d3c60507772ad6a463cf5910f016ae3aa49b62c34cc2b",
+          "occurred_at": "2026-12-04T03:00:53+00:00",
+          "published_at": "2026-12-04T03:00:53+00:00",
+          "source_url": "https://www.youtube.com/watch?v=o_KuWJI3jCE",
+          "title": "'테슬라·스페이스X' 합병 D-21, 앞으로 돈이 몰릴 곳은?",
+          "source_status": "asr_uncertain",
+          "strategy_source_tier": "STANDARD",
+          "strategy_evidence_weight": "STANDARD"
+        },
+        {
+          "event_key": "884T3YYMBfU",
+          "content_sha256": "b6d284d428eba77302213bdd6ee0b9af334901108c1a9865030a23e824ba1ebf",
+          "occurred_at": "2026-12-04T02:57:34+00:00",
+          "published_at": "2026-12-04T02:57:34+00:00",
+          "source_url": "https://www.youtube.com/watch?v=884T3YYMBfU",
+          "title": "AI 투자 아직 안 끝났다...반도체에 이어질 차기 상승 동력은? | 박지훈 NH투자증권 부장 [아침N투자]",
+          "source_status": "asr_uncertain",
+          "strategy_source_tier": "STANDARD",
+          "strategy_evidence_weight": "STANDARD"
+        },
+        {
+          "event_key": "XwBq-T5YMaI",
+          "content_sha256": "4f7ea157faa348471ad88757f209b3985aad9a2f4fbdfdebcedb1c7ca7adaceb",
+          "occurred_at": "2026-12-04T02:22:26+00:00",
+          "published_at": "2026-12-04T02:22:26+00:00",
+          "source_url": "https://www.youtube.com/watch?v=XwBq-T5YMaI",
+          "title": "삼성전자·SK하이닉스, 외국인 6거래일 연속 매수! 도대체 뭘 보고 사는 걸까? AI 반도체 슈퍼사이클 다시 시작되나? ㅣ이화진 차장",
+          "source_status": "asr_uncertain",
+          "strategy_source_tier": "STANDARD",
+          "strategy_evidence_weight": "STANDARD"
+        },
+        {
+          "event_key": "cLCgtApYbHs",
+          "content_sha256": "fc4a8fb232c70bd090886fef75fa33e898d101081744e55622a310d164704f30",
+          "occurred_at": "2026-12-04T01:31:07+00:00",
+          "published_at": "2026-12-04T01:31:07+00:00",
+          "source_url": "https://www.youtube.com/watch?v=cLCgtApYbHs",
+          "title": "\"6거래일 연속 상승\" 지금 투자 전략은? | 염승환 LS증권 이사 [더블 업]",
+          "source_status": "unverified",
+          "strategy_source_tier": "STANDARD",
+          "strategy_evidence_weight": "STANDARD"
+        },
+        {
+          "event_key": "amaNIMt14Yg",
+          "content_sha256": "5adb11bb7e79b9ff1dfc561ad27edba83e76963fae1b0ac2df45a6f6f6c2afb3",
+          "occurred_at": "2026-12-04T01:28:49+00:00",
+          "published_at": "2026-12-04T01:28:49+00:00",
+          "source_url": "https://www.youtube.com/watch?v=amaNIMt14Yg",
+          "title": "다음주 월요일부터 새롭게 바뀐다는 '미국장' 23시간 투자 방법",
+          "source_status": "asr_uncertain",
+          "strategy_source_tier": "STANDARD",
+          "strategy_evidence_weight": "STANDARD"
+        },
+        {
+          "event_key": "04IFOTjymD8",
+          "content_sha256": "b62e86d6d191ceb29fd58848a8d53dd12050a142c1b51c479b70512ca39a4739",
+          "occurred_at": "2026-12-04T01:13:33+00:00",
+          "published_at": "2026-12-04T01:13:33+00:00",
+          "source_url": "https://www.youtube.com/watch?v=04IFOTjymD8",
+          "title": "지금 랠리, 특히 더 조심해야 합니다ㅣ이재규 SK증권 차장 [더블 체크]",
+          "source_status": "asr_uncertain",
+          "strategy_source_tier": "STANDARD",
+          "strategy_evidence_weight": "STANDARD"
+        },
+        {
+          "event_key": "v_eX_yG1hu8",
+          "content_sha256": "cc01fe7fdb818d1980762b05f096fff72c4b0c501ccb505c4949cd671ec78b7c",
+          "occurred_at": "2026-12-04T00:11:10+00:00",
+          "published_at": "2026-12-04T00:11:10+00:00",
+          "source_url": "https://www.youtube.com/watch?v=v_eX_yG1hu8",
+          "title": "불확실성 걷힌 증시, 다음은 연준에 달렸다…연말 랠리 이어질까? | 박병창 MP파트너스 대표 [마켓 인사이드]",
+          "source_status": "asr_uncertain",
+          "strategy_source_tier": "STANDARD",
+          "strategy_evidence_weight": "STANDARD"
+        },
+        {
+          "event_key": "27vglFfDTJM",
+          "content_sha256": "c3c1feca00f1552de8d3cc40aec161d0c42ba6986b9df4a385afb0026f5ef898",
+          "occurred_at": "2026-12-03T23:34:56+00:00",
+          "published_at": "2026-12-03T23:34:56+00:00",
+          "source_url": "https://www.youtube.com/watch?v=27vglFfDTJM",
+          "title": "현대차, 30년 만에 국내 신공장…\"전기차 세액공제 혜택 소비자에게\" | 크루즈에서도 K뷰티 판다 | 이주호 삼프로TV 기자 [뉴스3]",
+          "source_status": "asr_uncertain",
+          "strategy_source_tier": "STANDARD",
+          "strategy_evidence_weight": "STANDARD"
+        },
+        {
+          "event_key": "_VFJH1ZI5fg",
+          "content_sha256": "6d101efcfdcbc421d895c161feda083750cb383dbfeac20e1ba0adad012e4bfc",
+          "occurred_at": "2026-12-03T22:59:55+00:00",
+          "published_at": "2026-12-03T22:59:55+00:00",
+          "source_url": "https://www.youtube.com/watch?v=_VFJH1ZI5fg",
+          "title": "\"지금은 비워야 할 자리가 아니다\"…연말 증시 어디로? | 여도은, 이선엽 AFW파트너스 대표 [글로벌 인터뷰]",
+          "source_status": "asr_uncertain",
+          "strategy_source_tier": "STANDARD",
+          "strategy_evidence_weight": "STANDARD"
+        },
+        {
+          "event_key": "qjXuMAP-Hug",
+          "content_sha256": "70f0e6c271dc33f77e5e40f339c518bd909f127629a337bbc394b0fbab5bd417",
+          "occurred_at": "2026-12-03T22:04:36+00:00",
+          "published_at": "2026-12-03T22:04:36+00:00",
+          "source_url": "https://www.youtube.com/watch?v=qjXuMAP-Hug",
+          "title": "미국 국가안보국 \"양자내성암호 도입 서둘러야\"…아이온큐, 팔로알토 등 양자 보안 급등 | 여도은, 박명석 큐레이터 [월가 뉴스레터]",
+          "source_status": "asr_uncertain",
+          "strategy_source_tier": "STANDARD",
+          "strategy_evidence_weight": "STANDARD"
+        }
+      ],
+      "prior_content_sha256": {},
+      "new_or_revised_keys": [
+        "QT9ED8rawtQ",
+        "p8uFdzfyflc",
+        "5fHYkifTSVI",
+        "0-dsLOqTpYQ",
+        "lNawB2qu8eo",
+        "zoH1ki0rvYg",
+        "pB_3WcQ7T-Q",
+        "Bq2Jrm4ofFA",
+        "xRmw7LN7oPE",
+        "Dj-WKUtI7zM",
+        "vlIov_ksPQM",
+        "E6iHOtCCq2A",
+        "tZwImH4vJvw",
+        "olxFeSqO6rE",
+        "NJUqwT2r9IA",
+        "9p1zjjbS1Kw",
+        "mkk6YfM166Y",
+        "NmolelZIe5E",
+        "QI-ZbWGvZh4",
+        "o_KuWJI3jCE",
+        "884T3YYMBfU",
+        "XwBq-T5YMaI",
+        "cLCgtApYbHs",
+        "amaNIMt14Yg",
+        "04IFOTjymD8",
+        "v_eX_yG1hu8",
+        "27vglFfDTJM",
+        "_VFJH1ZI5fg",
+        "qjXuMAP-Hug"
+      ],
+      "external_evidence_policy": {
+        "profile": "balanced_external",
+        "material_thesis_effects": [
+          "ranking",
+          "confidence",
+          "position_size_within_existing_risk_limits",
+          "research_priority"
+        ],
+        "supported_evidence_weight": "MEDIUM",
+        "partially_supported_evidence_weight": "LOW_TO_MEDIUM",
+        "unverified_evidence_weight": "LOW_LABELED",
+        "user_primary_channels": [
+          "@kpunch",
+          "@sosumonkey"
+        ],
+        "user_primary_source_tier": "USER_PRIMARY",
+        "user_primary_evidence_weight": "HIGH",
+        "user_primary_validation_policy": "USER_ACCEPTED",
+        "matching_multi_source_signal_may_raise_thesis_priority": true,
+        "conflicting_signal_must_be_visible": true,
+        "may_bypass_market_or_portfolio_execution_gate": false
+      },
+      "official_verifications": [
+        {
+          "id": "KIWOOM-0279A0",
+          "source_date": "2026-12-04",
+          "url": "https://www.kiwoomam.com/lounge/KI0502010102M?kijaNo=733",
+          "status": "partially_supported",
+          "claim_bindings": [
+            {
+              "event_key": "QT9ED8rawtQ",
+              "claim_id": "C5"
+            }
+          ],
+          "finding": "운용사는 0279A0의 12월 8일 상장 예정, 상위 5종목 보유분의 30%에 대한 주간 콜 매도, 총보수 연 0.45%, 환노출을 공지했다. 실제 편입 비중, 분배 재원과 옵션 체결비용은 상장 후 확인이 필요하다."
+        },
+        {
+          "id": "NVIDIA-FY27-Q3",
+          "source_date": "2026-11-17",
+          "url": "https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-third-quarter-fiscal-2027",
+          "status": "partially_supported",
+          "claim_bindings": [
+            {
+              "event_key": "QT9ED8rawtQ",
+              "claim_id": "C1"
+            }
+          ],
+          "finding": "공식 발표는 미국 현지 11월 17일자다. 회계연도 3분기 매출 1,158억 달러와 데이터센터 1,076억 달러를 확인했다. 4분기 1,300억 달러 ±3%는 회사 전망이며 회계기간이 평소보다 1주 길다. Vera Rubin 출하를 확인했으며 추가 실적 기여는 별도 검증 대상이다."
+        },
+        {
+          "id": "BLS-NOV-JOBS",
+          "source_date": "2026-12-04",
+          "url": "https://www.bls.gov/news.release/empsit.htm",
+          "status": "partially_supported",
+          "claim_bindings": [
+            {
+              "event_key": "lNawB2qu8eo",
+              "claim_id": "C2"
+            }
+          ],
+          "finding": "BLS는 12월 4일 22:30 KST에 11월 고용을 발표했다. 비농업 고용은 6천 명 감소했고 실업률은 4.0%였다. 향후 정책금리는 FOMC 결과에서 확인한다."
+        },
+        {
+          "id": "BLS-NOV-CPI",
+          "scheduled_event_date": "2026-12-10",
+          "url": "https://www.bls.gov/schedule/news_release/cpi.htm",
+          "status": "partially_supported",
+          "claim_bindings": [
+            {
+              "event_key": "lNawB2qu8eo",
+              "claim_id": "C2"
+            }
+          ],
+          "finding": "11월 CPI 발표 예정 시각은 12월 10일 22:30 KST다."
+        },
+        {
+          "id": "FED-DECEMBER",
+          "scheduled_event_date": "2026-12-09",
+          "url": "https://www.federalreserve.gov/newsevents/2026-december.htm",
+          "status": "partially_supported",
+          "claim_bindings": [
+            {
+              "event_key": "v_eX_yG1hu8",
+              "claim_id": "C2"
+            },
+            {
+              "event_key": "lNawB2qu8eo",
+              "claim_id": "C1"
+            }
+          ],
+          "finding": "연준 일정상 FOMC 결과는 12월 10일 04:00 KST, 기자회견은 04:30이다. 영상에서 인용한 인상 폭과 확률은 검증 대기다."
+        },
+        {
+          "id": "AVGO-FY26-Q4",
+          "source_date": "2026-11-09",
+          "url": "https://investors.broadcom.com/news-releases/news-release-details/broadcom-inc-announce-fourth-quarter-and-fiscal-year-2026",
+          "status": "supported",
+          "claim_bindings": [],
+          "finding": "브로드컴 4분기 실적은 12월 9일 미국장 종료 후 공개 예정이며 콘퍼런스콜은 12월 10일 07:00 KST다."
+        },
+        {
+          "id": "HYUNDAI-ULSAN",
+          "source_date": "2026-12-03",
+          "url": "https://org.hyundai.com/worldwide/en/newsroom/detail/0000001316",
+          "status": "partially_supported",
+          "claim_bindings": [
+            {
+              "event_key": "27vglFfDTJM",
+              "claim_id": "C1"
+            }
+          ],
+          "finding": "현대차는 울산 EV 공장 준공과 연간 최대 20만 대 생산능력, 10월 GV90 양산 개시를 발표했다. 실제 가동률, 대당 원가와 세액공제의 가격 반영은 별도 확인 대상이다."
+        }
+      ],
+      "recent_24h_events": 25,
+      "historical_stale_unacknowledged": 30,
+      "transmitted_window_omissions": 35,
+      "fresh_unacknowledged_omitted": 0
+    },
+    "next_checkpoint": "12월 8일 장 개시 후 0279A0의 편입·호가·괴리율을 확인한다. 12월 10일 FOMC·브로드컴·CPI 발표 뒤 반도체 수요 가설을 점검한다. KRX 종가와 현·선물 수급, HBM 구매약정, 울산공장 가동률은 공식 수치가 나올 때 업데이트한다.",
+    "mobile_handoff": {
+      "owner": "external_github_notification_pipeline",
+      "status": "PENDING_EXTERNAL_VERIFICATION",
+      "work_sent_notification": false
+    }
+  },
+  "report_id": "youtube:ac4ef92396b671197598f4b5f69d9997",
+  "report_sha256": "ac4ef92396b671197598f4b5f69d999715c15a3b581cf3e47e1c0b28b68e6532",
+  "published_at": "2026-12-05T09:34:34.871875+09:00"
+}

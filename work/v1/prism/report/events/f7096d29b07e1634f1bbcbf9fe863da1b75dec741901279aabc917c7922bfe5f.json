@@ -1,0 +1,286 @@
+{
+  "schema": "tradingagents.work-report/v1",
+  "surface": "prism",
+  "event_id": "prism:e836cec97a0c919772a9a16a3c163b4e",
+  "source_sha256": "a2e49dc42bc9f62def7be04a82c73208a75db292ab4e95ba7254dd9f6f2b20ed",
+  "prompt_contract_version": "prism-work-v5",
+  "workflow_contract_sha256": "46750ba4d87c3e127db704d362c736134d7df73054a6cc449472af03a14095af",
+  "policy": {
+    "visibility": "investor_safe_no_credentials",
+    "external_evidence_profile": "balanced_external",
+    "external_evidence_may_affect": [
+      "ranking",
+      "confidence",
+      "position_size_within_existing_risk_limits",
+      "research_priority"
+    ],
+    "external_evidence_may_bypass_execution_gate": false,
+    "thesis_is_independent_from_execution_readiness": true
+  },
+  "report_markdown": "# 12월 2일 PRISM 리서치 델타\n\n수집 정상 · 12월 2일 08:25 KST 완료. 최근 24시간 창에서 04:39:02~05:46:14 KST에 기록된 신규 16건을 검토했습니다. 전송 16/16건, 정정 0건, 중복 제외 0건, 생략 0건입니다.\n\n- **BE** — 관찰 뒤 손익비 하한 미달로 진입을 보류했습니다. 확정 시세와 데이터센터 공급계약 공시 확인을 우선합니다.\n- **XYZ** — 장중 반등 관측 뒤 모멘텀 부족과 가상 업종 집중을 이유로 진입을 보류했습니다. 확정 종가·거래량 확인을 우선합니다.\n- **VRSN** — 가상 추적 손절 상향 후 비중 확대를 기록했습니다. 확정 시세로 돌파 조건을 대조합니다.\n- **ANT** — 종목 식별이 먼저입니다. 공식 상장 자료 확인 전 가격·거래량을 보류합니다.\n\n## 원문 이벤트와 연구 영향\n\n이벤트 키는 모두 `stock_ai_agent:<번호>`입니다. 미국 종목 후보의 12월 1일 관측치는 원문의 장중 수치입니다.\n\n| 구분 | 이벤트 번호 | 검토 결과 |\n| --- | --- | --- |\n| 미국 종목 관찰 | 18215 | 가상 운용 채널에서 ANT·BE·XYZ 관심 포착 |\n| BE | 18217, 18222, 18226 | 장중 관측·차트 참고 뒤 진입 보류. 원문 손익비 1.3은 자체 하한 1.5 미달. `SMA20`은 종목 매핑에서 제외 |\n| XYZ | 18218, 18223, 18227 | 장중 반등·차트 참고 뒤 진입 보류. 모멘텀과 확정 거래량을 공식 시세로 재검증 |\n| ANT | 18216, 18225 | 티커·발행사 매핑 미검증 상태에서 미진입 기록만 보존 |\n| 가상 VRSN | 18224, 18228, 18229, 18230 | 추적 손절 조정과 증액, 전후 가상 스냅샷을 단일 출처의 흐름으로 취급. 스냅샷 내 다종목 가격은 적용 보류 |\n| 첨부 | 18219, 18220, 18221 | PDF 3건 본문 미전송. 첨부와 비교 종목 표기는 가중 근거에서 제외 |\n\n`balanced_external`에서 이 단일 출처는 `LOW_LABELED`로 반영합니다. US 브리핑에는 BE·XYZ의 진입 보류 사유와 VRSN 돌파 검증을 연구 우선순위로 전달합니다. ANT는 상장 식별을 확인한 뒤 연구 대상 편입 여부를 판단합니다. KR에 연결할 검증된 종목 근거는 없습니다. 순위·투자 논지 신뢰도·비중 조정과 실행은 독립 근거 및 기존 시장·계좌·위험 검증에 따릅니다.\n\n12월 3일 오전 다음 정상 수집 때 BE·XYZ·VRSN의 확정 조정 시세와 BE 기업 공시·IR, ANT 공식 종목 식별을 확인합니다.\n\nCOVERAGE_RECEIPT {\"event_id\":\"prism:e836cec97a0c919772a9a16a3c163b4e\",\"status\":\"COMPLETE\",\"window_events\":16,\"transmitted_events\":16,\"truncated\":false,\"new_events\":16,\"revised_events\":0}\n\nMOBILE_HANDOFF {\"owner\":\"external_github_notification_pipeline\",\"status\":\"PENDING_EXTERNAL_VERIFICATION\",\"work_sent_notification\":false}",
+  "structured_report": {
+    "binding": {
+      "surface": "prism",
+      "event_id": "prism:e836cec97a0c919772a9a16a3c163b4e",
+      "source_sha256": "a2e49dc42bc9f62def7be04a82c73208a75db292ab4e95ba7254dd9f6f2b20ed"
+    },
+    "title": "12월 2일 PRISM 리서치 델타",
+    "generated_at": "2026-12-02T10:39:25.3600713+09:00",
+    "as_of": "2026-12-02T10:39:25.3600713+09:00",
+    "source_health": "OK",
+    "report_mode": "research_only",
+    "summary": "BE·XYZ는 관심 포착 뒤 진입 보류로 전환했습니다. VRSN은 가상 비중 확대의 돌파 조건을 확인할 대상으로 올렸습니다.",
+    "top_actions": [],
+    "strategies": [
+      {
+        "ticker": "BE",
+        "research_priority": "확정 조정 종가로 손익비를 다시 계산합니다. PRISM의 1.3은 자체 하한 1.5 미달입니다. 데이터센터 공급계약은 기업 공시나 IR에서 확인될 때만 근거로 반영합니다.",
+        "execution": {
+          "readiness": "RESEARCH_ONLY"
+        },
+        "source_contributions": [
+          {
+            "surface": "prism",
+            "event_key": "stock_ai_agent:18215",
+            "content_sha256": "df69e28a065425c13d61233f1d6d3f4137676d61e2cf75a477875bf09dd237b5",
+            "affected_field": "research_priority",
+            "evidence_weight": "LOW_LABELED",
+            "note": "확정 조정 종가로 손익비를 다시 계산합니다. PRISM의 1.3은 자체 하한 1.5 미달입니다. 데이터센터 공급계약은 기업 공시나 IR에서 확인될 때만 근거로 반영합니다."
+          },
+          {
+            "surface": "prism",
+            "event_key": "stock_ai_agent:18217",
+            "content_sha256": "5ad6208236705a1e32d8ee1c072ee0870ef3fc9431a66c16130004fcb1b0e918",
+            "affected_field": "research_priority",
+            "evidence_weight": "LOW_LABELED",
+            "note": "확정 조정 종가로 손익비를 다시 계산합니다. PRISM의 1.3은 자체 하한 1.5 미달입니다. 데이터센터 공급계약은 기업 공시나 IR에서 확인될 때만 근거로 반영합니다."
+          },
+          {
+            "surface": "prism",
+            "event_key": "stock_ai_agent:18222",
+            "content_sha256": "48c7f7a9b99c91602378ff47960a2e5e5f194b6d9e160a1640a4d7da7c4f2242",
+            "affected_field": "research_priority",
+            "evidence_weight": "LOW_LABELED",
+            "note": "확정 조정 종가로 손익비를 다시 계산합니다. PRISM의 1.3은 자체 하한 1.5 미달입니다. 데이터센터 공급계약은 기업 공시나 IR에서 확인될 때만 근거로 반영합니다."
+          },
+          {
+            "surface": "prism",
+            "event_key": "stock_ai_agent:18226",
+            "content_sha256": "df36b7a2bf108cbeb332356888e3cbf94cd71c0198b8ec92509c0dff82bb8221",
+            "affected_field": "research_priority",
+            "evidence_weight": "LOW_LABELED",
+            "note": "확정 조정 종가로 손익비를 다시 계산합니다. PRISM의 1.3은 자체 하한 1.5 미달입니다. 데이터센터 공급계약은 기업 공시나 IR에서 확인될 때만 근거로 반영합니다."
+          }
+        ]
+      },
+      {
+        "ticker": "XYZ",
+        "research_priority": "확정 종가·거래량으로 장중 반등과 모멘텀 지속성을 확인합니다. 원문의 업종 집중 제한은 가상 포트폴리오에 적용된 기준입니다.",
+        "execution": {
+          "readiness": "RESEARCH_ONLY"
+        },
+        "source_contributions": [
+          {
+            "surface": "prism",
+            "event_key": "stock_ai_agent:18215",
+            "content_sha256": "df69e28a065425c13d61233f1d6d3f4137676d61e2cf75a477875bf09dd237b5",
+            "affected_field": "research_priority",
+            "evidence_weight": "LOW_LABELED",
+            "note": "확정 종가·거래량으로 장중 반등과 모멘텀 지속성을 확인합니다. 원문의 업종 집중 제한은 가상 포트폴리오에 적용된 기준입니다."
+          },
+          {
+            "surface": "prism",
+            "event_key": "stock_ai_agent:18218",
+            "content_sha256": "f7abf70dd34992a1fcf87851b74c770b858abae61e8663140ccea7d9f372fd8e",
+            "affected_field": "research_priority",
+            "evidence_weight": "LOW_LABELED",
+            "note": "확정 종가·거래량으로 장중 반등과 모멘텀 지속성을 확인합니다. 원문의 업종 집중 제한은 가상 포트폴리오에 적용된 기준입니다."
+          },
+          {
+            "surface": "prism",
+            "event_key": "stock_ai_agent:18223",
+            "content_sha256": "aad6f2a09791f03ea231e72f822348f0e24ef0d5b081ba522e2c1b8495077b07",
+            "affected_field": "research_priority",
+            "evidence_weight": "LOW_LABELED",
+            "note": "확정 종가·거래량으로 장중 반등과 모멘텀 지속성을 확인합니다. 원문의 업종 집중 제한은 가상 포트폴리오에 적용된 기준입니다."
+          },
+          {
+            "surface": "prism",
+            "event_key": "stock_ai_agent:18227",
+            "content_sha256": "615b8317a1489200e94b41e7612441e8114356f14d3b49972e2d90606d4af904",
+            "affected_field": "research_priority",
+            "evidence_weight": "LOW_LABELED",
+            "note": "확정 종가·거래량으로 장중 반등과 모멘텀 지속성을 확인합니다. 원문의 업종 집중 제한은 가상 포트폴리오에 적용된 기준입니다."
+          }
+        ]
+      },
+      {
+        "ticker": "VRSN",
+        "research_priority": "11월 25일 고점과 최근 20거래일 종가 고점 돌파 여부를 확정 조정 시세로 대조합니다. 추적 손절 상향과 비중 확대는 같은 가상 포트폴리오 흐름으로 가중합니다.",
+        "execution": {
+          "readiness": "RESEARCH_ONLY"
+        },
+        "source_contributions": [
+          {
+            "surface": "prism",
+            "event_key": "stock_ai_agent:18224",
+            "content_sha256": "e3591832ec6410a5ed9d58603cb1dac9ec9100a349987e462cc2fce55d07bf69",
+            "affected_field": "research_priority",
+            "evidence_weight": "LOW_LABELED",
+            "note": "11월 25일 고점과 최근 20거래일 종가 고점 돌파 여부를 확정 조정 시세로 대조합니다. 추적 손절 상향과 비중 확대는 같은 가상 포트폴리오 흐름으로 가중합니다."
+          },
+          {
+            "surface": "prism",
+            "event_key": "stock_ai_agent:18228",
+            "content_sha256": "e8cf24637ff27577243a75c21ede5cc928359e556ed08fba5d69f897243e1714",
+            "affected_field": "research_priority",
+            "evidence_weight": "LOW_LABELED",
+            "note": "11월 25일 고점과 최근 20거래일 종가 고점 돌파 여부를 확정 조정 시세로 대조합니다. 추적 손절 상향과 비중 확대는 같은 가상 포트폴리오 흐름으로 가중합니다."
+          },
+          {
+            "surface": "prism",
+            "event_key": "stock_ai_agent:18229",
+            "content_sha256": "c8c1352e3cdde47100107793d378b3af36ac927f1478c5098e51fd90e883d473",
+            "affected_field": "research_priority",
+            "evidence_weight": "LOW_LABELED",
+            "note": "11월 25일 고점과 최근 20거래일 종가 고점 돌파 여부를 확정 조정 시세로 대조합니다. 추적 손절 상향과 비중 확대는 같은 가상 포트폴리오 흐름으로 가중합니다."
+          },
+          {
+            "surface": "prism",
+            "event_key": "stock_ai_agent:18230",
+            "content_sha256": "bb15856d4794aa88e96530e0f38d8e06008ea0612f9fb7686005d7f8d73ef2b4",
+            "affected_field": "research_priority",
+            "evidence_weight": "LOW_LABELED",
+            "note": "11월 25일 고점과 최근 20거래일 종가 고점 돌파 여부를 확정 조정 시세로 대조합니다. 추적 손절 상향과 비중 확대는 같은 가상 포트폴리오 흐름으로 가중합니다."
+          }
+        ]
+      },
+      {
+        "ticker": "ANT",
+        "research_priority": "공식 상장 목록과 종목 식별을 먼저 대조합니다. 확인 전까지 가격·거래량과 상장주 순위 반영을 보류합니다.",
+        "execution": {
+          "readiness": "RESEARCH_ONLY"
+        },
+        "source_contributions": [
+          {
+            "surface": "prism",
+            "event_key": "stock_ai_agent:18215",
+            "content_sha256": "df69e28a065425c13d61233f1d6d3f4137676d61e2cf75a477875bf09dd237b5",
+            "affected_field": "research_priority",
+            "evidence_weight": "LOW_LABELED",
+            "note": "공식 상장 목록과 종목 식별을 먼저 대조합니다. 확인 전까지 가격·거래량과 상장주 순위 반영을 보류합니다."
+          },
+          {
+            "surface": "prism",
+            "event_key": "stock_ai_agent:18216",
+            "content_sha256": "b302f26254ce5ea7aebf8a4e44cba1d6fa1e2ca303f5ac5206b1bc3cbd87c086",
+            "affected_field": "research_priority",
+            "evidence_weight": "LOW_LABELED",
+            "note": "공식 상장 목록과 종목 식별을 먼저 대조합니다. 확인 전까지 가격·거래량과 상장주 순위 반영을 보류합니다."
+          },
+          {
+            "surface": "prism",
+            "event_key": "stock_ai_agent:18225",
+            "content_sha256": "92401b4c013cd77ed57750545046c7e22ec76a426ace63071d11c3f17095658a",
+            "affected_field": "research_priority",
+            "evidence_weight": "LOW_LABELED",
+            "note": "공식 상장 목록과 종목 식별을 먼저 대조합니다. 확인 전까지 가격·거래량과 상장주 순위 반영을 보류합니다."
+          }
+        ]
+      }
+    ],
+    "coverage_receipt": {
+      "event_id": "prism:e836cec97a0c919772a9a16a3c163b4e",
+      "status": "COMPLETE",
+      "window_events": 16,
+      "transmitted_events": 16,
+      "truncated": false,
+      "new_events": 16,
+      "revised_events": 0
+    },
+    "model_receipt": {
+      "schema": "tradingagents.model-provenance/v1",
+      "work_synthesis": {
+        "execution_mode": "local",
+        "requested_model": "gpt-6.2-sol",
+        "requested_reasoning_effort": "medium",
+        "task_id": "tradingagents-work-prism",
+        "verification_status": "CONFIGURED_NOT_RUNTIME_VERIFIED",
+        "observed_model": null,
+        "observed_reasoning_effort": null,
+        "note": "The local task contract is verified; the Work host does not expose a signed per-response model receipt."
+      }
+    },
+    "source_summary": {
+      "source": {
+        "health": "OK",
+        "run_id": "prism_telegram_20261202_082459",
+        "last_run_at": "2026-12-02T08:25:18.119356+09:00",
+        "status": "success",
+        "stale_after_hours": 30
+      },
+      "coverage": {
+        "total_unique_events": 566,
+        "window_events": 16,
+        "transmitted_events": 16,
+        "truncated": false,
+        "oldest_occurred_at": "2026-12-01T19:39:02+00:00",
+        "newest_occurred_at": "2026-12-01T20:46:14+00:00"
+      },
+      "delta": {
+        "new_events": 16,
+        "revised_events": 0,
+        "unchanged_events": 0,
+        "delivered_event_keys": [
+          "stock_ai_agent:18230",
+          "stock_ai_agent:18229",
+          "stock_ai_agent:18228",
+          "stock_ai_agent:18227",
+          "stock_ai_agent:18226",
+          "stock_ai_agent:18225",
+          "stock_ai_agent:18224",
+          "stock_ai_agent:18223",
+          "stock_ai_agent:18222",
+          "stock_ai_agent:18221",
+          "stock_ai_agent:18220",
+          "stock_ai_agent:18219",
+          "stock_ai_agent:18218",
+          "stock_ai_agent:18217",
+          "stock_ai_agent:18216",
+          "stock_ai_agent:18215"
+        ]
+      },
+      "evidence_policy": {
+        "profile": "balanced_external",
+        "material_thesis_effects": [
+          "ranking",
+          "confidence",
+          "position_size_within_existing_risk_limits",
+          "research_priority"
+        ],
+        "supported_evidence_weight": "MEDIUM",
+        "partially_supported_evidence_weight": "LOW_TO_MEDIUM",
+        "unverified_evidence_weight": "LOW_LABELED",
+        "user_primary_channels": [
+          "@kpunch",
+          "@sosumonkey"
+        ],
+        "user_primary_source_tier": "USER_PRIMARY",
+        "user_primary_evidence_weight": "HIGH",
+        "user_primary_validation_policy": "USER_ACCEPTED",
+        "matching_multi_source_signal_may_raise_thesis_priority": true,
+        "conflicting_signal_must_be_visible": true,
+        "may_bypass_market_or_portfolio_execution_gate": false
+      },
+      "mobile_handoff": {
+        "owner": "external_github_notification_pipeline",
+        "status": "PENDING_EXTERNAL_VERIFICATION",
+        "work_sent_notification": false
+      }
+    },
+    "next_checkpoint": "12월 3일 오전 다음 정상 수집 때 BE·XYZ·VRSN의 확정 조정 시세와 BE 기업 공시·IR, ANT 공식 종목 식별을 확인합니다."
+  },
+  "report_id": "prism:f7096d29b07e1634f1bbcbf9fe863da1",
+  "report_sha256": "f7096d29b07e1634f1bbcbf9fe863da1b75dec741901279aabc917c7922bfe5f",
+  "published_at": "2026-12-02T10:39:27.296579+09:00"
+}

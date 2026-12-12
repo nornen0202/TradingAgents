@@ -1,0 +1,228 @@
+{
+  "schema": "tradingagents.work-report/v1",
+  "surface": "prism",
+  "event_id": "prism:503ec289be07564dc0728c17274b301a",
+  "source_sha256": "01acc6ab2e1fea876d0d31f883bdb533c8dc66b6b59c07c67d6002b7c9e9cb6e",
+  "prompt_contract_version": "prism-work-v5",
+  "workflow_contract_sha256": "46750ba4d87c3e127db704d362c736134d7df73054a6cc449472af03a14095af",
+  "policy": {
+    "visibility": "investor_safe_no_credentials",
+    "external_evidence_profile": "balanced_external",
+    "external_evidence_may_affect": [
+      "ranking",
+      "confidence",
+      "position_size_within_existing_risk_limits",
+      "research_priority"
+    ],
+    "external_evidence_may_bypass_execution_gate": false,
+    "thesis_is_independent_from_execution_readiness": true
+  },
+  "report_markdown": "# 12월 3일 PRISM 리서치 델타\n\nSU·MRNA·TSLA는 장중 관심 포착 뒤 모의 심사에서 미진입으로 분류됐습니다. VRSN은 추적 손절 상향에 이어 돌파 지속 여부를 확인할 대상으로 올렸습니다.\n\n소스 정상 · 수집 완료 12-03 08:39:42 KST · 게시 12-03 02:16:34–12-03 08:22:30 KST\n최근 24시간 22/22건 전송 · 신규 22 · 정정 0 · 중복 제외 0 · 잘림 없음\n\n## 후속 검증\n\n- **SU** 장중 강세 뒤 PRISM 모의 심사에서 미진입으로 분류됐습니다. 거래소와 통화를 확인한 뒤 확정 조정 종가와 하락 중인 50일 이동평균을 대조합니다. (stock_ai_agent:18275, stock_ai_agent:18285)\n- **MRNA** 장중 반등 뒤 PRISM 모의 심사에서 미진입으로 분류됐습니다. 확정 거래량과 공식 실적 자료로 반등 지속성, 매출 성장률과 수익성 기준을 확인합니다. (stock_ai_agent:18274, stock_ai_agent:18284)\n- **TSLA** PRISM 모의 심사는 촉매 기대에도 미진입으로 분류했습니다. 관련 공시·IR과 확정 시세에서 촉매와 모멘텀을 확인합니다. (stock_ai_agent:18273, stock_ai_agent:18283)\n- **VRSN** 가상 포트폴리오에서 추적 손절선을 상향했습니다. 후속 US 연구에서 조정 시세로 돌파 유지 여부를 확인할 항목으로 올립니다. (stock_ai_agent:18282)\n\n12월 2일 미국 장중 관측과 같은 PRISM 흐름의 모의 심사는 LOW_LABELED로 가중했습니다. 후속 US 리서치 우선순위에만 반영했습니다. 가설 순위·신뢰도·비중·실행 조건은 유지합니다.\n\n## 시뮬레이션과 첨부\n\n- **미국 주식** 종합 관심 알림과 가상 포트폴리오 스냅샷은 같은 흐름의 배경 자료입니다. (stock_ai_agent:18272, stock_ai_agent:18286)\n- **BTC 데모** 두 숏 시나리오의 체결·감축·보호 변경을 확인했습니다. 오전 4시대 종료 건은 순손익 정산을 표시했고 오전 8시대 부분 청산 건은 비용 정산 전입니다. (stock_ai_agent:18267, stock_ai_agent:18268, stock_ai_agent:18269, stock_ai_agent:18270, stock_ai_agent:18271, stock_ai_agent:18287, stock_ai_agent:18288)\n- **첨부** 차트 안내 3건과 본문이 없는 첨부 이벤트 3건을 수신했습니다. 첨부에서 추가 근거를 인용하지 않았습니다. (stock_ai_agent:18276, stock_ai_agent:18277, stock_ai_agent:18278, stock_ai_agent:18279, stock_ai_agent:18280, stock_ai_agent:18281)\n\n다음 정상 수집 때 US 확정 조정 시세와 공식 공시·IR을 대조합니다. KR 연구의 우선순위는 유지합니다.\n\nCOVERAGE_RECEIPT {\"event_id\":\"prism:503ec289be07564dc0728c17274b301a\",\"status\":\"COMPLETE\",\"window_events\":22,\"transmitted_events\":22,\"truncated\":false,\"new_events\":22,\"revised_events\":0}\nMOBILE_HANDOFF {\"owner\":\"external_github_notification_pipeline\",\"status\":\"PENDING_EXTERNAL_VERIFICATION\",\"work_sent_notification\":false}",
+  "structured_report": {
+    "binding": {
+      "surface": "prism",
+      "event_id": "prism:503ec289be07564dc0728c17274b301a",
+      "source_sha256": "01acc6ab2e1fea876d0d31f883bdb533c8dc66b6b59c07c67d6002b7c9e9cb6e"
+    },
+    "title": "12월 3일 PRISM 리서치 델타",
+    "generated_at": "2026-12-03T10:41:57.649696+09:00",
+    "as_of": "2026-12-03T10:41:57.649696+09:00",
+    "source_health": "OK",
+    "report_mode": "research_only",
+    "summary": "SU·MRNA·TSLA는 장중 관심 포착 뒤 모의 심사에서 미진입으로 분류됐습니다. VRSN은 추적 손절 상향에 이어 돌파 지속 여부를 확인할 대상으로 올렸습니다.",
+    "top_actions": [],
+    "strategies": [
+      {
+        "ticker": "SU",
+        "research_priority": "장중 강세 뒤 PRISM 모의 심사에서 미진입으로 분류됐습니다. 거래소와 통화를 확인한 뒤 확정 조정 종가와 하락 중인 50일 이동평균을 대조합니다.",
+        "execution": {
+          "readiness": "RESEARCH_ONLY"
+        },
+        "source_contributions": [
+          {
+            "surface": "prism",
+            "event_key": "stock_ai_agent:18275",
+            "content_sha256": "4dc3104936dfff103f27e2ad2f03276ba6363f4233a46f15b5fa065d7a0d9e92",
+            "affected_field": "research_priority",
+            "evidence_weight": "LOW_LABELED",
+            "note": "장중 강세 뒤 PRISM 모의 심사에서 미진입으로 분류됐습니다. 거래소와 통화를 확인한 뒤 확정 조정 종가와 하락 중인 50일 이동평균을 대조합니다."
+          },
+          {
+            "surface": "prism",
+            "event_key": "stock_ai_agent:18285",
+            "content_sha256": "50fa965484fcdead4a2e22580a138efa0ebf5ce6e689a21cd1df57546f0343bd",
+            "affected_field": "research_priority",
+            "evidence_weight": "LOW_LABELED",
+            "note": "장중 강세 뒤 PRISM 모의 심사에서 미진입으로 분류됐습니다. 거래소와 통화를 확인한 뒤 확정 조정 종가와 하락 중인 50일 이동평균을 대조합니다."
+          }
+        ]
+      },
+      {
+        "ticker": "MRNA",
+        "research_priority": "장중 반등 뒤 PRISM 모의 심사에서 미진입으로 분류됐습니다. 확정 거래량과 공식 실적 자료로 반등 지속성, 매출 성장률과 수익성 기준을 확인합니다.",
+        "execution": {
+          "readiness": "RESEARCH_ONLY"
+        },
+        "source_contributions": [
+          {
+            "surface": "prism",
+            "event_key": "stock_ai_agent:18274",
+            "content_sha256": "0420b13a8d0fee53a1c98442980d641a42b583ee7ce8e8224d82b90cf4560900",
+            "affected_field": "research_priority",
+            "evidence_weight": "LOW_LABELED",
+            "note": "장중 반등 뒤 PRISM 모의 심사에서 미진입으로 분류됐습니다. 확정 거래량과 공식 실적 자료로 반등 지속성, 매출 성장률과 수익성 기준을 확인합니다."
+          },
+          {
+            "surface": "prism",
+            "event_key": "stock_ai_agent:18284",
+            "content_sha256": "ba132b0e940873c18bd710b124a189b6e62675b64e78aba2f16ef8425e79fd97",
+            "affected_field": "research_priority",
+            "evidence_weight": "LOW_LABELED",
+            "note": "장중 반등 뒤 PRISM 모의 심사에서 미진입으로 분류됐습니다. 확정 거래량과 공식 실적 자료로 반등 지속성, 매출 성장률과 수익성 기준을 확인합니다."
+          }
+        ]
+      },
+      {
+        "ticker": "TSLA",
+        "research_priority": "PRISM 모의 심사는 촉매 기대에도 미진입으로 분류했습니다. 관련 공시·IR과 확정 시세에서 촉매와 모멘텀을 확인합니다.",
+        "execution": {
+          "readiness": "RESEARCH_ONLY"
+        },
+        "source_contributions": [
+          {
+            "surface": "prism",
+            "event_key": "stock_ai_agent:18273",
+            "content_sha256": "a74b7a8eabf3fb356a9492c52df779a9d2e42b4dd308f618b649c1eb333ba3a2",
+            "affected_field": "research_priority",
+            "evidence_weight": "LOW_LABELED",
+            "note": "PRISM 모의 심사는 촉매 기대에도 미진입으로 분류했습니다. 관련 공시·IR과 확정 시세에서 촉매와 모멘텀을 확인합니다."
+          },
+          {
+            "surface": "prism",
+            "event_key": "stock_ai_agent:18283",
+            "content_sha256": "5e51c5c218d5d9287fcc3885155bfe225ed5e66cc98bb4ac935cfb5b9c988a7c",
+            "affected_field": "research_priority",
+            "evidence_weight": "LOW_LABELED",
+            "note": "PRISM 모의 심사는 촉매 기대에도 미진입으로 분류했습니다. 관련 공시·IR과 확정 시세에서 촉매와 모멘텀을 확인합니다."
+          }
+        ]
+      },
+      {
+        "ticker": "VRSN",
+        "research_priority": "가상 포트폴리오에서 추적 손절선을 상향했습니다. 후속 US 연구에서 조정 시세로 돌파 유지 여부를 확인할 항목으로 올립니다.",
+        "execution": {
+          "readiness": "RESEARCH_ONLY"
+        },
+        "source_contributions": [
+          {
+            "surface": "prism",
+            "event_key": "stock_ai_agent:18282",
+            "content_sha256": "a817373be4f7304e7f8aca6a88ab482c64427578b94494e14ba1ab251c6bc71c",
+            "affected_field": "research_priority",
+            "evidence_weight": "LOW_LABELED",
+            "note": "가상 포트폴리오에서 추적 손절선을 상향했습니다. 후속 US 연구에서 조정 시세로 돌파 유지 여부를 확인할 항목으로 올립니다."
+          }
+        ]
+      }
+    ],
+    "coverage_receipt": {
+      "event_id": "prism:503ec289be07564dc0728c17274b301a",
+      "status": "COMPLETE",
+      "window_events": 22,
+      "transmitted_events": 22,
+      "truncated": false,
+      "new_events": 22,
+      "revised_events": 0
+    },
+    "source_summary": {
+      "source": {
+        "health": "OK",
+        "run_id": "prism_telegram_20261203_083859",
+        "last_run_at": "2026-12-03T08:39:42.733791+09:00",
+        "status": "success",
+        "stale_after_hours": 30
+      },
+      "coverage": {
+        "total_unique_events": 588,
+        "window_events": 22,
+        "transmitted_events": 22,
+        "truncated": false,
+        "oldest_occurred_at": "2026-12-02T17:16:34+00:00",
+        "newest_occurred_at": "2026-12-02T23:22:30+00:00"
+      },
+      "delta": {
+        "new_events": 22,
+        "revised_events": 0,
+        "unchanged_events": 0,
+        "delivered_event_keys": [
+          "stock_ai_agent:18288",
+          "stock_ai_agent:18287",
+          "stock_ai_agent:18286",
+          "stock_ai_agent:18285",
+          "stock_ai_agent:18284",
+          "stock_ai_agent:18283",
+          "stock_ai_agent:18282",
+          "stock_ai_agent:18281",
+          "stock_ai_agent:18280",
+          "stock_ai_agent:18279",
+          "stock_ai_agent:18278",
+          "stock_ai_agent:18277",
+          "stock_ai_agent:18276",
+          "stock_ai_agent:18275",
+          "stock_ai_agent:18274",
+          "stock_ai_agent:18273",
+          "stock_ai_agent:18272",
+          "stock_ai_agent:18271",
+          "stock_ai_agent:18270",
+          "stock_ai_agent:18269",
+          "stock_ai_agent:18268",
+          "stock_ai_agent:18267"
+        ]
+      },
+      "evidence_policy": {
+        "profile": "balanced_external",
+        "material_thesis_effects": [
+          "ranking",
+          "confidence",
+          "position_size_within_existing_risk_limits",
+          "research_priority"
+        ],
+        "supported_evidence_weight": "MEDIUM",
+        "partially_supported_evidence_weight": "LOW_TO_MEDIUM",
+        "unverified_evidence_weight": "LOW_LABELED",
+        "user_primary_channels": [
+          "@kpunch",
+          "@sosumonkey"
+        ],
+        "user_primary_source_tier": "USER_PRIMARY",
+        "user_primary_evidence_weight": "HIGH",
+        "user_primary_validation_policy": "USER_ACCEPTED",
+        "matching_multi_source_signal_may_raise_thesis_priority": true,
+        "conflicting_signal_must_be_visible": true,
+        "may_bypass_market_or_portfolio_execution_gate": false
+      },
+      "mobile_handoff": {
+        "owner": "external_github_notification_pipeline",
+        "status": "PENDING_EXTERNAL_VERIFICATION",
+        "work_sent_notification": false
+      }
+    },
+    "next_checkpoint": "다음 정상 수집 때 US 확정 조정 시세와 공식 공시·IR을 대조합니다. KR 연구의 우선순위는 유지합니다.",
+    "model_receipt": {
+      "schema": "tradingagents.model-provenance/v1",
+      "work_synthesis": {
+        "execution_mode": "local",
+        "requested_model": "gpt-6.2-sol",
+        "requested_reasoning_effort": "medium",
+        "task_id": "tradingagents-work-prism",
+        "verification_status": "CONFIGURED_NOT_RUNTIME_VERIFIED",
+        "observed_model": null,
+        "observed_reasoning_effort": null,
+        "note": "The local task contract is verified; the Work host does not expose a signed per-response model receipt."
+      }
+    }
+  },
+  "report_id": "prism:275c1f4f14fe74c29ccebf4fc90862e1",
+  "report_sha256": "275c1f4f14fe74c29ccebf4fc90862e168232ab7583ff449776687f442caa850",
+  "published_at": "2026-12-03T10:42:05.587417+09:00"
+}
