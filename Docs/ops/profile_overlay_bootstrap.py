@@ -1,9 +1,20 @@
-"""Read-only profile of the US overlay pre-quote phase (baseline lookup + bootstrap).
-Writes only into a temp run dir. Does not touch archive/state."""
-import cProfile, pstats, io, json, sys, time, tempfile
+"""Profile of the US overlay pre-quote phase (baseline lookup + bootstrap).
+
+NOT read-only: besides its temp run dir it writes into ARCHIVE. The source manifest
+lookup can update the discovery index, and the lightweight bootstrap publishes
+missing blobs under ARCHIVE/research-snapshots. Run it against a disposable copy
+of the archive, never the operational one.
+
+usage: profile_overlay_bootstrap.py ROOT ARCHIVE_COPY [US|KR] --archive-is-disposable-copy
+"""
+import cProfile, pstats, io, sys, time, tempfile
 from dataclasses import replace
 from datetime import datetime, timezone
 from pathlib import Path
+
+if "--archive-is-disposable-copy" not in sys.argv:
+    sys.exit(__doc__)
+sys.argv.remove("--archive-is-disposable-copy")
 
 ROOT = Path(sys.argv[1]); ARCHIVE = Path(sys.argv[2]); MARKET = sys.argv[3].upper() if len(sys.argv) > 3 else "US"
 sys.path.insert(0, str(ROOT))

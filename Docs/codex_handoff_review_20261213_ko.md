@@ -111,7 +111,16 @@
 
 ### 3.3 테스트
 
-- CI(`ci.yml`, windows-latest, Python 3.13): 최근 PR #662와 2026-12-11 예약 실행이 모두 성공했습니다. 전체 실행에 약 40분 걸립니다.
+- CI(`ci.yml`, windows-latest, Python 3.13): 최근 PR #662, #663과 2026-12-11 예약 실행이 모두 성공했습니다. 전체 실행에 최대 40분 정도 걸립니다.
+- 이 PC의 `.venv`(Python 3.14.3), 2026-12-13 `c03d0d200` 코드 전체 실행: **9,339 통과, 14 실패, 5 건너뜀** (약 27분). 14건은 아래 파일에서만 실패하며 다시 실행해도 같았습니다. CI에서는 통과합니다.
+
+| 로컬에서 실패하는 파일 | 비고 |
+|---|---|
+| `tests/test_actions_runner_keepalive.py` (4건) | `Runner.Worker.*` 누락 검사 |
+| `tests/test_self_hosted_workflow_storage.py` (2건) | 최종 정리 스크립트 |
+| `tests/test_storage_maintenance.py` (8건) | 러너 정리 보호 검사(pwsh, Windows PowerShell) |
+
+실패 로그에 `UnicodeDecodeError`(UTF-8로 읽을 수 없는 바이트)와 그 뒤의 `TypeError: ... 'NoneType'`이 있습니다. 한국어 Windows의 PowerShell 출력(CP949)을 테스트가 UTF-8로 읽는 것이 원인으로 **추정**되며, `PYTHONUTF8=1`로도 바뀌지 않았습니다. 이 14건은 새 회귀로 보지 말고, 9.3절 방식의 첫 수정 후보로 삼을 수 있습니다.
 
 ## 4. 로드맵과 보고서 요약
 
@@ -280,7 +289,7 @@ push와 PR은 내 확인을 받은 뒤 nornen0202/TradingAgents main 대상으�
 
 ### 10.1 올린 것
 
-- main에 없던 문서 6개(`TradingAgents_*_20261206.md` 4개, Gemini 검수 보고서와 프롬프트)와 `Docs/ops/profile_overlay_bootstrap.py`(미국 오버레이 시세 전 단계의 읽기 전용 프로파일 도구).
+- main에 없던 문서 6개(`TradingAgents_*_20261206.md` 4개, Gemini 검수 보고서와 프롬프트)와 `Docs/ops/profile_overlay_bootstrap.py`(미국 오버레이 시세 전 단계의 프로파일 도구. 아카이브에 씁니다. **운영 아카이브에 실행하지 말고 버려도 되는 사본에만** 실행합니다).
 - 워크트리에 남아 있던 미커밋 변경을 보존 커밋으로 올렸습니다. **테스트하지 않았고 main에 병합하지 않습니다.**
 
 | 브랜치 | 파일 수 |
