@@ -1358,13 +1358,11 @@ class YouTubeDailyTests(unittest.TestCase):
             self.assertFalse((site_dir / "youtube" / "runs" / "youtube_legacy" / "legacy00001.html").exists())
             self.assertNotIn("자막 본문이나 ASR 전문", public_text)
 
-    def test_github_actions_workflow_schedule_and_pages_artifact(self):
+    def test_github_actions_workflow_dispatch_and_pages_artifact(self):
         workflow = Path(".github/workflows/daily-youtube-reports.yml").read_text(encoding="utf-8")
 
-        self.assertIn("Target: after the US intraday overlay window", workflow)
-        self.assertIn("20 20 * * *", workflow)
-        self.assertIn("55 21 * * *", workflow)
-        self.assertIn("every day including", workflow)
+        self.assertNotIn("  schedule:\n", workflow)
+        self.assertIn("workflow_dispatch:", workflow)
         self.assertIn("schedule_gate", workflow)
         self.assertIn("actions: read", workflow)
         self.assertNotIn("concurrency:\n  group: daily-youtube-verified-reports", workflow)

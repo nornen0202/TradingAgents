@@ -7,14 +7,6 @@ run-name: >-
   [recovery_source=${{ inputs.recovery_source || (github.event_name == 'schedule' && 'native') || 'manual' }}]
 
 on:
-  schedule:
-    # Target: after the US intraday overlay window, every day including
-    # weekends. Avoid minute 0 because GitHub may delay or drop scheduled
-    # workflows during the start-of-hour load spike.
-    - cron: '20 20 * * *'
-    # Keep one native fallback even if the local watchdog (due from 06:50
-    # KST) is unavailable. The gate still checks coverage and active blockers.
-    - cron: '55 21 * * *'
   workflow_dispatch:
     inputs:
       lookback_hours:
