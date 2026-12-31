@@ -36,20 +36,20 @@ def row(ticker, price, *, buy=False, low=None, high=None):
 def fixture(market="KR"):
     if market == "KR":
         rows = [
-            row("000660.KS", 1_300_000),
-            row("033780.KS", 193000, buy=True, low=189000, high=190500),
+            row("005380.KS", 650_000),
+            row("033780.KS", 200000, buy=True, low=195000, high=198000),
         ]
-        quantities = {"000660.KS": 2}
+        quantities = {"005380.KS": 4}
         nav, cash, reserve, fx = 10_000_000, 1_000_000, 2_000_000, None
     else:
         rows = [
-            row("TSM", 400),
-            row("MPWR", 1300),
-            row("GEV", 900),
-            row("PG", 158, buy=True, low=154, high=155),
-            row("ABBV", 285, buy=True, low=277, high=279),
+            row("MSFT", 480),
+            row("COST", 1200),
+            row("BLK", 1000),
+            row("PG", 150, buy=True, low=146, high=147),
+            row("ABBV", 300, buy=True, low=292, high=294),
         ]
-        quantities = {"TSM": 12, "MPWR": 1, "GEV": 1}
+        quantities = {"MSFT": 10, "COST": 1, "BLK": 1}
         nav, cash, reserve, fx = 25_000_000, 1_200_000, 5_000_000, 1300
     account = {
         "as_of": STAMP,
@@ -160,7 +160,7 @@ def test_bad_or_unfundable_inputs_never_create_rotation(fault):
     if fault.startswith("pending_"):
         account["pending_orders"] = [
             {
-                "canonical_ticker": "000660.KS",
+                "canonical_ticker": "005380.KS",
                 "side": fault.split("_")[1],
                 "remaining_qty": 1,
             }

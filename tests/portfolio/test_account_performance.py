@@ -26,10 +26,10 @@ from tradingagents.portfolio.performance.etf_alternatives import load_external_c
 def test_kis_trade_profit_summary_is_normalized_separately_from_account_return():
     summary = normalize_kis_broker_summary(
         {
-            "tot_rlzt_pfls": "2561940",
-            "tot_pftrt": "18.94745390",
-            "tot_fee": "880",
-            "tot_tltx": "32216",
+            "tot_rlzt_pfls": "1500000",
+            "tot_pftrt": "12.34567890",
+            "tot_fee": "900",
+            "tot_tltx": "18000",
         },
         period_start=date(2026, 4, 19),
         period_end=date(2026, 5, 19),
@@ -38,10 +38,10 @@ def test_kis_trade_profit_summary_is_normalized_separately_from_account_return()
     payload = summary.to_dict()
     assert payload["investment_pnl_krw"] is None
     assert payload["balance_return_pct"] is None
-    assert payload["realized_trade_pnl_krw"] == 2_561_940
-    assert payload["realized_trade_return_pct"] == 18.947454
-    assert payload["trade_fees_krw"] == 880
-    assert payload["trade_taxes_krw"] == 32_216
+    assert payload["realized_trade_pnl_krw"] == 1_500_000
+    assert payload["realized_trade_return_pct"] == 12.345679
+    assert payload["trade_fees_krw"] == 900
+    assert payload["trade_taxes_krw"] == 18_000
     assert "broker_performance_missing_balance_return" in payload["warnings"]
 
 
@@ -92,10 +92,10 @@ def test_account_performance_respects_yfinance_benchmark_provider_for_kis_profil
 def test_kis_overseas_realized_profit_summary_is_normalized_separately_from_account_return():
     summary = normalize_kis_broker_summary(
         {
-            "ovrs_rlzt_pfls_amt": "1082652",
-            "rlzt_erng_rt": "10.36",
-            "ovrs_fee": "814",
-            "ovrs_tax": "32908",
+            "ovrs_rlzt_pfls_amt": "400000",
+            "rlzt_erng_rt": "5.25",
+            "ovrs_fee": "700",
+            "ovrs_tax": "12000",
         },
         period_start=date(2026, 5, 1),
         period_end=date(2026, 5, 25),
@@ -104,10 +104,10 @@ def test_kis_overseas_realized_profit_summary_is_normalized_separately_from_acco
     payload = summary.to_dict()
     assert payload["investment_pnl_krw"] is None
     assert payload["balance_return_pct"] is None
-    assert payload["realized_trade_pnl_krw"] == 1_082_652
-    assert payload["realized_trade_return_pct"] == 10.36
-    assert payload["trade_fees_krw"] == 814
-    assert payload["trade_taxes_krw"] == 32_908
+    assert payload["realized_trade_pnl_krw"] == 400_000
+    assert payload["realized_trade_return_pct"] == 5.25
+    assert payload["trade_fees_krw"] == 700
+    assert payload["trade_taxes_krw"] == 12_000
 
 
 def test_kis_overseas_broker_performance_dedupes_rows_across_us_exchanges():
@@ -579,14 +579,14 @@ def test_profit_calendar_prefers_broker_realized_trade_profit_when_investment_pr
         tmp_path,
         market_scope="us",
         current_as_of="2026-05-26T09:00:00+09:00",
-        current_total_equity_krw=37_905_501,
+        current_total_equity_krw=15_000_000,
         history_snapshots=[
             {
                 "snapshot_id": "month-start",
                 "as_of": "2026-05-01T09:00:00+09:00",
-                "account_value_krw": 23_055_874,
+                "account_value_krw": 10_000_000,
                 "snapshot_health": "VALID",
-                "positions": [{"canonical_ticker": "AAPL", "market_value_krw": 20_000_000}],
+                "positions": [{"canonical_ticker": "AAPL", "market_value_krw": 9_000_000}],
             }
         ],
         benchmarks={
@@ -598,8 +598,8 @@ def test_profit_calendar_prefers_broker_realized_trade_profit_when_investment_pr
                 {
                     "period_start": "2026-05-01",
                     "period_end": "2026-05-26",
-                    "realized_trade_pnl_krw": 1_082_652,
-                    "realized_trade_return_pct": 10.36,
+                    "realized_trade_pnl_krw": 400_000,
+                    "realized_trade_return_pct": 5.25,
                 }
             ]
         },
@@ -608,10 +608,10 @@ def test_profit_calendar_prefers_broker_realized_trade_profit_when_investment_pr
     current_month = payload["profit_calendar"]["summary"]["current_month"]
     assert current_month["source"] == "broker_reported"
     assert current_month["profit_basis"] == "realized_trade_pnl"
-    assert current_month["profit_krw"] == 1_082_652
-    assert current_month["realized_trade_pnl_krw"] == 1_082_652
+    assert current_month["profit_krw"] == 400_000
+    assert current_month["realized_trade_pnl_krw"] == 400_000
     assert current_month["investment_pnl_krw"] is None
-    assert current_month["return_pct"] == 10.36
+    assert current_month["return_pct"] == 5.25
     assert current_month["display_eligible"] is True
 
 
@@ -620,14 +620,14 @@ def test_profit_calendar_redacts_unreconciled_internal_snapshot_profit(tmp_path:
         tmp_path,
         market_scope="us",
         current_as_of="2026-05-26T09:00:00+09:00",
-        current_total_equity_krw=37_905_501,
+        current_total_equity_krw=15_000_000,
         history_snapshots=[
             {
                 "snapshot_id": "month-start",
                 "as_of": "2026-05-01T09:00:00+09:00",
-                "account_value_krw": 23_055_874,
+                "account_value_krw": 10_000_000,
                 "snapshot_health": "VALID",
-                "positions": [{"canonical_ticker": "AAPL", "market_value_krw": 20_000_000}],
+                "positions": [{"canonical_ticker": "AAPL", "market_value_krw": 9_000_000}],
             }
         ],
         benchmarks={
@@ -642,7 +642,7 @@ def test_profit_calendar_redacts_unreconciled_internal_snapshot_profit(tmp_path:
     assert current_month["profit_krw"] is None
     assert current_month["investment_pnl_krw"] is None
     assert current_month["return_pct"] is None
-    assert current_month["reference_investment_pnl_krw"] == 14_849_627
+    assert current_month["reference_investment_pnl_krw"] == 5_000_000
     assert current_month["display_eligible"] is False
     assert "snapshot_reconciliation_failed" in current_month["warnings"]
 
@@ -703,35 +703,35 @@ def test_contribution_aggregates_bare_kr_code_with_canonical_position(tmp_path: 
     client.fetch_domestic_period_profit.return_value = ([], {})
     client.fetch_domestic_period_trade_profit.return_value = (
         [
-            {"trad_dt": "20260201", "pdno": "000660", "realized_pnl": "574163"},
-            {"trad_dt": "20260215", "pdno": "034020", "realized_pnl": "87926"},
+            {"trad_dt": "20260201", "pdno": "005380", "realized_pnl": "500000"},
+            {"trad_dt": "20260215", "pdno": "055550", "realized_pnl": "80000"},
         ],
         {},
     )
     positions = (
         Position(
-            broker_symbol="000660",
-            canonical_ticker="000660.KS",
-            display_name="SK hynix",
+            broker_symbol="005380",
+            canonical_ticker="005380.KS",
+            display_name="Hyundai Motor",
             sector=None,
             quantity=1,
             available_qty=1,
             avg_cost_krw=1_000_000,
-            market_price_krw=1_635_500,
-            market_value_krw=1_635_500,
-            unrealized_pnl_krw=635_500,
+            market_price_krw=1_600_000,
+            market_value_krw=1_600_000,
+            unrealized_pnl_krw=600_000,
         ),
         Position(
-            broker_symbol="034020",
-            canonical_ticker="034020.KS",
-            display_name="Doosan Energy",
+            broker_symbol="055550",
+            canonical_ticker="055550.KS",
+            display_name="Shinhan Financial",
             sector=None,
             quantity=1,
             available_qty=1,
             avg_cost_krw=1_000_000,
-            market_price_krw=1_285_074,
-            market_value_krw=1_285_074,
-            unrealized_pnl_krw=285_074,
+            market_price_krw=1_300_000,
+            market_value_krw=1_300_000,
+            unrealized_pnl_krw=300_000,
         ),
     )
 
@@ -749,12 +749,12 @@ def test_contribution_aggregates_bare_kr_code_with_canonical_position(tmp_path: 
         )
 
     rows = {row["ticker"]: row for row in payload["contribution_by_ticker"]}
-    assert "000660" not in rows
-    assert "034020" not in rows
-    assert rows["000660.KS"]["realized_pnl_krw"] == 574_163
-    assert rows["000660.KS"]["unrealized_pnl_krw"] == 635_500
-    assert rows["000660.KS"]["total_contribution_krw"] == 1_209_663
-    assert rows["034020.KS"]["total_contribution_krw"] == 373_000
+    assert "005380" not in rows
+    assert "055550" not in rows
+    assert rows["005380.KS"]["realized_pnl_krw"] == 500_000
+    assert rows["005380.KS"]["unrealized_pnl_krw"] == 600_000
+    assert rows["005380.KS"]["total_contribution_krw"] == 1_100_000
+    assert rows["055550.KS"]["total_contribution_krw"] == 380_000
 
 
 def test_contribution_uses_period_unrealized_pnl_change_for_reconciliation(tmp_path: Path):

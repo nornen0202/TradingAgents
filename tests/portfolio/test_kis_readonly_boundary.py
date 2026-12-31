@@ -187,7 +187,7 @@ def test_domestic_stock_valuation_cannot_override_total_equity():
 
 
 def test_overseas_foreign_component_cannot_override_won_net_assets():
-    snapshot = cash_snapshot({"frcr_evlu_tota": "77589", "nass_amt": "26000000"}, market="us")
+    snapshot = cash_snapshot({"frcr_evlu_tota": "50000", "nass_amt": "26000000"}, market="us")
     assert snapshot["total_equity_krw"] == 26_000_000
     selected = snapshot["cash_diagnostics"]["selected_fields"]
     assert selected["total_equity"] == "nass_amt"
@@ -198,11 +198,11 @@ def test_overseas_foreign_component_cannot_override_won_net_assets():
     ("kr", "evlu_amt_smtl_amt"), ("us", "frcr_evlu_tota"),
 ])
 def test_component_valuation_alone_retains_fallback_diagnostic(market, field):
-    snapshot = cash_snapshot({field: "77589", "dnca_tot_amt": "500000"}, market=market)
+    snapshot = cash_snapshot({field: "50000", "dnca_tot_amt": "500000"}, market=market)
     assert snapshot["total_equity_krw"] == 2_500_000
     assert snapshot["cash_diagnostics"]["selected_fields"]["total_equity"] is None
     assert snapshot["cash_diagnostics"]["selected_fields"]["total_equity_candidates"] == {}
-    assert snapshot["cash_diagnostics"]["parsed_numeric_fields"][field] == 77_589
+    assert snapshot["cash_diagnostics"]["parsed_numeric_fields"][field] == 50_000
     assert any("trusted total-equity" in warning for warning in snapshot["warnings"])
 
 

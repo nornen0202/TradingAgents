@@ -32,7 +32,7 @@ def main():
         ("validation_pre2026", "2024-01-01", "2025-12-31"),
         ("drawdown_2022", "2022-01-01", "2022-12-31"),
     ]
-    for market, ticker, nav in [("KR", "069500.KS", 9676532), ("US", "SPY", 24752712)]:
+    for market, ticker, nav in [("KR", "069500.KS", 10000000), ("US", "SPY", 25000000)]:
         path = args.prices / f"{ticker}_raw.csv"
         prices = pd.read_csv(path, index_col=0, parse_dates=True)
         if prices.index.hasnans or not prices.index.is_unique:

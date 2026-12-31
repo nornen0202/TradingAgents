@@ -67,7 +67,7 @@ def test_buys_share_one_cash_ledger_with_fees_and_upper_range():
 
 
 def test_zero_allocation_explains_buffer_and_one_share_funding_without_extra_buy():
-    account = snapshot(cash=976652, buying_power=107553)
+    account = snapshot(cash=1000000, buying_power=100000)
     account["constraints"]["min_cash_buffer_krw"] = 2500000
     result = plan([row(delta=0)], account)
     r = result["rows"][0]
@@ -76,7 +76,7 @@ def test_zero_allocation_explains_buffer_and_one_share_funding_without_extra_buy
     assert r["one_share_funding"]["required_krw"] == pytest.approx(100.147)
     assert r["one_share_funding"]["cash_shortfall_krw"] == pytest.approx(100.147)
     assert result["capital_context"]["new_buy_budget_krw"] == 0
-    assert result["capital_context"]["cash_buffer_shortfall_krw"] == 1523348
+    assert result["capital_context"]["cash_buffer_shortfall_krw"] == 1500000
     assert result["summary"]["buy_budget_used_krw"] == 0
 
 
@@ -106,9 +106,9 @@ def test_tiny_risk_reduction_offers_one_share_comparison_not_automatic_round_up(
 
 def test_missing_fx_never_fabricates_one_share_risk_comparison():
     account = snapshot(
-        positions=[{"canonical_ticker": "GLDM", "quantity": 4, "available_qty": 4}]
+        positions=[{"canonical_ticker": "KO", "quantity": 4, "available_qty": 4}]
     )
-    item = row("GLDM", held=True, delta=-100000, action="REDUCE_IF_TRIGGERED", price=80)
+    item = row("KO", held=True, delta=-100000, action="REDUCE_IF_TRIGGERED", price=80)
     missing = build_trade_plan(
         {"market": "US", "rows": [item]}, account_snapshot=account, now=NOW
     )["rows"][0]
@@ -351,7 +351,7 @@ def test_structured_full_exit_can_size_from_explicit_plan_without_delta():
     item["portfolio_action"]["sell_size_plan"] = "FULL_EXIT"
     account = snapshot(
         positions=[
-            {"canonical_ticker": "AAA", "quantity": 0.436, "available_qty": 0.436}
+            {"canonical_ticker": "AAA", "quantity": 0.4, "available_qty": 0.4}
         ]
     )
     assert plan([item], account)["rows"][0]["quantity"] == 0

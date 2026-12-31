@@ -21,9 +21,9 @@ def _snapshot() -> AccountSnapshot:
         account_id="acct",
         currency="KRW",
         settled_cash_krw=1_000_000,
-        available_cash_krw=676_302,
-        buying_power_krw=676_302,
-        total_equity_krw=25_502_998,
+        available_cash_krw=700_000,
+        buying_power_krw=700_000,
+        total_equity_krw=12_345_000,
         constraints=AccountConstraints(min_cash_buffer_krw=2_500_000),
     )
 
@@ -65,9 +65,9 @@ def _recommendation() -> PortfolioRecommendation:
     return PortfolioRecommendation(
         snapshot_id="snap",
         report_date="2026-04-26",
-        account_value_krw=25_502_998,
-        recommended_cash_after_now_krw=676_302,
-        recommended_cash_after_triggered_krw=376_302,
+        account_value_krw=12_345_000,
+        recommended_cash_after_now_krw=700_000,
+        recommended_cash_after_triggered_krw=400_000,
         market_regime="bullish",
         actions=actions,
         portfolio_risks=("추격 매수 위험", "지지선 확인 필요"),
@@ -140,7 +140,7 @@ class SummaryImageSpecAndSvgTests(unittest.TestCase):
         )
 
         self.assertEqual(spec["title"], "TradingAgents US 계좌 운용 리포트 요약")
-        self.assertEqual(spec["account"]["account_value"], "25,502,998 KRW")
+        self.assertEqual(spec["account"]["account_value"], "12,345,000 KRW")
         self.assertEqual(spec["counts"]["trim_to_fund"], 1)
         self.assertEqual(spec["counts"]["reduce_risk"], 1)
         self.assertIn("TSM", [item["ticker"] for item in spec["top_priority"]])
@@ -167,7 +167,7 @@ class SummaryImageSpecAndSvgTests(unittest.TestCase):
         self.assertIn("TradingAgents US", svg)
         self.assertIn("비공개", svg)
         self.assertIn("리포트 기준", svg)
-        self.assertNotIn("25,502,998 KRW", svg)
+        self.assertNotIn("12,345,000 KRW", svg)
 
     def test_svg_renderer_clamps_long_text_inside_canvas(self):
         spec = build_portfolio_summary_image_spec(
@@ -175,9 +175,9 @@ class SummaryImageSpecAndSvgTests(unittest.TestCase):
             recommendation=PortfolioRecommendation(
                 snapshot_id="snap",
                 report_date="2026-04-26",
-                account_value_krw=25_502_998,
-                recommended_cash_after_now_krw=676_302,
-                recommended_cash_after_triggered_krw=376_302,
+                account_value_krw=12_345_000,
+                recommended_cash_after_now_krw=700_000,
+                recommended_cash_after_triggered_krw=400_000,
                 market_regime="bullish",
                 actions=(
                     _action(

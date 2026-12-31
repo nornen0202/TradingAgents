@@ -13,11 +13,11 @@ POLICY = {"cash_reserve_nav_ratio": 0.2, "cash_reserve_floor_krw": 100000}
 
 
 def test_scale_and_orderable_cap_are_independent():
-    assert cash_reserve(9676532, POLICY) == 1935307
-    assert cash_reserve(24752712, POLICY) == 4950543
+    assert cash_reserve(8000003, POLICY) == 1600001
+    assert cash_reserve(20000002, POLICY) == 4000001
     assert cash_reserve(200000, POLICY) == 100000
-    assert buy_budget(3000000, 107553, 2500000) == 107553
-    assert buy_budget(976652, 107553, 2500000) == 0
+    assert buy_budget(3000000, 120000, 2500000) == 120000
+    assert buy_budget(1000000, 120000, 2500000) == 0
     assert buy_budget(3000000, 0, 100000) == 0
 
 
@@ -30,12 +30,12 @@ def test_invalid_nav_is_not_policy_evidence(nav):
 @pytest.mark.parametrize(
     "held,target,available,expected",
     [
-        (1, 0.159, 1, 1),
-        (2, 0.302, 2, 1),
+        (1, 0.15, 1, 1),
+        (2, 0.3, 2, 1),
         (10, 1.3, 10, 2),
         (3, 0.44, 3, 1),
         (1, 0.4, 0, 0),
-        (0.436, 0.2, 0.436, 0),
+        (0.4, 0.2, 0.4, 0),
         (2, 3, 2, 2),
     ],
 )
