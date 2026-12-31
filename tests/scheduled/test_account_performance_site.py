@@ -531,11 +531,11 @@ def test_account_performance_section_uses_profit_amount_for_broker_realized_cale
                     "label": "이번 달",
                     "period_start": "2026-05-01",
                     "period_end": "2026-05-25",
-                    "profit_krw": 1_082_652,
+                    "profit_krw": 400_000,
                     "profit_basis": "realized_trade_pnl",
                     "investment_pnl_krw": None,
-                    "realized_trade_pnl_krw": 1_082_652,
-                    "return_pct": 10.36,
+                    "realized_trade_pnl_krw": 400_000,
+                    "return_pct": 5.25,
                     "source": "broker_reported",
                     "trust_state": "trusted",
                     "display_eligible": True,
@@ -548,11 +548,11 @@ def test_account_performance_section_uses_profit_amount_for_broker_realized_cale
                     "label": "이번 달",
                     "period_start": "2026-05-01",
                     "period_end": "2026-05-25",
-                    "profit_krw": 1_082_652,
+                    "profit_krw": 400_000,
                     "profit_basis": "realized_trade_pnl",
                     "investment_pnl_krw": None,
-                    "realized_trade_pnl_krw": 1_082_652,
-                    "return_pct": 10.36,
+                    "realized_trade_pnl_krw": 400_000,
+                    "return_pct": 5.25,
                     "source": "broker_reported",
                     "trust_state": "trusted",
                     "display_eligible": True,
@@ -567,8 +567,8 @@ def test_account_performance_section_uses_profit_amount_for_broker_realized_cale
             "account_scope": "US overseas",
             "period_start": "2026-05-01",
             "period_end": "2026-05-25",
-            "realized_trade_pnl_krw": 1_082_652,
-            "realized_trade_return_pct": 10.36,
+            "realized_trade_pnl_krw": 400_000,
+            "realized_trade_return_pct": 5.25,
         },
         "chart_data": {"series": []},
         "costs": {},
@@ -582,11 +582,11 @@ def test_account_performance_section_uses_profit_amount_for_broker_realized_cale
         {"account_performance": payload},
     )
 
-    assert "+1,082,652 KRW" in html
+    assert "+400,000 KRW" in html
     assert "실현손익 / 부분 기간 / 검증" in html
     assert "매매손익" in html
     assert "<h3>투자손익</h3>" not in html
-    assert "-14,849,627 KRW" not in html
+    assert "-5,000,000 KRW" not in html
 
 
 def test_account_performance_public_payload_normalizes_legacy_unreconciled_profit_calendar_values():
@@ -599,8 +599,8 @@ def test_account_performance_public_payload_normalizes_legacy_unreconciled_profi
                         "label": "이번 달",
                         "period_start": "2026-05-01",
                         "period_end": "2026-05-26",
-                        "investment_pnl_krw": 14_849_627,
-                        "return_pct": 64.407131,
+                        "investment_pnl_krw": 5_000_000,
+                        "return_pct": 50.125,
                         "source": "internal_snapshot",
                         "trust_state": "unreconciled_reference",
                         "display_eligible": False,
@@ -613,8 +613,8 @@ def test_account_performance_public_payload_normalizes_legacy_unreconciled_profi
                         "label": "이번 달",
                         "period_start": "2026-05-01",
                         "period_end": "2026-05-26",
-                        "investment_pnl_krw": 14_849_627,
-                        "return_pct": 64.407131,
+                        "investment_pnl_krw": 5_000_000,
+                        "return_pct": 50.125,
                         "source": "internal_snapshot",
                         "trust_state": "unreconciled_reference",
                         "display_eligible": False,
@@ -631,9 +631,9 @@ def test_account_performance_public_payload_normalizes_legacy_unreconciled_profi
     assert current_month["profit_krw"] is None
     assert current_month["investment_pnl_krw"] is None
     assert current_month["return_pct"] is None
-    assert current_month["reference_investment_pnl_krw"] == 14_849_627
+    assert current_month["reference_investment_pnl_krw"] == 5_000_000
     assert monthly["profit_krw"] is None
-    assert monthly["reference_return_pct"] == 64.407131
+    assert monthly["reference_return_pct"] == 50.125
 
 
 def test_portfolio_page_renders_etf_dca_comparison_when_available():

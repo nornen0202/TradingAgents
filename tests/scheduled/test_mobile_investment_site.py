@@ -1003,7 +1003,7 @@ def test_full_site_never_copies_raw_private_or_execution_artifacts(tmp_path: Pat
                 "analysis_date": "2026-07-16",
                 "trade_date": "2026-07-16",
                 "decision": {"action": "HOLD", "confidence": 0.5},
-                "error": "PRIVATE-ERROR-C:/Users/JY/account-SECRET.HOLD",
+                "error": "PRIVATE-ERROR-C:/Users/example/account-SECRET.HOLD",
                 "is_held": True,
                 "portfolio_action": {
                     "action_now": "REDUCE_NOW",
@@ -1048,7 +1048,7 @@ def test_full_site_never_copies_raw_private_or_execution_artifacts(tmp_path: Pat
     assert b"123456789" not in all_bytes
     assert b"RAW-WARNING-PRIVATE-TICKER" not in all_bytes
     assert b"RAW-EXECUTION-NOTE" not in all_bytes
-    assert b"PRIVATE-ERROR-C:/Users/JY" not in all_bytes
+    assert b"PRIVATE-ERROR-C:/Users/example" not in all_bytes
     public_surface_bytes = b"\n".join(
         path.read_bytes()
         for path in site.rglob("*")

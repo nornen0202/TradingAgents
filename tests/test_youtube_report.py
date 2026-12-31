@@ -187,7 +187,7 @@ class YouTubeVideoReportTests(unittest.TestCase):
     def test_youtube_dl_options_enables_default_plugin_dirs_and_bgutil_args(self):
         env = {
             "TRADINGAGENTS_YOUTUBE_BGUTIL_BASE_URL": "http://127.0.0.1:4416",
-            "TRADINGAGENTS_YOUTUBE_BGUTIL_SERVER_HOME": "C:/Users/JY/bgutil-ytdlp-pot-provider/server",
+            "TRADINGAGENTS_YOUTUBE_BGUTIL_SERVER_HOME": "C:/Users/example/bgutil-ytdlp-pot-provider/server",
         }
         with patch.dict(os.environ, env, clear=True), patch(
             "tradingagents.dataflows.youtube_video.shutil.which",
@@ -201,7 +201,7 @@ class YouTubeVideoReportTests(unittest.TestCase):
         self.assertEqual(options["extractor_args"]["youtubepot-bgutilhttp"]["base_url"], ["http://127.0.0.1:4416"])
         self.assertEqual(
             options["extractor_args"]["youtubepot-bgutilscript"]["server_home"],
-            ["C:/Users/JY/bgutil-ytdlp-pot-provider/server"],
+            ["C:/Users/example/bgutil-ytdlp-pot-provider/server"],
         )
 
     def test_youtube_dl_options_can_override_remote_components(self):
@@ -222,7 +222,7 @@ class YouTubeVideoReportTests(unittest.TestCase):
         self.assertEqual(options["ffmpeg_location"], "C:/ffmpeg/bin/ffmpeg.exe")
 
     def test_youtube_dl_options_uses_imageio_ffmpeg_when_system_ffmpeg_is_missing(self):
-        fake_imageio_ffmpeg = types.SimpleNamespace(get_ffmpeg_exe=lambda: "C:/Users/JY/AppData/Local/imageio/ffmpeg.exe")
+        fake_imageio_ffmpeg = types.SimpleNamespace(get_ffmpeg_exe=lambda: "C:/Users/example/AppData/Local/imageio/ffmpeg.exe")
 
         def which(name: str) -> str | None:
             return "C:/Program Files/nodejs/node.exe" if name == "node" else None
@@ -233,7 +233,7 @@ class YouTubeVideoReportTests(unittest.TestCase):
         ), patch("tradingagents.dataflows.youtube_video.os.path.isfile", return_value=True):
             options = _youtube_dl_options(skip_download=True)
 
-        self.assertEqual(options["ffmpeg_location"], "C:/Users/JY/AppData/Local/imageio/ffmpeg.exe")
+        self.assertEqual(options["ffmpeg_location"], "C:/Users/example/AppData/Local/imageio/ffmpeg.exe")
 
     def test_asr_auto_defaults_to_turbo_on_cuda_and_small_on_cpu(self):
         with patch.dict(os.environ, {"TRADINGAGENTS_YOUTUBE_ASR_MODEL": "auto", "TRADINGAGENTS_YOUTUBE_ASR_DEVICE": "auto"}, clear=True), patch.dict(

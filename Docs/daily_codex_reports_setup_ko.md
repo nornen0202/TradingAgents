@@ -145,7 +145,7 @@ codex --help
 이 PC에서 확인된 실제 Codex 바이너리:
 
 ```powershell
-C:\Users\JY\.vscode\extensions\openai.chatgpt-26.325.31654-win32-x64\bin\windows-x86_64\codex.exe
+C:\Users\<사용자>\.vscode\extensions\openai.chatgpt-26.325.31654-win32-x64\bin\windows-x86_64\codex.exe
 ```
 
 브라우저 로그인:
@@ -157,7 +157,7 @@ codex login
 또는 실제 경로 직접 실행:
 
 ```powershell
-& 'C:\Users\JY\.vscode\extensions\openai.chatgpt-26.325.31654-win32-x64\bin\windows-x86_64\codex.exe' login
+& 'C:\Users\<사용자>\.vscode\extensions\openai.chatgpt-26.325.31654-win32-x64\bin\windows-x86_64\codex.exe' login
 ```
 
 디바이스 인증:
@@ -435,5 +435,5 @@ codex login status
 실제 Codex 바이너리 직접 실행:
 
 ```powershell
-& 'C:\Users\JY\.vscode\extensions\openai.chatgpt-26.325.31654-win32-x64\bin\windows-x86_64\codex.exe' login status
+& 'C:\Users\<사용자>\.vscode\extensions\openai.chatgpt-26.325.31654-win32-x64\bin\windows-x86_64\codex.exe' login status
 ```

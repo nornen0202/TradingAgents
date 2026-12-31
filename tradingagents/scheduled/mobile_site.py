@@ -2857,8 +2857,7 @@ const groups = ['TOP', 'HOLDING', 'WATCHLIST', 'NEW_CANDIDATE', 'ALL'];
     }
     return '<section class="funded-rebalance" id="funded-' + esc(String(plan.market).toLowerCase()) + '" aria-label="매도 후 매수 리밸런싱"><h3>매도 → 자금 확보 → 매수</h3>'
       + '<p>계좌 기준 ' + esc(dateTime(plan.account_asof)) + ' · 계산 ' + esc(dateTime(plan.calculated_at)) + '</p>'
-      + body + '<details><summary>실행 순서·세금·검증 한계</summary><p>' + esc(fullConditions([...(plan.conditions || []), ...(plan.assumptions || [])])) + '</p>'
-      + '<p><a href="https://github.com/nornen0202/TradingAgents/blob/main/Docs/funded_rebalance_ko.md">리밸런싱 비교 검증 보고서</a></p></details></section>';
+      + body + '<details><summary>실행 순서·세금·검증 한계</summary><p>' + esc(fullConditions([...(plan.conditions || []), ...(plan.assumptions || [])])) + '</p></details></section>';
   }
   function tradeSummaryRow(entry, item) {
     const ticker = entry.dataset.ticker;
