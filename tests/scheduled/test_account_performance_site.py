@@ -196,8 +196,8 @@ def test_portfolio_page_prioritizes_broker_performance_and_hides_failed_snapshot
             "default_period_label": "사용 가능 전체 기간",
             "start_date": "2026-04-13",
             "end_date": "2026-05-13",
-            "actual_return": 1.6128,
-            "simple_nav_return": 1.6128,
+            "actual_return": 1.625,
+            "simple_nav_return": 1.625,
             "primary_return_method": "simple_nav_unadjusted",
             "return_method_warning": "broker_external_cashflow_unmodeled",
             "best_excess": {"benchmark": "KOSPI", "excess_return": 1.2, "excess_krw": 7_000_000},
@@ -209,26 +209,26 @@ def test_portfolio_page_prioritizes_broker_performance_and_hides_failed_snapshot
             "account_scope": "KR domestic",
             "period_start": "2026-04-13",
             "period_end": "2026-05-12",
-            "investment_pnl_krw": 4_552_630,
-            "balance_return_pct": 12.08,
+            "investment_pnl_krw": 6_000_000,
+            "balance_return_pct": 12.0,
             "start_asset_krw": 2,
-            "end_asset_krw": 42_218_247,
-            "deposit_amount_krw": 37_665_615,
+            "end_asset_krw": 56_000_000,
+            "deposit_amount_krw": 49_999_998,
             "withdrawal_amount_krw": 0,
             "benchmark_returns": [
-                {"benchmark": "KOSPI", "benchmark_return_pct": 30.45, "excess_return_pct": -18.37},
-                {"benchmark": "KOSDAQ", "benchmark_return_pct": 7.83, "excess_return_pct": 4.25},
+                {"benchmark": "KOSPI", "benchmark_return_pct": 30.45, "excess_return_pct": -18.45},
+                {"benchmark": "KOSDAQ", "benchmark_return_pct": 7.83, "excess_return_pct": 4.17},
             ],
         },
         "broker_performance_comparison": {
             "comparison_status": "FAILED",
-            "broker_end_asset_krw": 42_218_247,
-            "tradingagents_account_value_krw": 15_813_494,
-            "end_asset_delta_krw": -26_404_753,
-            "end_asset_delta_pct": -62.546,
-            "broker_balance_return_pct": 12.08,
-            "tradingagents_simple_nav_return_pct": 161.28,
-            "return_delta_pct": 149.20,
+            "broker_end_asset_krw": 56_000_000,
+            "tradingagents_account_value_krw": 21_000_000,
+            "end_asset_delta_krw": -35_000_000,
+            "end_asset_delta_pct": -62.5,
+            "broker_balance_return_pct": 12.0,
+            "tradingagents_simple_nav_return_pct": 162.5,
+            "return_delta_pct": 150.5,
             "period_match_status": "MISMATCH",
             "scope_match_status": "MATCH",
         },
@@ -238,28 +238,28 @@ def test_portfolio_page_prioritizes_broker_performance_and_hides_failed_snapshot
                 "requested_start_date": "2026-04-13",
                 "start_date": "2026-04-13",
                 "end_date": "2026-05-13",
-                "actual_return": 1.6128,
+                "actual_return": 1.625,
                 "primary_return_method": "simple_nav_unadjusted",
                 "return_method_warning": "broker_external_cashflow_unmodeled",
                 "simple_benchmarks": [],
                 "cashflow_benchmarks": [],
             }
         ],
-        "chart_data": {"series": [{"date": "2026-04-13", "account_return": 0}, {"date": "2026-05-13", "account_return": 1.6128}]},
-        "costs": {"fees_krw": 583, "taxes_krw": 14160, "total_cost_krw": 14743},
+        "chart_data": {"series": [{"date": "2026-04-13", "account_return": 0}, {"date": "2026-05-13", "account_return": 1.625}]},
+        "costs": {"fees_krw": 500, "taxes_krw": 14500, "total_cost_krw": 15000},
         "contribution_by_ticker": [
             {"ticker": "005930.KS", "display_name": "삼성전자", "total_contribution_krw": 1234}
         ],
         "reconciliation": {
             "reconciliation_status": "FAILED",
-            "simple_nav_pnl_krw": 9_761_292,
-            "sum_position_contribution_krw": 2_578_672,
+            "simple_nav_pnl_krw": 13_000_000,
+            "sum_position_contribution_krw": 3_000_000,
             "external_cashflow_net_krw": 0,
-            "explained_change_krw": 2_578_672,
+            "explained_change_krw": 3_000_000,
             "cash_delta_krw": 7_000_000,
-            "position_market_value_delta_krw": 2_761_292,
-            "fees_taxes_krw": 14_743,
-            "unexplained_difference_krw": 7_182_620,
+            "position_market_value_delta_krw": 6_000_000,
+            "fees_taxes_krw": 15_000,
+            "unexplained_difference_krw": 10_000_000,
             "resolution_actions": [
                 {
                     "code": "kis_cashflow_api_gap",
@@ -272,8 +272,8 @@ def test_portfolio_page_prioritizes_broker_performance_and_hides_failed_snapshot
         },
         "data_quality": {
             "snapshot_count": 2,
-            "ledger_event_count": 56,
-            "cashflow_event_count": 56,
+            "ledger_event_count": 40,
+            "cashflow_event_count": 40,
             "external_capital_flow_count": 1,
             "warnings": [
                 "account_performance_period_insufficient_history:YTD",
@@ -288,7 +288,7 @@ def test_portfolio_page_prioritizes_broker_performance_and_hides_failed_snapshot
     )
 
     assert "한국투자증권 앱 기준 성과" in html
-    assert "12.08%" in html
+    assert "12.00%" in html
     assert "내부 스냅샷 수익률" not in html
     assert "검증 전 참고 불가" not in html
     assert "브로커 앱 기말자산과 TradingAgents 내부 계좌 평가액이 크게 다릅니다." not in html
@@ -743,10 +743,10 @@ def test_portfolio_page_renders_etf_dca_unavailable_without_dated_cashflows():
             "period_start": "2026-04-13",
             "period_end": "2026-05-12",
             "actual_source": "broker_reported",
-            "actual": {"balance_return_pct": 12.08},
+            "actual": {"balance_return_pct": 12.0},
             "cashflows": {
                 "dated_flow_count": 0,
-                "broker_deposit_amount_krw": 37_665_615,
+                "broker_deposit_amount_krw": 49_999_998,
                 "missing_reason": "dated_external_capital_flows_required",
             },
             "alternatives": [],
