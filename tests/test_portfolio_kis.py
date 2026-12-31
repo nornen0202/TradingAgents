@@ -672,8 +672,8 @@ class PortfolioKisTests(unittest.TestCase):
         snapshot = _extract_cash_snapshot(
             summary_payload={
                 "dnca_tot_amt": "300000",
-                "tot_evlu_amt": "15813494",
-                "nass_amt": "42218247",
+                "tot_evlu_amt": "21000000",
+                "nass_amt": "56000000",
                 "ord_psbl_amt": "300000",
             },
             positions_market_value=15_500_000,
@@ -681,11 +681,11 @@ class PortfolioKisTests(unittest.TestCase):
         )
 
         self.assertEqual(snapshot["snapshot_health"], "VALID")
-        self.assertEqual(snapshot["total_equity_krw"], 42_218_247)
+        self.assertEqual(snapshot["total_equity_krw"], 56_000_000)
         self.assertEqual(snapshot["cash_diagnostics"]["selected_fields"]["total_equity"], "nass_amt")
         self.assertEqual(
             snapshot["cash_diagnostics"]["selected_fields"]["total_equity_candidates"]["tot_evlu_amt"],
-            15_813_494,
+            21_000_000,
         )
 
     def test_extract_cash_snapshot_accepts_overseas_summary_fields(self):

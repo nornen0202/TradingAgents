@@ -29,7 +29,7 @@ def default_snapshot() -> AccountSnapshot:
         settled_cash_krw=0,
         available_cash_krw=0,
         buying_power_krw=0,
-        total_equity_krw=15_813_494,
+        total_equity_krw=21_000_000,
         snapshot_health="OK",
         positions=tuple(),
         constraints=AccountConstraints(),

@@ -1020,13 +1020,13 @@ def test_account_performance_contribution_mismatch_triggers_reconciliation_warni
     assert "account_performance_unreconciled_pnl" in payload["data_quality"]["warnings"]
 
 
-def test_broker_baseline_screenshot_period_return_and_mismatch_are_reported(tmp_path: Path):
+def test_broker_baseline_period_return_and_mismatch_are_reported(tmp_path: Path):
     broker_baseline = {
         "period_start": "2026-04-13",
         "period_end": "2026-05-12",
         "start_asset_krw": 2,
-        "end_asset_krw": 42_218_247,
-        "deposit_amount_krw": 37_665_615,
+        "end_asset_krw": 56_000_000,
+        "deposit_amount_krw": 49_999_998,
         "withdrawal_amount_krw": 0,
     }
     payload = _build_report(
@@ -1034,14 +1034,14 @@ def test_broker_baseline_screenshot_period_return_and_mismatch_are_reported(tmp_
         market_scope="kr",
         periods=("1M", "ALL"),
         current_as_of="2026-05-13T09:00:00+09:00",
-        current_total_equity_krw=15_813_494,
+        current_total_equity_krw=21_000_000,
         history_snapshots=[
             {
                 "snapshot_id": "previous",
                 "as_of": "2026-04-13T09:00:00+09:00",
-                "account_value_krw": 6_052_202,
+                "account_value_krw": 8_000_000,
                 "snapshot_health": "VALID",
-                "positions": [{"canonical_ticker": "TEST", "market_value_krw": 5_900_000}],
+                "positions": [{"canonical_ticker": "TEST", "market_value_krw": 7_800_000}],
             }
         ],
         benchmarks={
@@ -1052,10 +1052,10 @@ def test_broker_baseline_screenshot_period_return_and_mismatch_are_reported(tmp_
     )
 
     broker = payload["broker_performance"]
-    assert broker["investment_pnl_krw"] == 4_552_630
-    assert broker["investment_principal_krw"] == 37_665_617
-    assert broker["balance_return_pct"] == round(4_552_630 / 37_665_617 * 100, 6)
-    assert broker["end_asset_krw"] == 42_218_247
+    assert broker["investment_pnl_krw"] == 6_000_000
+    assert broker["investment_principal_krw"] == 50_000_000
+    assert broker["balance_return_pct"] == round(6_000_000 / 50_000_000 * 100, 6)
+    assert broker["end_asset_krw"] == 56_000_000
     assert payload["data_quality"]["external_capital_flow_count"] == 1
     assert payload["data_quality"]["snapshot_external_capital_flow_count"] == 0
     assert payload["data_quality"]["broker_external_capital_flow_count"] == 1
@@ -1067,25 +1067,25 @@ def test_broker_baseline_screenshot_period_return_and_mismatch_are_reported(tmp_
 
     comparison = payload["broker_performance_comparison"]
     assert comparison["comparison_status"] == "FAILED"
-    assert comparison["broker_end_asset_krw"] == 42_218_247
-    assert comparison["tradingagents_account_value_krw"] == 15_813_494
+    assert comparison["broker_end_asset_krw"] == 56_000_000
+    assert comparison["tradingagents_account_value_krw"] == 21_000_000
     assert comparison["period_match_status"] == "MISMATCH"
     assert payload["summary"]["hide_excess_headline"] is True
 
 
-def test_broker_baseline_one_year_total_deposit_return_matches_screenshot(tmp_path: Path):
+def test_broker_baseline_one_year_total_deposit_return(tmp_path: Path):
     payload = _build_report(
         tmp_path,
         market_scope="kr",
         current_as_of="2026-05-13T09:00:00+09:00",
-        current_total_equity_krw=15_813_494,
+        current_total_equity_krw=21_000_000,
         history_snapshots=[
             {
                 "snapshot_id": "previous",
                 "as_of": "2025-05-13T09:00:00+09:00",
-                "account_value_krw": 6_052_202,
+                "account_value_krw": 8_000_000,
                 "snapshot_health": "VALID",
-                "positions": [{"canonical_ticker": "TEST", "market_value_krw": 5_900_000}],
+                "positions": [{"canonical_ticker": "TEST", "market_value_krw": 7_800_000}],
             }
         ],
         benchmarks={
@@ -1096,16 +1096,16 @@ def test_broker_baseline_one_year_total_deposit_return_matches_screenshot(tmp_pa
             "period_start": "2025-05-13",
             "period_end": "2026-05-12",
             "start_asset_krw": 2,
-            "end_asset_krw": 42_218_247,
-            "deposit_amount_krw": 37_865_615,
-            "withdrawal_amount_krw": 200_000,
+            "end_asset_krw": 56_000_000,
+            "deposit_amount_krw": 50_299_998,
+            "withdrawal_amount_krw": 300_000,
         },
     )
 
     broker = payload["broker_performance"]
-    assert broker["investment_pnl_krw"] == 4_552_630
-    assert broker["balance_return_pct"] == round(4_552_630 / 37_665_617 * 100, 6)
-    assert broker["total_deposit_return_pct"] == round(4_552_630 / 37_865_617 * 100, 6)
+    assert broker["investment_pnl_krw"] == 6_000_000
+    assert broker["balance_return_pct"] == round(6_000_000 / 50_000_000 * 100, 6)
+    assert broker["total_deposit_return_pct"] == round(6_000_000 / 50_300_000 * 100, 6)
 
 
 def test_etf_dca_cashflow_loader_ignores_internal_buy_sell_rows(tmp_path: Path):
@@ -1199,14 +1199,14 @@ def test_etf_dca_requires_dated_cashflows_when_broker_reports_aggregate_deposits
         tmp_path,
         market_scope="kr",
         current_as_of="2026-05-13T09:00:00+09:00",
-        current_total_equity_krw=15_813_494,
+        current_total_equity_krw=21_000_000,
         history_snapshots=[
             {
                 "snapshot_id": "previous",
                 "as_of": "2026-04-13T09:00:00+09:00",
-                "account_value_krw": 6_052_202,
+                "account_value_krw": 8_000_000,
                 "snapshot_health": "VALID",
-                "positions": [{"canonical_ticker": "TEST", "market_value_krw": 5_900_000}],
+                "positions": [{"canonical_ticker": "TEST", "market_value_krw": 7_800_000}],
             }
         ],
         benchmarks={
@@ -1217,8 +1217,8 @@ def test_etf_dca_requires_dated_cashflows_when_broker_reports_aggregate_deposits
             "period_start": "2026-04-13",
             "period_end": "2026-05-12",
             "start_asset_krw": 2,
-            "end_asset_krw": 42_218_247,
-            "deposit_amount_krw": 37_665_615,
+            "end_asset_krw": 56_000_000,
+            "deposit_amount_krw": 49_999_998,
             "withdrawal_amount_krw": 0,
         },
     )
